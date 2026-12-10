@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 
 import { ReportsSectionView } from "@/components/reports/section-view";
-import { isReportsTabId, resolveSubTab } from "@/components/reports/tab-shell";
+import { isReportsTabId, resolveSubTab } from "@/components/reports/sections";
 
 /**
  * One report section per URL (`/reports/sales`) with its sub-topic in
