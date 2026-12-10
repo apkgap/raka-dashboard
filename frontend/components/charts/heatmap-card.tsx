@@ -405,6 +405,16 @@ export function HeatmapCard({
     return buildYearGrid(scaled);
   }, [activeLayout, matrix, periodGrain, periods, range]);
 
+  const labelPlusColumns = `3.5rem repeat(${Math.max(grid.cols.length, 1)}, minmax(0, 1fr))`;
+  const cellHeightClass =
+    activeLayout === "year"
+      ? "h-7"
+      : activeLayout === "month"
+        ? "h-5"
+        : activeLayout === "matrix"
+          ? "h-5"
+          : "h-4";
+
   const stats = useMemo(() => {
     const filled = grid.cells.filter((cell) => cell.hasData);
     const total = filled.reduce(
@@ -500,22 +510,45 @@ export function HeatmapCard({
         </div>
 
         {hasGrid ? (
-          <div data-testid="charts-heatmap-card-div-7" className="overflow-x-auto pb-1">
-            <div data-testid="charts-heatmap-card-div-8" className="inline-block space-y-[3px]">
-              <div data-testid="charts-heatmap-card-div-9" className="flex items-center gap-[3px]">
-                <span data-testid="charts-heatmap-card-span-2" className="w-10 shrink-0" aria-hidden />
+          // The grid fills the card instead of hugging 14px cells: a yearly view
+          // with two columns used to render as a thumbnail, and a 52-week
+          // calendar overflowed. Columns are fluid, only the cell height changes
+          // per layout, and the wrapper scrolls below a readable minimum.
+          <div data-testid="charts-heatmap-card-div-7" className="w-full overflow-x-auto pb-1">
+            <div
+              data-testid="charts-heatmap-card-div-8"
+              className="w-full space-y-[3px]"
+              style={{ minWidth: Math.max(280, grid.cols.length * 12 + 44) }}
+            >
+              <div
+                data-testid="charts-heatmap-card-div-9"
+                className="grid items-center gap-[3px]"
+                style={{ gridTemplateColumns: labelPlusColumns }}
+              >
+                <span data-testid="charts-heatmap-card-span-2" aria-hidden />
                 {grid.cols.map((col) => (
-                  <span data-testid="charts-heatmap-card-span-3"
+                  <span
+                    data-testid="charts-heatmap-card-span-3"
                     key={col.key}
-                    className="w-[14px] shrink-0 overflow-visible whitespace-nowrap text-[9px] leading-none text-muted-foreground"
+                    className="truncate text-center text-[9px] leading-none text-muted-foreground"
+                    title={col.label}
                   >
                     {col.label}
                   </span>
                 ))}
               </div>
               {grid.rows.map((row) => (
-                <div data-testid="charts-heatmap-card-div-10" key={row.key} className="flex items-center gap-[3px]">
-                  <span data-testid="charts-heatmap-card-span-4" className="w-10 shrink-0 truncate text-[10px] leading-none text-muted-foreground">
+                <div
+                  data-testid="charts-heatmap-card-div-10"
+                  key={row.key}
+                  className="grid items-center gap-[3px]"
+                  style={{ gridTemplateColumns: labelPlusColumns }}
+                >
+                  <span
+                    data-testid="charts-heatmap-card-span-4"
+                    className="truncate text-[10px] leading-none text-muted-foreground"
+                    title={row.label}
+                  >
                     {row.label}
                   </span>
                   {grid.cols.map((col) => {
@@ -525,7 +558,8 @@ export function HeatmapCard({
                     const value = cell ? metricValue(cell, metric) : 0;
                     const level = cell?.hasData ? heatLevel(value, max) : 0;
                     return (
-                      <span data-testid="charts-heatmap-card-span-5"
+                      <span
+                        data-testid="charts-heatmap-card-span-5"
                         key={`${row.key}-${col.key}`}
                         role="img"
                         aria-label={
@@ -533,7 +567,8 @@ export function HeatmapCard({
                         }
                         title={cell ? cellTitle(cell) : undefined}
                         className={cn(
-                          "h-[14px] w-[14px] shrink-0 rounded-[3px] border border-black/5",
+                          "w-full rounded-[3px] border border-black/5",
+                          cellHeightClass,
                           cell && !cell.hasData && "opacity-70",
                           cell && !cell.inRange && "opacity-40",
                         )}
