@@ -28,6 +28,8 @@ import { NoAccess } from "@/components/dashboard/no-access";
 import { Pagination } from "@/components/dashboard/pagination";
 import { SearchInput } from "@/components/dashboard/search-input";
 import { PageHeader } from "@/components/layout/page-header";
+import { CustomerStatsPanel } from "@/components/stats/customer-stats";
+import { StatsPanel } from "@/components/stats/stats-panel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -343,6 +345,13 @@ export default function CustomersPage() {
           onRetry={() => setReloadKey((value) => value + 1)}
         />
       )}
+
+      <StatsPanel
+        title="สถิติลูกค้า"
+        description="ประเภทลูกค้า เกรด ลูกค้าใหม่ และเกรดราคา × เดือน — โหลดเมื่อกดแสดงสถิติ"
+      >
+        <CustomerStatsPanel />
+      </StatsPanel>
 
       <Card>
         <CardHeader>

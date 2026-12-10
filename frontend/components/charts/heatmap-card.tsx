@@ -1,0 +1,572 @@
+"use client";
+
+import { useMemo, useState, type ReactNode } from "react";
+import { CalendarDays } from "lucide-react";
+
+import {
+  ChartCaveat,
+  ChartEmpty,
+} from "@/components/charts/chart-card";
+import {
+  ChartPicker,
+  type ChartPickerOption,
+} from "@/components/charts/chart-picker";
+import {
+  HEAT_STEPS,
+  heatCellStyle,
+  heatLevel,
+} from "@/components/charts/theme";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { cn } from "@/lib/utils";
+import { formatCount, formatMonth, formatShortDate, formatTHB } from "@/lib/format";
+
+/**
+ * The one heatmap card of the app (docs/chart-kit.md → "HeatmapCard").
+ *
+ * Header + metric switch + grain switch + a KPI strip + the grid + the legend,
+ * all in one card. Every heatmap in the reports tabs is drawn by this file; a
+ * page never draws its own grid.
+ */
+export type HeatmapMetric = "orders" | "revenue";
+
+/** What the grid is: the three time layouts, or an explicit two-dimension grid. */
+export type HeatmapLayout = "day" | "month" | "year" | "matrix";
+
+/** One period of data. The key is an ISO date, "YYYY-MM" or "YYYY". */
+export type HeatmapPeriod = {
+  key: string;
+  orders_count: number;
+  revenue_satang: number;
+};
+
+/** A grid that is not a calendar (weekday × hour) is handed over as-is. */
+export type HeatmapMatrix = {
+  rows: { key: string; label: string }[];
+  cols: { key: string; label: string }[];
+  cells: {
+    row: string;
+    col: string;
+    orders_count: number;
+    revenue_satang: number;
+    label?: string;
+  }[];
+};
+
+export type HeatmapCardProps = {
+  title: string;
+  /** One line that says what a cell's value is. */
+  description: string;
+  icon?: ReactNode;
+  /** Finest data available. Coarser layouts are aggregated from it. */
+  periods?: HeatmapPeriod[];
+  /** The grain of `periods` (default "day": keys are ISO dates). */
+  periodGrain?: "day" | "month" | "year";
+  /** Used instead of `periods` when `layout` is "matrix". */
+  matrix?: HeatmapMatrix;
+  /** Overrides the layout that the selected grain would pick. */
+  layout?: HeatmapLayout;
+  /** Metric switch chips; the card owns which one is active. */
+  metricOptions?: ChartPickerOption[];
+  defaultMetric?: HeatmapMetric;
+  /** Grain switch chips. An empty list hides the switch. */
+  grainOptions?: ChartPickerOption[];
+  /** The active grain chip (controlled). Omit to let the card remember it. */
+  grain?: string;
+  onGrainChange?: (grain: string) => void;
+  /** "วัน" (default) or "เดือน": the noun used by the KPI labels. */
+  periodNoun?: string;
+  /** Days outside this window are drawn as empty cells (day layout). */
+  range?: { from?: string; to?: string };
+  emptyMessage?: string;
+  caveat?: string;
+};
+
+const WEEKDAY_LABELS = ["จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส.", "อา."];
+const MONTH_LABELS = [
+  "ม.ค.",
+  "ก.พ.",
+  "มี.ค.",
+  "เม.ย.",
+  "พ.ค.",
+  "มิ.ย.",
+  "ก.ค.",
+  "ส.ค.",
+  "ก.ย.",
+  "ต.ค.",
+  "พ.ย.",
+  "ธ.ค.",
+];
+
+const DEFAULT_METRIC: ChartPickerOption[] = [
+  { id: "orders", label: "จำนวนออเดอร์" },
+  { id: "revenue", label: "รายได้" },
+];
+
+const DEFAULT_GRAINS: ChartPickerOption[] = [
+  { id: "day", label: "รายวัน" },
+  { id: "month", label: "รายเดือน" },
+  { id: "year", label: "รายปี" },
+];
+
+type GridCell = {
+  row: string;
+  col: string;
+  orders: number;
+  revenue: number;
+  /** Human label for the tooltip and the "highest" KPI. */
+  label: string;
+  hasData: boolean;
+  inRange: boolean;
+};
+
+type Grid = {
+  rows: { key: string; label: string }[];
+  cols: { key: string; label: string; month?: string }[];
+  cells: GridCell[];
+};
+
+const EMPTY_GRID: Grid = { rows: [], cols: [], cells: [] };
+
+function isoDate(date: Date): string {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+function parseDate(key: string): Date {
+  return new Date(`${key}T00:00:00`);
+}
+
+function addDays(date: Date, days: number): Date {
+  const next = new Date(date);
+  next.setDate(next.getDate() + days);
+  return next;
+}
+
+function mondayOf(date: Date): Date {
+  return addDays(date, -((date.getDay() + 6) % 7));
+}
+
+function isIsoDate(value: string | undefined): value is string {
+  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
+}
+
+/** Aggregate the finest periods up to the requested layout. */
+function aggregatePeriods(
+  periods: HeatmapPeriod[],
+  from: "day" | "month",
+  to: "month" | "year",
+): HeatmapPeriod[] {
+  const size = from === "day" && to === "month" ? 7 : from === "day" ? 4 : 4;
+  const merged = new Map<string, HeatmapPeriod>();
+  for (const period of periods) {
+    const key = period.key.slice(0, size);
+    const current = merged.get(key) ?? {
+      key,
+      orders_count: 0,
+      revenue_satang: 0,
+    };
+    current.orders_count += period.orders_count;
+    current.revenue_satang += period.revenue_satang;
+    merged.set(key, current);
+  }
+  return [...merged.values()];
+}
+
+function buildDayGrid(
+  periods: HeatmapPeriod[],
+  range?: { from?: string; to?: string },
+): Grid {
+  const byDate = new Map(periods.map((period) => [period.key, period]));
+  const keys = [...byDate.keys()].sort();
+  const from = isIsoDate(range?.from) ? range.from : keys[0];
+  const to = isIsoDate(range?.to) ? range.to : keys[keys.length - 1];
+  if (!from || !to) {
+    return EMPTY_GRID;
+  }
+
+  const start = mondayOf(parseDate(from));
+  const lastDay = parseDate(to);
+  const end = addDays(lastDay, 6 - ((lastDay.getDay() + 6) % 7));
+
+  const cols: Grid["cols"] = [];
+  const cursor = new Date(start);
+  while (cursor <= end) {
+    const month = MONTH_LABELS[cursor.getMonth()];
+    const previous = cols[cols.length - 1];
+    cols.push({
+      key: isoDate(cursor),
+      label: previous?.month === month ? "" : month,
+      month,
+    });
+    cursor.setDate(cursor.getDate() + 7);
+  }
+
+  const rows = WEEKDAY_LABELS.map((label, index) => ({
+    key: String(index),
+    label,
+  }));
+
+  const cells: GridCell[] = [];
+  for (const col of cols) {
+    const weekStart = parseDate(col.key);
+    for (let weekday = 0; weekday < 7; weekday += 1) {
+      const key = isoDate(addDays(weekStart, weekday));
+      const period = byDate.get(key);
+      cells.push({
+        row: String(weekday),
+        col: col.key,
+        orders: period?.orders_count ?? 0,
+        revenue: period?.revenue_satang ?? 0,
+        label: formatShortDate(key),
+        hasData: period !== undefined,
+        inRange: key >= from && key <= to,
+      });
+    }
+  }
+
+  return { rows, cols, cells };
+}
+
+function buildMonthGrid(periods: HeatmapPeriod[]): Grid {
+  const byMonth = new Map(
+    periods.map((period) => [period.key.slice(0, 7), period]),
+  );
+  const years = [...new Set([...byMonth.keys()].map((key) => key.slice(0, 4)))].sort();
+  if (years.length === 0) {
+    return EMPTY_GRID;
+  }
+
+  const rows = years.map((year) => ({ key: year, label: year }));
+  const cols = MONTH_LABELS.map((label, index) => ({
+    key: String(index + 1).padStart(2, "0"),
+    label,
+  }));
+
+  const cells: GridCell[] = [];
+  for (const year of years) {
+    for (const col of cols) {
+      const key = `${year}-${col.key}`;
+      const period = byMonth.get(key);
+      cells.push({
+        row: year,
+        col: col.key,
+        orders: period?.orders_count ?? 0,
+        revenue: period?.revenue_satang ?? 0,
+        label: formatMonth(key),
+        hasData: period !== undefined,
+        inRange: true,
+      });
+    }
+  }
+
+  return { rows, cols, cells };
+}
+
+function buildYearGrid(periods: HeatmapPeriod[]): Grid {
+  const byYear = new Map(
+    periods.map((period) => [period.key.slice(0, 4), period]),
+  );
+  const years = [...byYear.keys()].sort();
+  if (years.length === 0) {
+    return EMPTY_GRID;
+  }
+
+  return {
+    rows: [{ key: "year", label: "รายปี" }],
+    cols: years.map((year) => ({ key: year, label: year })),
+    cells: years.map((year) => {
+      const period = byYear.get(year);
+      return {
+        row: "year",
+        col: year,
+        orders: period?.orders_count ?? 0,
+        revenue: period?.revenue_satang ?? 0,
+        label: year,
+        hasData: period !== undefined,
+        inRange: true,
+      };
+    }),
+  };
+}
+
+function buildMatrixGrid(matrix: HeatmapMatrix | undefined): Grid {
+  if (!matrix || matrix.rows.length === 0 || matrix.cols.length === 0) {
+    return EMPTY_GRID;
+  }
+
+  const byCell = new Map(
+    matrix.cells.map((cell) => [`${cell.row}|${cell.col}`, cell]),
+  );
+
+  const cells: GridCell[] = [];
+  for (const row of matrix.rows) {
+    for (const col of matrix.cols) {
+      const cell = byCell.get(`${row.key}|${col.key}`);
+      cells.push({
+        row: row.key,
+        col: col.key,
+        orders: cell?.orders_count ?? 0,
+        revenue: cell?.revenue_satang ?? 0,
+        label: cell?.label ?? `${row.label} ${col.label}`,
+        hasData: cell !== undefined,
+        inRange: true,
+      });
+    }
+  }
+
+  return { rows: matrix.rows, cols: matrix.cols, cells };
+}
+
+function layoutForGrain(grain: string): HeatmapLayout {
+  if (grain === "day" || grain === "month" || grain === "year") {
+    return grain;
+  }
+  return "matrix";
+}
+
+function metricValue(cell: GridCell, metric: HeatmapMetric): number {
+  return metric === "revenue" ? cell.revenue : cell.orders;
+}
+
+function formatMetric(metric: HeatmapMetric, value: number): string {
+  return metric === "revenue" ? formatTHB(value) : formatCount(value);
+}
+
+function KpiCard({ label, value }: { label: string; value: string }) {
+  return (
+    <div data-testid="charts-heatmap-card-div-1" className="rounded-md border px-2.5 py-1.5">
+      <p data-testid="charts-heatmap-card-p-1" className="text-[11px] leading-tight text-muted-foreground">{label}</p>
+      <p data-testid="charts-heatmap-card-p-2" className="truncate text-sm font-semibold tabular-nums">{value}</p>
+    </div>
+  );
+}
+
+export function HeatmapCard({
+  title,
+  description,
+  icon,
+  periods,
+  periodGrain = "day",
+  matrix,
+  layout,
+  metricOptions = DEFAULT_METRIC,
+  defaultMetric = "orders",
+  grainOptions = DEFAULT_GRAINS,
+  grain,
+  onGrainChange,
+  periodNoun = "วัน",
+  range,
+  emptyMessage = "ยังไม่มีข้อมูลในช่วงนี้",
+  caveat,
+}: HeatmapCardProps) {
+  const [metric, setMetric] = useState<HeatmapMetric>(defaultMetric);
+  const [innerGrain, setInnerGrain] = useState(
+    grainOptions[0]?.id ?? grain ?? "day",
+  );
+
+  const grainId = grain ?? innerGrain;
+  const activeLayout = layout ?? layoutForGrain(grainId);
+
+  const grid = useMemo<Grid>(() => {
+    const source = periods ?? [];
+    if (activeLayout === "matrix") {
+      return buildMatrixGrid(matrix);
+    }
+
+    let scaled = source;
+    if (periodGrain === "day" && activeLayout === "month") {
+      scaled = aggregatePeriods(source, "day", "month");
+    } else if (periodGrain === "day" && activeLayout === "year") {
+      scaled = aggregatePeriods(
+        aggregatePeriods(source, "day", "month"),
+        "month",
+        "year",
+      );
+    } else if (periodGrain === "month" && activeLayout === "year") {
+      scaled = aggregatePeriods(source, "month", "year");
+    }
+
+    if (scaled.length === 0) {
+      return EMPTY_GRID;
+    }
+    if (activeLayout === "day") {
+      return buildDayGrid(scaled, range);
+    }
+    if (activeLayout === "month") {
+      return buildMonthGrid(scaled);
+    }
+    return buildYearGrid(scaled);
+  }, [activeLayout, matrix, periodGrain, periods, range]);
+
+  const stats = useMemo(() => {
+    const filled = grid.cells.filter((cell) => cell.hasData);
+    const total = filled.reduce(
+      (sum, cell) => sum + metricValue(cell, metric),
+      0,
+    );
+    let peak: GridCell | null = null;
+    for (const cell of filled) {
+      if (peak === null || metricValue(cell, metric) > metricValue(peak, metric)) {
+        peak = cell;
+      }
+    }
+    return {
+      total,
+      filled: filled.length,
+      average: filled.length > 0 ? total / filled.length : 0,
+      peak,
+    };
+  }, [grid, metric]);
+
+  const max = useMemo(
+    () =>
+      grid.cells.reduce(
+        (top, cell) =>
+          cell.hasData ? Math.max(top, metricValue(cell, metric)) : top,
+        0,
+      ),
+    [grid, metric],
+  );
+
+  const cellTitle = (cell: GridCell) =>
+    `${cell.label} · ${formatCount(cell.orders)} ออเดอร์ · ${formatTHB(
+      cell.revenue,
+    )}`;
+
+  const changeGrain = (id: string) => {
+    setInnerGrain(id);
+    onGrainChange?.(id);
+  };
+
+  const hasGrid = grid.rows.length > 0 && grid.cols.length > 0;
+
+  return (
+    <Card className="flex flex-col">
+      <CardHeader>
+        <div data-testid="charts-heatmap-card-div-2" className="flex flex-wrap items-start justify-between gap-3">
+          <div data-testid="charts-heatmap-card-div-3" className="flex min-w-0 gap-2">
+            <span data-testid="charts-heatmap-card-span-1" className="mt-0.5 rounded-md border bg-muted/40 p-1.5 text-muted-foreground">
+              {icon ?? <CalendarDays className="h-4 w-4" />}
+            </span>
+            <div data-testid="charts-heatmap-card-div-4" className="min-w-0 space-y-1">
+              <CardTitle className="text-base font-semibold">{title}</CardTitle>
+              <CardDescription>{description}</CardDescription>
+            </div>
+          </div>
+          <div data-testid="charts-heatmap-card-div-5" className="flex flex-col items-end gap-1.5">
+            <ChartPicker
+              options={metricOptions}
+              value={metric}
+              onChange={(id) => setMetric(id === "revenue" ? "revenue" : "orders")}
+              label={`หน่วยวัดของ${title}`}
+            />
+            {grainOptions.length > 0 ? (
+              <ChartPicker
+                options={grainOptions}
+                value={grainId}
+                onChange={changeGrain}
+                label={`หน่วยเวลาของ${title}`}
+              />
+            ) : null}
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        <div data-testid="charts-heatmap-card-div-6" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <KpiCard label="ยอดรวม" value={formatMetric(metric, stats.total)} />
+          <KpiCard
+            label={`ค่าเฉลี่ยต่อ${periodNoun}ที่มีข้อมูล`}
+            value={formatMetric(metric, stats.average)}
+          />
+          <KpiCard
+            label={`${periodNoun}ที่สูงสุด`}
+            value={
+              stats.peak
+                ? `${formatMetric(metric, metricValue(stats.peak, metric))} · ${stats.peak.label}`
+                : "—"
+            }
+          />
+          <KpiCard
+            label={`จำนวน${periodNoun}ที่มีข้อมูล`}
+            value={formatCount(stats.filled)}
+          />
+        </div>
+
+        {hasGrid ? (
+          <div data-testid="charts-heatmap-card-div-7" className="overflow-x-auto pb-1">
+            <div data-testid="charts-heatmap-card-div-8" className="inline-block space-y-[3px]">
+              <div data-testid="charts-heatmap-card-div-9" className="flex items-center gap-[3px]">
+                <span data-testid="charts-heatmap-card-span-2" className="w-10 shrink-0" aria-hidden />
+                {grid.cols.map((col) => (
+                  <span data-testid="charts-heatmap-card-span-3"
+                    key={col.key}
+                    className="w-[14px] shrink-0 overflow-visible whitespace-nowrap text-[9px] leading-none text-muted-foreground"
+                  >
+                    {col.label}
+                  </span>
+                ))}
+              </div>
+              {grid.rows.map((row) => (
+                <div data-testid="charts-heatmap-card-div-10" key={row.key} className="flex items-center gap-[3px]">
+                  <span data-testid="charts-heatmap-card-span-4" className="w-10 shrink-0 truncate text-[10px] leading-none text-muted-foreground">
+                    {row.label}
+                  </span>
+                  {grid.cols.map((col) => {
+                    const cell = grid.cells.find(
+                      (entry) => entry.row === row.key && entry.col === col.key,
+                    );
+                    const value = cell ? metricValue(cell, metric) : 0;
+                    const level = cell?.hasData ? heatLevel(value, max) : 0;
+                    return (
+                      <span data-testid="charts-heatmap-card-span-5"
+                        key={`${row.key}-${col.key}`}
+                        role="img"
+                        aria-label={
+                          cell ? cellTitle(cell) : `${row.label} ${col.label}`
+                        }
+                        title={cell ? cellTitle(cell) : undefined}
+                        className={cn(
+                          "h-[14px] w-[14px] shrink-0 rounded-[3px] border border-black/5",
+                          cell && !cell.hasData && "opacity-70",
+                          cell && !cell.inRange && "opacity-40",
+                        )}
+                        style={heatCellStyle(level)}
+                      />
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <ChartEmpty message={emptyMessage} />
+        )}
+
+        <div data-testid="charts-heatmap-card-div-11" className="flex flex-wrap items-center justify-end gap-1.5 text-[10px] text-muted-foreground">
+          <span data-testid="charts-heatmap-card-span-6">น้อย</span>
+          {HEAT_STEPS.map((depth, index) => (
+            <span data-testid="charts-heatmap-card-span-7"
+              key={depth}
+              aria-hidden
+              className="h-[14px] w-[14px] rounded-[3px] border border-black/5"
+              style={heatCellStyle(index + 1)}
+            />
+          ))}
+          <span data-testid="charts-heatmap-card-span-8">มาก</span>
+          <span data-testid="charts-heatmap-card-span-9">
+            · {metric === "revenue" ? "รายได้ (บาท)" : "จำนวนออเดอร์"}
+          </span>
+        </div>
+
+        {caveat ? <ChartCaveat>{caveat}</ChartCaveat> : null}
+      </CardContent>
+    </Card>
+  );
+}

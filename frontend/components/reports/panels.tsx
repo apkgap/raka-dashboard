@@ -1,54 +1,36 @@
 "use client";
 
+import type { ReactNode } from "react";
+import { CalendarClock, CalendarDays, Grid3x3 } from "lucide-react";
+
+import { AreaTrend } from "@/components/charts/area-trend";
+import { BarsChart } from "@/components/charts/bars";
+import { ComboChart } from "@/components/charts/combo";
+import { DonutShare } from "@/components/charts/donut";
 import {
-  formatCount,
-  formatMargin,
-  formatTHB,
-} from "@/lib/format";
-import type {
-  ActivityReport,
-  ChannelReportRow,
-  GradeReportRow,
-  MonthlyReportRow,
-  ProductReportRow,
-  ReportSummary,
-  TopCustomerReportRow,
-} from "@/types/api";
-import type {
-  ConversionReport,
-  CustomersAnalytics,
-  MatrixReport,
-  PaymentPoint,
-  ProductScatterPoint,
-} from "@/types/analytics";
+  HeatmapCard,
+  type HeatmapMatrix,
+  type HeatmapPeriod,
+} from "@/components/charts/heatmap-card";
+import { LineChartTrend } from "@/components/charts/line-trend";
+import { StackedBars } from "@/components/charts/stacked-bars";
 import { StatCard } from "@/components/dashboard/stat-card";
-import {
-  ChannelBarChart,
-  GradeBarChart,
-  MonthlyTrendChart,
-} from "@/components/reports/charts";
 import {
   CategoryProfitChart,
   ChannelRevenueDonut,
-  ConversionCard,
-  CostRevenueScatterChart,
-  CumulativeRevenueChart,
-  CustomersPerMonthChart,
-  LtvHistogram,
-  MatrixHeatmap,
-  MonthlyDeltaChart,
-  NewRepeatDonut,
+  LtvBucketChart,
   NewVsRepeatChart,
+  OrderSizeHistogram,
   PaymentMethodChart,
-  ProductScatterChart,
+  ProfitWaterfallChart,
   TopCustomersBarChart,
   TopProductsBarChart,
-  WeekdayOrdersChart,
 } from "@/components/reports/analytics-charts";
+import { GradeBarChart } from "@/components/reports/charts";
 import {
-  ActivityCalendarHeatmap,
-  WeekdayHourHeatmap,
-} from "@/components/reports/heatmap";
+  ChartSection,
+  type ChartSectionOption,
+} from "@/components/reports/chart-section";
 import { ProductRankingTable } from "@/components/reports/product-ranking";
 import {
   ChannelsReportTable,
@@ -63,6 +45,8 @@ import {
   type DatasetState,
   type ReportsDatasetKey,
   type ReportsTabId,
+  type SalesHeatmapGrain,
+  type SalesHeatmapReport,
 } from "@/components/reports/tab-shell";
 import {
   Card,
@@ -71,15 +55,37 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { formatCount, formatMargin, formatMonth, formatTHB } from "@/lib/format";
+import type {
+  ActivityDayPoint,
+  ActivityReport,
+  ChannelReportRow,
+  GradeReportRow,
+  MonthlyReportRow,
+  ProductReportRow,
+  ReportSummary,
+  TopCustomerReportRow,
+  WeekdayHourPoint,
+} from "@/types/api";
+import type {
+  ConversionReport,
+  CustomersAnalytics,
+  MatrixReport,
+  OrderHistogramReport,
+  PaymentPoint,
+  ProductScatterPoint,
+  ReportSummaryWithCosts,
+} from "@/types/analytics";
 
 export type BaseReports = {
-  summary: ReportSummary | null;
+  summary: ReportSummaryWithCosts | null;
   monthly: MonthlyReportRow[];
   channels: ChannelReportRow[];
   grades: GradeReportRow[];
 };
 
-// Everything below is loaded the first time its tab is opened, then reused
+// Everything below is loaded the first time its section is opened, then reused
 // until the date range changes.
 export type ReportsExtras = {
   payments: PaymentPoint[];
@@ -88,46 +94,635 @@ export type ReportsExtras = {
   conversion: ConversionReport | null;
   matrixChannel: MatrixReport | null;
   matrixGrade: MatrixReport | null;
+  matrixTalk: MatrixReport | null;
+  matrixCustomerType: MatrixReport | null;
+  matrixCategory: MatrixReport | null;
   customers: CustomersAnalytics | null;
   topCustomers: TopCustomerReportRow[];
   products: ProductReportRow[];
+  histogram: OrderHistogramReport | null;
 };
 
 export type DatasetStates = Record<ReportsDatasetKey, DatasetState>;
+
+/** The sales heatmap at one time grain, plus the picker that changes it. */
+export type SalesHeatmapForPanels = {
+  grain: SalesHeatmapGrain;
+  state: DatasetState;
+  report: SalesHeatmapReport | null;
+  onGrainChange: (grain: SalesHeatmapGrain) => void;
+  range?: { from?: string; to?: string };
+};
 
 export type ReportsPanelProps = {
   base: BaseReports;
   extras: ReportsExtras;
   states: DatasetStates;
+  /** The active sub-topic (`?view=`), already resolved by the route. */
+  view: string;
+  salesHeatmap: SalesHeatmapForPanels;
 };
 
-function SummaryCards({ summary }: { summary: ReportSummary }) {
+// ---------------------------------------------------------------------------
+// Question text. One place per question so the section title, the remembered
+// choice and the chart card can never drift apart.
+// ---------------------------------------------------------------------------
+
+const MONTHLY_QUESTION = {
+  title: "รายได้และกำไรตามเดือน",
+  description:
+    "ยอดขายหลังต่อรองเทียบกำไรหลังหักค่าส่งและค่ากลางของแต่ละเดือน",
+};
+
+const CHANNEL_MONTH_QUESTION = {
+  title: "ช่องทาง × เดือน",
+  description: "ช่องทางที่ลูกค้าเลือก ในแต่ละเดือน",
+};
+
+const PROFIT_BRIDGE_QUESTION = {
+  title: "จากรายได้ถึงกำไร",
+  description: "ไล่บวก/ลบทีละขั้นจากรายได้จนเหลือกำไร",
+};
+
+const CUMULATIVE_QUESTION = {
+  title: "รายได้สะสม",
+  description: "ยอดขายสะสมจากวันแรกของช่วง — เห็นว่าช่วงไหนเร่ง ช่วงไหนแบน",
+};
+
+const REVENUE_MARGIN_QUESTION = {
+  title: "รายได้ + margin",
+  description: "รายได้และ margin ต่อเดือน — ดูว่าไปทางเดียวกันไหม",
+};
+
+const ORDER_SIZE_QUESTION = {
+  title: "ขนาดออเดอร์",
+  description: "ลูกค้าส่วนใหญ่จ่ายเท่าไรต่อออเดอร์",
+};
+
+const BEST_SELLERS_QUESTION = {
+  title: "สินค้าขายดี",
+  description: "สินค้าที่ทำรายได้มากที่สุดในช่วงที่เลือก",
+};
+
+const MONTH_CATEGORY_QUESTION = {
+  title: "หมวดสินค้า × เดือน",
+  description: "หมวดสินค้าที่ขายได้ ในแต่ละเดือน",
+};
+
+const SALES_TIME_QUESTION = {
+  title: "ช่วงเวลาขายดี",
+  description:
+    "ยอดขายตามหน่วยเวลา — รายวันเป็นปฏิทิน รายเดือนเป็นปี × เดือน รายปีเป็นแถวเดียว",
+};
+
+const PAYMENT_QUESTION = {
+  title: "วิธีชำระ",
+  description: "ลูกค้าจ่ายด้วยวิธีไหน และคิดเป็นสัดส่วนเท่าไร",
+};
+
+const GRADE_COUNT_QUESTION = {
+  title: "จำนวนลูกค้าตามเกรด",
+  description:
+    "เทียบสามมิติของเงื่อนไขลูกค้า · เรียงตามเกรด ไม่ใช่ตามจำนวน",
+};
+
+const PRICE_GRADE_MONTH_QUESTION = {
+  title: "เกรดราคา × เดือน",
+  description: "เกรดต่อราคาของลูกค้า ในแต่ละเดือน",
+};
+
+const TALK_GRADE_MONTH_QUESTION = {
+  title: "เกรดคุยง่าย × เดือน",
+  description: "เกรดการคุยของลูกค้า ในแต่ละเดือน",
+};
+
+const NEW_REPEAT_QUESTION = {
+  title: "ลูกค้าใหม่ vs ซื้อซ้ำ",
+  description: "คนที่เพิ่งซื้อครั้งแรกเทียบคนที่กลับมาซื้ออีก",
+};
+
+const CUSTOMER_VALUE_QUESTION = {
+  title: "มูลค่าลูกค้า",
+  description: "ยอดซื้อสะสมต่อคนในช่วงที่เลือก แบ่งเป็นชั้นตามที่ API กำหนด",
+};
+
+const TOP_CUSTOMER_QUESTION = {
+  title: "ลูกค้ายอดสูง",
+  description: "ลูกค้าที่ทำรายได้มากที่สุดในช่วงที่เลือก",
+};
+
+const CUSTOMER_GRADE_MONTH_QUESTION = {
+  title: "เกรดลูกค้า × เดือน",
+  description: "ประเภทลูกค้า (ขาจร / รีเซล / ขาประจำ) ในแต่ละเดือน",
+};
+
+const CATEGORY_PROFIT_QUESTION = {
+  title: "กำไรตามหมวด",
+  description: "กำไรและต้นทุนของแต่ละหมวดสินค้า",
+};
+
+const COST_REVENUE_QUESTION = {
+  title: "ต้นทุน × รายได้",
+  description: "เทียบต้นทุนกับรายได้ของสินค้าแต่ละชิ้น",
+};
+
+const CALENDAR_QUESTION = {
+  title: "ปฏิทินยอดขาย",
+  description: "จุดต่อวัน = จำนวนออเดอร์หรือรายได้ ยิ่งเข้มยิ่งมาก",
+};
+
+const WEEKDAY_HOUR_QUESTION = {
+  title: "วัน × ชั่วโมง",
+  description: "จุดต่อชั่วโมง = จำนวนออเดอร์ ยิ่งเข้มยิ่งมาก",
+};
+
+const WEEKDAY_LABELS = ["จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส.", "อา."];
+
+/** A matrix heatmap is pinned to months: the switch stays, disabled. */
+const MATRIX_GRAIN = [
+  {
+    id: "month",
+    label: "รายเดือน",
+    disabled: true,
+    reason: "เมทริกซ์นี้ตรึงที่เดือน",
+  },
+];
+
+/** The sales card's grains. วันในสัปดาห์ is covered by the calendar's rows. */
+const SALES_GRAINS = [
+  { id: "day", label: "รายวัน" },
+  {
+    id: "weekday",
+    label: "วันในสัปดาห์",
+    disabled: true,
+    reason:
+      "ปฏิทินรายวันแสดงวันในสัปดาห์เป็นแถวอยู่แล้ว — ไม่มีกริดแยกให้สลับ",
+  },
+  { id: "month", label: "รายเดือน" },
+  { id: "year", label: "รายปี" },
+];
+
+const CALENDAR_GRAINS = [
+  { id: "day", label: "รายวัน" },
+  { id: "month", label: "รายเดือน" },
+  { id: "year", label: "รายปี" },
+];
+
+// ---------------------------------------------------------------------------
+// Small translations from payloads to kit inputs. No colour, no currency
+// formatting and no card chrome is decided here (docs/chart-kit.md).
+// ---------------------------------------------------------------------------
+
+function monthPoints(
+  rows: MonthlyReportRow[],
+  pick: (row: MonthlyReportRow) => number,
+) {
+  return rows.map((row) => ({ x: formatMonth(row.month), y: pick(row) }));
+}
+
+function cumulativePoints(days: ActivityDayPoint[]) {
+  let running = 0;
+  return days.map((day) => {
+    running += day.revenue_satang;
+    return { x: day.day.slice(5), y: running };
+  });
+}
+
+/** A matrix report as the HeatmapCard's explicit two-dimension grid. */
+function matrixGrid(report: MatrixReport | null): HeatmapMatrix {
+  const rows = (report?.rows ?? []).map((row) => ({
+    key: row.key,
+    label: row.label || row.key,
+  }));
+  const cols = (report?.cols ?? []).map((col) => ({
+    key: col.key,
+    label: formatMonth(col.key),
+  }));
+  const rowLabel = new Map(rows.map((row) => [row.key, row.label]));
+  const colLabel = new Map(cols.map((col) => [col.key, col.label]));
+
+  const merged = new Map<
+    string,
+    { row: string; col: string; orders: number; revenue: number }
+  >();
+  for (const cell of report?.cells ?? []) {
+    const key = `${cell.row}|${cell.col}`;
+    const current = merged.get(key) ?? {
+      row: cell.row,
+      col: cell.col,
+      orders: 0,
+      revenue: 0,
+    };
+    current.orders += cell.orders_count;
+    current.revenue += cell.revenue_satang;
+    merged.set(key, current);
+  }
+
+  return {
+    rows,
+    cols,
+    cells: [...merged.values()].map((cell) => ({
+      row: cell.row,
+      col: cell.col,
+      orders_count: cell.orders,
+      revenue_satang: cell.revenue,
+      label: `${rowLabel.get(cell.row) ?? cell.row} · ${
+        colLabel.get(cell.col) ?? cell.col
+      }`,
+    })),
+  };
+}
+
+/** The same matrix as stacked bars: months down, one layer per row. */
+function matrixStack(report: MatrixReport | null): {
+  rows: { label: string; values: number[] }[];
+  series: { label: string; valueKind: "baht" }[];
+} {
+  const rowKeys = (report?.rows ?? []).map((row) => ({
+    key: row.key,
+    label: row.label || row.key,
+  }));
+  const totals = new Map<string, Map<string, number>>();
+  for (const cell of report?.cells ?? []) {
+    const byRow = totals.get(cell.col) ?? new Map<string, number>();
+    byRow.set(cell.row, (byRow.get(cell.row) ?? 0) + cell.revenue_satang);
+    totals.set(cell.col, byRow);
+  }
+
+  return {
+    rows: (report?.cols ?? []).map((col) => ({
+      label: formatMonth(col.key),
+      values: rowKeys.map((row) => totals.get(col.key)?.get(row.key) ?? 0),
+    })),
+    series: rowKeys.map((row) => ({
+      label: row.label,
+      valueKind: "baht" as const,
+    })),
+  };
+}
+
+/** The same matrix as stacked bars: a second honest form of the same numbers. */
+function matrixStackOption({
+  report,
+  state,
+  stateLabel,
+  title,
+  description,
+}: {
+  report: MatrixReport | null;
+  state: DatasetState;
+  stateLabel: string;
+  title: string;
+  description: string;
+}): ChartSectionOption {
+  const stack = matrixStack(report);
+  return {
+    id: "stacked",
+    label: "แท่งซ้อน",
+    render: () =>
+      withDataset(
+        state,
+        stateLabel,
+        <StackedBars
+          title={title}
+          description={description}
+          rows={stack.rows}
+          series={stack.series}
+          labelWidth={64}
+          height="lg"
+          emptyMessage="ยังไม่มีข้อมูลพอสำหรับแท่งซ้อน"
+        />,
+      ),
+  };
+}
+
+/** A matrix as (row × month) for the standard heatmap card. */
+function matrixHeatmap({
+  report,
+  state,
+  stateLabel,
+  title,
+  description,
+}: {
+  report: MatrixReport | null;
+  state: DatasetState;
+  stateLabel: string;
+  title: string;
+  description: string;
+}): ChartSectionOption {
+  return {
+    id: "heatmap",
+    label: "heatmap",
+    render: () =>
+      withDataset(
+        state,
+        stateLabel,
+        <HeatmapCard
+          title={title}
+          description={description}
+          icon={<Grid3x3 className="h-4 w-4" />}
+          layout="matrix"
+          matrix={matrixGrid(report)}
+          grainOptions={MATRIX_GRAIN}
+          grain="month"
+          periodNoun="เดือน"
+          emptyMessage="ยังไม่มีข้อมูลพอสำหรับเมทริกซ์"
+        />,
+      ),
+  };
+}
+
+/** A chart that needs a lazy dataset keeps its card, and says why it is empty. */
+function withDataset(state: DatasetState, label: string, chart: ReactNode) {
+  return (
+    <DatasetBoundary state={state} label={label}>
+      {chart}
+    </DatasetBoundary>
+  );
+}
+
+/**
+ * The heatmap form of a two-dimension question plus one other honest form of
+ * the same numbers (stacked bars). The heatmap is the default, never the only
+ * option.
+ */
+/**
+ * The heatmap form of a two-dimension question plus one other honest form of
+ * the same numbers (stacked bars). The heatmap is the default, never the only
+ * option.
+ */
+function monthMatrixOptions({
+  report,
+  state,
+  stateLabel,
+  heatmapTitle,
+  heatmapDescription,
+  stackedTitle,
+  stackedDescription,
+}: {
+  report: MatrixReport | null;
+  state: DatasetState;
+  stateLabel: string;
+  heatmapTitle: string;
+  heatmapDescription: string;
+  stackedTitle: string;
+  stackedDescription: string;
+}): ChartSectionOption[] {
+  return [
+    matrixHeatmap({
+      report,
+      state,
+      stateLabel,
+      title: heatmapTitle,
+      description: heatmapDescription,
+    }),
+    matrixStackOption({
+      report,
+      state,
+      stateLabel,
+      title: stackedTitle,
+      description: stackedDescription,
+    }),
+  ];
+}
+
+function histogramOption(
+  report: OrderHistogramReport | null,
+  state: DatasetState,
+): ChartSectionOption {
+  return {
+    id: "histogram",
+    label: "ฮิสโตแกรม",
+    render: () => {
+      if (state.status === "loading") {
+        return <Skeleton className="h-72 w-full" />;
+      }
+      if (state.status === "error") {
+        return (
+          <OrderSizeHistogram report={null} notReady={state.notReady === true} />
+        );
+      }
+      return <OrderSizeHistogram report={report} />;
+    },
+  };
+}
+
+/** The sales heatmap's periods at the grain the API just returned. */
+function salesPeriods(
+  report: SalesHeatmapReport | null,
+  grain: SalesHeatmapGrain,
+): HeatmapPeriod[] {
+  const cells = report?.cells ?? [];
+
+  if (grain === "day") {
+    return cells
+      .filter((cell) => typeof cell.day === "string")
+      .map((cell) => ({
+        key: cell.day as string,
+        orders_count: cell.orders_count,
+        revenue_satang: cell.revenue_satang,
+      }));
+  }
+
+  if (grain === "month") {
+    return cells.map((cell) => ({
+      key:
+        cell.label ??
+        `${cell.year ?? ""}-${String(cell.month ?? 0).padStart(2, "0")}`,
+      orders_count: cell.orders_count,
+      revenue_satang: cell.revenue_satang,
+    }));
+  }
+
+  return cells.map((cell) => ({
+    key: String(cell.year ?? ""),
+    orders_count: cell.orders_count,
+    revenue_satang: cell.revenue_satang,
+  }));
+}
+
+/** The same grain as bars, for the readers who prefer lengths to colour. */
+function salesHeatmapBars(
+  report: SalesHeatmapReport | null,
+  grain: SalesHeatmapGrain,
+) {
+  const cells = [...(report?.cells ?? [])];
+
+  if (grain === "weekday") {
+    return cells
+      .filter((cell) => typeof cell.weekday === "number")
+      .sort((left, right) => (left.weekday ?? 0) - (right.weekday ?? 0))
+      .map((cell) => ({
+        label: cell.label ?? WEEKDAY_LABELS[cell.weekday ?? 0],
+        values: [cell.revenue_satang],
+      }));
+  }
+
+  if (grain === "month") {
+    return cells
+      .sort(
+        (left, right) =>
+          (left.year ?? 0) - (right.year ?? 0) ||
+          (left.month ?? 0) - (right.month ?? 0),
+      )
+      .map((cell) => ({
+        label: formatMonth(
+          cell.label ?? `${cell.year}-${String(cell.month ?? 0).padStart(2, "0")}`,
+        ),
+        values: [cell.revenue_satang],
+      }));
+  }
+
+  if (grain === "year") {
+    return cells
+      .sort((left, right) => (left.year ?? 0) - (right.year ?? 0))
+      .map((cell) => ({
+        label: String(cell.year ?? ""),
+        values: [cell.revenue_satang],
+      }));
+  }
+
+  // The day grain has one bar per day: a calendar reads better (see below).
+  return [];
+}
+
+/**
+ * ช่วงเวลาขายดี — the standard HeatmapCard with its own grain filter (รายวัน /
+ * รายเดือน / รายปี). Changing the grain asks the page for that grain; the card
+ * lays it out.
+ */
+function SalesTimeSection({ heatmap }: { heatmap: SalesHeatmapForPanels }) {
+  const { grain, state, report, onGrainChange, range } = heatmap;
+  const periods = salesPeriods(report, grain);
+  const bars = salesHeatmapBars(report, grain);
+  const notReady = state.status === "error" && state.notReady === true;
+  const emptyMessage = notReady
+    ? "endpoint ยังไม่พร้อม"
+    : "ยังไม่มีข้อมูลในช่วงนี้";
+  const caveat = notReady
+    ? "/reports/sales-heatmap ยังไม่พร้อมใน backend — การ์ดนี้จะแสดงทันทีเมื่อ endpoint พร้อม"
+    : undefined;
+
+  const options: ChartSectionOption[] = [
+    {
+      id: "heatmap",
+      label: "heatmap",
+      render: () =>
+        withDataset(
+          state,
+          "ช่วงเวลาขายดี",
+          <HeatmapCard
+            title={SALES_TIME_QUESTION.title}
+            description="จุดต่อวัน = จำนวนออเดอร์หรือรายได้ ยิ่งเข้มยิ่งมาก"
+            icon={<CalendarDays className="h-4 w-4" />}
+            layout={
+              grain === "day" ? "day" : grain === "year" ? "year" : "month"
+            }
+            periods={periods}
+            periodGrain={grain === "day" ? "day" : grain === "year" ? "year" : "month"}
+            grainOptions={SALES_GRAINS}
+            grain={grain}
+            onGrainChange={(id) => onGrainChange(id as SalesHeatmapGrain)}
+            range={range}
+            periodNoun={grain === "year" ? "ปี" : grain === "month" ? "เดือน" : "วัน"}
+            emptyMessage={emptyMessage}
+            caveat={caveat}
+          />,
+        ),
+    },
+    grain === "day"
+      ? {
+          id: "bar",
+          label: "แท่ง",
+          disabled: true,
+          reason:
+            "หนึ่งวันต่อหนึ่งแท่งมีเป็นร้อยแท่ง อ่านเทียบกันไม่ได้ — ปฏิทินคือรูปแบบที่อ่านข้อมูลรายวันได้",
+        }
+      : {
+          id: "bar",
+          label: "แท่ง",
+          render: () =>
+            withDataset(
+              state,
+              "ช่วงเวลาขายดี",
+              <BarsChart
+                title={`${SALES_TIME_QUESTION.title} (แท่ง)`}
+                description="เรียงตามลำดับเวลา ไม่ใช่ตามจำนวน"
+                rows={bars}
+                series={[{ label: "รายได้", valueKind: "baht" }]}
+                sort="none"
+                height="lg"
+                emptyMessage={emptyMessage}
+              />,
+            ),
+        },
+  ];
+
+  
+  return (
+    <ChartSection
+      title={SALES_TIME_QUESTION.title}
+      description={SALES_TIME_QUESTION.description}
+      options={options}
+      defaultId="heatmap"
+    />
+  );
+}
+
+// ---------------------------------------------------------------------------
+// KPI cards. The sparkline in each card reads the very same monthly series the
+// section already has, so a KPI card never triggers another request.
+// ---------------------------------------------------------------------------
+
+function SummaryCards({
+  summary,
+  monthly,
+}: {
+  summary: ReportSummary;
+  monthly: MonthlyReportRow[];
+}) {
+  const spark = (pick: (row: MonthlyReportRow) => number) => monthly.map(pick);
+
   return (
     <div data-testid="reports-panels-div-1" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <StatCard
         label="จำนวนออเดอร์"
         value={formatCount(summary.orders_count)}
         hint="ไม่นับออเดอร์ที่ยกเลิกหรือคืนเงิน"
+        sparkline={{ values: spark((row) => row.orders_count) }}
       />
       <StatCard
         label="จำนวนสินค้า"
         value={formatCount(summary.qty_total)}
         hint="รวมทุกบรรทัดของออเดอร์"
+        sparkline={{ values: spark((row) => row.qty_total) }}
       />
       <StatCard
         label="รายได้"
         value={formatTHB(summary.revenue_satang)}
         hint="ยอดขายหลังต่อรอง"
+        sparkline={{
+          values: spark((row) => row.revenue_satang),
+          valueKind: "baht",
+        }}
       />
       <StatCard
         label="ชำระแล้ว"
         value={formatTHB(summary.paid_satang)}
         hint="ยอดรับชำระจริง"
+        sparkline={{
+          values: spark((row) => row.paid_satang),
+          valueKind: "baht",
+        }}
       />
       <StatCard
         label="ต้นทุน"
         value={formatTHB(summary.cost_satang)}
         hint="ต้นทุนสินค้าตาม snapshot"
+        sparkline={{
+          values: spark((row) => row.cost_satang),
+          valueKind: "baht",
+        }}
       />
       <StatCard
         label="กำไร"
@@ -137,11 +732,19 @@ function SummaryCards({ summary }: { summary: ReportSummary }) {
             ? undefined
             : `กำไรเดิมจากสมุดงาน ${formatTHB(summary.legacy_profit_satang)}`
         }
+        sparkline={{
+          values: spark((row) => row.profit_satang),
+          valueKind: "baht",
+        }}
       />
       <StatCard
         label="Margin"
         value={formatMargin(summary.margin_bp)}
         hint={`หลังหักค่าส่ง/ค่ากลางแล้ว · ตามไฟล์ ${formatMargin(summary.legacy_margin_bp)}`}
+        sparkline={{
+          values: spark((row) => row.margin_bp),
+          valueKind: "bp",
+        }}
       />
       <StatCard
         label="จำนวนลูกค้า"
@@ -170,19 +773,160 @@ function SummaryFallback() {
   );
 }
 
-function OverviewPanel({ base, extras, states }: ReportsPanelProps) {
+// ---------------------------------------------------------------------------
+// ภาพรวม
+// ---------------------------------------------------------------------------
+
+function OverviewPanel({ base, extras, states, view }: ReportsPanelProps) {
+  const monthlyOptions: ChartSectionOption[] = [
+    {
+      id: "area",
+      label: "พื้นที่",
+      render: () => (
+        <AreaTrend
+          {...MONTHLY_QUESTION}
+          points={monthPoints(base.monthly, (row) => row.revenue_satang)}
+          compare={{
+            label: "กำไร",
+            points: monthPoints(base.monthly, (row) => row.profit_satang),
+          }}
+          label="รายได้"
+          valueKind="baht"
+          height="lg"
+        />
+      ),
+    },
+    {
+      id: "line",
+      label: "เส้น",
+      render: () => (
+        <LineChartTrend
+          {...MONTHLY_QUESTION}
+          points={monthPoints(base.monthly, (row) => row.revenue_satang)}
+          compare={{
+            label: "กำไร",
+            points: monthPoints(base.monthly, (row) => row.profit_satang),
+          }}
+          label="รายได้"
+          valueKind="baht"
+          height="lg"
+        />
+      ),
+    },
+    {
+      id: "combo",
+      label: "ผสม",
+      render: () => (
+        <ComboChart
+          title="รายได้กับ margin ตามเดือน"
+          description="แท่ง = รายได้ (แกนซ้าย) · เส้น = margin หลังหักค่าส่ง/ค่ากลาง (แกนขวา)"
+          rows={base.monthly.map((row) => ({
+            x: formatMonth(row.month),
+            bar: row.revenue_satang,
+            line: row.margin_bp / 100,
+          }))}
+          barLabel="รายได้"
+          lineLabel="Margin %"
+          barKind="baht"
+          lineKind="percent"
+          height="lg"
+        />
+      ),
+    },
+    {
+      id: "bar",
+      label: "แท่ง",
+      render: () => (
+        <BarsChart
+          {...MONTHLY_QUESTION}
+          rows={base.monthly.map((row) => ({
+            label: formatMonth(row.month),
+            values: [row.revenue_satang, row.profit_satang],
+          }))}
+          series={[
+            { label: "รายได้", valueKind: "baht" },
+            { label: "กำไร", valueKind: "baht" },
+          ]}
+          sort="none"
+          height="lg"
+        />
+      ),
+    },
+  ];
+
+  const channelOptions: ChartSectionOption[] = [
+    matrixHeatmap({
+      report: extras.matrixChannel,
+      state: states.matrixChannel,
+      stateLabel: "เมทริกซ์ช่องทาง",
+      title: "ช่องทาง × เดือน",
+      description: "จุดต่อเดือน = จำนวนออเดอร์หรือรายได้ของช่องทางนั้น ยิ่งเข้มยิ่งมาก",
+    }),
+    {
+      id: "donut",
+      label: "โดนัท",
+      render: () => <ChannelRevenueDonut rows={base.channels} />,
+    },
+    {
+      id: "bar",
+      label: "แท่ง",
+      render: () => (
+        <BarsChart
+          title="รายได้ตามช่องทาง"
+          description="เรียงจากมากไปน้อย · แท่งเดียวต่อช่องทาง"
+          rows={base.channels.map((row) => ({
+            label: row.channel_label,
+            values: [row.revenue_satang],
+          }))}
+          series={[{ label: "รายได้", valueKind: "baht" }]}
+          orientation="horizontal"
+          labelWidth={150}
+          height="lg"
+          emptyMessage="ยังไม่มีข้อมูลช่องทางในช่วงนี้"
+        />
+      ),
+    },
+  ];
+
+  if (view === "table") {
+    return <MonthlyReportTable rows={base.monthly} />;
+  }
+
   return (
     <>
-      {base.summary ? <SummaryCards summary={base.summary} /> : <SummaryFallback />}
+      {base.summary ? (
+        <SummaryCards summary={base.summary} monthly={base.monthly} />
+      ) : (
+        <SummaryFallback />
+      )}
 
-      <div data-testid="reports-panels-div-2" className="grid gap-4 xl:grid-cols-2">
-        <MonthlyTrendChart rows={base.monthly} />
-        <ChannelRevenueDonut rows={base.channels} />
-      </div>
+      <ChartSection
+        title={MONTHLY_QUESTION.title}
+        description={MONTHLY_QUESTION.description}
+        options={monthlyOptions}
+        defaultId="area"
+      />
 
-      <DatasetBoundary state={states.payments} label="วิธีชำระเงิน">
-        <PaymentMethodChart rows={extras.payments} />
-      </DatasetBoundary>
+      <ChartSection
+        title={CHANNEL_MONTH_QUESTION.title}
+        description={CHANNEL_MONTH_QUESTION.description}
+        options={channelOptions}
+        defaultId="heatmap"
+      />
+
+      {base.summary ? (
+        <ChartSection
+          title={PROFIT_BRIDGE_QUESTION.title}
+          description={PROFIT_BRIDGE_QUESTION.description}
+          options={[
+            {
+              id: "waterfall",
+              label: "น้ำตก",
+              render: () => <ProfitWaterfallChart summary={base.summary!} />,
+            },
+          ]}
+        />
+      ) : null}
 
       <CaveatNote>
         heatmap สินค้า × เดือน ที่แผนข้อ 4 ระบุไว้ยังแสดงไม่ได้ เพราะ
@@ -192,166 +936,777 @@ function OverviewPanel({ base, extras, states }: ReportsPanelProps) {
   );
 }
 
-function SalesPanel({ base, extras, states }: ReportsPanelProps) {
+// ---------------------------------------------------------------------------
+// ยอดขาย
+// ---------------------------------------------------------------------------
+
+function SalesPanel({ base, extras, states, view, salesHeatmap }: ReportsPanelProps) {
+  const days = extras.activity?.by_day ?? [];
+  const cumulative = cumulativePoints(days);
+
+  const cumulativeOptions: ChartSectionOption[] = [
+    {
+      id: "area",
+      label: "พื้นที่",
+      render: () =>
+        withDataset(
+          states.activity,
+          "รายได้สะสม",
+          <AreaTrend
+            {...CUMULATIVE_QUESTION}
+            points={cumulative}
+            label="รายได้สะสม"
+            valueKind="baht"
+            height="lg"
+            minPoints={6}
+          />,
+        ),
+    },
+    {
+      id: "line",
+      label: "เส้น",
+      render: () =>
+        withDataset(
+          states.activity,
+          "รายได้สะสม",
+          <LineChartTrend
+            {...CUMULATIVE_QUESTION}
+            points={cumulative}
+            label="รายได้สะสม"
+            valueKind="baht"
+            height="lg"
+          />,
+        ),
+    },
+  ];
+
+  const revenueMarginOptions: ChartSectionOption[] = [
+    {
+      id: "combo",
+      label: "ผสม",
+      render: () => (
+        <ComboChart
+          title="รายได้กับ margin ไปทางเดียวกันไหม"
+          description="แท่ง = รายได้ (แกนซ้าย) · เส้น = margin หลังหักค่าส่ง/ค่ากลาง (แกนขวา)"
+          rows={base.monthly.map((row) => ({
+            x: formatMonth(row.month),
+            bar: row.revenue_satang,
+            line: row.margin_bp / 100,
+          }))}
+          barLabel="รายได้"
+          lineLabel="Margin %"
+          barKind="baht"
+          lineKind="percent"
+          height="lg"
+        />
+      ),
+    },
+    {
+      id: "line",
+      label: "เส้น margin %",
+      render: () => (
+        <LineChartTrend
+          title="margin % ตามเดือน"
+          description="อัตรากำไรหลังหักค่าส่ง/ค่ากลาง · ค่าที่ไม่ควรอ่านเป็นพื้นที่"
+          points={monthPoints(base.monthly, (row) => row.margin_bp)}
+          label="Margin %"
+          valueKind="bp"
+          height="lg"
+        />
+      ),
+    },
+  ];
+
+  if (view === "table") {
+    return <MonthlyReportTable rows={base.monthly} />;
+  }
+
+  if (view === "products") {
+    return (
+      <>
+        <ChartSection
+          title={ORDER_SIZE_QUESTION.title}
+          description={ORDER_SIZE_QUESTION.description}
+          options={[histogramOption(extras.histogram, states.histogram)]}
+        />
+
+        <ChartSection
+          title={BEST_SELLERS_QUESTION.title}
+          description={BEST_SELLERS_QUESTION.description}
+          options={[
+            {
+              id: "bar",
+              label: "แท่ง",
+              render: () =>
+                withDataset(
+                  states.scatter,
+                  "สินค้าขายดี",
+                  <TopProductsBarChart rows={extras.scatter} />,
+                ),
+            },
+          ]}
+        />
+      </>
+    );
+  }
+
   return (
     <>
-      <div data-testid="reports-panels-div-4" className="grid gap-4 xl:grid-cols-2">
-        <DatasetBoundary state={states.activity} label="รายได้สะสม">
-          {extras.activity ? (
-            <CumulativeRevenueChart days={extras.activity.by_day} />
-          ) : null}
-        </DatasetBoundary>
-        <MonthlyDeltaChart rows={base.monthly} />
-        <DatasetBoundary state={states.scatter} label="สินค้าขายดี">
-          <TopProductsBarChart rows={extras.scatter} />
-        </DatasetBoundary>
-        <DatasetBoundary state={states.scatter} label="สินค้า">
-          <ProductScatterChart rows={extras.scatter} />
-        </DatasetBoundary>
-      </div>
+      <ChartSection
+        title={CUMULATIVE_QUESTION.title}
+        description={CUMULATIVE_QUESTION.description}
+        options={cumulativeOptions}
+        defaultId="area"
+      />
 
-      <DatasetBoundary state={states.conversion} label="อัตราปิดการขาย">
-        {extras.conversion ? <ConversionCard data={extras.conversion} /> : null}
-      </DatasetBoundary>
+      <ChartSection
+        title={REVENUE_MARGIN_QUESTION.title}
+        description={REVENUE_MARGIN_QUESTION.description}
+        options={revenueMarginOptions}
+        defaultId="combo"
+      />
 
-      <MonthlyReportTable rows={base.monthly} />
+      <SalesTimeSection heatmap={salesHeatmap} />
     </>
   );
 }
 
-function ChannelsPanel({ base, extras, states }: ReportsPanelProps) {
+// ---------------------------------------------------------------------------
+// ช่องทาง
+// ---------------------------------------------------------------------------
+
+function ChannelsPanel({ base, extras, states, view }: ReportsPanelProps) {
+  const channelMonthOptions: ChartSectionOption[] = [
+    matrixHeatmap({
+      report: extras.matrixChannel,
+      state: states.matrixChannel,
+      stateLabel: "เมทริกซ์ช่องทาง",
+      title: "ช่องทาง × เดือน",
+      description:
+        "จุดต่อเดือน = จำนวนออเดอร์หรือรายได้ของช่องทางนั้น ยิ่งเข้มยิ่งมาก",
+    }),
+    matrixStackOption({
+      report: extras.matrixChannel,
+      state: states.matrixChannel,
+      stateLabel: "เมทริกซ์ช่องทาง",
+      title: "รายได้ตามช่องทางในแต่ละเดือน",
+      description: "แท่งซ้อนต่อเดือน · แต่ละชั้นคือช่องทางส่ง",
+    }),
+    {
+      id: "donut",
+      label: "โดนัท",
+      render: () => <ChannelRevenueDonut rows={base.channels} />,
+    },
+  ];
+
+  const paymentOptions: ChartSectionOption[] = [
+    {
+      id: "bar",
+      label: "แท่ง",
+      render: () => <PaymentMethodChart rows={extras.payments} />,
+    },
+    {
+      id: "donut",
+      label: "โดนัท",
+      render: () => (
+        <DonutShare
+          title="สัดส่วนจำนวนออเดอร์ตามวิธีชำระ"
+          description="นับเป็นจำนวนออเดอร์ ไม่ใช่จำนวนเงิน"
+          rows={extras.payments.map((row) => ({
+            label: row.label,
+            value: Number(row.orders_count),
+          }))}
+          valueKind="count"
+          height="md"
+          emptyMessage="ยังไม่มีข้อมูลวิธีชำระในช่วงนี้"
+        />
+      ),
+    },
+    {
+      id: "heatmap",
+      label: "heatmap",
+      disabled: true,
+      reason:
+        "heatmap ต้องมีสองมิติ แต่ /reports/payment-methods คืนเฉพาะยอดรวมต่อวิธีชำระ — ถ้าต้องการสองมิติใช้เมทริกซ์ช่องทางหรือแท็บเวลา (วัน × ชั่วโมง)",
+    },
+  ];
+
+  if (view === "table") {
+    return <ChannelsReportTable rows={base.channels} />;
+  }
+
   return (
     <>
-      <div data-testid="reports-panels-div-5" className="grid gap-4 xl:grid-cols-2">
-        <ChannelBarChart rows={base.channels} />
-        <ChannelRevenueDonut rows={base.channels} />
-      </div>
+      <ChartSection
+        title={CHANNEL_MONTH_QUESTION.title}
+        description={CHANNEL_MONTH_QUESTION.description}
+        options={channelMonthOptions}
+        defaultId="heatmap"
+      />
 
-      <div data-testid="reports-panels-div-6" className="grid gap-4 xl:grid-cols-2">
-        <DatasetBoundary state={states.matrixChannel} label="เมทริกซ์ช่องทาง">
-          {extras.matrixChannel ? (
-            <MatrixHeatmap report={extras.matrixChannel} />
-          ) : null}
-        </DatasetBoundary>
-        <DatasetBoundary state={states.payments} label="วิธีชำระเงิน">
-          <PaymentMethodChart rows={extras.payments} />
-        </DatasetBoundary>
-      </div>
-
-      <ChannelsReportTable rows={base.channels} />
+      <ChartSection
+        title={PAYMENT_QUESTION.title}
+        description={PAYMENT_QUESTION.description}
+        options={paymentOptions}
+        defaultId="bar"
+      />
     </>
   );
 }
 
-function ConditionsPanel({ base, extras, states }: ReportsPanelProps) {
+// ---------------------------------------------------------------------------
+// เงื่อนไขลูกค้า
+// ---------------------------------------------------------------------------
+
+function gradeStack(rows: GradeReportRow[]): {
+  rows: { label: string; values: number[] }[];
+  series: { label: string; valueKind: "count" }[];
+} {
+  const byGrade = new Map<
+    string,
+    { label: string; price: number; talk: number; urgency: number }
+  >();
+  for (const row of rows) {
+    const entry =
+      byGrade.get(row.grade_code) ??
+      {
+        label: row.grade_label || row.grade_code,
+        price: 0,
+        talk: 0,
+        urgency: 0,
+      };
+    const count = Number(row.customers_count);
+    if (row.dimension === "price") entry.price = count;
+    if (row.dimension === "talk") entry.talk = count;
+    if (row.dimension === "urgency") entry.urgency = count;
+    byGrade.set(row.grade_code, entry);
+  }
+
+  const ordered = [...byGrade.entries()].sort(([left], [right]) =>
+    left.localeCompare(right),
+  );
+
+  return {
+    rows: ordered.map(([, entry]) => ({
+      label: entry.label,
+      values: [entry.price, entry.talk, entry.urgency],
+    })),
+    series: [
+      { label: "ต่อราคา", valueKind: "count" as const },
+      { label: "คุยง่าย", valueKind: "count" as const },
+      { label: "ใจร้อน", valueKind: "count" as const },
+    ],
+  };
+}
+
+function ConditionsPanel({ base, extras, states, view }: ReportsPanelProps) {
+  const stack = gradeStack(base.grades);
+
+  const gradeOptions: ChartSectionOption[] = [
+    {
+      id: "bar",
+      label: "แท่ง",
+      render: () => <GradeBarChart rows={base.grades} />,
+    },
+    {
+      id: "stacked",
+      label: "แท่งซ้อน",
+      render: () => (
+        <StackedBars
+          {...GRADE_COUNT_QUESTION}
+          rows={stack.rows}
+          series={stack.series}
+          labelWidth={150}
+          height="lg"
+          emptyMessage="ยังไม่มีข้อมูลเกรดในช่วงนี้"
+        />
+      ),
+    },
+  ];
+
+  if (view === "table") {
+    return <GradesReportTables rows={base.grades} />;
+  }
+
   return (
     <>
-      <GradeBarChart rows={base.grades} />
+      <ChartSection
+        title={GRADE_COUNT_QUESTION.title}
+        description={GRADE_COUNT_QUESTION.description}
+        options={gradeOptions}
+        defaultId="bar"
+      />
 
-      <DatasetBoundary state={states.matrixGrade} label="เมทริกซ์เกรด">
-        {extras.matrixGrade ? <MatrixHeatmap report={extras.matrixGrade} /> : null}
-      </DatasetBoundary>
+      <ChartSection
+        title={PRICE_GRADE_MONTH_QUESTION.title}
+        description={PRICE_GRADE_MONTH_QUESTION.description}
+        options={monthMatrixOptions({
+          report: extras.matrixGrade,
+          state: states.matrixGrade,
+          stateLabel: "เมทริกซ์เกรดราคา",
+          heatmapTitle: "เกรดราคา × เดือน",
+          heatmapDescription:
+            "จุดต่อเดือน = จำนวนออเดอร์หรือรายได้ของเกรดต่อราคานั้น",
+          stackedTitle: "รายได้ตามเกรดราคาในแต่ละเดือน",
+          stackedDescription: "แท่งซ้อนต่อเดือน · แต่ละชั้นคือเกรดต่อราคา",
+        })}
+        defaultId="heatmap"
+      />
+
+      <ChartSection
+        title={TALK_GRADE_MONTH_QUESTION.title}
+        description={TALK_GRADE_MONTH_QUESTION.description}
+        options={monthMatrixOptions({
+          report: extras.matrixTalk,
+          state: states.matrixTalk,
+          stateLabel: "เมทริกซ์เกรดคุยง่าย",
+          heatmapTitle: "เกรดคุยง่าย × เดือน",
+          heatmapDescription:
+            "จุดต่อเดือน = จำนวนออเดอร์หรือรายได้ของเกรดการคุยนั้น",
+          stackedTitle: "รายได้ตามเกรดคุยง่ายในแต่ละเดือน",
+          stackedDescription: "แท่งซ้อนต่อเดือน · แต่ละชั้นคือเกรดการคุย",
+        })}
+        defaultId="heatmap"
+      />
 
       <CaveatNote>
         จำนวนลูกค้าต่อเกรดนับจากตารางลูกค้าทั้งหมด ไม่ได้กรองตามช่วงวันที่
-        (v_grade_summary) · เมทริกซ์ในแท็บนี้เป็นเกรด × เดือน เพราะ
-        /reports/matrix ยังไม่รับคอลัมน์เป็นช่องทาง · กราฟกำไรเฉลี่ยต่อเกรดคุยง่าย
-        และสแกตเตอร์เกรดต่อราคา × ส่วนลด ยังไม่มี endpoint ที่คืนค่านั้น
+        (v_grade_summary) · เมทริกซ์ในส่วนนี้ใช้รายได้จากออเดอร์ในช่วงที่เลือก
       </CaveatNote>
-
-      <GradesReportTables rows={base.grades} />
     </>
   );
 }
 
-function CustomersPanel({ extras, states }: ReportsPanelProps) {
+// ---------------------------------------------------------------------------
+// ลูกค้า
+// ---------------------------------------------------------------------------
+
+function newRepeatPoints(
+  data: CustomersAnalytics,
+  pick: (point: CustomersAnalytics["new_vs_repeat"][number]) => number,
+) {
+  return data.new_vs_repeat.map((point) => ({
+    x: formatMonth(point.month),
+    y: Number(pick(point)),
+  }));
+}
+
+function CustomersPanel({ extras, states, view }: ReportsPanelProps) {
+  const data = extras.customers;
+
+  const newRepeatOptions: ChartSectionOption[] = data
+    ? [
+        {
+          id: "stacked",
+          label: "แท่งซ้อน",
+          render: () => <NewVsRepeatChart data={data} />,
+        },
+        {
+          id: "line",
+          label: "เส้น",
+          render: () => (
+            <LineChartTrend
+              title="ลูกค้าใหม่เทียบซื้อซ้ำตามเดือน"
+              description="เส้นหนึ่งคือลูกค้าใหม่ อีกเส้นคือลูกค้าที่กลับมาซื้อซ้ำ"
+              points={newRepeatPoints(data, (point) => point.new)}
+              compare={{
+                label: "ซื้อซ้ำ",
+                points: newRepeatPoints(data, (point) => point.repeat),
+              }}
+              label="ลูกค้าใหม่"
+              valueKind="count"
+              height="lg"
+            />
+          ),
+        },
+        {
+          id: "bar",
+          label: "แท่ง",
+          render: () => (
+            <BarsChart
+              title="ลูกค้าใหม่เทียบซื้อซ้ำตามเดือน"
+              description="สองแท่งต่อเดือน · เรียงตามเดือน ไม่ใช่ตามจำนวน"
+              rows={data.new_vs_repeat.map((point) => ({
+                label: formatMonth(point.month),
+                values: [Number(point.new), Number(point.repeat)],
+              }))}
+              series={[
+                { label: "ลูกค้าใหม่", valueKind: "count" },
+                { label: "ซื้อซ้ำ", valueKind: "count" },
+              ]}
+              sort="none"
+              height="lg"
+            />
+          ),
+        },
+      ]
+    : [];
+
+  const topCustomerOptions: ChartSectionOption[] = [
+    {
+      id: "bar",
+      label: "แท่ง",
+      render: () => <TopCustomersBarChart rows={extras.topCustomers} />,
+    },
+    {
+      id: "donut",
+      label: "โดนัท",
+      render: () => (
+        <DonutShare
+          title="สัดส่วนรายได้ของลูกค้ายอดสูงสุด"
+          description="ลูกค้าที่ทำรายได้มากที่สุด · ที่เหลือถูกรวมเป็น อื่น ๆ"
+          rows={extras.topCustomers.map((row) => ({
+            label: row.name,
+            value: row.revenue_satang,
+          }))}
+          valueKind="baht"
+          height="md"
+          emptyMessage="ยังไม่มีข้อมูลลูกค้าในช่วงนี้"
+        />
+      ),
+    },
+  ];
+
+  if (view === "list") {
+    return (
+      <>
+        <DatasetBoundary state={states.topCustomers} label="ลูกค้ายอดสูงสุด">
+          <ChartSection
+            title={TOP_CUSTOMER_QUESTION.title}
+            description={TOP_CUSTOMER_QUESTION.description}
+            options={topCustomerOptions}
+            defaultId="bar"
+          />
+        </DatasetBoundary>
+        <DatasetBoundary state={states.topCustomers} label="ลูกค้ายอดสูงสุด">
+          <TopCustomersTable rows={extras.topCustomers} />
+        </DatasetBoundary>
+      </>
+    );
+  }
+
   return (
     <>
       <DatasetBoundary state={states.customers} label="ข้อมูลลูกค้า">
-        {extras.customers ? (
-          <div data-testid="reports-panels-div-7" className="grid gap-4 xl:grid-cols-2">
-            <NewVsRepeatChart data={extras.customers} />
-            <NewRepeatDonut data={extras.customers} />
-            <LtvHistogram data={extras.customers} />
-            <CustomersPerMonthChart data={extras.customers} />
-          </div>
+        {data ? (
+          <ChartSection
+            title={NEW_REPEAT_QUESTION.title}
+            description={NEW_REPEAT_QUESTION.description}
+            options={newRepeatOptions}
+            defaultId="stacked"
+          />
         ) : null}
       </DatasetBoundary>
 
-      <DatasetBoundary state={states.topCustomers} label="ลูกค้ายอดสูงสุด">
-        <TopCustomersBarChart rows={extras.topCustomers} />
+      <DatasetBoundary state={states.customers} label="มูลค่าลูกค้า">
+        {data ? (
+          <ChartSection
+            title={CUSTOMER_VALUE_QUESTION.title}
+            description={CUSTOMER_VALUE_QUESTION.description}
+            options={[
+              {
+                id: "bar",
+                label: "แท่ง",
+                render: () => <LtvBucketChart data={data} />,
+              },
+              {
+                id: "histogram",
+                label: "ฮิสโตแกรม",
+                disabled: true,
+                reason:
+                  "API คืนชั้นสำเร็จรูปเป็นข้อความ (0–1,000 … 10,000+) ไม่มีขอบตัวเลขให้กำหนด bin — แท่งที่เรียงตามชั้นคือการกระจายชุดเดียวกัน",
+              },
+            ]}
+            defaultId="bar"
+          />
+        ) : null}
       </DatasetBoundary>
 
-      <DatasetBoundary state={states.topCustomers} label="ลูกค้ายอดสูงสุด">
-        <TopCustomersTable rows={extras.topCustomers} />
-      </DatasetBoundary>
+      <ChartSection
+        title={CUSTOMER_GRADE_MONTH_QUESTION.title}
+        description={CUSTOMER_GRADE_MONTH_QUESTION.description}
+        options={monthMatrixOptions({
+          report: extras.matrixCustomerType,
+          state: states.matrixCustomerType,
+          stateLabel: "เมทริกซ์ประเภทลูกค้า",
+          heatmapTitle: "เกรดลูกค้า × เดือน",
+          heatmapDescription:
+            "จุดต่อเดือน = จำนวนออเดอร์หรือรายได้ของประเภทลูกค้านั้น",
+          stackedTitle: "รายได้ตามประเภทลูกค้าในแต่ละเดือน",
+          stackedDescription: "แท่งซ้อนต่อเดือน · แต่ละชั้นคือประเภทลูกค้า",
+        })}
+        defaultId="heatmap"
+      />
     </>
   );
 }
 
-function ProductsPanel({ extras, states }: ReportsPanelProps) {
+// ---------------------------------------------------------------------------
+// สินค้า
+// ---------------------------------------------------------------------------
+
+function categoryStack(rows: ProductReportRow[]): {
+  rows: { label: string; values: number[] }[];
+  series: { label: string; valueKind: "baht" }[];
+} {
+  const byCategory = new Map<string, { profit: number; cost: number }>();
+  for (const row of rows) {
+    const entry = byCategory.get(row.category) ?? { profit: 0, cost: 0 };
+    entry.profit += row.profit_satang;
+    entry.cost += row.cost_satang;
+    byCategory.set(row.category, entry);
+  }
+
+  const ordered = [...byCategory.entries()].sort(
+    (left, right) =>
+      right[1].profit + right[1].cost - (left[1].profit + left[1].cost),
+  );
+
+  return {
+    rows: ordered.map(([label, entry]) => ({
+      label,
+      values: [entry.profit, entry.cost],
+    })),
+    series: [
+      { label: "กำไร", valueKind: "baht" as const },
+      { label: "ต้นทุน", valueKind: "baht" as const },
+    ],
+  };
+}
+
+function ProductsPanel({ extras, states, view }: ReportsPanelProps) {
+  const stack = categoryStack(extras.products);
+
+  const topByRevenue = [...extras.scatter]
+    .sort((left, right) => right.revenue_satang - left.revenue_satang)
+    .slice(0, 10);
+
+  if (view === "ranking") {
+    return (
+      <DatasetBoundary state={states.scatter} label="อันดับสินค้า">
+        <ProductRankingTable rows={extras.scatter} />
+      </DatasetBoundary>
+    );
+  }
+
+  if (view === "table") {
+    return (
+      <DatasetBoundary state={states.products} label="หมวดหมู่สินค้า">
+        <ProductsReportTable rows={extras.products} />
+      </DatasetBoundary>
+    );
+  }
+
   return (
     <>
       <CaveatNote>
         products.cost_satang ยังไม่รู้ค่าของหลายแถว (นำเข้าเป็น 0)
-        จึงไม่ใช้คิด margin ระดับสินค้า — กราฟและตารางในแท็บนี้ใช้ต้นทุนจาก
+        จึงไม่ใช้คิด margin ระดับสินค้า — กราฟและตารางในส่วนนี้ใช้ต้นทุนจาก
         order_items.line_cost_satang ซึ่งถูกต้อง
       </CaveatNote>
 
       <DatasetBoundary state={states.products} label="หมวดหมู่สินค้า">
-        <CategoryProfitChart rows={extras.products} />
+        <ChartSection
+          title={CATEGORY_PROFIT_QUESTION.title}
+          description={CATEGORY_PROFIT_QUESTION.description}
+          options={[
+            {
+              id: "bar",
+              label: "แท่ง",
+              render: () => <CategoryProfitChart rows={extras.products} />,
+            },
+            {
+              id: "stacked",
+              label: "แท่งซ้อน",
+              render: () => (
+                <StackedBars
+                  {...CATEGORY_PROFIT_QUESTION}
+                  rows={stack.rows}
+                  series={stack.series}
+                  labelWidth={110}
+                  height="lg"
+                  emptyMessage="ยังไม่มีข้อมูลหมวดหมู่ในช่วงนี้"
+                />
+              ),
+            },
+          ]}
+          defaultId="bar"
+        />
       </DatasetBoundary>
 
       <DatasetBoundary state={states.scatter} label="สินค้า">
-        <CostRevenueScatterChart rows={extras.scatter} />
+        <ChartSection
+          title={COST_REVENUE_QUESTION.title}
+          description={COST_REVENUE_QUESTION.description}
+          options={[
+            {
+              id: "bar",
+              label: "แท่ง",
+              render: () => (
+                <BarsChart
+                  title="ต้นทุนเทียบรายได้ต่อสินค้า"
+                  description="10 สินค้าที่ทำรายได้สูงสุด · ต้นทุนมาจาก order_items"
+                  rows={topByRevenue.map((row) => ({
+                    label: row.name,
+                    values: [row.revenue_satang, row.cost_satang],
+                  }))}
+                  series={[
+                    { label: "รายได้", valueKind: "baht" },
+                    { label: "ต้นทุน", valueKind: "baht" },
+                  ]}
+                  orientation="horizontal"
+                  labelWidth={140}
+                  height="lg"
+                  emptyMessage="ยังไม่มีข้อมูลสินค้าในช่วงนี้"
+                />
+              ),
+            },
+          ]}
+        />
       </DatasetBoundary>
 
-      <DatasetBoundary state={states.scatter} label="อันดับสินค้า">
-        <ProductRankingTable rows={extras.scatter} />
-      </DatasetBoundary>
-
-      <DatasetBoundary state={states.products} label="หมวดหมู่สินค้า">
-        <ProductsReportTable rows={extras.products} />
-      </DatasetBoundary>
+      <ChartSection
+        title={MONTH_CATEGORY_QUESTION.title}
+        description={MONTH_CATEGORY_QUESTION.description}
+        options={monthMatrixOptions({
+          report: extras.matrixCategory,
+          state: states.matrixCategory,
+          stateLabel: "หมวดสินค้า × เดือน",
+          heatmapTitle: "หมวดสินค้า × เดือน",
+          heatmapDescription:
+            "จุดต่อเดือน = จำนวนออเดอร์หรือรายได้ของหมวดสินค้านั้น",
+          stackedTitle: "รายได้ตามหมวดในแต่ละเดือน",
+          stackedDescription: "แท่งซ้อนต่อเดือน · แต่ละชั้นคือหมวดสินค้า",
+        })}
+        defaultId="heatmap"
+      />
     </>
   );
 }
 
+// ---------------------------------------------------------------------------
+// เวลา
+// ---------------------------------------------------------------------------
+
+function weekdayHourMatrix(buckets: WeekdayHourPoint[]): HeatmapMatrix {
+  const rows = WEEKDAY_LABELS.map((label, index) => ({
+    key: String(index),
+    label,
+  }));
+  const cols = Array.from({ length: 24 }, (_, hour) => ({
+    key: String(hour),
+    label: hour % 3 === 0 ? String(hour) : "",
+  }));
+
+  return {
+    rows,
+    cols,
+    cells: buckets
+      .filter((bucket) => bucket.weekday >= 0 && bucket.weekday <= 6)
+      .filter((bucket) => bucket.hour >= 0 && bucket.hour <= 23)
+      .map((bucket) => ({
+        row: String(bucket.weekday),
+        col: String(bucket.hour),
+        orders_count: bucket.orders_count,
+        revenue_satang: bucket.revenue_satang,
+        label: `${WEEKDAY_LABELS[bucket.weekday]} ${bucket.hour}:00`,
+      })),
+  };
+}
+
 function TimePanel({ extras, states }: ReportsPanelProps) {
+  const activity = extras.activity;
+  const days: HeatmapPeriod[] = (activity?.by_day ?? []).map((day) => ({
+    key: day.day,
+    orders_count: day.orders_count,
+    revenue_satang: day.revenue_satang,
+  }));
+
   return (
     <>
       <DatasetBoundary state={states.activity} label="ปฏิทินยอดขาย">
-        {extras.activity ? (
-          <div data-testid="reports-panels-div-10" className="space-y-4">
-            <ActivityCalendarHeatmap days={extras.activity.by_day} />
-            <WeekdayOrdersChart days={extras.activity.by_day} />
-            <CaveatNote>
-              ข้อมูลรายชั่วโมงยังไม่มีสำหรับออเดอร์ที่นำเข้าจาก Excel
-              เพราะเก็บมาแค่วัน (เวลาเป็น 00:00) จึงยังอ่าน heatmap
-              วัน × ชั่วโมง ไม่ได้
-            </CaveatNote>
-            {extras.activity.has_time_data ? (
-              <WeekdayHourHeatmap buckets={extras.activity.by_weekday_hour} />
-            ) : (
-              <Card>
-                <CardHeader>
-                  <CardTitle>ช่วงเวลาที่ปิดการขาย</CardTitle>
-                  <CardDescription>
-                    ยังวาด heatmap รายชั่วโมงไม่ได้ เพราะออเดอร์ที่นำเข้าจาก
-                    Excel ไม่มีเวลาขาย บันทึกเป็นวันเท่านั้น
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <p data-testid="reports-panels-p-2" className="text-sm text-muted-foreground">
-                    heatmap รายชั่วโมงจะเริ่มแสดงเมื่อมีออเดอร์ที่บันทึกผ่าน POS
-                    ซึ่งเก็บเวลาไว้
-                  </p>
-                </CardContent>
-              </Card>
-            )}
-          </div>
+        {activity ? (
+          <ChartSection
+            title={CALENDAR_QUESTION.title}
+            description={CALENDAR_QUESTION.description}
+            options={[
+              {
+                id: "heatmap",
+                label: "heatmap",
+                render: () => (
+                  <HeatmapCard
+                    title={CALENDAR_QUESTION.title}
+                    description={CALENDAR_QUESTION.description}
+                    icon={<CalendarDays className="h-4 w-4" />}
+                    periods={days}
+                    periodGrain="day"
+                    grainOptions={CALENDAR_GRAINS}
+                    emptyMessage="ยังไม่มีข้อมูลรายวันในช่วงนี้"
+                  />
+                ),
+              },
+            ]}
+          />
         ) : null}
       </DatasetBoundary>
+
+      <DatasetBoundary state={states.activity} label="ช่วงเวลาที่ปิดการขาย">
+        {activity ? (
+          activity.has_time_data ? (
+            <ChartSection
+              title={WEEKDAY_HOUR_QUESTION.title}
+              description={WEEKDAY_HOUR_QUESTION.description}
+              options={[
+                {
+                  id: "heatmap",
+                  label: "heatmap",
+                  render: () => (
+                    <HeatmapCard
+                      title={WEEKDAY_HOUR_QUESTION.title}
+                      description={WEEKDAY_HOUR_QUESTION.description}
+                      icon={<CalendarClock className="h-4 w-4" />}
+                      layout="matrix"
+                      matrix={weekdayHourMatrix(activity.by_weekday_hour)}
+                      grainOptions={[
+                        {
+                          id: "hours",
+                          label: "วัน × ชั่วโมง",
+                          disabled: true,
+                          reason: "การ์ดนี้ตรึงที่ วัน × ชั่วโมง",
+                        },
+                      ]}
+                      grain="hours"
+                      periodNoun="ชั่วโมง"
+                      emptyMessage="ยังไม่มีข้อมูลเพียงพอสำหรับ heatmap"
+                    />
+                  ),
+                },
+              ]}
+            />
+          ) : (
+            <Card>
+              <CardHeader>
+                <CardTitle>ช่วงเวลาที่ปิดการขาย</CardTitle>
+                <CardDescription>
+                  ยังวาด heatmap รายชั่วโมงไม่ได้ เพราะออเดอร์ที่นำเข้าจาก
+                  Excel ไม่มีเวลาขาย บันทึกเป็นวันเท่านั้น
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <p data-testid="reports-panels-p-2" className="text-sm text-muted-foreground">
+                  heatmap รายชั่วโมงจะเริ่มแสดงเมื่อมีออเดอร์ที่บันทึกผ่าน POS
+                  ซึ่งเก็บเวลาไว้
+                </p>
+              </CardContent>
+            </Card>
+          )
+        ) : null}
+      </DatasetBoundary>
+
+      <CaveatNote>
+        ข้อมูลรายชั่วโมงยังไม่มีสำหรับออเดอร์ที่นำเข้าจาก Excel เพราะเก็บมาแค่วัน
+        (เวลาเป็น 00:00) จึงยังอ่าน heatmap วัน × ชั่วโมง ไม่ได้
+      </CaveatNote>
     </>
   );
 }

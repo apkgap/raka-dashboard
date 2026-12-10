@@ -8,6 +8,7 @@
   (pgAdmin เป็นอีกชุดแยกกัน อย่าสับสน)
 - **ห้าม reset/drop ฐานข้อมูล** โดยไม่ถามก่อน เพราะข้อมูล import มาจาก Excel แล้ว
 - ตอบเป็นภาษาไทย; โค้ด/identifier เป็นภาษาอังกฤษ
+- **commit + push ทุกครั้งที่งานเสร็จ** (หลัง gate ผ่าน): `git add -A && python scripts/check_no_secrets.py && git commit && git push`
 - **ห้าม push ข้อมูลส่วนตัวหรือ SQL ที่มีข้อมูลลูกค้าขึ้น GitHub** — ตรวจด้วย `python scripts/check_no_secrets.py` ก่อน commit ทุกครั้ง
 - โฟลเดอร์ source: ไม่มี `src/` — frontend อยู่ที่ `frontend/{app,components,lib,hooks,stores,types}`,
   backend ที่ `backend/internal`

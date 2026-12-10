@@ -506,6 +506,19 @@ export type PaymentsSummary = {
   by_method: PaymentMethodTotal[];
 };
 
+/** One month of the payments ledger (`GET /payments/series`). */
+export type PaymentSeriesPoint = {
+  month: string;
+  in_satang: number;
+  out_satang: number;
+  /** Number of payment rows behind the amounts, not the number of orders. */
+  count: number;
+};
+
+export type PaymentSeriesResponse = {
+  items: PaymentSeriesPoint[];
+};
+
 export type DispositionListResponse = {
   items: Disposition[];
   page: number;
@@ -615,6 +628,27 @@ export type TopCustomerReportResponse = {
   items: TopCustomerReportRow[];
 };
 
+/**
+ * One group of `GET /reports/customer-mix`. `customers` counts people (not
+ * orders) and the unknown group is always present as `code: "unknown"`.
+ */
+export type CustomerMixGroup = {
+  code: string;
+  label: string;
+  customers: number;
+  revenue_satang: number;
+};
+
+export type CustomerMix = {
+  total_customers: number;
+  with_orders: number;
+  by_gender: CustomerMixGroup[];
+  by_type: CustomerMixGroup[];
+  by_relationship: CustomerMixGroup[];
+  by_channel: CustomerMixGroup[];
+  by_price_grade: CustomerMixGroup[];
+};
+
 export type WorkbookReconciliationItem = {
   sheet_name: string;
   metric: string;
@@ -689,6 +723,29 @@ export type ProductFacets = {
   categories: ProductFacetValue[];
   brands: ProductFacetValue[];
   statuses: ProductFacetValue[];
+};
+
+/** One bar of the fixed price histogram of `GET /reports/product-mix`. */
+export type ProductPriceBucket = {
+  label: string;
+  count: number;
+};
+
+/**
+ * The catalog as it stands today. `by_category` carries the category *codes*
+ * (`mouse`, `keyboard`, ...) — the screen turns them into Thai with
+ * `productCategoryLabel`, never by showing the code.
+ */
+export type ProductMix = {
+  total_products: number;
+  active: number;
+  archived: number;
+  with_image: number;
+  with_spec: number;
+  cost_unknown: number;
+  stock_untracked: number;
+  by_category: ProductFacetValue[];
+  price_buckets: ProductPriceBucket[];
 };
 
 export type Product = ProductListItem & {

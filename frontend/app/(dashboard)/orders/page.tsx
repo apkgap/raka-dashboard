@@ -27,6 +27,8 @@ import { orderStatusLabels, OrderStatusBadge } from "@/components/dashboard/orde
 import { Pagination } from "@/components/dashboard/pagination";
 import { SearchInput } from "@/components/dashboard/search-input";
 import { PageHeader } from "@/components/layout/page-header";
+import { OrderStatsPanel } from "@/components/stats/order-stats";
+import { StatsPanel } from "@/components/stats/stats-panel";
 import {
   Alert,
   AlertDescription,
@@ -370,6 +372,13 @@ export default function OrdersPage() {
           onRetry={() => setReloadKey((value) => value + 1)}
         />
       )}
+
+      <StatsPanel
+        title="สถิติออเดอร์"
+        description="ออเดอร์และรายได้รายเดือน ช่วงเวลาที่ขายดี และเส้นทางจากรายได้ถึงกำไร — โหลดเมื่อกดแสดงสถิติ"
+      >
+        <OrderStatsPanel />
+      </StatsPanel>
 
       <Card>
         <CardHeader>

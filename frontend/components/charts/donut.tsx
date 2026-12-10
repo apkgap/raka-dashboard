@@ -1,0 +1,185 @@
+"use client";
+
+import { useMemo } from "react";
+import { Cell, Pie, PieChart } from "recharts";
+
+import { ChartCard, type ChartTable } from "@/components/charts/chart-card";
+import {
+  CHART_NEUTRAL,
+  MAX_DONUT_SLICES,
+  OTHER_PREFIX,
+  type ValueKind,
+  a11yProps,
+  formatValue,
+  seriesColor,
+  toDisplay,
+} from "@/components/charts/theme";
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+} from "@/components/ui/chart";
+
+export type DonutDatum = {
+  label: string;
+  value: number;
+};
+
+export type DonutShareProps = {
+  title: string;
+  description?: string;
+  caveat?: string;
+  rows: DonutDatum[];
+  valueKind?: ValueKind;
+  height?: "sm" | "md" | "lg";
+  emptyMessage?: string;
+};
+
+const DONUT_HEIGHTS = {
+  sm: "h-[200px] w-[200px]",
+  md: "h-[240px] w-[240px]",
+  lg: "h-[280px] w-[280px]",
+} as const;
+
+/**
+ * Form #4 — donut. Only when the parts are a share of one whole and there are
+ * at most five of them: the top four stay, everything else becomes
+ * "อื่น ๆ (n)" and the label says how many were merged.
+ */
+export function DonutShare({
+  title,
+  description,
+  caveat,
+  rows,
+  valueKind = "count",
+  height = "sm",
+  emptyMessage = "ยังไม่มีข้อมูลในช่วงนี้",
+}: DonutShareProps) {
+  const { data, total, mergedCount } = useMemo(() => {
+    const positive = rows
+      .filter((row) => row.value > 0)
+      .sort((left, right) => right.value - left.value);
+    const kept = positive.slice(0, MAX_DONUT_SLICES - 1);
+    const rest = positive.slice(MAX_DONUT_SLICES - 1);
+    const mergedTotal = rest.reduce((sum, row) => sum + row.value, 0);
+    const slices =
+      rest.length > 0
+        ? [
+            ...kept,
+            { label: `${OTHER_PREFIX} (${rest.length})`, value: mergedTotal },
+          ]
+        : kept;
+    // Money arrives as satang: convert once here, before anything is drawn.
+    const display = slices.map((slice) => ({
+      ...slice,
+      value: toDisplay(valueKind, slice.value),
+    }));
+    return {
+      data: display,
+      total: display.reduce((sum, row) => sum + row.value, 0),
+      mergedCount: rest.length,
+    };
+  }, [rows, valueKind]);
+
+  const table = useMemo<ChartTable>(
+    () => ({
+      columns: ["หมวด", "ค่า", "สัดส่วน"],
+      rows: data.map((row) => [
+        row.label,
+        formatValue(valueKind, row.value),
+        total > 0 ? `${((row.value / total) * 100).toFixed(1)}%` : "-",
+      ]),
+    }),
+    [data, total, valueKind],
+  );
+
+  const top = data[0];
+  const topShare = top && total > 0 ? Math.round((top.value / total) * 100) : 0;
+  const ariaLabel =
+    top === undefined
+      ? `${title}: ยังไม่มีข้อมูล`
+      : `${title}: ${data.length} หมวด รวม ${formatValue(
+          valueKind,
+          total,
+        )} มากที่สุด ${top.label} ${topShare}%`;
+
+  const isEmpty = data.length === 0;
+  const mergedCaveat =
+    mergedCount > 0
+      ? `แสดง ${MAX_DONUT_SLICES - 1} อันดับแรก และรวมอีก ${mergedCount} หมวดที่เหลือเป็น "${OTHER_PREFIX} (${mergedCount})"`
+      : undefined;
+
+  return (
+    <ChartCard
+      title={title}
+      description={description}
+      caveat={[caveat, mergedCaveat].filter(Boolean).join(" · ") || undefined}
+      empty={isEmpty ? emptyMessage : undefined}
+      table={isEmpty ? undefined : table}
+    >
+      {!isEmpty ? (
+        <div data-testid="charts-donut-div-1" className="flex flex-col items-center gap-4 sm:flex-row">
+          <ChartContainer
+            config={{}}
+            className={`${DONUT_HEIGHTS[height]} shrink-0`}
+            {...a11yProps(ariaLabel)}
+          >
+            <PieChart>
+              <ChartTooltip
+                content={
+                  <ChartTooltipContent
+                    formatter={(value) => formatValue(valueKind, Number(value))}
+                  />
+                }
+              />
+              <Pie
+                data={data}
+                dataKey="value"
+                nameKey="label"
+                innerRadius="55%"
+                outerRadius="88%"
+                strokeWidth={2}
+              >
+                {data.map((entry, index) => (
+                  <Cell
+                    key={entry.label}
+                    fill={
+                      mergedCount > 0 && index === data.length - 1
+                        ? CHART_NEUTRAL
+                        : seriesColor(index)
+                    }
+                  />
+                ))}
+              </Pie>
+            </PieChart>
+          </ChartContainer>
+          <ul data-testid="charts-donut-ul-1" className="w-full space-y-1.5 text-sm">
+            {data.map((row, index) => (
+              <li data-testid="charts-donut-li-1" key={row.label} className="flex items-center gap-2">
+                <span data-testid="charts-donut-span-1"
+                  aria-hidden
+                  className="h-2.5 w-2.5 shrink-0 rounded-[2px]"
+                  style={{
+                    backgroundColor:
+                      mergedCount > 0 && index === data.length - 1
+                        ? CHART_NEUTRAL
+                        : seriesColor(index),
+                  }}
+                />
+                <span data-testid="charts-donut-span-2" className="flex-1 truncate text-muted-foreground">
+                  {row.label}
+                </span>
+                <span data-testid="charts-donut-span-3" className="tabular-nums">
+                  {formatValue(valueKind, row.value)}
+                </span>
+                <span data-testid="charts-donut-span-4" className="w-14 text-right text-xs tabular-nums text-muted-foreground">
+                  {total > 0 ? `${((row.value / total) * 100).toFixed(1)}%` : "-"}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </ChartCard>
+  );
+}

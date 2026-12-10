@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"sort"
+	"strings"
 
 	"github.com/jackc/pgx/v5"
 )
@@ -30,22 +32,203 @@ type matrixCell struct {
 	RevenueSatang int64  `json:"revenue_satang"`
 }
 
+// What one heatmap square counts. Most dimensions count closed orders, so their
+// squares add up to the order count of the window. A dimension aggregated over
+// order lines - a product category, because one order can hold two mice - would
+// overstate the sales if a client labelled its axis "orders": a square there
+// counts the distinct orders that contain the category, while its revenue is the
+// sum of those lines. The payload says which one it is so the client can label
+// the axis honestly.
+const (
+	matrixUnitOrders     = "orders"
+	matrixUnitOrderLines = "order_lines"
+)
+
 type matrixPayload struct {
 	Dimension string       `json:"dimension"`
+	Unit      string       `json:"unit"`
 	Rows      []matrixKey  `json:"rows"`
 	Cols      []matrixKey  `json:"cols"`
 	Cells     []matrixCell `json:"cells"`
 }
 
-var matrixDimensions = map[string]struct {
-	column  string
-	refKind string
-}{
-	"price_grade":   {"price_grade_code", "price"},
-	"talk_grade":    {"talk_grade_code", "talk"},
-	"urgency_grade": {"urgency_grade_code", "urgency"},
-	"channel":       {"preferred_channel_code", "delivery"},
-	"customer_type": {"customer_type_code", "customer_type"},
+// matrixDimension is one axis of the heatmap: how the row key is read off a
+// sale, which label table names the codes, and what a square counts.
+type matrixDimension struct {
+	column  string // v_order_360 column holding the code; empty when rowExpr is set
+	rowExpr string // SQL expression resolving the row key, blank mapped to 'unknown'
+	refKind string // dimensionLabels kind for the label lookup
+	unit    string // matrixUnitOrders or matrixUnitOrderLines
+}
+
+var matrixDimensions = map[string]matrixDimension{
+	"price_grade":   {column: "price_grade_code", refKind: "price", unit: matrixUnitOrders},
+	"talk_grade":    {column: "talk_grade_code", refKind: "talk", unit: matrixUnitOrders},
+	"urgency_grade": {column: "urgency_grade_code", refKind: "urgency", unit: matrixUnitOrders},
+	"channel":       {column: "preferred_channel_code", refKind: "delivery", unit: matrixUnitOrders},
+	"customer_type": {column: "customer_type_code", refKind: "customer_type", unit: matrixUnitOrders},
+	// The rail the money arrived on, not the coarse mechanism: one row per bank
+	// account / cash drawer / group admin the shop actually reconciles against.
+	"payment_method": {rowExpr: matrixPaymentRowKey, refKind: "payment_method", unit: matrixUnitOrders},
+	// A catalog category, counted by sale line: see matrixLineCells for the rule.
+	"product_category": {rowExpr: matrixProductCategoryRowKey, refKind: "product_category", unit: matrixUnitOrderLines},
+}
+
+// matrixDimensionOrder is the order the accepted dimensions are announced in,
+// so an invalid `rows` value gets a stable, complete message.
+var matrixDimensionOrder = []string{
+	"price_grade", "talk_grade", "urgency_grade", "channel", "customer_type",
+	"payment_method", "product_category",
+}
+
+// matrixPaymentRowKey names the payment rail of one sale. v_order_360 already
+// joins payment_methods for the order, so the code is the one the payments
+// list and the payment-methods report use. An imported order that never got a
+// rail falls back to the coarse payments.method of its first incoming coin, and
+// an order with no coin at all is the unknown row instead of a dropped sale.
+const matrixPaymentRowKey = `COALESCE(
+           NULLIF(btrim(v.payment_method_code), ''),
+           (SELECT p.method FROM payments p
+             WHERE p.order_id = v.id
+             ORDER BY (p.direction = 'in') DESC, p.paid_at, p.id
+             LIMIT 1),
+           'unknown')`
+
+// matrixProductCategoryRowKey names the category of one sale line: the catalog
+// product when the line still points at one, else the category the workbook
+// printed on the line itself, else unknown.
+const matrixProductCategoryRowKey = `COALESCE(
+           NULLIF(btrim(pr.category), ''),
+           NULLIF(btrim(oi.category_snapshot), ''),
+           'unknown')`
+
+// matrixRowKey returns the SQL expression that resolves one row key for the
+// dimension, so the label lookup and the query can never disagree about what a
+// code is.
+func matrixRowKey(dimension string) string {
+	spec, ok := matrixDimensions[dimension]
+	if !ok {
+		return ""
+	}
+	if spec.rowExpr != "" {
+		return spec.rowExpr
+	}
+	return `COALESCE(` + spec.column + `, 'unknown')`
+}
+
+// matrixOrderQuery is the heatmap for a dimension read off a single order: one
+// closed sale per row, months across, so every square already has its own
+// count and no post-processing is needed.
+func matrixOrderQuery(rowKey string) string {
+	return `SELECT
+       ` + rowKey + ` AS row_key,
+       to_char(sale_day, 'YYYY-MM') AS col_key,
+       count(*)::bigint,
+       COALESCE(SUM(bargained_total_satang), 0)::bigint
+FROM v_order_360 v
+WHERE ` + closedStatuses + `
+  AND ($1::date IS NULL OR sale_day >= $1::date)
+  AND ($2::date IS NULL OR sale_day <= $2::date)
+GROUP BY 1, 2
+ORDER BY 2, 1`
+}
+
+// matrixLineQuery reads one row per sale line for the dimensions that can hit
+// the same order more than once. It stops at the line so the fold in Go can
+// count the order ids itself; the closed-sale rule is the shared constant, so
+// this heatmap cannot count a sale the other reports threw away. The CTE keeps
+// that constant unambiguous: products has its own status column.
+func matrixLineQuery(rowKey string) string {
+	return `WITH closed_sales AS (
+    SELECT id, (sale_date AT TIME ZONE 'Asia/Bangkok')::date AS sale_day
+    FROM orders WHERE ` + closedStatuses + `
+)
+SELECT
+       o.id,
+       to_char(o.sale_day, 'YYYY-MM') AS col_key,
+       ` + rowKey + ` AS row_key,
+       oi.line_price_satang::bigint
+FROM order_items oi
+JOIN closed_sales o ON o.id = oi.order_id
+LEFT JOIN products pr ON pr.id = oi.product_id
+WHERE ($1::date IS NULL OR o.sale_day >= $1::date)
+  AND ($2::date IS NULL OR o.sale_day <= $2::date)
+ORDER BY 2, 3, 1`
+}
+
+// matrixLine is one sale line cut down to what the heatmap needs: which order
+// and month it belongs to, the row it lands in, and what the line was worth.
+type matrixLine struct {
+	OrderID         int64
+	Col             string
+	Row             string
+	LinePriceSatang int64
+}
+
+// matrixLineCells folds sale lines into heatmap cells.
+//
+// The rule is the one that makes this dimension honest: a square counts orders,
+// not lines. An order with two lines of the same category in the same month is
+// one order in that square - both line prices add to its revenue, but it is
+// counted once. A fold that counted rows would report two sales where the shop
+// made one. A blank row key is folded into the concrete unknown row so the gap
+// is drawn instead of disappearing.
+func matrixLineCells(lines []matrixLine) []matrixCell {
+	type tally struct {
+		orders  map[int64]struct{}
+		revenue int64
+	}
+
+	tallies := make(map[string]*tally, len(lines))
+	for _, line := range lines {
+		if strings.TrimSpace(line.Row) == "" {
+			line.Row = unknownGroupCode
+		}
+		key := line.Col + "\x00" + line.Row
+		cell, ok := tallies[key]
+		if !ok {
+			cell = &tally{orders: make(map[int64]struct{}, 1)}
+			tallies[key] = cell
+		}
+		cell.orders[line.OrderID] = struct{}{}
+		cell.revenue += line.LinePriceSatang
+	}
+
+	cells := make([]matrixCell, 0, len(tallies))
+	for key, cell := range tallies {
+		col, row, _ := strings.Cut(key, "\x00")
+		cells = append(cells, matrixCell{
+			Row:           row,
+			Col:           col,
+			OrdersCount:   int64(len(cell.orders)),
+			RevenueSatang: cell.revenue,
+		})
+	}
+	// Same order as the SQL path: month across, row down, so the payload of
+	// every dimension reads the same way.
+	sort.SliceStable(cells, func(i, j int) bool {
+		if cells[i].Col != cells[j].Col {
+			return cells[i].Col < cells[j].Col
+		}
+		return cells[i].Row < cells[j].Row
+	})
+	return cells
+}
+
+// matrixCellsFromLines runs the line query and folds its lines into cells. The
+// fold is where an order is counted once, so it happens in Go where it is
+// testable without a database.
+func (s *salesService) matrixCellsFromLines(ctx context.Context, rowKey string, from, to any) ([]matrixCell, error) {
+	lines, err := collectRows(ctx, s.pool, matrixLineQuery(rowKey), []any{from, to},
+		func(row pgx.Rows) (matrixLine, error) {
+			var line matrixLine
+			err := row.Scan(&line.OrderID, &line.Col, &line.Row, &line.LinePriceSatang)
+			return line, err
+		})
+	if err != nil {
+		return nil, err
+	}
+	return matrixLineCells(lines), nil
 }
 
 func (s *salesService) ReportMatrix(ctx context.Context, window dateRange, dimension string) (*matrixPayload, error) {
@@ -55,22 +238,20 @@ func (s *salesService) ReportMatrix(ctx context.Context, window dateRange, dimen
 	}
 
 	from, to := window.bounds()
-	cells, err := collectRows(ctx, s.pool, `SELECT
-       COALESCE(`+spec.column+`, 'unknown') AS row_key,
-       to_char(sale_day, 'YYYY-MM') AS col_key,
-       count(*)::bigint,
-       COALESCE(SUM(bargained_total_satang), 0)::bigint
-FROM v_order_360
-WHERE `+closedStatuses+`
-  AND ($1::date IS NULL OR sale_day >= $1::date)
-  AND ($2::date IS NULL OR sale_day <= $2::date)
-GROUP BY 1, 2
-ORDER BY 2, 1`, []any{from, to},
-		func(row pgx.Rows) (matrixCell, error) {
-			var cell matrixCell
-			err := row.Scan(&cell.Row, &cell.Col, &cell.OrdersCount, &cell.RevenueSatang)
-			return cell, err
-		})
+	rowKey := matrixRowKey(dimension)
+
+	var cells []matrixCell
+	var err error
+	if spec.unit == matrixUnitOrderLines {
+		cells, err = s.matrixCellsFromLines(ctx, rowKey, from, to)
+	} else {
+		cells, err = collectRows(ctx, s.pool, matrixOrderQuery(rowKey), []any{from, to},
+			func(row pgx.Rows) (matrixCell, error) {
+				var cell matrixCell
+				err := row.Scan(&cell.Row, &cell.Col, &cell.OrdersCount, &cell.RevenueSatang)
+				return cell, err
+			})
+	}
 	if err != nil {
 		return nil, fmt.Errorf("matrix %s: %w", dimension, err)
 	}
@@ -110,9 +291,18 @@ ORDER BY 1`, []any{from, to},
 		rows = append(rows, matrixKey{Key: cell.Row, Label: label})
 	}
 
-	return &matrixPayload{Dimension: dimension, Rows: rows, Cols: cols, Cells: cells}, nil
+	return &matrixPayload{
+		Dimension: dimension,
+		Unit:      spec.unit,
+		Rows:      rows,
+		Cols:      cols,
+		Cells:     cells,
+	}, nil
 }
 
+// dimensionLabels names the codes of one dimension. Every kind lives in this
+// single UNION so a screen never pays for a second round trip, and so a code
+// added to a table shows up in every report that prints it.
 func (s *salesService) dimensionLabels(ctx context.Context, kind string) (map[string]string, error) {
 	rows, err := s.pool.Query(ctx, `SELECT code, label_th FROM (
     SELECT code::text AS code, label_th FROM genders WHERE $1 = 'gender'
@@ -121,7 +311,19 @@ func (s *salesService) dimensionLabels(ctx context.Context, kind string) (map[st
     UNION ALL SELECT code::text, label_th FROM talk_grades WHERE $1 = 'talk'
     UNION ALL SELECT code, label_th FROM customer_types WHERE $1 = 'customer_type'
     UNION ALL SELECT code, label_th FROM delivery_channels WHERE $1 = 'delivery'
-    UNION ALL SELECT code, label_th FROM payment_methods WHERE $1 = 'payment'
+    UNION ALL SELECT code, label_th FROM payment_methods WHERE $1 IN ('payment', 'payment_method')
+    UNION ALL SELECT code, label_th FROM (VALUES
+        ('installment'::text, 'ผ่อนชำระ'::text),
+        ('legacy'::text, 'ข้อมูลเดิม'::text)
+    ) AS coarse_payments(code, label_th) WHERE $1 = 'payment_method'
+    UNION ALL SELECT code, label_th FROM (VALUES
+        ('mouse'::text, 'เมาส์'::text),
+        ('keyboard'::text, 'คีย์บอร์ด'::text),
+        ('keycap'::text, 'คีย์แคป'::text),
+        ('headset'::text, 'หูฟัง'::text),
+        ('mousepad'::text, 'แผ่นรองเมาส์ / สาย'::text),
+        ('accessory'::text, 'จอ / สาย / อุปกรณ์เสริม'::text)
+    ) AS product_categories(code, label_th) WHERE $1 = 'product_category'
     UNION ALL SELECT code, label_th FROM relationship_types WHERE $1 = 'relationship'
 ) labels`, kind)
 	if err != nil {
@@ -420,7 +622,7 @@ func (s *Server) handleReportMatrix(w http.ResponseWriter, r *http.Request) {
 	}
 	if _, known := matrixDimensions[dimension]; !known {
 		writeError(w, http.StatusBadRequest, apiCodeInvalidCode,
-			"rows must be one of: price_grade, talk_grade, urgency_grade, channel, customer_type")
+			"rows must be one of: "+strings.Join(matrixDimensionOrder, ", "))
 		return
 	}
 

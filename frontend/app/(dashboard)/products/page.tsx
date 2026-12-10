@@ -8,6 +8,7 @@ import { ApiError } from "@/lib/api/client";
 import { getProductFacets, getProducts } from "@/lib/api/products";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { formatCount, formatMargin, formatTHB } from "@/lib/format";
+import { productCategoryLabel } from "@/lib/product-categories";
 import { useAuthStore } from "@/stores/auth";
 import type {
   ProductFacets,
@@ -31,6 +32,8 @@ import { NoAccess } from "@/components/dashboard/no-access";
 import { Pagination } from "@/components/dashboard/pagination";
 import { SearchInput } from "@/components/dashboard/search-input";
 import { PageHeader } from "@/components/layout/page-header";
+import { ProductStatsPanel } from "@/components/stats/product-stats";
+import { StatsPanel } from "@/components/stats/stats-panel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -337,6 +340,13 @@ export default function ProductsPage() {
         />
       )}
 
+      <StatsPanel
+        title="สถิติสินค้า"
+        description="สถานะ ช่วงราคา หมวดหมู่ และหมวด × เดือน — โหลดเมื่อกดแสดงสถิติ"
+      >
+        <ProductStatsPanel />
+      </StatsPanel>
+
       <Card>
         <CardHeader>
           <CardTitle>รายการสินค้า</CardTitle>
@@ -407,7 +417,7 @@ export default function ProductsPage() {
                     {product.brand ?? "-"}
                     <span data-testid="products-span-1" className="text-xs">
                       {" · "}
-                      {product.category ?? "ไม่ระบุหมวดหมู่"}
+                      {productCategoryLabel(product.category)}
                     </span>
                   </TableCell>
                   <TableCell className="whitespace-nowrap text-right tabular-nums">

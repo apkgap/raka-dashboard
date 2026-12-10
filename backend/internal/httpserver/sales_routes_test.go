@@ -52,6 +52,7 @@ func TestRoutesRegisterContractSurface(t *testing.T) {
 		"POST /api/v1/orders",
 		"GET /api/v1/payments",
 		"GET /api/v1/payments/summary",
+		"GET /api/v1/payments/series",
 		"GET /api/v1/dispositions",
 		"GET /api/v1/products",
 		"GET /api/v1/products/facets",
@@ -65,6 +66,10 @@ func TestRoutesRegisterContractSurface(t *testing.T) {
 		"GET /api/v1/reports/channels",
 		"GET /api/v1/reports/grades",
 		"GET /api/v1/reports/top-customers",
+		"GET /api/v1/reports/histogram",
+		"GET /api/v1/reports/sales-heatmap",
+		"GET /api/v1/reports/customer-mix",
+		"GET /api/v1/reports/product-mix",
 		"GET /api/v1/workbook/reconciliations",
 		"GET /api/v1/data-quality",
 	}

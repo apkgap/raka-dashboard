@@ -3,9 +3,12 @@ import type {
   CustomersAnalytics,
   MatrixDimension,
   MatrixReport,
+  OrderHistogramMetric,
+  OrderHistogramReport,
   PaymentMethodsResponse,
   ProductScatterResponse,
 } from "@/types/analytics";
+import type { CustomerMix, ProductMix } from "@/types/api";
 
 import { apiFetch } from "./client";
 import { toQuery } from "./query";
@@ -60,6 +63,49 @@ export async function getConversion(
   signal?: AbortSignal,
 ): Promise<ConversionReport> {
   return apiFetch<ConversionReport>(`/reports/conversion?${toQuery(range)}`, {
+    signal,
+  });
+}
+
+/**
+ * Order-size distribution. Bins are computed by the backend so every screen
+ * (and the KPI cards) sees the same edges.
+ */
+export async function getOrderHistogram(
+  range: AnalyticsRange,
+  metric: OrderHistogramMetric = "order_total",
+  bins = 12,
+  signal?: AbortSignal,
+): Promise<OrderHistogramReport> {
+  return apiFetch<OrderHistogramReport>(
+    `/reports/histogram?${toQuery({ ...range, metric, bins })}`,
+    { signal },
+  );
+}
+
+/**
+ * Who the customer base is made of, in one call: every breakdown counts
+ * customers (not orders) and always carries an "unknown" group.
+ */
+export async function getCustomerMix(
+  range: AnalyticsRange,
+  signal?: AbortSignal,
+): Promise<CustomerMix> {
+  return apiFetch<CustomerMix>(`/reports/customer-mix?${toQuery(range)}`, {
+    signal,
+  });
+}
+
+/**
+ * The catalog as it stands today: status counts, categories and the fixed
+ * price histogram. The window is accepted for symmetry, but the counts are a
+ * snapshot rather than a period.
+ */
+export async function getProductMix(
+  range: AnalyticsRange,
+  signal?: AbortSignal,
+): Promise<ProductMix> {
+  return apiFetch<ProductMix>(`/reports/product-mix?${toQuery(range)}`, {
     signal,
   });
 }

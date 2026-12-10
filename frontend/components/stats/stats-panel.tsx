@@ -1,0 +1,67 @@
+"use client";
+
+import { useId, useState, type ReactNode } from "react";
+import { BarChart3, ChevronDown, ChevronUp } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+
+/**
+ * The collapsible stats block that sits above a list page. It is closed on
+ * first paint so the table stays the first thing a reader sees, and its content
+ * is unmounted while closed — that is what keeps the panel lazy: the charts
+ * inside mount (and fetch) only once the reader asks for them.
+ */
+export function StatsPanel({
+  title,
+  description,
+  openLabel = "แสดงสถิติ",
+  closeLabel = "ซ่อนสถิติ",
+  children,
+}: {
+  title: string;
+  description?: ReactNode;
+  openLabel?: string;
+  closeLabel?: string;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const contentId = useId();
+
+  return (
+    <section data-testid="stats-stats-panel-section-1" className="rounded-xl border bg-card shadow-sm">
+      <div data-testid="stats-stats-panel-div-1" className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+        <div data-testid="stats-stats-panel-div-2" className="min-w-0 space-y-0.5">
+          <h2 data-testid="stats-stats-panel-h2-1" className="flex items-center gap-2 text-base font-semibold">
+            <BarChart3 className="h-4 w-4 text-muted-foreground" />
+            {title}
+          </h2>
+          {description ? (
+            <p data-testid="stats-stats-panel-p-1" className="text-xs text-muted-foreground">
+              {description}
+            </p>
+          ) : null}
+        </div>
+        <Button
+          variant="outline"
+          size="sm"
+          aria-expanded={open}
+          aria-controls={contentId}
+          onClick={() => setOpen((value) => !value)}
+        >
+          {open ? (
+            <ChevronUp className="h-4 w-4" />
+          ) : (
+            <ChevronDown className="h-4 w-4" />
+          )}
+          {open ? closeLabel : openLabel}
+        </Button>
+      </div>
+
+      {open ? (
+        <div data-testid="stats-stats-panel-div-3" id={contentId} className="border-t px-4 py-4">
+          {children}
+        </div>
+      ) : null}
+    </section>
+  );
+}

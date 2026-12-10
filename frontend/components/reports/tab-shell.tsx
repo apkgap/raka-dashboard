@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, type KeyboardEvent, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import Link from "next/link";
 import { AlertCircle } from "lucide-react";
 
 import {
@@ -11,9 +12,10 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 
-// Tab order mirrors docs/analytics-plan.md section 4 so a reader of the plan can
-// find the same questions in the same order on screen.
+// One section of the report per sidebar entry (docs/analytics-plan.md §4), in
+// the same order a reader of the plan meets them.
 export type ReportsTabId =
   | "overview"
   | "sales"
@@ -23,7 +25,7 @@ export type ReportsTabId =
   | "products"
   | "time";
 
-export const REPORTS_TABS: { id: ReportsTabId; label: string }[] = [
+export const REPORTS_SECTIONS: { id: ReportsTabId; label: string }[] = [
   { id: "overview", label: "ภาพรวม" },
   { id: "sales", label: "ยอดขาย" },
   { id: "channels", label: "ช่องทาง" },
@@ -34,11 +36,111 @@ export const REPORTS_TABS: { id: ReportsTabId; label: string }[] = [
 ];
 
 export function isReportsTabId(value: string | null): value is ReportsTabId {
-  return REPORTS_TABS.some((tab) => tab.id === value);
+  return REPORTS_SECTIONS.some((section) => section.id === value);
 }
 
-// Extra data that only some tabs need. Kept separate from the four base reports
-// so switching tabs never re-fetches what is already on screen.
+export function reportsSectionLabel(section: ReportsTabId): string {
+  return (
+    REPORTS_SECTIONS.find((entry) => entry.id === section)?.label ?? section
+  );
+}
+
+/**
+ * The sub-topics of one section. They are links (`?view=`), not client state,
+ * so every sub-topic has a URL and the back button works. A section with a
+ * single sub-topic shows no bar at all.
+ */
+export type ReportsSubTab = { id: string; label: string };
+
+export const REPORTS_SUBTABS: Record<ReportsTabId, ReportsSubTab[]> = {
+  overview: [
+    { id: "chart", label: "กราฟ" },
+    { id: "table", label: "ตาราง" },
+  ],
+  sales: [
+    { id: "trend", label: "ยอดขาย" },
+    { id: "products", label: "สินค้า" },
+    { id: "table", label: "ตาราง" },
+  ],
+  channels: [
+    { id: "chart", label: "กราฟ" },
+    { id: "table", label: "ตาราง" },
+  ],
+  conditions: [
+    { id: "chart", label: "กราฟ" },
+    { id: "table", label: "ตาราง" },
+  ],
+  customers: [
+    { id: "stat", label: "สถิติ" },
+    { id: "list", label: "รายชื่อ" },
+  ],
+  products: [
+    { id: "chart", label: "กราฟ" },
+    { id: "ranking", label: "อันดับ" },
+    { id: "table", label: "ตาราง" },
+  ],
+  time: [{ id: "chart", label: "กราฟ" }],
+};
+
+/** Unknown or missing `?view=` falls back to the first sub-topic. */
+export function resolveSubTab(
+  section: ReportsTabId,
+  value: string | null | undefined,
+): ReportsSubTab {
+  const tabs = REPORTS_SUBTABS[section];
+  return tabs.find((tab) => tab.id === value) ?? tabs[0];
+}
+
+/** `?view=` of the first sub-topic is left out so the canonical URL stays short. */
+export function subTabHref(section: ReportsTabId, tabId: string): string {
+  const first = REPORTS_SUBTABS[section][0]?.id;
+  return tabId === first
+    ? `/reports/${section}`
+    : `/reports/${section}?view=${tabId}`;
+}
+
+export function ReportsSubNav({
+  section,
+  active,
+}: {
+  section: ReportsTabId;
+  active: string;
+}) {
+  const tabs = REPORTS_SUBTABS[section];
+  if (tabs.length < 2) {
+    return null;
+  }
+
+  return (
+    <nav id="reports-tab-shell-nav-1" data-testid="reports-tab-shell-nav-1"
+      aria-label={`หัวข้อย่อยของ${reportsSectionLabel(section)}`}
+      className="flex gap-1 overflow-x-auto rounded-lg border bg-muted/40 p-1"
+    >
+      {tabs.map((tab) => {
+        const selected = tab.id === active;
+        return (
+          <Link
+            key={tab.id}
+            href={subTabHref(section, tab.id)}
+            aria-current={selected ? "page" : undefined}
+            className={cn(
+              "shrink-0 rounded-md px-3 py-1.5 text-sm transition-colors",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
+              selected
+                ? "bg-background font-medium text-foreground shadow-sm"
+                : "text-muted-foreground hover:bg-background/60 hover:text-foreground",
+            )}
+          >
+            {tab.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+// Extra data that only some sections need. Kept separate from the four base
+// reports so opening a section never re-fetches what is already on screen.
 export type ReportsDatasetKey =
   | "payments"
   | "activity"
@@ -46,118 +148,52 @@ export type ReportsDatasetKey =
   | "conversion"
   | "matrixChannel"
   | "matrixGrade"
+  | "matrixTalk"
+  | "matrixCustomerType"
+  | "matrixCategory"
   | "customers"
   | "topCustomers"
-  | "products";
+  | "products"
+  | "histogram";
 
 export type DatasetState = {
   status: "loading" | "ready" | "error";
   error?: string;
+  /** The endpoint is not deployed yet (a 404), which is not a failure. */
+  notReady?: boolean;
 };
 
-export function ReportsTabNav({
-  active,
-  onChange,
-}: {
-  active: ReportsTabId;
-  onChange: (tab: ReportsTabId) => void;
-}) {
-  const refs = useRef<Partial<Record<ReportsTabId, HTMLButtonElement | null>>>(
-    {},
-  );
+/**
+ * `GET /reports/sales-heatmap?grain=…` — the same sales numbers at four time
+ * grains. The backend owns the buckets so every screen sees the same ones.
+ */
+export type SalesHeatmapGrain = "day" | "weekday" | "month" | "year";
 
-  function focusTab(index: number) {
-    const bounded = (index + REPORTS_TABS.length) % REPORTS_TABS.length;
-    const next = REPORTS_TABS[bounded];
-    refs.current[next.id]?.focus();
-    onChange(next.id);
-  }
+export type SalesHeatmapCell = {
+  /** `day` grain: the ISO date of the cell. */
+  day?: string;
+  /** `weekday` grain: 0 = Monday … 6 = Sunday. */
+  weekday?: number;
+  /** `weekday` grain: the Thai weekday; `month` grain: "YYYY-MM". */
+  label?: string;
+  year?: number;
+  month?: number;
+  /** `weekday` grain: how many days the row aggregates. */
+  days?: number;
+  orders_count: number;
+  revenue_satang: number;
+};
 
-  function handleKeyDown(
-    event: KeyboardEvent<HTMLButtonElement>,
-    index: number,
-  ) {
-    switch (event.key) {
-      case "ArrowRight":
-        event.preventDefault();
-        focusTab(index + 1);
-        break;
-      case "ArrowLeft":
-        event.preventDefault();
-        focusTab(index - 1);
-        break;
-      case "Home":
-        event.preventDefault();
-        focusTab(0);
-        break;
-      case "End":
-        event.preventDefault();
-        focusTab(REPORTS_TABS.length - 1);
-        break;
-      default:
-        break;
-    }
-  }
+export type SalesHeatmapReport = {
+  grain: SalesHeatmapGrain;
+  from?: string;
+  to?: string;
+  total: { orders_count: number; revenue_satang: number };
+  cells: SalesHeatmapCell[];
+};
 
-  return (
-    <div data-testid="reports-tab-shell-div-1"
-      role="tablist"
-      aria-label="แท็บรายงาน"
-      className="flex gap-1 overflow-x-auto rounded-lg border bg-muted/40 p-1"
-    >
-      {REPORTS_TABS.map((tab, index) => {
-        const selected = tab.id === active;
-        return (
-          <button
-            key={tab.id}
-            ref={(element) => {
-              refs.current[tab.id] = element;
-            }}
-            data-testid="reports-tab-shell-button-1"
-            type="button"
-            role="tab"
-            id={`reports-tab-${tab.id}`}
-            aria-selected={selected}
-            aria-controls={selected ? `reports-panel-${tab.id}` : undefined}
-            tabIndex={selected ? 0 : -1}
-            onClick={() => onChange(tab.id)}
-            onKeyDown={(event) => handleKeyDown(event, index)}
-            className={
-              selected
-                ? "shrink-0 rounded-md bg-background px-3 py-1.5 text-sm font-medium shadow-sm"
-                : "shrink-0 rounded-md px-3 py-1.5 text-sm text-muted-foreground hover:bg-background/60 hover:text-foreground"
-            }
-          >
-            {tab.label}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-export function ReportsTabPanel({
-  tab,
-  children,
-}: {
-  tab: ReportsTabId;
-  children: ReactNode;
-}) {
-  return (
-    <div data-testid="reports-tab-shell-div-2"
-      role="tabpanel"
-      id={`reports-panel-${tab}`}
-      aria-labelledby={`reports-tab-${tab}`}
-      tabIndex={0}
-      className="space-y-4 focus:outline-none"
-    >
-      {children}
-    </div>
-  );
-}
-
-// One lazy dataset went missing. Show it inside its own tab so the rest of the
-// page keeps working instead of blanking out.
+// One lazy dataset went missing. Show it inside its own section so the rest of
+// the page keeps working instead of blanking out.
 export function DatasetBoundary({
   state,
   label,
@@ -168,6 +204,27 @@ export function DatasetBoundary({
   children: ReactNode;
 }) {
   if (state.status === "error") {
+    // A 404 (or a dimension the backend does not know yet) is not a failure:
+    // the card stays where the chart will be and says it is not deployed.
+    if (state.notReady) {
+      return (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">ยังไม่มีข้อมูล{label}</CardTitle>
+            <CardDescription>
+              endpoint นี้ยังไม่พร้อมใน backend — การ์ดนี้จะแสดงกราฟทันทีเมื่อ
+              endpoint พร้อม
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <p data-testid="reports-tab-shell-p-1" className="text-xs text-muted-foreground">
+              {state.error ?? "endpoint ยังไม่พร้อม"}
+            </p>
+          </CardContent>
+        </Card>
+      );
+    }
+
     return (
       <Card>
         <CardHeader>
@@ -176,11 +233,11 @@ export function DatasetBoundary({
             โหลด{label}ไม่สำเร็จ
           </CardTitle>
           <CardDescription>
-            แท็บอื่นยังใช้งานได้ปกติ กดปุ่มรีเฟรชด้านบนเพื่อลองอีกครั้ง
+            ส่วนอื่นยังใช้งานได้ปกติ กดปุ่มรีเฟรชด้านบนเพื่อลองอีกครั้ง
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <p data-testid="reports-tab-shell-p-1" className="text-xs text-muted-foreground">
+          <p data-testid="reports-tab-shell-p-2" className="text-xs text-muted-foreground">
             {state.error ?? "ไม่ได้รับข้อมูลจากเซิร์ฟเวอร์"}
           </p>
         </CardContent>
@@ -195,11 +252,7 @@ export function DatasetBoundary({
   return <>{children}</>;
 }
 
-// Short muted note for a data caveat that belongs to the tab the reader is on.
+// Short muted note for a data caveat that belongs to the section the reader is on.
 export function CaveatNote({ children }: { children: ReactNode }) {
-  return (
-    <p data-testid="reports-tab-shell-p-2" className="text-xs text-muted-foreground">
-      {children}
-    </p>
-  );
+  return <p data-testid="reports-tab-shell-p-3" className="text-xs text-muted-foreground">{children}</p>;
 }

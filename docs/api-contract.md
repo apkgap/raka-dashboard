@@ -382,3 +382,53 @@ offending id) · `invalid_field` 400 with `fields` (`items.0.qty`, ...).
 `GET /customers/{id}`, `POST /customers` and `PATCH /customers/{id}` must return
 `sales_channel` in the `customer` object. It is already a column and already
 accepted on write; it was simply missing from the read payload.
+
+## Stats for each system
+
+Three read-only aggregates that let every screen show its own statistics from
+one call instead of stitching several list filters together. All take the same
+`from`/`to` window and the same closed-order rule as the other reports.
+
+`GET /reports/customer-mix?from=&to=`
+
+```json
+{
+  "total_customers": 180,
+  "with_orders": 159,
+  "by_gender": [{"code":"M","label":"ชาย","customers":121,"revenue_satang":0}],
+  "by_type": [{"code":"casual","label":"ขาจร (ซื้อครั้งเดียว)","customers":129,"revenue_satang":0}],
+  "by_relationship": [{"code":"new","label":"ลูกค้าใหม่","customers":140,"revenue_satang":0}],
+  "by_channel": [{"code":"parcel","label":"พัสดุ (EMS/Flash/SPX)","customers":94,"revenue_satang":0}],
+  "by_price_grade": [{"code":"E","label":"ต่อหนักมาก (5+ รอบ/ขอราคาทุน)","customers":24,"revenue_satang":0}]
+}
+```
+Counts are customers, `revenue_satang` is that group's lifetime revenue inside
+the window. A customer with no grade lands in `code: "unknown"`.
+
+`GET /reports/product-mix`
+
+```json
+{
+  "total_products": 187,
+  "active": 0,
+  "archived": 187,
+  "with_image": 53,
+  "with_spec": 53,
+  "cost_unknown": 4,
+  "stock_untracked": 187,
+  "by_category": [{"value":"เมาส์","count":53}],
+  "price_buckets": [{"label":"0–500","count":12}]
+}
+```
+`price_buckets` uses fixed 500 บาท steps up to 5,000 then `5,000+`, so the
+buckets are comparable between runs.
+
+`GET /payments/series?from=&to=`
+
+```json
+{"items":[{"month":"2026-02","in_satang":569300,"out_satang":0,"count":5}]}
+```
+One row per month that has a payment, ascending.
+
+## Access
+All three sit in the existing read group (`owner, admin, manager, viewer`).

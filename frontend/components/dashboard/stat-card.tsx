@@ -2,6 +2,8 @@
 
 import type { LucideIcon } from "lucide-react";
 
+import { Sparkline } from "@/components/charts/sparkline";
+import type { ValueKind } from "@/components/charts/theme";
 import {
   Card,
   CardContent,
@@ -10,17 +12,27 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
+export type StatCardSparkline = {
+  /** Satang when `valueKind` is "baht", the displayed unit otherwise. */
+  values: number[];
+  valueKind?: ValueKind;
+};
+
 export function StatCard({
   label,
   value,
   hint,
   icon: Icon,
+  sparkline,
 }: {
   label: string;
   value: string;
   hint?: string;
   icon?: LucideIcon;
+  sparkline?: StatCardSparkline;
 }) {
+  const hasSparkline = (sparkline?.values.length ?? 0) >= 2;
+
   return (
     <Card>
       <CardHeader className="flex flex-row items-start justify-between space-y-0 pb-2">
@@ -36,11 +48,20 @@ export function StatCard({
           </span>
         )}
       </CardHeader>
-      {hint && (
-        <CardContent>
-          <p data-testid="dashboard-stat-card-p-1" className="text-xs text-muted-foreground">{hint}</p>
+      {hasSparkline || hint ? (
+        <CardContent className="space-y-1">
+          {sparkline && hasSparkline ? (
+            <Sparkline
+              values={sparkline.values}
+              valueKind={sparkline.valueKind ?? "count"}
+              label={`แนวโน้ม${label}`}
+            />
+          ) : null}
+          {hint && (
+            <p data-testid="dashboard-stat-card-p-1" className="text-xs text-muted-foreground">{hint}</p>
+          )}
         </CardContent>
-      )}
+      ) : null}
     </Card>
   );
 }

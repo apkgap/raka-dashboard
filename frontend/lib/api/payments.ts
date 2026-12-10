@@ -1,6 +1,7 @@
 import type {
   PaymentDirection,
   PaymentListResponse,
+  PaymentSeriesResponse,
   PaymentsSummary,
 } from "@/types/api";
 
@@ -36,6 +37,19 @@ export async function getPaymentsSummary(
   signal?: AbortSignal,
 ): Promise<PaymentsSummary> {
   return apiFetch<PaymentsSummary>(`/payments/summary?${toQuery(params)}`, {
+    signal,
+  });
+}
+
+/**
+ * Month-by-month money that actually moved through the ledger. A month with no
+ * payment is absent instead of zero, so the caller fills its own axis.
+ */
+export async function getPaymentSeries(
+  params: PaymentsSummaryParams,
+  signal?: AbortSignal,
+): Promise<PaymentSeriesResponse> {
+  return apiFetch<PaymentSeriesResponse>(`/payments/series?${toQuery(params)}`, {
     signal,
   });
 }

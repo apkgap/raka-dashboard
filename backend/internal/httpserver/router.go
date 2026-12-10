@@ -62,6 +62,9 @@ func (s *Server) routes() http.Handler {
 			// would be, so the summary is never read as an id.
 			r.Get("/payments", s.handlePaymentList)
 			r.Get("/payments/summary", s.handlePaymentSummary)
+			// Same reason: the literal series path is registered before any
+			// /payments/{id} route would be, so it is never read as an id.
+			r.Get("/payments/series", s.handlePaymentSeries)
 			r.Get("/dispositions", s.handleDispositions)
 			r.Get("/products", s.handleProductList)
 			r.Get("/products/facets", s.handleProductFacets)
@@ -78,6 +81,12 @@ func (s *Server) routes() http.Handler {
 			r.Get("/reports/payment-methods", s.handleReportPaymentMethods)
 			r.Get("/reports/products/scatter", s.handleReportProductScatter)
 			r.Get("/reports/conversion", s.handleReportConversion)
+			r.Get("/reports/histogram", s.handleReportHistogram)
+			r.Get("/reports/sales-heatmap", s.handleReportSalesHeatmap)
+			// Per-screen statistics: one call per screen instead of stitching
+			// list filters together in the browser.
+			r.Get("/reports/customer-mix", s.handleReportCustomerMix)
+			r.Get("/reports/product-mix", s.handleReportProductMix)
 			r.Get("/workbook/reconciliations", s.handleWorkbookReconciliations)
 			r.Get("/data-quality", s.handleDataQuality)
 		})

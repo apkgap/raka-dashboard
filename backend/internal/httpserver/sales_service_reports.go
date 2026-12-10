@@ -16,16 +16,19 @@ import (
 const closedStatuses = `status NOT IN ('cancelled', 'refunded')`
 
 type reportSummary struct {
-	OrdersCount        int64 `json:"orders_count"`
-	QtyTotal           int64 `json:"qty_total"`
-	RevenueSatang      int64 `json:"revenue_satang"`
-	PaidSatang         int64 `json:"paid_satang"`
-	CostSatang         int64 `json:"cost_satang"`
-	ProfitSatang       int64 `json:"profit_satang"`
-	LegacyProfitSatang int64 `json:"legacy_profit_satang"`
-	MarginBP           int32 `json:"margin_bp"`
-	LegacyMarginBP     int32 `json:"legacy_margin_bp"`
-	CustomersCount     int64 `json:"customers_count"`
+	OrdersCount          int64 `json:"orders_count"`
+	QtyTotal             int64 `json:"qty_total"`
+	RevenueSatang        int64 `json:"revenue_satang"`
+	PaidSatang           int64 `json:"paid_satang"`
+	CostSatang           int64 `json:"cost_satang"`
+	ShippingPaidSatang   int64 `json:"shipping_paid_satang"`
+	ShippingActualSatang int64 `json:"shipping_actual_satang"`
+	FeesSatang           int64 `json:"fees_satang"`
+	ProfitSatang         int64 `json:"profit_satang"`
+	LegacyProfitSatang   int64 `json:"legacy_profit_satang"`
+	MarginBP             int32 `json:"margin_bp"`
+	LegacyMarginBP       int32 `json:"legacy_margin_bp"`
+	CustomersCount       int64 `json:"customers_count"`
 }
 
 type monthlyPoint struct {
@@ -86,6 +89,9 @@ func (s *salesService) ReportSummary(ctx context.Context, window dateRange) (*re
        COALESCE(SUM(bargained_total_satang), 0)::bigint,
        COALESCE(SUM(paid_total_satang), 0)::bigint,
        COALESCE(SUM(cost_total_satang), 0)::bigint,
+       COALESCE(SUM(shipping_paid_satang), 0)::bigint,
+       COALESCE(SUM(shipping_actual_satang), 0)::bigint,
+       COALESCE(SUM(fees_satang), 0)::bigint,
        COALESCE(SUM(profit_satang), 0)::bigint,
        COALESCE(SUM(legacy_profit_satang), 0)::bigint,
        CASE WHEN COALESCE(SUM(bargained_total_satang), 0) = 0 THEN 0
@@ -98,7 +104,8 @@ WHERE `+closedStatuses+`
   AND ($1::date IS NULL OR sale_day >= $1::date)
   AND ($2::date IS NULL OR sale_day <= $2::date)`, from, to).Scan(
 		&summary.OrdersCount, &summary.QtyTotal, &summary.RevenueSatang, &summary.PaidSatang,
-		&summary.CostSatang, &summary.ProfitSatang, &summary.LegacyProfitSatang,
+		&summary.CostSatang, &summary.ShippingPaidSatang, &summary.ShippingActualSatang, &summary.FeesSatang,
+		&summary.ProfitSatang, &summary.LegacyProfitSatang,
 		&summary.MarginBP, &summary.LegacyMarginBP, &summary.CustomersCount)
 	if err != nil {
 		return nil, fmt.Errorf("report summary: %w", err)

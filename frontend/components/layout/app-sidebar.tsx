@@ -1,8 +1,10 @@
 "use client";
 
+import { useState } from "react";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { PlusCircle } from "lucide-react";
+import { ChevronDown, PlusCircle } from "lucide-react";
 
 import { useAuthStore } from "@/stores/auth";
 import { cn } from "@/lib/utils";
@@ -28,30 +30,117 @@ function NavList({
   const pathname = usePathname();
   const role = useAuthStore((state) => state.user?.role);
   const items = filterNavItems(role);
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
+
+  // A group opens by itself when one of its children is the current page, so a
+  // refresh or a shared link lands with the menu already showing where you are.
+  const activeGroup = items.find((item) =>
+    item.children?.some((child) => isActive(pathname, child.href)),
+  )?.href;
+
+  const linkClass = (active: boolean) =>
+    cn(
+      "group flex h-9 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors",
+      active
+        ? "bg-sidebar-accent text-sidebar-accent-foreground"
+        : "text-sidebar-foreground/80 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
+      collapsed && "justify-center px-0",
+    );
 
   return (
-    <nav id="layout-app-sidebar-nav-1" data-testid="layout-app-sidebar-nav-1" className="flex flex-col gap-1 px-2">
+    <nav
+      id="layout-app-sidebar-nav-1"
+      data-testid="layout-app-sidebar-nav-1"
+      className="flex flex-col gap-1 px-2"
+      aria-label="เมนูหลัก"
+    >
       {items.map((item) => {
-        const active = isActive(pathname, item.href);
         const Icon = item.icon;
+        const children = item.children ?? [];
+        const childActive = children.some((child) => isActive(pathname, child.href));
+        const active = children.length > 0 ? childActive : isActive(pathname, item.href);
+        const open = openGroups[item.href] ?? item.href === activeGroup;
+
+        if (children.length === 0 || collapsed) {
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={onNavigate}
+              title={collapsed ? item.title : undefined}
+              aria-current={active ? "page" : undefined}
+              className={linkClass(active)}
+            >
+              <Icon className="h-4 w-4 shrink-0" />
+              {!collapsed && (
+                <span data-testid="layout-app-sidebar-span-1" className="truncate">
+                  {item.title}
+                </span>
+              )}
+            </Link>
+          );
+        }
 
         return (
-          <Link
-            key={item.href}
-            href={item.href}
-            onClick={onNavigate}
-            title={collapsed ? item.title : undefined}
-            className={cn(
-              "group flex h-9 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors",
-              active
-                ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                : "text-sidebar-foreground/80 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
-              collapsed && "justify-center px-0",
+          <div data-testid="layout-app-sidebar-div-1" key={item.href} className="flex flex-col">
+            <div data-testid="layout-app-sidebar-div-2"
+              className={cn(
+                "flex items-center rounded-md",
+                active && "bg-sidebar-accent text-sidebar-accent-foreground",
+              )}
+            >
+              <Link
+                href={item.href}
+                onClick={onNavigate}
+                aria-current={active && !childActive ? "page" : undefined}
+                className={cn(
+                  "flex h-9 flex-1 items-center gap-3 px-3 text-sm font-medium",
+                  !active && "text-sidebar-foreground/80 hover:text-sidebar-accent-foreground",
+                )}
+              >
+                <Icon className="h-4 w-4 shrink-0" />
+                <span data-testid="layout-app-sidebar-span-1" className="truncate">{item.title}</span>
+              </Link>
+              <button data-testid="layout-app-sidebar-button-1"
+                type="button"
+                onClick={() =>
+                  setOpenGroups((current) => ({ ...current, [item.href]: !open }))
+                }
+                aria-expanded={open}
+                aria-label={`${open ? "ย่อ" : "ขยาย"}เมนู ${item.title}`}
+                className="mr-1 flex h-7 w-7 items-center justify-center rounded text-sidebar-foreground/60 hover:bg-sidebar-accent/60"
+              >
+                <ChevronDown
+                  className={cn("h-3.5 w-3.5 transition-transform", open && "rotate-180")}
+                />
+              </button>
+            </div>
+
+            {open && (
+              <ul data-testid="layout-app-sidebar-ul-1" className="mb-1 ml-4 mt-0.5 flex flex-col gap-0.5 border-l pl-2">
+                {children.map((child) => {
+                  const childIsActive = isActive(pathname, child.href);
+                  return (
+                    <li data-testid="layout-app-sidebar-li-1" key={child.href}>
+                      <Link
+                        href={child.href}
+                        onClick={onNavigate}
+                        aria-current={childIsActive ? "page" : undefined}
+                        className={cn(
+                          "flex h-8 items-center rounded-md px-2 text-[13px] transition-colors",
+                          childIsActive
+                            ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground"
+                            : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground",
+                        )}
+                      >
+                        <span data-testid="layout-app-sidebar-span-2" className="truncate">{child.title}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
             )}
-          >
-            <Icon className="h-4 w-4 shrink-0" />
-            {!collapsed && <span data-testid="layout-app-sidebar-span-1" className="truncate">{item.title}</span>}
-          </Link>
+          </div>
         );
       })}
     </nav>

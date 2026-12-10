@@ -1,5 +1,6 @@
-export type MatrixKey = {
-  key: string;
+import type { ReportSummary } from "@/types/api";
+
+export type MatrixKey = {  key: string;
   label: string;
 };
 
@@ -22,7 +23,10 @@ export type MatrixDimension =
   | "talk_grade"
   | "urgency_grade"
   | "channel"
-  | "customer_type";
+  | "customer_type"
+  /** Added for the per-system heatmaps; the API answers 400 until it lands. */
+  | "product_category"
+  | "payment_method";
 
 export type LtvBucket = {
   label: string;
@@ -82,4 +86,33 @@ export type ConversionReport = {
   dispositions: number;
   conversion_bp: number;
   by_disposition: DispositionPoint[];
+};
+
+/** One bucket of `GET /reports/histogram`; edges are satang, from is inclusive. */
+export type HistogramBinPoint = {
+  from_satang: number;
+  to_satang: number;
+  count: number;
+};
+
+export type OrderHistogramMetric = "order_total" | "order_profit";
+
+export type OrderHistogramReport = {
+  metric: OrderHistogramMetric;
+  bins: number;
+  min_satang: number;
+  max_satang: number;
+  total: number;
+  items: HistogramBinPoint[];
+};
+
+/**
+ * `/reports/summary` as it exists today. The waterfall would rather split
+ * shipping and fees out of profit; those fields are typed as optional so the
+ * chart keeps working (and says so) until the endpoint reports them.
+ */
+export type ReportSummaryWithCosts = ReportSummary & {
+  shipping_paid_satang?: number;
+  shipping_actual_satang?: number;
+  fees_satang?: number;
 };

@@ -44,6 +44,8 @@ import { NoAccess } from "@/components/dashboard/no-access";
 import { OrderStatusBadge } from "@/components/dashboard/order-status";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { PageHeader } from "@/components/layout/page-header";
+import { CustomerDetailStats } from "@/components/stats/customer-detail-stats";
+import { CustomerPurchaseHeatmap } from "@/components/stats/customer-purchase-heatmap";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -437,6 +439,10 @@ export default function CustomerDetailPage() {
               icon={CalendarDays}
             />
           </div>
+
+          <CustomerDetailStats orders={orderHistory} />
+
+          <CustomerPurchaseHeatmap orders={orderHistory} />
 
           <TraitsEditor
             customer={customer}

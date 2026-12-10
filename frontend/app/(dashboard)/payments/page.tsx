@@ -33,10 +33,12 @@ import { NoAccess } from "@/components/dashboard/no-access";
 import { Pagination } from "@/components/dashboard/pagination";
 import { PageHeader } from "@/components/layout/page-header";
 import { PaymentDirectionBadge } from "@/components/payments/payment-direction-badge";
+import { PaymentStats } from "@/components/payments/payment-stats";
 import {
   PaymentsMethodBreakdown,
   PaymentsSummaryCards,
 } from "@/components/payments/payments-summary";
+import { StatsPanel } from "@/components/stats/stats-panel";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -371,6 +373,18 @@ export default function PaymentsPage() {
       <PaymentsSummaryCards summary={summary} loading={summaryLoading} />
 
       <PaymentsMethodBreakdown summary={summary} loading={summaryLoading} />
+
+      <StatsPanel
+        title="สถิติการรับชำระ"
+        description="สัดส่วนวิธีจ่าย รับเงินรายเดือน และวิธีจ่าย × เดือน — โหลดเมื่อกดแสดงสถิติ"
+      >
+        <PaymentStats
+          summary={summary}
+          summaryLoading={summaryLoading}
+          summaryError={summaryError}
+          range={range}
+        />
+      </StatsPanel>
 
       {error && (
         <LoadError

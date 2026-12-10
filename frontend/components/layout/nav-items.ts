@@ -16,11 +16,17 @@ import {
 
 import type { Role } from "@/types/api";
 
+export type NavChild = {
+  title: string;
+  href: string;
+};
+
 export type NavItem = {
   title: string;
   href: string;
   icon: LucideIcon;
   roles?: Role[];
+  children?: NavChild[];
 };
 
 export const navItems: NavItem[] = [
@@ -65,9 +71,18 @@ export const navItems: NavItem[] = [
   },
   {
     title: "รายงาน",
-    href: "/reports",
+    href: "/reports/overview",
     icon: BarChart3,
     roles: ["owner", "admin", "manager", "viewer"],
+    children: [
+      { title: "ภาพรวม", href: "/reports/overview" },
+      { title: "ยอดขาย", href: "/reports/sales" },
+      { title: "ช่องทาง", href: "/reports/channels" },
+      { title: "เงื่อนไขลูกค้า", href: "/reports/conditions" },
+      { title: "ลูกค้า", href: "/reports/customers" },
+      { title: "สินค้า", href: "/reports/products" },
+      { title: "เวลา", href: "/reports/time" },
+    ],
   },
   {
     title: "คุณภาพข้อมูล",

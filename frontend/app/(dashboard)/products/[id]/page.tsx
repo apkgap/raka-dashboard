@@ -41,6 +41,7 @@ import { StockAdjustForm } from "@/components/products/stock-adjust-form";
 import { LoadError } from "@/components/dashboard/load-error";
 import { NoAccess } from "@/components/dashboard/no-access";
 import { StatCard } from "@/components/dashboard/stat-card";
+import { productCategoryLabel } from "@/lib/product-categories";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -84,7 +85,7 @@ function headerLine(product: Product): string {
     parts.push(product.brand);
   }
   if (product.category) {
-    parts.push(product.category);
+    parts.push(productCategoryLabel(product.category));
   }
   return parts.join(" · ");
 }
