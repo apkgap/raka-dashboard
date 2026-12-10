@@ -405,6 +405,39 @@ export function HeatmapCard({
     return buildYearGrid(scaled);
   }, [activeLayout, matrix, periodGrain, periods, range]);
 
+  // A calendar labels only the first week of each month, so the label has to
+  // span the weeks it covers. Truncating it into a single 16px column is what
+  // cut month names off.
+  const columnLabels = useMemo(() => {
+    const nodes: ReactNode[] = [];
+    for (let index = 0; index < grid.cols.length; index += 1) {
+      const col = grid.cols[index];
+      if (!col.label) {
+        continue;
+      }
+      let span = 1;
+      while (
+        index + span < grid.cols.length &&
+        !grid.cols[index + span].label
+      ) {
+        span += 1;
+      }
+      nodes.push(
+        <span
+          data-testid="charts-heatmap-card-span-3"
+          key={col.key}
+          style={{ gridColumn: `span ${span}` }}
+          className="whitespace-nowrap text-left text-[9px] leading-none text-muted-foreground"
+          title={col.label}
+        >
+          {col.label}
+        </span>,
+      );
+    }
+    return nodes;
+  }, [grid.cols]);
+
+  const perColumnMin = activeLayout === "day" ? 16 : 26;
   const labelPlusColumns = `3.5rem repeat(${Math.max(grid.cols.length, 1)}, minmax(0, 1fr))`;
   const cellHeightClass =
     activeLayout === "year"
@@ -518,7 +551,7 @@ export function HeatmapCard({
             <div
               data-testid="charts-heatmap-card-div-8"
               className="w-full space-y-[3px]"
-              style={{ minWidth: Math.max(280, grid.cols.length * 12 + 44) }}
+              style={{ minWidth: Math.max(280, grid.cols.length * perColumnMin + 56) }}
             >
               <div
                 data-testid="charts-heatmap-card-div-9"
@@ -526,16 +559,7 @@ export function HeatmapCard({
                 style={{ gridTemplateColumns: labelPlusColumns }}
               >
                 <span data-testid="charts-heatmap-card-span-2" aria-hidden />
-                {grid.cols.map((col) => (
-                  <span
-                    data-testid="charts-heatmap-card-span-3"
-                    key={col.key}
-                    className="truncate text-center text-[9px] leading-none text-muted-foreground"
-                    title={col.label}
-                  >
-                    {col.label}
-                  </span>
-                ))}
+                {columnLabels}
               </div>
               {grid.rows.map((row) => (
                 <div
