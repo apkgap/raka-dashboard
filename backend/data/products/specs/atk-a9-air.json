@@ -1,0 +1,41 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "atk-a9-air",
+      "sku": "ATK-A9AIR",
+      "name": "ATK Dragonfly A9 Air Wireless Gaming Mouse",
+      "brand": "ATK",
+      "model": "A9 Air",
+      "category": "mouse",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 195000,
+      "sale_satang": null,
+      "source_product_url": "https://www.atk.store/products/atk-dragonfly-a9-ultimate-lightweight-wireless-mouse",
+      "source_image_url": "https://cdn.shopify.com/s/files/1/0691/4942/5882/files/cd14deba56a5bb7340cfc7cb56a583d7.jpg?v=1764835989",
+      "local_image_path": "backend/assets/product-images/atk-a9-air.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "Official ATK product page, product-name row: 'ATK Dragonfly A9 Ultimate Lightweight Wireless Mouse'. Its Model row lists 'Ultra Max | Ultimate | Ultimate+ | Ultimate+ (Magnetic Charging) | Air | Air+ | Mini | Mini+', so 'Air' is the A9 model option the Thai catalog calls 'A9 Air'; variants 'Air / Black' (sku 12110054) and 'Air / White' (sku 12110053) confirm it. The page also states 'Weight (±3g): A9 Mini 39g | A9 Air 47g | A9 Ultimate 55g | A9 Ultra Max 55g'.",
+      "catalog_colors": [
+        "Black",
+        "White",
+        "Sunset Orange",
+        "Shadow White"
+      ],
+      "color_evidence": "Official ATK variants for the Air model are 'Air / Black' (12110054), 'Air / White' (12110053), 'Air / Sunset Orange' (12110037) and 'Air / Shadow White' (12110036) only. The page does not print a 'Panda' colorway, so the Thai legacy label สีแพนด้า is not recorded.",
+      "spec": {
+        "connection": "Wired / 2.4 GHz",
+        "sensor": "PAW3950 Ultra",
+        "weight_g": "47",
+        "battery": "300 mAh, 300 hours at 1000 Hz",
+        "switch": "ATK Swiftlight Switches",
+        "size_mm": "125 x 63.5 x 40"
+      },
+      "spec_source_url": "https://www.atk.store/products/atk-dragonfly-a9-ultimate-lightweight-wireless-mouse",
+      "sold_unit_color": null,
+      "image_note": "Official ATK render whose alt text reads 'ATK Dragonfly A9 Air lightweight wireless mouse in bright orange with black scroll wheel and buttons', attached to the Air / Sunset Orange variant. Model reference only."
+    }
+  ]
+}

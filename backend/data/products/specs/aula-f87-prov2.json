@@ -1,0 +1,35 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "aula-f87-prov2",
+      "sku": "AULA-F87PROV2",
+      "name": "AULA F87PRO V2 Gasket Mechanical Keyboard",
+      "brand": "Aula",
+      "model": "F87PRO V2",
+      "category": "keyboard",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 145000,
+      "sale_satang": null,
+      "source_product_url": "https://www.aulastar.com/mechanical-keyboard/480.html",
+      "source_image_url": "https://www.aulastar.com/uploads/allimg/20251016/1-2510161G12Ya.jpg",
+      "local_image_path": "backend/assets/product-images/aula-f87-prov2.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "AULA's brand site titles the keyboard 'AULA F87PRO V2 Gasket Mechanical Keyboard' and states 'Tri-Mode Connectivity', 'Gasket structure', 'Fully hot-swappable keys', '80% layout', 'Dual 8000Hz stable polling rate. 0.125ms lightning-fast response' and 'Massive 10000mAh,True-Capacity Battery'. The Thai row's colour/switch/battery description ('สีดำเบอร์รี่ ... Meteor Axis - 12000mAh') is not printed on the manufacturer page, and its 12000mAh figure contradicts the 10000mAh the page states, so those details are not carried over. CLOSEST DOCUMENTED MATCH: F87PRO V2 — legacy row says \"F87 ProV2 สีดำเบอร์รี่ แกะสลักด้านข้างสีชมพู - Meteor Axis - 12000mAh\"; no page uses that exact string.",
+      "catalog_colors": [],
+      "color_evidence": "The manufacturer page prints no colour list for F87PRO V2, so no catalog colours are recorded.",
+      "spec": {
+        "connection": "Tri-Mode",
+        "layout": "80%",
+        "polling_rate": "8000 Hz",
+        "hotswap": "Yes, fully hot-swappable keys",
+        "battery": "10000 mAh"
+      },
+      "spec_source_url": "https://www.aulastar.com/mechanical-keyboard/480.html",
+      "sold_unit_color": null,
+      "image_note": "Official AULA product image from the F87PRO V2 page (alt text 'AULA F87PRO V2 Gasket Mechanical Keyboard'). Shown for the. closest documented match, not a confirmed identity"
+    }
+  ]
+}

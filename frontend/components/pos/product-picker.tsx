@@ -1,0 +1,157 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Plus } from "lucide-react";
+
+import { getProducts } from "@/lib/api/products";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { formatTHB } from "@/lib/format";
+import type { ProductListItem } from "@/types/api";
+import { StockBadge } from "@/components/products/product-badges";
+import { SearchInput } from "@/components/dashboard/search-input";
+import { Badge } from "@/components/ui/badge";
+
+const RESULT_LIMIT = 8;
+
+export function PosProductPicker({
+  onAdd,
+  disabled,
+}: {
+  onAdd: (product: ProductListItem) => void;
+  disabled?: boolean;
+}) {
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState<ProductListItem[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const debouncedQuery = useDebouncedValue(query);
+  const searching = debouncedQuery.trim() !== "";
+
+  useEffect(() => {
+    if (disabled || !searching) {
+      setResults([]);
+      setLoading(false);
+      setError(null);
+      return;
+    }
+
+    const controller = new AbortController();
+    setLoading(true);
+    setError(null);
+
+    getProducts(
+      {
+        query: debouncedQuery.trim(),
+        status: "active",
+        sort: "name",
+        page: 1,
+        limit: RESULT_LIMIT,
+      },
+      controller.signal,
+    )
+      .then((response) => {
+        if (!controller.signal.aborted) {
+          setResults(response.items);
+        }
+      })
+      .catch((err: unknown) => {
+        if (controller.signal.aborted) {
+          return;
+        }
+        setResults([]);
+        setError(err instanceof Error ? err.message : "ค้นหาสินค้าไม่สำเร็จ");
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [debouncedQuery, disabled, searching]);
+
+  return (
+    <div data-testid="pos-product-picker-div-1" className="space-y-2">
+      <SearchInput
+        value={query}
+        onChange={setQuery}
+        placeholder="ค้นหาชื่อสินค้า SKU หรือรุ่น"
+        ariaLabel="ค้นหาสินค้าเพื่อเพิ่มในออเดอร์"
+      />
+
+      {!searching && (
+        <p data-testid="pos-product-picker-p-1" className="text-xs text-muted-foreground">
+          แสดงเฉพาะสินค้าสถานะเปิดขาย ผลการค้นหาสูงสุด {RESULT_LIMIT} รายการ
+        </p>
+      )}
+
+      {loading && <p data-testid="pos-product-picker-p-2" className="text-xs text-muted-foreground">กำลังค้นหา...</p>}
+
+      {error && <p data-testid="pos-product-picker-p-3" className="text-xs text-destructive">{error}</p>}
+
+      {searching && !loading && !error && results.length === 0 && (
+        <p data-testid="pos-product-picker-p-4" className="text-xs text-muted-foreground">
+          ไม่พบสินค้าที่เปิดขายและตรงกับคำค้น
+        </p>
+      )}
+
+      {results.length > 0 && (
+        <ul data-testid="pos-product-picker-ul-1" className="divide-y overflow-hidden rounded-md border">
+          {results.map((product) => (
+            <li data-testid="pos-product-picker-li-1" key={product.id}>
+              <button data-testid="pos-product-picker-button-1"
+                type="button"
+                disabled={disabled}
+                onClick={() => {
+                  onAdd(product);
+                  setQuery("");
+                }}
+                className="flex w-full flex-wrap items-center justify-between gap-2 px-3 py-2 text-left text-sm hover:bg-muted/50 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <span data-testid="pos-product-picker-span-1" className="min-w-0 space-y-0.5">
+                  <span data-testid="pos-product-picker-span-2" className="flex flex-wrap items-center gap-2">
+                    <span data-testid="pos-product-picker-span-3" className="font-medium">{product.name}</span>
+                    {product.cost_source === "unknown" && (
+                      <Badge
+                        variant="outline"
+                        className="border-amber-500/50 text-amber-700 dark:text-amber-300"
+                        title="ยังไม่ทราบต้นทุนของสินค้านี้ กำไรจะไม่ถูกต้อง"
+                      >
+                        ไม่ทราบต้นทุน
+                      </Badge>
+                    )}
+                  </span>
+                  <span data-testid="pos-product-picker-span-4" className="block text-xs text-muted-foreground">
+                    {product.sku ?? "ไม่มี SKU"}
+                    {product.brand ? ` · ${product.brand}` : ""}
+                  </span>
+                </span>
+                <span data-testid="pos-product-picker-span-5" className="flex items-center gap-2">
+                  <span data-testid="pos-product-picker-span-6" className="whitespace-nowrap tabular-nums">
+                    {formatTHB(product.price_satang)}
+                  </span>
+                  <StockBadge
+                    stockQty={product.stock_qty}
+                    lowStockThreshold={product.low_stock_threshold}
+                    tracked={product.stock_tracked}
+                  />
+                  <Badge variant="secondary" className="gap-1">
+                    <Plus className="h-3 w-3" />
+                    เพิ่ม
+                  </Badge>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {results.length > 0 && (
+        <p data-testid="pos-product-picker-p-5" className="text-xs text-muted-foreground">
+          สต็อกที่แสดงใช้ประกอบการตัดสินใจเท่านั้น ออเดอร์รอบนี้ยังไม่ตัดสต็อก
+        </p>
+      )}
+    </div>
+  );
+}

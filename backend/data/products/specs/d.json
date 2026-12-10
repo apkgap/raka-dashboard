@@ -1,0 +1,36 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "d",
+      "sku": "DGLOW-CLEAR",
+      "name": "D-GLOW CLEAR澈 Gaming Mousepad",
+      "brand": "D-Glow",
+      "model": "CLEAR",
+      "category": "mousepad",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 107000,
+      "sale_satang": null,
+      "source_product_url": "https://dglowgaming.com/product/clear%e6%be%88/",
+      "source_image_url": "https://dglowgaming.com/wp-content/uploads/2026/09/%E9%80%8F%E6%98%8E22-1280x960.png",
+      "local_image_path": "backend/assets/product-images/d.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "The official D-GLOW page is titled 'CLEAR澈', SKU DGMP12, and describes a 4.4 mm control cloth pad in 490 x 420 mm (XL); its colour selector lists black, blue and Lumi. The legacy row is the Lumi colourway of that pad. CLOSEST DOCUMENTED MATCH: CLEAR — legacy row says \"แผ่นรองเมาส์ D-GLOW CLEAR (Lumi)\"; no page uses that exact string.",
+      "catalog_colors": [
+        "Black",
+        "Blue",
+        "Lumi"
+      ],
+      "color_evidence": "Official product page colour selector lists black, blue and Lumi; size selector lists XL only.",
+      "spec": {
+        "material": "4.4mm control cloth pad",
+        "size_mm": "490 x 420"
+      },
+      "spec_source_url": "https://dglowgaming.com/product/clear%e6%be%88/",
+      "sold_unit_color": null,
+      "image_note": "Official D-GLOW CLEAR澈 catalog image. Shown for the. closest documented match, not a confirmed identity"
+    }
+  ]
+}

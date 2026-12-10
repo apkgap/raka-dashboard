@@ -1,0 +1,33 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "aula-f99-pro-mousse-whisper",
+      "sku": "AULA-F99PRO",
+      "name": "AULA F99 PRO Customizable keyboard",
+      "brand": "AULA",
+      "model": "F99 PRO",
+      "category": "keyboard",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 140000,
+      "sale_satang": null,
+      "source_product_url": "https://www.aulastar.com/mechanical-keyboard/394.html",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "AULA's page heading is 'AULA F99 PRO Customizable keyboard' and its bullets read 'Wireless tri-mode: BT / 2.4G / Wired', 'Gasket structure', 'Fully hot-swappable keys' and '98% layout'. The page never prints 'Mousse' or 'Whisper'; the catalogue's switch note (Featherlight / silent) is a switch choice on this model, not a model name. CLOSEST DOCUMENTED MATCH: F99 PRO — legacy row says \"aula F99 Pro Mousse Whisper - Featherlight switch\"; no page uses that exact string.",
+      "catalog_colors": [],
+      "color_evidence": "AULA's F99 PRO page prints no colour names, so no colours are recorded.",
+      "spec": {
+        "connection": "BT / 2.4G / Wired",
+        "layout": "98%",
+        "hotswap": "Fully hot-swappable keys"
+      },
+      "spec_source_url": "https://www.aulastar.com/mechanical-keyboard/394.html",
+      "sold_unit_color": null,
+      "image_note": "Official AULA F99 PRO product render from the manufacturer page; closest documented match, not a confirmed identity.",
+      "source_image_url": "https://www.aulastar.com/uploads/allimg/20241121/1-241121092520253.jpg",
+      "local_image_path": "backend/assets/product-images/aula-f99-pro-mousse-whisper.webp"
+    }
+  ]
+}

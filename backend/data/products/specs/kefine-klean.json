@@ -1,0 +1,35 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "kefine-klean",
+      "sku": "KEFINE-KLEAN",
+      "name": "KEFINE Klean 10mm DLC Diaphragm Dynamic Driver IEM",
+      "brand": "Kefine",
+      "model": "Klean",
+      "category": "headset",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 106500,
+      "sale_satang": null,
+      "source_product_url": "https://hifigo.com/products/kefine-klean",
+      "source_image_url": "https://hifigo.com/cdn/shop/files/kefine-klean-10mm-dlc-diaphragm-dynamic-driver-iem-hifigo-klean-231672.jpg?v=1729672524",
+      "local_image_path": "backend/assets/product-images/kefine-klean.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "KEFINE's own storefront is kefineelec.com (footer '© KEFINE 2026', support store@kefineelec.com), and its product page https://www.kefineelec.com/products/kefine-klean is titled 'Klean – KEFINE' with the product printed as 'Klean' and variants '3.5mm' and 'USB-C with Mic'. That official page carries its specification sheet as an image rather than as text, so the quoted values below come from the authorised-dealer page cited as spec_source_url, which titles the item 'KEFINE Klean 10mm DLC Diaphragm Dynamic Driver IEM' and states the 10mm DLC diaphragm dynamic driver, the detachable 0.78mm two-pin connector, the silver-plated copper cable with 3.5mm single-ended plug, and the 'Klean-3.5mm without Mic' / 'Klean-Type C with Mic' options. The catalogue row is 'Kefine Klean (IEM หูฟังอินเอียร์)'.",
+      "catalog_colors": [
+        "Black"
+      ],
+      "color_evidence": "KEFINE's own store lists a single 'Color: Black' for Klean, sold as '3.5mm' and 'USB-C with Mic' variants; the silver finish is sold as the separate model 'Klean SV' (https://www.kefineelec.com/products/kefine-klean-sv). Some authorised-dealer listings (Linsoul, Amazon) also offer a Silver Klean, so Silver is left out of this record.",
+      "spec": {
+        "driver_mm": "10",
+        "interface": "Detachable 0.78mm two-pin; 3.5mm single-ended plug or Type-C",
+        "microphone": "Only on the Type-C 'with Mic' variant; the 3.5mm variant is sold without a mic"
+      },
+      "spec_source_url": "https://hifigo.com/products/kefine-klean",
+      "sold_unit_color": null,
+      "image_note": "Authorised-dealer product photo of the KEFINE Klean pair (black shells, gold-coloured nozzle rings). Model reference only; the page lists no colour options, so nothing is claimed about the colour of any sold unit."
+    }
+  ]
+}

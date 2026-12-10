@@ -1,0 +1,45 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "atk-f1-v3-ultimate",
+      "sku": "ATK-F1V3ULTIMATEPLUS",
+      "name": "ATK Blazing Sky F1 V3 Ultimate+ Wireless Esports Mouse",
+      "brand": "ATK",
+      "model": "F1 V3 Ultimate+",
+      "category": "mouse",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 179500,
+      "sale_satang": null,
+      "source_product_url": "https://www.atk.store/products/atk-blazing-sky-f1-v3-series-esports-wireless-mouse",
+      "source_image_url": "https://www.atk.store/cdn/shop/files/4fe40f089696834c4906303a743d01c5_e7aff1ff-9206-4ed5-80d5-7a2066ee6990.jpg?width=1200",
+      "local_image_path": "backend/assets/product-images/atk-f1-v3-ultimate.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "Official ATK page 'ATK Blazing Sky F1 V3 Series Esports Wireless Mouse' offers exactly three Model values: 'Ultimate+', 'Ultimate+ (Frosted Edition)', 'Extreme+'. 'Ultimate+' is the closest documented tier (SKUs 12010538 Black, 12010506 White, 12010541 Pearl Blue, 12010540 Coral Pink, 12010542 Lake Green, 12010543 Leviatan Edition) and its spec block reads 'Weight 37±3g, Dimensions 118.2mm x 62.4mm x 38.8mm, Sensor PAW3955 Master, Polling Rate 8000 Hz, DPI Range 1–50000, Switch ATK Custom Optical, Battery 300mAh, Battery Life 300 Hours (1000Hz), Connectivity Wired / 2.4GHz'. CLOSEST DOCUMENTED MATCH: F1 V3 Ultimate+ — legacy row says \"ATK F1 V3 Ultimate\"; no page uses that exact string.",
+      "catalog_colors": [
+        "Black",
+        "White",
+        "Pearl Blue",
+        "Coral Pink",
+        "Lake Green",
+        "Leviatan Edition"
+      ],
+      "color_evidence": "Page variants for Model 'Ultimate+': Black, White, Pearl Blue, Coral Pink, Lake Green, Leviatan Edition.",
+      "spec": {
+        "connection": "Wired / 2.4GHz",
+        "sensor": "PAW3955 Master",
+        "dpi_max": "50000",
+        "polling_rate": "8000 Hz",
+        "weight_g": "37",
+        "battery": "300mAh, 300 hours at 1000 Hz",
+        "switch": "ATK Custom Optical",
+        "size_mm": "118.2 x 62.4 x 38.8"
+      },
+      "spec_source_url": "https://www.atk.store/products/atk-blazing-sky-f1-v3-series-esports-wireless-mouse",
+      "sold_unit_color": null,
+      "image_note": "Official ATK image for the 'Ultimate+ / Black' variant (1200x1200). closest documented match, not a confirmed identity"
+    }
+  ]
+}

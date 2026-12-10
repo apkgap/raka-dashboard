@@ -1,0 +1,43 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "atk-a9-air-panda",
+      "sku": "ATK-A9AIR",
+      "name": "ATK Dragonfly A9 Air+ Wireless Gaming Mouse",
+      "brand": "ATK",
+      "model": "A9 Air+",
+      "category": "mouse",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 170000,
+      "sale_satang": null,
+      "source_product_url": "https://www.atk.store/products/atk-dragonfly-a9-ultimate-lightweight-wireless-mouse",
+      "source_image_url": "https://cdn.shopify.com/s/files/1/0691/4942/5882/files/4fe40f089696834c4906303a743d01c5_88cffe9f-ac22-49fa-8576-57bc6dd2fa3f.jpg?v=1758277087",
+      "local_image_path": "backend/assets/product-images/atk-a9-air-panda.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "The official ATK page titles the series 'ATK Dragonfly A9 Ultimate Lightweight Wireless Mouse' and sells the A9 Air+ as its own model option 'Air+' (variants 'Air+ / Black' sku 12110093, 'Air+ / White' 12110092, 'Air+ / Sunset Orange' 12110091, 'Air+ / Shadow White' 12110090, 'Air+ / Leviatan Edition' 12110124). Its spec table gives the Air+ column as 47g±3g, PAW3955 Master, ATK Swiftlight Switches, 300 mAh / 300 hours at 1000 Hz, Wired / 2.4 GHz, 125 x 63.5 x 40 mm, and the page body states 'up to 50,000 DPI' for the PAW3955 Master models. ATK prints no 'panda' colourway. CLOSEST DOCUMENTED MATCH: A9 Air+ — legacy row says \"ATK A9 Air+ panda\"; no page uses that exact string.",
+      "catalog_colors": [
+        "Black",
+        "White",
+        "Sunset Orange",
+        "Shadow White",
+        "Leviatan Edition"
+      ],
+      "color_evidence": "Official ATK variants for the Air+ model: Black (12110093), White (12110092), Sunset Orange (12110091), Shadow White (12110090), Leviatan Edition (12110124). No 'panda' option is printed.",
+      "spec": {
+        "connection": "Wired / 2.4 GHz",
+        "sensor": "PAW3955 Master",
+        "dpi_max": "50000",
+        "weight_g": "47",
+        "battery": "300 mAh (300 hours at 1000 Hz)",
+        "switch": "ATK Swiftlight Switches",
+        "size_mm": "125 x 63.5 x 40"
+      },
+      "spec_source_url": "https://www.atk.store/products/atk-dragonfly-a9-ultimate-lightweight-wireless-mouse",
+      "sold_unit_color": null,
+      "image_note": "Official ATK image attached to the Air+ / Black variant. Shown for the. closest documented match, not a confirmed identity"
+    }
+  ]
+}

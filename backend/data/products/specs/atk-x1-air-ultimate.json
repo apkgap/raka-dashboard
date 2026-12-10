@@ -1,0 +1,41 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "atk-x1-air-ultimate",
+      "sku": "ATK-X1ULTIMATE",
+      "name": "ATK Blazing Sky X1 Ultimate Wireless Mouse",
+      "brand": "ATK",
+      "model": "X1 Ultimate",
+      "category": "mouse",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 173500,
+      "sale_satang": null,
+      "source_product_url": "https://www.atk.store/products/atk-blazing-sky-x1-series-wireless-mouse",
+      "source_image_url": "https://cdn.shopify.com/s/files/1/0691/4942/5882/files/ATK_Blazing_Sky_X1_Black.jpg?v=1756978978",
+      "local_image_path": "backend/assets/product-images/atk-x1-air-ultimate.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "Official ATK page 'ATK Blazing Sky X1 Series Wireless Mouse' lists Model values 'X1 SE / X1 S / X1 / X1 Pro / X1 Pro Max / X1 Ultra / X1 Ultimate'; 'X1 Ultimate' is the top tier (SKUs 12020663 Black, 12020637 White, 12020677 Metallic Purple, 12020678 Metallic Red, 3,108.00 THB). The page's specification block reads 'Sensor PAW3950 Ultra, MCU Nordic 52840, Polling Rate 8000 Hz, DPI Range 10–42000, Switch ATK Custom Tuned Optical, Battery 500mAh, Battery Life 150 Hours (1000Hz), Connectivity Wired / 2.4GHz / Bluetooth' and is printed once for the whole page, so the weight/battery rows are the page defaults rather than per-tier values. CLOSEST DOCUMENTED MATCH: X1 Ultimate — legacy row says \"ATK X1 Air Ultimate\"; no page uses that exact string.",
+      "catalog_colors": [
+        "Black",
+        "White",
+        "Metallic Purple",
+        "Metallic Red"
+      ],
+      "color_evidence": "Page variants for Model 'X1 Ultimate': Black, White, Metallic Purple, Metallic Red.",
+      "spec": {
+        "connection": "Wired / 2.4GHz / Bluetooth",
+        "sensor": "PAW3950 Ultra",
+        "dpi_max": "42000",
+        "polling_rate": "8000 Hz",
+        "battery": "500mAh, 150 hours at 1000 Hz",
+        "switch": "ATK Custom Tuned Optical"
+      },
+      "spec_source_url": "https://www.atk.store/products/atk-blazing-sky-x1-series-wireless-mouse",
+      "sold_unit_color": null,
+      "image_note": "Official ATK image for the X1 series ('ATK_Blazing_Sky_X1_Black.jpg', 1200x1200). closest documented match, not a confirmed identity"
+    }
+  ]
+}

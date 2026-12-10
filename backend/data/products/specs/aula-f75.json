@@ -1,0 +1,35 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "aula-f75",
+      "sku": "AULA-F75",
+      "name": "AULA F75 Gasket Mechanical Keyboard",
+      "brand": "AULA",
+      "model": "F75",
+      "category": "keyboard",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 101500,
+      "sale_satang": null,
+      "source_product_url": "https://www.aulastar.com/mechanical-keyboard/176.html",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "Official AULA page is titled 'AULA F75 Gasket Mechanical Keyboard' and its body heading reads 'AULA F75 Mechanical Keyboard'. The page prints '75% allocation ... 80-keystreamlined layout' and 'Supports BT/Wireless 2.4G/Type-cwired three mode switching'.",
+      "catalog_colors": [],
+      "color_evidence": "The official page only says 'Good looks and strength, Multiple colorsavailable' and never prints colour names, so no colours are recorded.",
+      "spec": {
+        "connection": "BT / 2.4G / Wired",
+        "layout": "75% (80 keys)",
+        "keycap_material": "PBT (double-shot)",
+        "hotswap": "Yes (3-pin and 5-pin switches)",
+        "switch": "Gray wood V3 / Reaper"
+      },
+      "spec_source_url": "https://www.aulastar.com/mechanical-keyboard/176.html",
+      "sold_unit_color": null,
+      "image_note": "Official AULA F75 product render on white background from the F75 page gallery. Catalog/model reference only, not evidence of the colour of any sold unit.",
+      "source_image_url": "https://www.aulastar.com/uploads/allimg/20250117/1-25011GHFW24.jpg",
+      "local_image_path": "backend/assets/product-images/aula-f75.webp"
+    }
+  ]
+}

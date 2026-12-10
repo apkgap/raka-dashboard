@@ -1,0 +1,32 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "switch-ws-flux-alpha",
+      "sku": "WS-FLUXCULLINANSWITCHES",
+      "name": "WS Flux Cullinan Switches",
+      "brand": "WS",
+      "model": "Flux Cullinan Switches",
+      "category": "accessory",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 59400,
+      "sale_satang": null,
+      "source_product_url": "https://ktechs.store/products/ws-flux-cullinan",
+      "source_image_url": "https://cdn.shopify.com/s/files/1/0549/9142/1670/files/ktechs-WuqueFluxCullinan-Cover.webp?v=1792916267",
+      "local_image_path": "backend/assets/product-images/switch-ws-flux-alpha.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "Retailer page (ktechs, Singapore) is titled 'WS Flux Cullinan Switches' with vendor 'Wuque Studio', product type 'Switches' and tags 'hall effect switch'; its description reads 'The Cullinan is engineered with diamond-like faceted structures, high-transparency PC materials treated with a mirror-grade polishing process … an innovative octagonal stabilizing stem that reduces wobble and ensures consistent trigger distance, a unique plastic-cored magnet design'. The WS Flux line's variants are Cullinan, Heart of the Ocean, Star Kiss, Sun Tear, Clacky, Deep Clacky and Pink Lotus; no 'Alpha' exists. CLOSEST DOCUMENTED MATCH: Flux Cullinan Switches — legacy row says \"Switch WS Flux Alpha\"; no page uses that exact string.",
+      "catalog_colors": [],
+      "color_evidence": "The page lists no colour options; switches are sold by model (Cullinan) only.",
+      "spec": {
+        "switch": "Hall-effect (magnetic) switch with octagonal stabilizing stem and plastic-cored magnet",
+        "material": "High-transparency PC housing, mirror-grade polished"
+      },
+      "spec_source_url": "https://ktechs.store/products/ws-flux-cullinan",
+      "sold_unit_color": null,
+      "image_note": "Retailer product image of the WS Flux Cullinan switches. Model reference only; closest documented match, not a confirmed identity."
+    }
+  ]
+}

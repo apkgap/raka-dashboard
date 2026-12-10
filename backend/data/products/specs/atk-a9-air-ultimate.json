@@ -1,0 +1,42 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "atk-a9-air-ultimate",
+      "sku": "ATK-A9ULTIMATEPLUS",
+      "name": "ATK Dragonfly A9 Ultimate+ Wireless Mouse",
+      "brand": "ATK",
+      "model": "A9 Ultimate+",
+      "category": "mouse",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 190000,
+      "sale_satang": null,
+      "source_product_url": "https://www.atk.store/products/atk-dragonfly-a9-ultimate-lightweight-wireless-mouse",
+      "source_image_url": "https://www.atk.store/cdn/shop/files/4989323193e564f35ed92ad7216935e5.jpg?width=1200",
+      "local_image_path": "backend/assets/product-images/atk-a9-air-ultimate.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "Official ATK page 'ATK Dragonfly A9 Ultimate Lightweight Wireless Mouse' lists Model values 'Ultra Max 2.0 / Ultimate / Ultimate+ / Ultimate+ (Magnetic Charging) / Air / Air+ / Mini / Mini+'. 'Ultimate+' is the top non-magnetic tier of the A9 line (2,417.00 THB, the same price as Air+); its variants are SKUs 12110086 (Black), 12110087 (White), 12110088 (Pink), 12110089 (Red), and its column in the page's specification table gives PAW3955 Master, 55±3 g, 500 mAh / 350 hours at 1000 Hz and ATK Custom Optical switches. CLOSEST DOCUMENTED MATCH: A9 Ultimate+ — legacy row says \"ATK A9 Air Ultimate+\"; no page uses that exact string.",
+      "catalog_colors": [
+        "Black",
+        "White",
+        "Pink",
+        "Red"
+      ],
+      "color_evidence": "Page variants for Model 'Ultimate+': 'Ultimate+ / Black', 'Ultimate+ / White', 'Ultimate+ / Pink', 'Ultimate+ / Red' (SKUs 12110086-12110089).",
+      "spec": {
+        "connection": "Wired / 2.4GHz / Bluetooth",
+        "sensor": "PAW3955 Master",
+        "dpi_max": "50000",
+        "polling_rate": "8000 Hz",
+        "weight_g": "55",
+        "battery": "500mAh, 350 hours at 1000 Hz",
+        "switch": "ATK Custom Optical Switches"
+      },
+      "spec_source_url": "https://www.atk.store/products/atk-dragonfly-a9-ultimate-lightweight-wireless-mouse",
+      "sold_unit_color": null,
+      "image_note": "Official ATK image for the 'Ultimate+ / Red' variant (1200x1200 render). closest documented match, not a confirmed identity"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "weikav-eg75-ultra",
+      "sku": "WEIKAV-EG75HE",
+      "name": "Weikav EG75 HE Hall Effect Keyboard",
+      "brand": "Weikav",
+      "model": "EG75 HE",
+      "category": "keyboard",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 280300,
+      "sale_satang": null,
+      "source_product_url": "https://weikav.com/product/weikav-eg75-he/",
+      "source_image_url": "https://weikav.com/wp-content/uploads/2026/06/main-1-1.jpg",
+      "local_image_path": "backend/assets/product-images/weikav-eg75-ultra.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "weikav.com sells exactly one 75% hall-effect board; its product page https://weikav.com/product/weikav-eg75-he/ is titled 'Weikav EG75 HE – 75% Hall Effect Keyboard | Aluminum | 8K'. Its 'Technical Specifcations' block reads 'General Brand: Weikav; Model: EG75 HE; Layout: 75%; Physical Layout: ANSI; Structure: Gasket; Plate: PC; Hotswap Sockets: Yes; Performance RT Range: 0.01 - 3.4mm; RT Precision: 0.001mm; Latency: 0.08ms; Scan Rate: 8K; Connection: TYPE-C Wired; Dimension & Weight Length: 316.4mm; Width: 136.3mm; Front Height: 18mm; Rear Height: 33.8mm; Net Weight: ≈1680g', and the copy states '8K polling rate'. The site's custom-keyboards and discontinued archives list no other EG75 variant. CLOSEST DOCUMENTED MATCH: EG75 HE — legacy row says \"Weikav EG75 Ultra\"; no page uses that exact string.",
+      "catalog_colors": [
+        "Black(Anodized)",
+        "Silver(Anodized)",
+        "Pink(Spray)",
+        "White(Spray)",
+        "Orange(Spray)"
+      ],
+      "color_evidence": "The page's Case Color selector lists 'Black(Anodized), Silver(Anodized), Pink(Spray), White(Spray), Orange(Spray)'; the Magnetic Switch selector lists 'Ice Blade' and 'Cherry Blossom'.",
+      "spec": {
+        "layout": "75% (ANSI)",
+        "connection": "TYPE-C Wired",
+        "hotswap": "Yes",
+        "switch": "Ice Blade or Cherry Blossom magnetic switches",
+        "polling_rate": "8K",
+        "size_mm": "316.4 x 136.3 x 33.8",
+        "weight_g": "1680",
+        "material": "6063 aluminum case, PC plate, gasket mount"
+      },
+      "spec_source_url": "https://weikav.com/product/weikav-eg75-he/",
+      "sold_unit_color": null,
+      "image_note": "Official Weikav product image (main-1-1.jpg, 1000x1000). closest documented match, not a confirmed identity"
+    }
+  ]
+}

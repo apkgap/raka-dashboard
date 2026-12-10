@@ -1,0 +1,37 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "zuoya-gmk26-numpad",
+      "sku": "ZUOYA-GMK26NUMPAD",
+      "name": "Zuoya GMK26 Wireless Custom Numpad",
+      "brand": "ZUOYA",
+      "model": "GMK26 Numpad",
+      "category": "keyboard",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 87899,
+      "sale_satang": null,
+      "source_product_url": "https://www.mecha.com.my/products/zuoya-gmk26-wireless-custom-numpad",
+      "source_image_url": "https://cdn.shopify.com/s/files/1/0610/7283/4698/files/O1CN01qClfbg1gvwR9TLRur__2191664205.jpg?v=1746078726",
+      "local_image_path": "backend/assets/product-images/zuoya-gmk26-numpad.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "Retailer page (Mecha, Malaysia) is titled 'Zuoya GMK26 Wireless Custom Numpad' and its description reads 'GMK26 Zuoya's value-packed kit, now made in a number pad layout!' and 'The Zuoya GMK26 supports south-facing RGB'. Its spec block reads 'Mounting: Gasket Mounted · Case material: ABS Plastic · Total Keys: 26 pcs · Default plate: Polycarbonate · PCB: Hotswap, South-facing per key RGB, 26 Keys' and 'Additional features: Tri-mode: Wired, Wireless 2.4 and Bluetooth 5.0'. The live site rate-limited this check, so the text was read from the Wayback capture of the same URL dated 2026-05-15 (https://web.archive.org/web/20260515201621/https://www.mecha.com.my/products/zuoya-gmk26-wireless-custom-numpad).",
+      "catalog_colors": [
+        "Black",
+        "White"
+      ],
+      "color_evidence": "The page's Color selector offers exactly 'Black' and 'White'; the legacy row says สีขาว (white).",
+      "spec": {
+        "connection": "Tri-mode: Wired, 2.4GHz, Bluetooth 5.0",
+        "hotswap": "Yes (Kailh hotswap sockets)",
+        "layout": "26 keys",
+        "material": "ABS plastic case, polycarbonate plate"
+      },
+      "spec_source_url": "https://www.mecha.com.my/products/zuoya-gmk26-wireless-custom-numpad",
+      "sold_unit_color": null,
+      "image_note": "Product photo from the Mecha retailer listing of the Zuoya GMK26. Model reference only; the color of any sold unit is not asserted."
+    }
+  ]
+}

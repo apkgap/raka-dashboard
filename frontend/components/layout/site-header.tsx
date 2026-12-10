@@ -1,0 +1,106 @@
+"use client";
+
+import { usePathname, useRouter } from "next/navigation";
+import { LogOut, Menu, PanelLeft } from "lucide-react";
+
+import { useAuthStore } from "@/stores/auth";
+import { cn } from "@/lib/utils";
+import { useSidebar } from "@/components/layout/sidebar-context";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+
+const titles: Record<string, string> = {
+  "/": "ภาพรวม",
+  "/orders": "ออเดอร์",
+  "/orders/new": "สร้างออเดอร์ (POS)",
+  "/customers": "ลูกค้า",
+  "/products": "สินค้า",
+  "/payments": "รับชำระ",
+  "/dispositions": "แชทที่ไม่ปิดการขาย",
+  "/reports": "รายงาน",
+  "/quality": "คุณภาพข้อมูล",
+  "/workbook": "ข้อมูลย้อนหลัง",
+  "/settings": "ตั้งค่า",
+  "/tools": "เครื่องมือ",
+};
+
+function titleFor(pathname: string): string {
+  if (titles[pathname]) {
+    return titles[pathname];
+  }
+  if (pathname.startsWith("/orders/")) {
+    return "รายละเอียดออเดอร์";
+  }
+  if (pathname.startsWith("/customers/")) {
+    return "รายละเอียดลูกค้า";
+  }
+  if (pathname.startsWith("/products/")) {
+    return "รายละเอียดสินค้า";
+  }
+  return "RAKA Dashboard";
+}
+
+export function SiteHeader() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { collapsed, toggleCollapsed, setMobileOpen } = useSidebar();
+  const user = useAuthStore((state) => state.user);
+  const logout = useAuthStore((state) => state.logout);
+
+  async function handleLogout() {
+    await logout();
+    router.replace("/login");
+  }
+
+  return (
+    <header id="layout-site-header-header-1" data-testid="layout-site-header-header-1" className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b bg-background/95 px-4 backdrop-blur md:px-6">
+      <Button
+        variant="ghost"
+        size="icon"
+        className="md:hidden"
+        onClick={() => setMobileOpen(true)}
+        aria-label="เปิดเมนู"
+      >
+        <Menu className="h-4 w-4" />
+      </Button>
+
+      <Button
+        variant="ghost"
+        size="icon"
+        className="hidden md:inline-flex"
+        onClick={toggleCollapsed}
+        aria-label={collapsed ? "ขยายเมนู" : "ย่อเมนู"}
+      >
+        <PanelLeft
+          className={cn("h-4 w-4 transition-transform", collapsed && "rotate-180")}
+        />
+      </Button>
+
+      <h1 data-testid="layout-site-header-h1-1" className="truncate text-sm font-semibold md:text-base">
+        {titleFor(pathname)}
+      </h1>
+
+      <div data-testid="layout-site-header-div-1" className="ml-auto flex items-center gap-2">
+        {user && (
+          <>
+            <span data-testid="layout-site-header-span-1" className="hidden text-xs text-muted-foreground sm:inline">
+              {user.email}
+            </span>
+            <Badge variant="outline" className="capitalize">
+              {user.role}
+            </Badge>
+          </>
+        )}
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={handleLogout}
+          aria-label="ออกจากระบบ"
+          title="ออกจากระบบ"
+        >
+          <LogOut className="h-4 w-4" />
+        </Button>
+      </div>
+    </header>
+  );
+}

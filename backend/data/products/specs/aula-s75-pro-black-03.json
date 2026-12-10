@@ -1,0 +1,38 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "aula-s75-pro-black-03",
+      "sku": "AULA-S75PRO",
+      "name": "AULA S75 Pro Knob Mechanical Keyboard",
+      "brand": "Aula",
+      "model": "S75 Pro",
+      "category": "keyboard",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 110000,
+      "sale_satang": null,
+      "source_product_url": "https://www.aulagaming.com/products/aula-s75-pro",
+      "source_image_url": "https://cdn.shopify.com/s/files/1/0695/6987/1965/files/RGB_WH_850x850px.webp?v=1769160299",
+      "local_image_path": "backend/assets/product-images/aula-s75-pro-black-03.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "AULA's own store titles the product 'AULA S75 Pro Knob Mechanical Keyboard' and offers the black-family colorways 'Gradient Black — Star Vector Switches' and 'Black&Gray&Pink — Star Vector / Caramel Latte Switch'; it prints no option called 'Black' and the legacy suffix '03-02-2026' is a date. CLOSEST DOCUMENTED MATCH: S75 Pro (Gradient Black) — legacy row says \"AULA S75 PRO BLACK 03-02-2026\"; no page uses that exact string.",
+      "catalog_colors": [
+        "Gradient Black",
+        "Black&Gray&Pink"
+      ],
+      "color_evidence": "Official store variant list: 'Gradient Black — Star Vector Switches' (SKU S75Pro-H-XSZ) and 'Black&Gray&Pink — Star Vector Switches' (S75Pro-BF-XSZ) / '— Caramel Latte Switch' (S75Pro-BF-JTZ).",
+      "spec": {
+        "layout": "75%",
+        "connection": "Tri-mode Bluetooth / 2.4G / USB-C",
+        "hotswap": "Yes (hot-swappable)",
+        "battery": "About 30 hours backlit on / about 80 hours backlit off",
+        "switch": "Star Vector, Caramel Latte or Strawberry Mint (per colorway)"
+      },
+      "spec_source_url": "https://www.aulagaming.com/products/aula-s75-pro",
+      "sold_unit_color": null,
+      "image_note": "Official AULA store render for the Gradient Black colorway. Shown for the. closest documented match, not a confirmed identity"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "aula-s75pro-white",
+      "sku": "AULA-S75PROWHITE",
+      "name": "AULA S75 Pro Knob Mechanical Keyboard",
+      "brand": "AULA",
+      "model": "S75 Pro",
+      "category": "keyboard",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 120000,
+      "sale_satang": null,
+      "source_product_url": "https://www.aulagaming.com/products/aula-s75-pro",
+      "source_image_url": "https://cdn.shopify.com/s/files/1/0695/6987/1965/files/1_WH_850x850px_770e544d-6bba-4989-9704-77747799ef98.webp?v=1769160299",
+      "local_image_path": "backend/assets/product-images/aula-s75pro-white.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "The brand's own store page https://www.aulagaming.com/products/aula-s75-pro is titled and headed 'AULA S75 Pro Knob Mechanical Keyboard'. Its bullet rows read '75% layout with 84 keys', 'Hot-swappable linear switches', 'Tri-mode Bluetooth/2.4G/USB-C', 'Metal volume control knob', 'Gasket mount for comfort', and its battery module states 'Large-capacity Rechargeable Battery / About 30 hours (Backlit ON) / About 80 hours (Backlit OFF)'. This legacy row (85, 'aula S75Pro white') is the white colourway of that model; the page's white option is 'White&Blue'.",
+      "catalog_colors": [
+        "White&Blue",
+        "Cream Coffee",
+        "Gradient Pink",
+        "Gradient Black",
+        "Black&Gray&Pink"
+      ],
+      "color_evidence": "The page's single option is a combined colour+switch list: 'White&Blue — Star Vector Switches' (S75Pro-WL-XSZ), 'White&Blue — Caramel Latte Switch', 'Cream Coffee — Strawberry Mint Switch', 'Gradient Pink — Star Vector/Caramel Latte', 'Gradient Black — Star Vector Switches', 'Black&Gray&Pink — Star Vector/Caramel Latte'.",
+      "spec": {
+        "layout": "75% layout with 84 keys",
+        "connection": "Tri-mode Bluetooth/2.4G/USB-C",
+        "hotswap": "Hot-swappable linear switches",
+        "battery": "About 30 hours backlit on / about 80 hours backlit off",
+        "switch": "Star Vector, Caramel Latte or Strawberry Mint (switch is baked into the colourway option)"
+      },
+      "spec_source_url": "https://www.aulagaming.com/products/aula-s75-pro",
+      "sold_unit_color": null,
+      "image_note": "Official AULA store image for the 'White&Blue' colourway (850x850). Model reference only."
+    }
+  ]
+}

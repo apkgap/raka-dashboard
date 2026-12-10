@@ -1,0 +1,42 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "atk-f1-v3-extreme-laviathan",
+      "sku": "ATK-F1V3EXTREMELEVIATANEDITION",
+      "name": "ATK Blazing Sky F1 V3 Extreme+ (Leviatan Edition) Wireless Mouse",
+      "brand": "ATK",
+      "model": "F1 V3 Extreme+ (Leviatan Edition)",
+      "category": "mouse",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 189000,
+      "sale_satang": null,
+      "source_product_url": "https://www.atk.store/products/atk-blazing-sky-f1-v3-series-esports-wireless-mouse?variant=48175399600346",
+      "source_image_url": "https://cdn.shopify.com/s/files/1/0691/4942/5882/files/5e720b902824166a7a7222e4d8e3e8d1_a9a3ae06-5f47-4458-90f1-827174bd17b2.jpg?v=1784030037",
+      "local_image_path": "backend/assets/product-images/atk-f1-v3-extreme-laviathan.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "Official ATK page 'ATK Blazing Sky F1 V3 Series Esports Wireless Mouse' sells the variant 'Extreme+ / Leviatan Edition' (SKU 12010510, variant 48175399600346) and states the series is 'Built with champion esports team LEVIATÁN'. CLOSEST DOCUMENTED MATCH: Extreme+ / Leviatan Edition — legacy row says \"ATK F1 V3 extreme+ laviathan\"; no page uses that exact string.",
+      "catalog_colors": [
+        "Black",
+        "White",
+        "Coral Pink",
+        "Leviatan Edition"
+      ],
+      "color_evidence": "The Extreme+ model is offered in Black (SKU 12010528), White (12010529), Coral Pink (12010509) and Leviatan Edition (12010510).",
+      "spec": {
+        "connection": "Wired / 2.4GHz",
+        "sensor": "PAW3955 Master",
+        "dpi_max": "50000",
+        "polling_rate": "8000 Hz",
+        "weight_g": "36",
+        "battery": "200mAh, 80 hours at 1000 Hz",
+        "switch": "Omron Custom Optical"
+      },
+      "spec_source_url": "https://www.atk.store/pages/product-finder-comparison?product=atk-blazing-sky-f1-v3-series-esports-wireless-mouse&compare=models",
+      "sold_unit_color": null,
+      "image_note": "Official ATK image bound to the Extreme+ / Leviatan Edition variant. Model reference only; closest documented match, not a confirmed identity."
+    }
+  ]
+}

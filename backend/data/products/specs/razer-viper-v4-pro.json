@@ -1,0 +1,41 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "razer-viper-v4-pro",
+      "sku": "RAZER-VIPERV4PRO",
+      "name": "Razer Viper V4 Pro Wireless Esports Mouse",
+      "brand": "Razer",
+      "model": "Viper V4 Pro",
+      "category": "mouse",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 330000,
+      "sale_satang": null,
+      "source_product_url": "https://www.razer.com/gaming-mice/razer-viper-v4-pro",
+      "source_image_url": "https://medias-p1.phoenix.razer.com/sys-master-phoenix-images-container/h9d/h5d/10039373168670/viper-v4-pro-black-2-500x500.png",
+      "local_image_path": "backend/assets/product-images/razer-viper-v4-pro.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "Official razer.com product page; the title tag reads 'Razer Viper V4 Pro: Ultra-Light, Ultra-Fast Wireless Esports Mouse | Razer United States', and the embedded spec table lists 'Product family: Razer Viper' with 'Sensor: Focus Pro 50K Optical Sensor Gen-3'.",
+      "catalog_colors": [
+        "Black",
+        "White"
+      ],
+      "color_evidence": "Spec table row 'Color / Design' lists Black and White for the Viper V4 Pro (edition listings such as Faker Edition and Carbon Fiber Edition are separate products). The weight row confirms the two colors: 'Black: <49 g (excluding cable and dongle)' and 'White: <50 g (excluding cable and dongle)'.",
+      "spec": {
+        "connection": "Razer HyperSpeed Wireless Gen-2 / wired (USB Type A to USB Type C cable)",
+        "sensor": "Focus Pro 50K Optical Sensor Gen-3",
+        "dpi_max": "50000",
+        "polling_rate": "Up to 8000 Hz (0.125 ms) in both wireless and wired modes",
+        "weight_g": "49",
+        "battery": "Up to 180 hours at 1000 Hz; up to 45 hours at 8000 Hz",
+        "switch": "Razer Optical Mouse Switches Gen-4 (100-million clicks)",
+        "size_mm": "127.1 x 63.9 x 39.9"
+      },
+      "spec_source_url": "https://www.razer.com/gaming-mice/razer-viper-v4-pro",
+      "sold_unit_color": null,
+      "image_note": "Official product render from Razer's own image CDN, Black colorway on a plain background. Model reference only, not evidence of the color of any sold unit."
+    }
+  ]
+}

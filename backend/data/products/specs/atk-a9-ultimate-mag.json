@@ -1,0 +1,40 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "atk-a9-ultimate-mag",
+      "sku": "ATK-A9ULTIMATE-MAG",
+      "name": "ATK Dragonfly A9 Ultimate+ (Magnetic Charging) Wireless Mouse",
+      "brand": "ATK",
+      "model": "A9 Ultimate+ (Magnetic Charging)",
+      "category": "mouse",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 199000,
+      "sale_satang": null,
+      "source_product_url": "https://www.atk.store/products/atk-dragonfly-a9-ultimate-lightweight-wireless-mouse",
+      "source_image_url": "https://www.atk.store/cdn/shop/files/089692c18c80d30f16ce3bf579b60ac4.jpg?v=1789888628&width=1200",
+      "local_image_path": "backend/assets/product-images/atk-a9-ultimate-mag.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "Official ATK product page 'ATK Dragonfly A9 Ultimate Lightweight Wireless Mouse' lists Model option values 'Ultra Max 2.0 / Ultimate / Ultimate+ / Ultimate+ (Magnetic Charging) / Air / Air+ / Mini / Mini+'; variant 'Ultimate+ (Magnetic Charging) / Black' is SKU 12110117 and 'Ultimate+ (Magnetic Charging) / White' is SKU 12110118. The page's own edition block reads 'A9 Ultimate+ Magnetic Charging Edition ... Featuring a magnetic charging dock, PAW3955 flagship sensor, and 8K polling'. The Thai catalog name 'A9 Ultimate mag' is this magnetic-charging Ultimate+; note the existing manifest product atk-a9-ultimate-plus-magnetic-charging covers the same official variant (reported as an overlap, not silently merged). This fragment supersedes the older ref atk-a9-ultimate-plus-magnetic-charging (same ATK SKU: 'Ultimate+ (Magnetic Charging)' / Black 12110117, White 12110118, same page); that duplicate product has been removed from backend/data/products/manifest.json so one SKU is represented by one product. Its facts are carried here unchanged and its Black-variant image is still on disk at backend/assets/product-images/atk-a9-ultimate-plus-magnetic-charging-black.webp.",
+      "catalog_colors": [
+        "Black",
+        "White"
+      ],
+      "color_evidence": "Variant list for Model 'Ultimate+ (Magnetic Charging)' contains exactly two colors: 'Ultimate+ (Magnetic Charging) / Black' (SKU 12110117) and 'Ultimate+ (Magnetic Charging) / White' (SKU 12110118).",
+      "spec": {
+        "connection": "Wired / 2.4GHz / Bluetooth",
+        "sensor": "PAW3955 Master",
+        "dpi_max": "50000",
+        "polling_rate": "8000 Hz",
+        "weight_g": "55",
+        "battery": "500mAh, 350 hours at 1000 Hz",
+        "switch": "ATK Custom Optical Switches"
+      },
+      "spec_source_url": "https://www.atk.store/products/atk-dragonfly-a9-ultimate-lightweight-wireless-mouse",
+      "sold_unit_color": null,
+      "image_note": "Official ATK image for the 'Ultimate+ (Magnetic Charging) / White' variant, showing the mouse and its magnetic charging dock. Model reference only, not evidence of the color of any sold unit. This ref replaces atk-a9-ultimate-plus-magnetic-charging, which used the Black-variant image; the White-variant image is used here because the legacy row (id 20) is the white pre-order unit."
+    }
+  ]
+}

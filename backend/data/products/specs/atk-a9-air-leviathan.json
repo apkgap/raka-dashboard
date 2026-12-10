@@ -1,0 +1,43 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "atk-a9-air-leviathan",
+      "sku": "ATK-A9AIRLEVIATANEDITION",
+      "name": "ATK Dragonfly A9 Air+ (Leviatan Edition) Wireless Mouse",
+      "brand": "ATK",
+      "model": "A9 Air+ (Leviatan Edition)",
+      "category": "mouse",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 211500,
+      "sale_satang": null,
+      "source_product_url": "https://www.atk.store/products/atk-dragonfly-a9-ultimate-lightweight-wireless-mouse?variant=48428081414362",
+      "source_image_url": "https://cdn.shopify.com/s/files/1/0691/4942/5882/files/20260818-142053.jpg?v=1787034072",
+      "local_image_path": "backend/assets/product-images/atk-a9-air-leviathan.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "Official ATK page 'ATK Dragonfly A9 Ultimate Lightweight Wireless Mouse' sells the variant 'Air+ / Leviatan Edition' (SKU 12110124, variant 48428081414362); ATK's LEVIATAN collection page names the lineup 'ATK A9 Air+ Leviatan Edition, ATK RS6+ Leviatan Edition, the ATK × LEVIATAN Esports Gaming Mouse Pad'. CLOSEST DOCUMENTED MATCH: Air+ / Leviatan Edition — legacy row says \"ATK A9 Air+ Leviathan\"; no page uses that exact string.",
+      "catalog_colors": [
+        "Black",
+        "White",
+        "Sunset Orange",
+        "Shadow White",
+        "Leviatan Edition"
+      ],
+      "color_evidence": "The Air+ model's Color values are Black (SKU 12110093), White (12110092), Sunset Orange (12110091), Shadow White (12110090) and Leviatan Edition (12110124).",
+      "spec": {
+        "connection": "Wired / 2.4GHz",
+        "sensor": "PAW3955 Master",
+        "dpi_max": "50000",
+        "polling_rate": "8000 Hz",
+        "weight_g": "47",
+        "battery": "300mAh, 300 hours at 1000 Hz",
+        "switch": "ATK Swiftlight Optical"
+      },
+      "spec_source_url": "https://www.atk.store/pages/product-finder-comparison?product=atk-dragonfly-a9-ultimate-lightweight-wireless-mouse&compare=models",
+      "sold_unit_color": null,
+      "image_note": "Official ATK image bound to the Air+ / Leviatan Edition variant. Model reference only; closest documented match, not a confirmed identity."
+    }
+  ]
+}

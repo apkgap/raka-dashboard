@@ -1,0 +1,525 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import {
+  Banknote,
+  Boxes,
+  CalendarDays,
+  Package,
+  Percent,
+  RefreshCw,
+  Tag,
+  Wallet,
+} from "lucide-react";
+
+import { ApiError } from "@/lib/api/client";
+import { getProduct } from "@/lib/api/products";
+import {
+  formatCount,
+  formatDateTime,
+  formatMargin,
+  formatShortDate,
+  formatTHB,
+} from "@/lib/format";
+import { useAuthStore } from "@/stores/auth";
+import type {
+  Product,
+  ProductDetailResponse,
+  StockMovement,
+} from "@/types/api";
+import { ProductThumb } from "@/components/products/product-thumb";
+import {
+  NeedsDataBadge,
+  ProductStatusBadge,
+  StockBadge,
+  needsProductData,
+} from "@/components/products/product-badges";
+import { ProductEditForm } from "@/components/products/product-edit-form";
+import { StockAdjustForm } from "@/components/products/stock-adjust-form";
+import { LoadError } from "@/components/dashboard/load-error";
+import { NoAccess } from "@/components/dashboard/no-access";
+import { StatCard } from "@/components/dashboard/stat-card";
+import { PageHeader } from "@/components/layout/page-header";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+
+const READ_ROLES = ["owner", "admin", "manager", "viewer"];
+const WRITE_ROLES = ["owner", "admin", "manager"];
+
+const movementTypeLabels: Record<string, string> = {
+  sale: "ขาย",
+  adjustment: "ปรับสต็อก",
+  restock: "รับเข้า",
+  purchase: "รับเข้า",
+  return: "รับคืน",
+  import: "นำเข้า",
+  initial: "ยกมา",
+};
+
+function toError(error: unknown, fallback: string): Error {
+  return error instanceof Error ? error : new Error(fallback);
+}
+
+function headerLine(product: Product): string {
+  const parts = [product.sku ? `SKU ${product.sku}` : "ไม่มี SKU"];
+  if (product.brand) {
+    parts.push(product.brand);
+  }
+  if (product.category) {
+    parts.push(product.category);
+  }
+  return parts.join(" · ");
+}
+
+function deltaClass(delta: number): string {
+  if (delta > 0) {
+    return "text-emerald-600 dark:text-emerald-400";
+  }
+  if (delta < 0) {
+    return "text-destructive";
+  }
+  return "text-muted-foreground";
+}
+
+function deltaLabel(delta: number): string {
+  return delta > 0 ? `+${formatCount(delta)}` : formatCount(delta);
+}
+
+function ProductSkeleton() {
+  return (
+    <div data-testid="products-id-div-1" className="space-y-4">
+      <Skeleton className="h-8 w-64" />
+      <div data-testid="products-id-div-2" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, index) => (
+          <Skeleton key={index} className="h-24 w-full" />
+        ))}
+      </div>
+      <Skeleton className="h-64 w-full" />
+      <Skeleton className="h-40 w-full" />
+    </div>
+  );
+}
+
+export default function ProductDetailPage() {
+  const params = useParams<{ id: string }>();
+  const productId = Number(params.id);
+  const validId = Number.isInteger(productId) && productId > 0;
+
+  const role = useAuthStore((state) => state.user?.role);
+  const allowed = !!role && READ_ROLES.includes(role);
+  const canWrite = !!role && WRITE_ROLES.includes(role);
+
+  const [detail, setDetail] = useState<ProductDetailResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<Error | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    if (!allowed || !validId) {
+      setLoading(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    setLoading(true);
+    setError(null);
+
+    getProduct(productId, controller.signal)
+      .then((result) => {
+        if (!controller.signal.aborted) {
+          setDetail(result);
+        }
+      })
+      .catch((err: unknown) => {
+        if (controller.signal.aborted) {
+          return;
+        }
+        setDetail(null);
+        setError(toError(err, "ไม่สามารถโหลดข้อมูลสินค้าได้"));
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [allowed, productId, reloadKey, validId]);
+
+  function handleSaved(product: Product) {
+    setDetail((current) => (current ? { ...current, product } : current));
+  }
+
+  function handleAdjusted(product: Product, movement: StockMovement) {
+    setDetail((current) =>
+      current
+        ? {
+            ...current,
+            product,
+            movements: [movement, ...current.movements].slice(0, 50),
+          }
+        : current,
+    );
+  }
+
+  if (!allowed) {
+    return (
+      <div data-testid="products-id-div-3" className="space-y-4">
+        <PageHeader title="รายละเอียดสินค้า" description="ข้อมูลสินค้าและสต็อก" />
+        <NoAccess
+          title="ไม่มีสิทธิ์ดูข้อมูลสินค้า"
+          description="ข้อมูลสินค้าเปิดให้ owner, admin, manager และ viewer เท่านั้น"
+        />
+      </div>
+    );
+  }
+
+  if (!validId) {
+    return (
+      <div data-testid="products-id-div-4" className="space-y-4">
+        <PageHeader title="รายละเอียดสินค้า" description="ข้อมูลสินค้าและสต็อก" />
+        <LoadError error={new Error("รหัสสินค้าไม่ถูกต้อง")} />
+        <Button asChild variant="outline">
+          <Link href="/products">กลับไปรายการสินค้า</Link>
+        </Button>
+      </div>
+    );
+  }
+
+  const product = detail?.product ?? null;
+  const movements = detail?.movements ?? [];
+  const orderLines = detail?.orders ?? [];
+
+  return (
+    <div data-testid="products-id-div-5" className="space-y-4">
+      <PageHeader
+        title={product?.name ?? "รายละเอียดสินค้า"}
+        description={
+          product
+            ? headerLine(product)
+            : "ต้นทุน สต็อก ประวัติการเคลื่อนไหว และออเดอร์ที่ขายสินค้านี้"
+        }
+        actions={
+          <>
+            {product && <ProductStatusBadge status={product.status} />}
+            {product && needsProductData(product) && <NeedsDataBadge />}
+            <Button asChild variant="ghost" size="sm">
+              <Link href="/products">รายการสินค้า</Link>
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setReloadKey((value) => value + 1)}
+              disabled={loading}
+            >
+              <RefreshCw
+                className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"}
+              />
+              รีเฟรช
+            </Button>
+          </>
+        }
+      />
+
+      {error && (
+        <LoadError
+          error={error}
+          notReadyPath="/api/v1/products/{id}"
+          onRetry={() => setReloadKey((value) => value + 1)}
+        />
+      )}
+
+      {error instanceof ApiError && error.status === 404 && (
+        <Button asChild variant="outline">
+          <Link href="/products">กลับไปรายการสินค้า</Link>
+        </Button>
+      )}
+
+      {loading && !detail && <ProductSkeleton />}
+
+      {product && (
+        <>
+          <div data-testid="products-id-div-image" className="flex flex-wrap items-start gap-4">
+            <ProductThumb path={product.image_path} name={product.name} size="lg" />
+            <div data-testid="products-id-div-1" className="space-y-1 text-sm">
+              <p data-testid="products-id-p-1" className="font-medium">รูปอ้างอิงจากผู้ผลิต</p>
+              <p data-testid="products-id-p-2" className="text-xs text-muted-foreground">
+                เป็นรูปของรุ่น ไม่ใช่สีของชิ้นที่ขายจริง
+              </p>
+              {product.source_url && (
+                <a data-testid="products-id-a-1"
+                  href={product.source_url}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="text-xs underline underline-offset-4"
+                >
+                  ดูหน้าสินค้าต้นทาง
+                </a>
+              )}
+              {!product.image_path && (
+                <p data-testid="products-id-p-3" className="text-xs text-muted-foreground">
+                  ยังไม่มีรูปในเครื่อง — อยู่ในคิว enrichment
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div data-testid="products-id-div-6" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <StatCard
+              label="ราคา"
+              value={formatTHB(product.price_satang)}
+              hint={
+                product.regular_price_satang > 0
+                  ? `ราคาปกติ ${formatTHB(product.regular_price_satang)}`
+                  : "ราคาขายปัจจุบัน"
+              }
+              icon={Tag}
+            />
+            <StatCard
+              label="ต้นทุน"
+              value={
+                product.cost_source === "unknown"
+                  ? "ไม่ทราบ"
+                  : formatTHB(product.cost_satang)
+              }
+              hint={
+                product.cost_source === "sale_lines"
+                  ? "คำนวณจากราคาทุนในออเดอร์ที่ขายไปแล้ว"
+                  : product.cost_source === "unknown"
+                    ? "ยังไม่มีใครกรอกต้นทุนของรุ่นนี้"
+                    : "ต้นทุนต่อหน่วย"
+              }
+              icon={Banknote}
+            />
+            <StatCard
+              label="Margin"
+              value={
+                product.cost_source === "unknown"
+                  ? "—"
+                  : formatMargin(product.margin_bp)
+              }
+              hint={
+                product.cost_source === "unknown"
+                  ? "คำนวณไม่ได้จนกว่าจะมีต้นทุน"
+                  : `กำไรต่อหน่วย ${formatTHB(product.price_satang - product.cost_satang)}`
+              }
+              icon={Percent}
+            />
+            <StatCard
+              label="สต็อก"
+              value={
+                product.stock_tracked ? formatCount(product.stock_qty) : "ยังไม่นับ"
+              }
+              hint={
+                !product.stock_tracked
+                  ? "สินค้านี้มาจากไฟล์นำเข้า ยังไม่เคยนับสต็อก"
+                  : product.low_stock_threshold > 0
+                    ? `เกณฑ์แจ้งเตือน ${formatCount(product.low_stock_threshold)}`
+                    : "ยังไม่ได้ตั้งเกณฑ์สต็อกต่ำ"
+              }
+              icon={Boxes}
+            />
+            <StatCard
+              label="ขายแล้ว"
+              value={`${formatCount(product.units_sold)} ชิ้น`}
+              hint="จำนวนหน่วยที่ขายได้ทั้งหมด"
+              icon={Package}
+            />
+            <StatCard
+              label="รายได้รวม"
+              value={formatTHB(product.revenue_satang)}
+              hint="ยอดขายตลอดชีพของสินค้านี้"
+              icon={Wallet}
+            />
+            <StatCard
+              label="ขายล่าสุด"
+              value={
+                product.last_sold_on
+                  ? formatShortDate(product.last_sold_on)
+                  : "-"
+              }
+              hint="วันที่ขายครั้งล่าสุด"
+              icon={CalendarDays}
+            />
+          </div>
+
+          <ProductEditForm
+            product={product}
+            canEdit={canWrite}
+            onSaved={handleSaved}
+          />
+
+          <StockAdjustForm
+            product={product}
+            canWrite={canWrite}
+            onAdjusted={handleAdjusted}
+          />
+
+          <Card>
+            <CardHeader>
+              <div data-testid="products-id-div-7" className="flex flex-wrap items-center gap-2">
+                <CardTitle>การเคลื่อนไหวสต็อก</CardTitle>
+                <Badge variant="outline">
+                  {formatCount(movements.length)} รายการ
+                </Badge>
+                <StockBadge
+                  stockQty={product.stock_qty}
+                  lowStockThreshold={product.low_stock_threshold}
+                />
+              </div>
+              <CardDescription>
+                รายการล่าสุดก่อน (สูงสุด 50 รายการ) ระบบบันทึกส่วนต่างและยอดคงเหลือ
+                หลังปรับทุกครั้ง
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>ประเภท</TableHead>
+                    <TableHead className="text-right">ส่วนต่าง</TableHead>
+                    <TableHead className="text-right">คงเหลือ</TableHead>
+                    <TableHead className="hidden md:table-cell">เหตุผล</TableHead>
+                    <TableHead className="hidden lg:table-cell">เมื่อ</TableHead>
+                    <TableHead className="text-right">ออเดอร์</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {movements.length === 0 && (
+                    <TableRow>
+                      <TableCell
+                        colSpan={6}
+                        className="h-24 text-center text-sm text-muted-foreground"
+                      >
+                        ยังไม่มีการเคลื่อนไหวสต็อกของสินค้านี้
+                      </TableCell>
+                    </TableRow>
+                  )}
+                  {movements.map((movement) => (
+                    <TableRow key={movement.id}>
+                      <TableCell>
+                        <Badge variant="outline">
+                          {movementTypeLabels[movement.type] ?? movement.type}
+                        </Badge>
+                      </TableCell>
+                      <TableCell
+                        className={`whitespace-nowrap text-right tabular-nums ${deltaClass(
+                          movement.qty_delta,
+                        )}`}
+                      >
+                        {deltaLabel(movement.qty_delta)}
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap text-right tabular-nums">
+                        {formatCount(movement.stock_after)}
+                      </TableCell>
+                      <TableCell className="hidden max-w-[240px] truncate text-muted-foreground md:table-cell">
+                        {movement.reason ?? "-"}
+                      </TableCell>
+                      <TableCell className="hidden whitespace-nowrap text-muted-foreground lg:table-cell">
+                        {formatDateTime(movement.created_at)}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        {movement.order_id ? (
+                          <Link
+                            href={`/orders/${movement.order_id}`}
+                            className="underline underline-offset-4"
+                          >
+                            ดูออเดอร์
+                          </Link>
+                        ) : (
+                          <span data-testid="products-id-span-1" className="text-muted-foreground">-</span>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <div data-testid="products-id-div-8" className="flex flex-wrap items-center gap-2">
+                <CardTitle>ออเดอร์ที่ขายสินค้านี้</CardTitle>
+                <Badge variant="outline">
+                  {formatCount(orderLines.length)} รายการ
+                </Badge>
+              </div>
+              <CardDescription>
+                รายการล่าสุดก่อน (สูงสุด 20 รายการ) ราคาและต้นทุนเป็นค่าที่บันทึกไว้
+                ณ วันขาย
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>เลขออเดอร์</TableHead>
+                    <TableHead>วันที่ขาย</TableHead>
+                    <TableHead className="text-right">จำนวน</TableHead>
+                    <TableHead className="text-right">ราคาขาย</TableHead>
+                    <TableHead className="text-right">ต้นทุน</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {orderLines.length === 0 && (
+                    <TableRow>
+                      <TableCell
+                        colSpan={5}
+                        className="h-24 text-center text-sm text-muted-foreground"
+                      >
+                        ยังไม่มีออเดอร์ที่ขายสินค้านี้
+                      </TableCell>
+                    </TableRow>
+                  )}
+                  {orderLines.map((line) => (
+                    <TableRow key={`${line.order_id}-${line.order_no}`}>
+                      <TableCell className="whitespace-nowrap font-medium">
+                        <Link
+                          href={`/orders/${line.order_id}`}
+                          className="underline-offset-4 hover:underline"
+                        >
+                          {line.order_no}
+                        </Link>
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap text-muted-foreground">
+                        {formatShortDate(line.sale_day)}
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {formatCount(line.qty)}
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap text-right tabular-nums">
+                        {formatTHB(line.line_price_satang)}
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap text-right tabular-nums">
+                        {formatTHB(line.line_cost_satang)}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </>
+      )}
+    </div>
+  );
+}

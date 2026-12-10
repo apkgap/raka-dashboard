@@ -1,0 +1,85 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "notes": [
+    "Curated catalog facts only: no sale dates, quantities, COGS, receipts, or stock movements.",
+    "cost_satang is the RAKA purchase cost; list_satang is the RAKA list price. Both are THB satang.",
+    "sold_unit_color is null for every product. Public catalog pages confirm available colors only.",
+    "Images are model references, not evidence of the color of any unit sold to a customer."
+  ],
+  "products": [
+    {
+      "ref": "ipi-flash-75-pro",
+      "sku": "IPI-FLASH75PRO",
+      "name": "IPI Flash 75 Pro Magnetic Switch Keyboard",
+      "brand": "IPI",
+      "model": "Flash 75 Pro",
+      "category": "keyboard",
+      "type": "simple",
+      "cost_satang": 175000,
+      "list_satang": 219000,
+      "sale_satang": null,
+      "source_product_url": "https://www.telling-me.com/m/showpro.asp?act=pro&id=102&lb=2&xh=31",
+      "source_image_url": "https://telling-me.com/sys_m/uploadimages/detail_1788949830.jpg",
+      "local_image_path": "backend/assets/product-images/ipi-flash-75-pro.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "Distributor page heading reads 'Flash 75 Pro' and 'IPI Flash75 Pro'. Its specs list 'Version : Gemini Tri-Chip', 0.08ms latency, and 0.001mm RT, which matches the Gemini version of the official IPI FLASH Series 75% page (ipigame.net/en/products/flash75). The official page does not print the word 'Pro'.",
+      "catalog_colors": [
+        "Silver",
+        "Black"
+      ],
+      "color_evidence": "Telling-me page item 15 'Colors : Silver / Black'; the official IPI FLASH Series 75% page also lists 'Colors Silver / Black'.",
+      "sold_unit_color": null,
+      "image_note": "Reference image from the Flash 75 Pro page showing the Gemini Tri-Chip version. It is not evidence of the color of any sold unit."
+    },
+    {
+      "ref": "atk-n9-v2-ultimate",
+      "sku": "ATK-N9V2-ULTIMATE",
+      "name": "ATK Neptune N9 V2 Ultimate Wireless Gaming Headset",
+      "brand": "ATK",
+      "model": "N9 V2 Ultimate",
+      "category": "headset",
+      "type": "simple",
+      "cost_satang": 87000,
+      "list_satang": 155000,
+      "sale_satang": null,
+      "source_product_url": "https://www.atk.store/products/atk-neptune-n9-v2-esports-gaming-wireless-headset/",
+      "source_image_url": "https://cdn.shopify.com/s/files/1/0691/4942/5882/files/ULTIMATE.jpg?v=1791771877",
+      "local_image_path": "backend/assets/product-images/atk-n9-v2-ultimate-midnight-black.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "Official ATK product JSON titles the product 'ATK Neptune N9 V2 Wireless Gaming Headset' and lists Model values Pro, Ultra, Ultimate. The Ultimate variants are SKU 14000058 (Midnight Black) and SKU 14000057 (Daylight White). The Thai catalog name 'N9 V2 Ultimate' refers to this Ultimate model option.",
+      "catalog_colors": [
+        "Midnight Black",
+        "Daylight White"
+      ],
+      "color_evidence": "Official ATK product options list the Ultimate model in Midnight Black and Daylight White only; variant ids 67524518576346 and 67524518609114.",
+      "sold_unit_color": null,
+      "image_note": "Official image attached to the Ultimate / Midnight Black variant. It depicts Midnight Black but is a model reference only; the sold unit color is not asserted."
+    },
+    {
+      "ref": "dglow-clear",
+      "sku": "DGLOW-CLEAR",
+      "name": "D-GLOW CLEAR澈 Gaming Mousepad",
+      "brand": "D-GLOW",
+      "model": "CLEAR",
+      "category": "mousepad",
+      "type": "simple",
+      "cost_satang": 78200,
+      "list_satang": 88000,
+      "sale_satang": null,
+      "source_product_url": "https://dglowgaming.com/product/clear%e6%be%88/",
+      "source_image_url": "https://dglowgaming.com/wp-content/uploads/2026/09/%E9%80%8F%E6%98%8E22-1280x960.png",
+      "local_image_path": "backend/assets/product-images/dglow-clear.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "Official D-GLOW product page title 'CLEAR澈', SKU DGMP12, described as a 4.4mm control cloth pad in 490x420mm (XL).",
+      "catalog_colors": [
+        "Black",
+        "Blue",
+        "Lumi"
+      ],
+      "color_evidence": "Official product page Color selector lists black, blue, and Lumi; Size selector lists XL only.",
+      "sold_unit_color": null,
+      "image_note": "Official CLEAR澈 catalog image. It is a model reference only and is not evidence of the color of any sold unit."
+    }
+  ]
+}

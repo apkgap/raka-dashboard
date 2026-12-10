@@ -1,0 +1,90 @@
+"use client";
+
+import { CalendarDays } from "lucide-react";
+
+import {
+  rangePresetLabels,
+  type RangePreset,
+} from "@/lib/date-range";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
+export type { RangePreset };
+export { rangePresetLabels };
+
+export function DateRangeFilter({
+  preset,
+  onPresetChange,
+  customFrom,
+  customTo,
+  onCustomFromChange,
+  onCustomToChange,
+  invalid,
+}: {
+  preset: RangePreset;
+  onPresetChange: (preset: RangePreset) => void;
+  customFrom: string;
+  customTo: string;
+  onCustomFromChange: (value: string) => void;
+  onCustomToChange: (value: string) => void;
+  invalid: boolean;
+}) {
+  return (
+    <div data-testid="dashboard-date-range-filter-div-1" className="flex flex-col gap-2">
+      <div data-testid="dashboard-date-range-filter-div-2" className="flex flex-wrap items-center gap-2">
+        <CalendarDays className="h-4 w-4 text-muted-foreground" />
+        <Label htmlFor="range-preset" className="sr-only">
+          ช่วงวันที่
+        </Label>
+        <Select
+          value={preset}
+          onValueChange={(value) => onPresetChange(value as RangePreset)}
+        >
+          <SelectTrigger id="range-preset" className="h-9 w-[150px]">
+            <SelectValue placeholder="เลือกช่วงวันที่" />
+          </SelectTrigger>
+          <SelectContent>
+            {(Object.keys(rangePresetLabels) as RangePreset[]).map((value) => (
+              <SelectItem key={value} value={value}>
+                {rangePresetLabels[value]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
+        {preset === "custom" && (
+          <div data-testid="dashboard-date-range-filter-div-3" className="flex flex-wrap items-center gap-2">
+            <Input
+              type="date"
+              aria-label="วันที่เริ่มต้น"
+              className="h-9 w-[150px]"
+              value={customFrom}
+              onChange={(event) => onCustomFromChange(event.target.value)}
+            />
+            <span data-testid="dashboard-date-range-filter-span-1" className="text-xs text-muted-foreground">ถึง</span>
+            <Input
+              type="date"
+              aria-label="วันที่สิ้นสุด"
+              className="h-9 w-[150px]"
+              value={customTo}
+              onChange={(event) => onCustomToChange(event.target.value)}
+            />
+          </div>
+        )}
+      </div>
+
+      {preset === "custom" && invalid && (
+        <p data-testid="dashboard-date-range-filter-p-1" className="text-xs text-destructive">
+          กรุณาเลือกช่วงวันที่ให้ถูกต้อง (เริ่มต้นไม่เกินสิ้นสุด)
+        </p>
+      )}
+    </div>
+  );
+}

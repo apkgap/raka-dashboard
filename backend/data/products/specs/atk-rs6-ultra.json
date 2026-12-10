@@ -1,0 +1,43 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "atk-rs6-ultra",
+      "sku": "ATK-RS6ULTRA",
+      "name": "ATK RS6 Ultra+ Aluminum Magnetic Switch Keyboard",
+      "brand": "ATK",
+      "model": "RS6 Ultra+",
+      "category": "keyboard",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 333100,
+      "sale_satang": null,
+      "source_product_url": "https://www.atk.store/products/atk-rs6-plus-series-aluminum-magnetic-switch-keyboard",
+      "source_image_url": "https://cdn.shopify.com/s/files/1/0691/4942/5882/files/55399294745e4f0c8b30b531215aaca7.jpg?v=1787036142",
+      "local_image_path": "backend/assets/product-images/atk-rs6-ultra.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "Official ATK store page 'ATK RS6+ Aluminum Magnetic Switch Keyboard' (atk.store/products/atk-rs6-plus-series-aluminum-magnetic-switch-keyboard). Its Model selector lists exactly two models, 'RS6+' and 'RS6 Ultra+', and the Specifications table gives 'Product Name: ATK RS6+ Aluminum Magnetic Switch Keyboard, Model: ATK RS6+' / 'ATK RS6 Ultra+' — so the catalog's 'ATK RS6 Ultra+' is this exact model option (SKUs 11070469, 11070470, 11070471, 11070472, 11070473).",
+      "catalog_colors": [
+        "White Shadow Warrior",
+        "Spectral Ranger",
+        "Rosy Fairy",
+        "Azure Fairy",
+        "Sakura Warrior"
+      ],
+      "color_evidence": "The page's Color options are split per model: RS6+ gets Black Samurai / Silver Samurai / White Samurai / Pink Samurai / Leviatan Edition, while RS6 Ultra+ gets 'Spectral Ranger / White Shadow Warrior / Azure Fairy / Rosy Fairy / Sakura Warrior' (comparison table row 'Color', one variant SKU per color).",
+      "spec": {
+        "layout": "65% ANSI",
+        "connection": "Wired",
+        "switch": "ATK Ice Blade Pro",
+        "polling_rate": "8000 Hz",
+        "hotswap": "Yes",
+        "keycap_material": "5-Side Dye-Sub PBT",
+        "material": "Aluminum (anodized / electrophoresis / powder coated)"
+      },
+      "spec_source_url": "https://www.atk.store/products/atk-rs6-plus-series-aluminum-magnetic-switch-keyboard",
+      "sold_unit_color": null,
+      "image_note": "Official ATK product image used as the main image of the RS6+ / RS6 Ultra+ product page (55399294745e...jpg, 2000x2000). It shows the RS6+ series keyboard; it is a model reference and does not assert the color of any sold unit."
+    }
+  ]
+}

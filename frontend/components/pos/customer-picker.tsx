@@ -1,0 +1,193 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { UserCheck } from "lucide-react";
+
+import { getCustomers } from "@/lib/api/customers";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { formatCount, formatShortDate, formatTHB } from "@/lib/format";
+import type { CustomerListItem } from "@/types/api";
+import { ConditionChips } from "@/components/customers/condition-chips";
+import { CustomerFlagBadge } from "@/components/customers/customer-flag";
+import { SearchInput } from "@/components/dashboard/search-input";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+
+const RESULT_LIMIT = 8;
+
+export function PosCustomerPicker({
+  value,
+  onChange,
+  disabled,
+}: {
+  value: CustomerListItem | null;
+  onChange: (customer: CustomerListItem | null) => void;
+  disabled?: boolean;
+}) {
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState<CustomerListItem[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const debouncedQuery = useDebouncedValue(query);
+  const searching = debouncedQuery.trim() !== "";
+
+  useEffect(() => {
+    if (disabled || value || !searching) {
+      setResults([]);
+      setLoading(false);
+      setError(null);
+      return;
+    }
+
+    const controller = new AbortController();
+    setLoading(true);
+    setError(null);
+
+    getCustomers(
+      {
+        query: debouncedQuery.trim(),
+        sort: "recent",
+        page: 1,
+        limit: RESULT_LIMIT,
+      },
+      controller.signal,
+    )
+      .then((response) => {
+        if (!controller.signal.aborted) {
+          setResults(response.items);
+        }
+      })
+      .catch((err: unknown) => {
+        if (controller.signal.aborted) {
+          return;
+        }
+        setResults([]);
+        setError(
+          err instanceof Error ? err.message : "ค้นหาลูกค้าไม่สำเร็จ",
+        );
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [debouncedQuery, disabled, searching, value]);
+
+  if (value) {
+    const conditions = [
+      {
+        label: "เกรดราคา",
+        value: value.price_grade_label,
+        code: value.price_grade_code,
+      },
+      {
+        label: "เกรดการคุย",
+        value: value.talk_grade_label,
+        code: value.talk_grade_code,
+      },
+      {
+        label: "ความเร่งด่วน",
+        value: value.urgency_grade_label,
+        code: value.urgency_grade_code,
+      },
+    ];
+
+    return (
+      <div data-testid="pos-customer-picker-div-1" className="space-y-3">
+        <div data-testid="pos-customer-picker-div-2" className="flex flex-wrap items-start justify-between gap-2 rounded-lg border bg-muted/30 p-3">
+          <div data-testid="pos-customer-picker-div-3" className="min-w-0 space-y-1">
+            <div data-testid="pos-customer-picker-div-4" className="flex flex-wrap items-center gap-2">
+              <UserCheck className="h-4 w-4 text-muted-foreground" />
+              <span data-testid="pos-customer-picker-span-1" className="font-medium">{value.name}</span>
+              <CustomerFlagBadge flag={value.flag} />
+            </div>
+            <p data-testid="pos-customer-picker-p-1" className="text-xs text-muted-foreground">
+              {value.phone ?? "ไม่มีเบอร์โทร"} · {formatCount(value.orders_count)}{" "}
+              ออเดอร์ · {formatTHB(value.revenue_satang)}
+              {value.last_purchase_on
+                ? ` · ซื้อล่าสุด ${formatShortDate(value.last_purchase_on)}`
+                : ""}
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={disabled}
+            onClick={() => {
+              onChange(null);
+              setQuery("");
+            }}
+          >
+            เปลี่ยนลูกค้า
+          </Button>
+        </div>
+
+        <ConditionChips conditions={conditions} />
+      </div>
+    );
+  }
+
+  return (
+    <div data-testid="pos-customer-picker-div-5" className="space-y-2">
+      <SearchInput
+        value={query}
+        onChange={setQuery}
+        placeholder="ค้นหาชื่อหรือเบอร์โทรลูกค้า"
+        ariaLabel="ค้นหาลูกค้าสำหรับออเดอร์นี้"
+      />
+
+      {!searching && (
+        <p data-testid="pos-customer-picker-p-2" className="text-xs text-muted-foreground">
+          พิมพ์ชื่อหรือเบอร์โทรเพื่อค้นหา ต้องเลือกลูกค้าก่อนบันทึกออเดอร์
+        </p>
+      )}
+
+      {loading && (
+        <p data-testid="pos-customer-picker-p-3" className="text-xs text-muted-foreground">กำลังค้นหา...</p>
+      )}
+
+      {error && <p data-testid="pos-customer-picker-p-4" className="text-xs text-destructive">{error}</p>}
+
+      {searching && !loading && !error && results.length === 0 && (
+        <p data-testid="pos-customer-picker-p-5" className="text-xs text-muted-foreground">
+          ไม่พบลูกค้าที่ตรงกับคำค้น
+        </p>
+      )}
+
+      {results.length > 0 && (
+        <ul data-testid="pos-customer-picker-ul-1" className="divide-y overflow-hidden rounded-md border">
+          {results.map((customer) => (
+            <li data-testid="pos-customer-picker-li-1" key={customer.id}>
+              <button data-testid="pos-customer-picker-button-1"
+                type="button"
+                disabled={disabled}
+                onClick={() => {
+                  onChange(customer);
+                  setQuery("");
+                }}
+                className="flex w-full flex-wrap items-center justify-between gap-2 px-3 py-2 text-left text-sm hover:bg-muted/50 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <span data-testid="pos-customer-picker-span-2" className="min-w-0 space-y-0.5">
+                  <span data-testid="pos-customer-picker-span-3" className="flex flex-wrap items-center gap-2">
+                    <span data-testid="pos-customer-picker-span-4" className="font-medium">{customer.name}</span>
+                    <CustomerFlagBadge flag={customer.flag} />
+                  </span>
+                  <span data-testid="pos-customer-picker-span-5" className="block text-xs text-muted-foreground">
+                    {customer.phone ?? "ไม่มีเบอร์โทร"}
+                  </span>
+                </span>
+                <Badge variant="outline" className="whitespace-nowrap">
+                  {formatCount(customer.orders_count)} ออเดอร์
+                </Badge>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

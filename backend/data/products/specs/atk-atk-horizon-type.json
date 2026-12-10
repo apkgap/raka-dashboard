@@ -1,0 +1,36 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "atk-atk-horizon-type",
+      "sku": "ATK-HORIZONTYPEC",
+      "name": "ATK Horizon DSP Gaming In-ear Earphones (Type-C)",
+      "brand": "ATK",
+      "model": "Horizon Type-C",
+      "category": "headset",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 135000,
+      "sale_satang": null,
+      "source_product_url": "https://www.atk.store/products/atk-horizon-dsp-gaming-in-ear-earphones",
+      "source_image_url": "https://cdn.shopify.com/s/files/1/0691/4942/5882/files/d02b2bd821fa9bdbf465d429bc816ab2.jpg?v=1774347386",
+      "local_image_path": "backend/assets/product-images/atk-atk-horizon-type.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "Official ATK title 'ATK Horizon DSP Gaming In-ear Earphones'; its Connector option is exactly 'Type-C' (skus 14000033 Gunmetal Gray, 14000032 White) or '3.5mm'. The Thai catalog entry 'ATK Horizon Type-C' therefore maps to the Horizon Type-C connector version.",
+      "catalog_colors": [
+        "Gunmetal Gray",
+        "White"
+      ],
+      "color_evidence": "Official variants for the Type-C connector: 'Type-C / Gunmetal Gray' and 'Type-C / White'; the page also sells a 3.5mm version in the same two colors.",
+      "spec": {
+        "connection": "USB-C (Type-C)",
+        "driver_mm": "10",
+        "microphone": "AI noise-canceling microphone"
+      },
+      "spec_source_url": "https://www.atk.store/products/atk-horizon-dsp-gaming-in-ear-earphones",
+      "sold_unit_color": null,
+      "image_note": "Official ATK image for the Type-C / Gunmetal Gray variant. Model reference only."
+    }
+  ]
+}

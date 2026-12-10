@@ -1,0 +1,38 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "ipi-flash75-pro",
+      "sku": "IPI-FLASH75PRO",
+      "name": "IPI Flash75 Pro Magnetic Switch Keyboard",
+      "brand": "IPI",
+      "model": "Flash75 Pro",
+      "category": "keyboard",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 215000,
+      "sale_satang": null,
+      "source_product_url": "https://www.telling-me.com/m/showpro.asp?act=pro&id=102&lb=2&xh=31",
+      "source_image_url": "https://telling-me.com/sys_m/uploadimages/detail_1788949830.jpg",
+      "local_image_path": "backend/assets/product-images/ipi-flash75-pro.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "Manufacturer Telling-me (Shenzhen Telling-me Technology) product page for the 'Magnetic switch keyboard' category is headed 'Flash 75 Pro' with the line 'IPI Flash75 Pro' directly under it; its spec list starts '1. Layout : 75% layout' and '2. Version : Gemini Tri-Chip'.",
+      "catalog_colors": [
+        "Silver",
+        "Black"
+      ],
+      "color_evidence": "Same page, item 15: 'Colors : Silver / Black'.",
+      "spec": {
+        "layout": "75%",
+        "connection": "Wired",
+        "polling_rate": "8000 Hz",
+        "switch": "Kailh Seven-Star magnetic switch",
+        "keycap_material": "Forged carbon texture, translucent PC side-printed, OEM profile"
+      },
+      "spec_source_url": "https://www.telling-me.com/m/showpro.asp?act=pro&id=102&lb=2&xh=31",
+      "sold_unit_color": null,
+      "image_note": "Manufacturer product image from the Telling-me Flash 75 Pro page. Model reference only."
+    }
+  ]
+}

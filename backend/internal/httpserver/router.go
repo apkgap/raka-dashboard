@@ -1,0 +1,108 @@
+package httpserver
+
+import (
+	"net/http"
+	"time"
+
+	"github.com/go-chi/chi/v5"
+	"github.com/go-chi/chi/v5/middleware"
+	"github.com/go-chi/cors"
+)
+
+func (s *Server) routes() http.Handler {
+	r := chi.NewRouter()
+
+	r.Use(middleware.RequestID)
+	r.Use(middleware.RealIP)
+	r.Use(middleware.Recoverer)
+	r.Use(middleware.Timeout(30 * time.Second))
+	r.Use(s.logRequests)
+
+	r.Use(cors.Handler(cors.Options{
+		AllowedOrigins:   s.cfg.CORSAllowedOrigins,
+		AllowedMethods:   []string{http.MethodGet, http.MethodPost, http.MethodPatch, http.MethodDelete, http.MethodOptions},
+		AllowedHeaders:   []string{"Accept", "Content-Type", "X-CSRF-Token", "Idempotency-Key"},
+		ExposedHeaders:   []string{"X-Request-Id"},
+		AllowCredentials: true,
+		MaxAge:           300,
+	}))
+
+	r.Get("/healthz", s.handleHealthz)
+	r.Get("/media/products/{file}", s.handleProductImage)
+	r.Get("/readyz", s.handleReadyz)
+
+	r.Route("/api/v1", func(r chi.Router) {
+		r.Use(s.csrfProtect)
+
+		r.Get("/auth/csrf", s.handleCSRF)
+		r.Post("/auth/login", s.handleLogin)
+
+		r.Group(func(r chi.Router) {
+			r.Use(s.requireAuth)
+			r.Get("/auth/me", s.handleMe)
+			r.Post("/auth/logout", s.handleLogout)
+		})
+
+		r.Group(func(r chi.Router) {
+			r.Use(s.requireAuth)
+			r.Use(s.requireRole("owner", "admin", "manager", "viewer"))
+			r.Get("/reports/overview", s.handleOverview)
+			r.Get("/workbook/sheets", s.handleWorkbookSheets)
+			r.Get("/workbook/sheets/{id}", s.handleWorkbookSheet)
+
+			r.Get("/dimensions", s.handleDimensions)
+			r.Get("/customers", s.handleCustomerList)
+			// The literal path is registered before /customers/{id} so chi keeps
+			// it: meta-fields is a route, not a customer id.
+			r.Get("/customers/meta-fields", s.handleCustomerMetaFields)
+			r.Get("/customers/{id}", s.handleCustomerDetail)
+			r.Get("/orders", s.handleOrderList)
+			r.Get("/orders/{id}", s.handleOrderDetail)
+			// The literal path is registered before any /payments/{id} route
+			// would be, so the summary is never read as an id.
+			r.Get("/payments", s.handlePaymentList)
+			r.Get("/payments/summary", s.handlePaymentSummary)
+			r.Get("/dispositions", s.handleDispositions)
+			r.Get("/products", s.handleProductList)
+			r.Get("/products/facets", s.handleProductFacets)
+			r.Get("/products/{id}", s.handleProductDetail)
+			r.Get("/reports/summary", s.handleReportSummary)
+			r.Get("/reports/monthly", s.handleReportMonthly)
+			r.Get("/reports/products", s.handleReportProducts)
+			r.Get("/reports/channels", s.handleReportChannels)
+			r.Get("/reports/grades", s.handleReportGrades)
+			r.Get("/reports/top-customers", s.handleReportTopCustomers)
+			r.Get("/reports/activity", s.handleReportActivity)
+			r.Get("/reports/matrix", s.handleReportMatrix)
+			r.Get("/reports/customers", s.handleReportCustomers)
+			r.Get("/reports/payment-methods", s.handleReportPaymentMethods)
+			r.Get("/reports/products/scatter", s.handleReportProductScatter)
+			r.Get("/reports/conversion", s.handleReportConversion)
+			r.Get("/workbook/reconciliations", s.handleWorkbookReconciliations)
+			r.Get("/data-quality", s.handleDataQuality)
+		})
+
+		r.Group(func(r chi.Router) {
+			r.Use(s.requireAuth)
+			r.Use(s.requireRole("owner", "admin", "manager"))
+			r.Patch("/customers/{id}/traits", s.handleCustomerTraits)
+			r.Post("/customers/merge", s.handleCustomerMerge)
+			r.Post("/customers", s.handleCustomerCreate)
+			r.Patch("/customers/{id}", s.handleCustomerUpdate)
+			r.Delete("/customers/{id}", s.handleCustomerDelete)
+			r.Post("/orders", s.handleOrderCreate)
+			r.Post("/products", s.handleProductCreate)
+			r.Patch("/products/{id}", s.handleProductUpdate)
+			r.Post("/products/{id}/stock", s.handleProductStock)
+		})
+	})
+
+	r.NotFound(func(w http.ResponseWriter, r *http.Request) {
+		writeError(w, http.StatusNotFound, "not_found", "route not found")
+	})
+	r.MethodNotAllowed(func(w http.ResponseWriter, r *http.Request) {
+		writeError(w, http.StatusMethodNotAllowed, "method_not_allowed", "method not allowed")
+	})
+
+	return r
+}

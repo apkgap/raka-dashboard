@@ -1,0 +1,36 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "zpmax",
+      "sku": "ZPMAX-ZP1",
+      "name": "Zpmax ZP1 Gaming Mousepad",
+      "brand": "ZPMAX",
+      "model": "ZP1",
+      "category": "mousepad",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 100000,
+      "sale_satang": null,
+      "source_product_url": "https://torontokeyboardman.ca/products/zpmax-zp1-gaming-mousepad",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "The product page is titled 'Zpmax ZP1 Gaming Mousepad' and describes it as 'ZPMAX ZP1 Control Gaming Mousepad - A control-focused surface with fast response, strong stopping power, and consistent feedback', with a 'Control Woven Surface', a 'Slimflex Cushion Layer' and an 'Anti-Slip Rubber Base'. Variant titles print the size as 'XL(490*420MM)', matching the legacy row's 490x420. CLOSEST DOCUMENTED MATCH: ZP1 — legacy row says \"ZPMax (490x420)\"; no page uses that exact string.",
+      "catalog_colors": [
+        "Red",
+        "Purple",
+        "Black"
+      ],
+      "color_evidence": "Variant titles on the page are 'XL(490*420MM) / Red' (SKU MP-ZP1-XL-RD), 'XL(490*420MM) / Purple' (MP-ZP1-XL-PR) and 'XL(490*420MM) / Black' (MP-ZP1-XL-BK).",
+      "spec": {
+        "size_mm": "490 x 420",
+        "material": "control woven surface, Slimflex cushion, anti-slip rubber base"
+      },
+      "spec_source_url": "https://torontokeyboardman.ca/products/zpmax-zp1-gaming-mousepad",
+      "sold_unit_color": null,
+      "image_note": "Product image from the ZPMAX ZP1 listing; closest documented match, not a confirmed identity.",
+      "source_image_url": "https://cdn.shopify.com/s/files/1/0633/6151/5715/files/1_84e0b8b9-865d-4de8-b016-9d42d1cd77c6.webp?v=1774587376",
+      "local_image_path": "backend/assets/product-images/zpmax.webp"
+    }
+  ]
+}

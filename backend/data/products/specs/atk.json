@@ -1,0 +1,31 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "atk",
+      "sku": "ATK-LEVIATANESPORTSGAMINGMOUSEPAD",
+      "name": "ATK x LEVIATAN Esports Gaming Mouse Pad",
+      "brand": "ATK",
+      "model": "LEVIATAN Esports Gaming Mouse Pad",
+      "category": "mousepad",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 36500,
+      "sale_satang": null,
+      "source_product_url": "https://www.atk.store/products/atk-x-leviatan-esports-gaming-mouse-pad",
+      "source_image_url": "https://cdn.shopify.com/s/files/1/0691/4942/5882/files/ATK_x_LEVIATAN_Mouse_Pad.jpg?v=1741863334",
+      "local_image_path": "backend/assets/product-images/atk.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "Official ATK page is titled 'ATK x LEVIATAN Esports Gaming Mouse Pad'; its description reads 'A finely woven composite surface keeps glide smooth and controlled, with stable start-stop behavior for precise tracking and positioning. The XSoft Japanese Inoue PORON base adds cushioned support and a planted feel'. CLOSEST DOCUMENTED MATCH: LEVIATAN Esports Gaming Mouse Pad — legacy row says \"แผ่นรองเมาส์ ATK\"; no page uses that exact string.",
+      "catalog_colors": [],
+      "color_evidence": "The page sells a single 'Default Title' variant and prints no colour options.",
+      "spec": {
+        "material": "Finely woven composite surface on an XSoft Japanese Inoue PORON base"
+      },
+      "spec_source_url": "https://www.atk.store/products/atk-x-leviatan-esports-gaming-mouse-pad",
+      "sold_unit_color": null,
+      "image_note": "Official ATK product image of the ATK x LEVIATAN pad. Model reference only; closest documented match, not a confirmed identity."
+    }
+  ]
+}

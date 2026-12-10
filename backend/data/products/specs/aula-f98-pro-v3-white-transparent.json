@@ -1,0 +1,38 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "aula-f98-pro-v3-white-transparent",
+      "sku": "AULA-F98PROCLEAR",
+      "name": "AULA F98 Pro Knob Version Keyboard (Clear)",
+      "brand": "AULA",
+      "model": "F98 Pro (Clear)",
+      "category": "keyboard",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 155000,
+      "sale_satang": null,
+      "source_product_url": "https://www.aulagaming.com/products/aula-f98-pro",
+      "source_image_url": "https://cdn.shopify.com/s/files/1/0695/6987/1965/files/12_WH_850x850px_b09ac451-2655-4689-aae9-455dd7ea6ee7.webp?v=1755136001",
+      "local_image_path": "backend/assets/product-images/aula-f98-pro-v3-white-transparent.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "Official AULA store page is titled 'AULA F98 Pro Knob Version Keyboard' and describes 'AULA F98 Pro Wireless Mechanical Gaming Keyboard with Transparent Keycaps, Hot-swappable, Pre-lubed Linear Switches, Gasket Structure, RGB LED Backlit, OLED Screen, 99 Keys Triple Mode BT5.0/2.4G/USB-C Wired'. Its colour options are 'Clear — Ice Crystal Switch', 'Black Clear — Ice Crystal Switch' and 'Pink — Ice Crystal Switch', so the transparent-white finish is the Clear colourway. CLOSEST DOCUMENTED MATCH: F98 Pro (Clear) — legacy row says \"AULA F98 Pro V3 White transparent\"; no page uses that exact string.",
+      "catalog_colors": [
+        "Clear",
+        "Black Clear",
+        "Pink"
+      ],
+      "color_evidence": "Colour options on the page: Clear (SKU F98P-W-BJ), Black Clear (F98P-B-BJ) and Pink (F98Pro-Pink).",
+      "spec": {
+        "layout": "99 keys",
+        "connection": "Triple Mode BT5.0 / 2.4G / USB-C",
+        "hotswap": "Yes",
+        "switch": "Ice Crystal Switch, pre-lubed linear"
+      },
+      "spec_source_url": "https://www.aulagaming.com/products/aula-f98-pro",
+      "sold_unit_color": null,
+      "image_note": "Official AULA store image of the F98 Pro in Clear. Model reference only; closest documented match, not a confirmed identity."
+    }
+  ]
+}

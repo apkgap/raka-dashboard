@@ -1,0 +1,43 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "type": "simple",
+      "sale_satang": null,
+      "sold_unit_color": null,
+      "ref": "atk-a9-air-plus",
+      "sku": "ATK-A9AIRPLUS",
+      "name": "ATK Dragonfly A9 Air+ Wireless Mouse",
+      "brand": "ATK",
+      "model": "A9 Air+",
+      "category": "mouse",
+      "cost_satang": 0,
+      "list_satang": 170000,
+      "source_product_url": "https://www.atk.store/products/atk-dragonfly-a9-ultimate-lightweight-wireless-mouse",
+      "source_image_url": "https://cdn.shopify.com/s/files/1/0691/4942/5882/files/680dd1b488abd412237cd4f0866f5d3c.jpg?v=1764835989",
+      "local_image_path": "backend/assets/product-images/atk-a9-air-plus.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "Official ATK product page 'ATK Dragonfly A9 Ultimate Lightweight Wireless Mouse' lists Model values 'Ultra Max 2.0 / Ultimate / Ultimate+ / Ultimate+ (Magnetic Charging) / Air / Air+ / Mini / Mini+'; the store home page links this variant as 'Explore A9 Air+' (variant 47895180574938). ATK never prints 'Air Plus', so the catalog's 'A9 Air Plus' is the Air+ option. Specs recorded are the ones the page ties to Air+ by name: 'ATK Swiftlight Optical Switches ... (Equipped with Air, Air+ Edition)' and the series line 'Wired / Wireless Dual 8000Hz Polling Rate'. The page does not attribute a sensor, weight, DPI or battery figure to Air+ specifically, so those keys are omitted rather than guessed. In the page specimen table the colspan structure resolves per model: Weights cell spanning four columns (Ultra Max, Ultimate, Ultimate+, Ultimate+ MC) is 55g, the next two (Air, Air+) are 47g±3g and the last two (Mini, Mini+) 39g±3g; Sensor alternates PAW3950 Ultra / PAW3955 Master with the fifth column marked PAW3955 Master; Battery 800/500/300/200 mAh maps to (3)/(1)/(2)/(2) columns so Air+ is 300 mAh with 300 hours at 1000 Hz; Connectivity is Bluetooth only on the first column, so Air+ is Wired / 2.4 GHz. The PAW3955 Master row states 10-40,000 DPI overclockable to 50,000.",
+      "catalog_colors": [
+        "Black",
+        "White",
+        "Sunset Orange",
+        "Shadow White",
+        "Leviatan Edition"
+      ],
+      "color_evidence": "Variant titles on the official product page: 'Air+ / Black' (SKU 12110093), 'Air+ / White' (12110092), 'Air+ / Sunset Orange' (12110091), 'Air+ / Shadow White' (12110090), 'Air+ / Leviatan Edition' (12110124).",
+      "spec": {
+        "connection": "Wired / 2.4 GHz",
+        "sensor": "PAW3955 Master",
+        "dpi_max": "50000",
+        "polling_rate": "8000Hz",
+        "weight_g": "47",
+        "battery": "300 mAh (300 hours at 1000 Hz)",
+        "switch": "ATK Swiftlight Optical"
+      },
+      "spec_source_url": "https://www.atk.store/products/atk-dragonfly-a9-ultimate-lightweight-wireless-mouse",
+      "image_note": "Official ATK gallery image used for the A9 Shadow White shell. Model reference only; the colour of any sold unit is not asserted."
+    }
+  ]
+}

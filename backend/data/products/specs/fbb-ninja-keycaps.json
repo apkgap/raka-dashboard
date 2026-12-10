@@ -1,0 +1,31 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "fbb-ninja-keycaps",
+      "sku": "FBB-NINJA",
+      "name": "FBB NINJA Cherry Profile PBT Keycaps Set",
+      "brand": "FBB",
+      "model": "Ninja",
+      "category": "keycap",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 148500,
+      "sale_satang": null,
+      "source_product_url": "https://mechkeys.com/products/fbb-ninja-keycaps",
+      "source_image_url": "https://cdn.shopify.com/s/files/1/0631/9590/6271/files/fbb-ninja-cherry-profile-pbt-keycaps-set-mechkeysshop-128950.jpg?v=1772110528",
+      "local_image_path": "backend/assets/product-images/fbb-ninja-keycaps.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "Retailer listing title reads 'FBB NINJA Cherry Profile PBT Keycaps Set' and its only product option is 'Version: NINJA', so brand FBB + model NINJA match the catalogue name 'FBB Ninja Keycaps'. FBB has no brand-owned storefront that could be reached, so this authorised keycap retailer page is the source. The Thai legacy row is a pre-order (พรีออเดอร์).",
+      "catalog_colors": [],
+      "color_evidence": "The listing has a single Version option ('NINJA') and prints no colour variants, so no catalog colours are recorded.",
+      "spec": {
+        "keycap_material": "PBT, Cherry profile, 1.7mm, dye-sublimated"
+      },
+      "spec_source_url": "https://mechkeys.com/products/fbb-ninja-keycaps",
+      "sold_unit_color": null,
+      "image_note": "Retailer product photo of the FBB NINJA keycap set fitted to a purple 75% keyboard (square 800x800). Model reference only; the listing prints no colour options, so nothing is claimed about the colour of any sold unit."
+    }
+  ]
+}

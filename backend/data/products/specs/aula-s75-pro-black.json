@@ -1,0 +1,38 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "aula-s75-pro-black",
+      "sku": "AULA-S75PRO",
+      "name": "AULA S75 Pro Knob Mechanical Keyboard",
+      "brand": "Aula",
+      "model": "S75 Pro",
+      "category": "keyboard",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 100000,
+      "sale_satang": null,
+      "source_product_url": "https://www.aulagaming.com/products/aula-s75-pro",
+      "source_image_url": "https://cdn.shopify.com/s/files/1/0695/6987/1965/files/1_WH_850x850px_6e260dee-883c-41d2-9ff7-741e804e8989.webp?v=1769160299",
+      "local_image_path": "backend/assets/product-images/aula-s75-pro-black.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "The four legacy rows behind this ref (ids 78-81) are order-line names such as 'aula s75 pro black 1089000059824769-3', i.e. the S75 Pro in a black-family colorway. AULA's own store titles the product 'AULA S75 Pro Knob Mechanical Keyboard' and sells it in White&Blue, Cream Coffee, Gradient Pink, Gradient Black and Black&Gray&Pink — there is no standalone 'S75 Pro Black' model. CLOSEST DOCUMENTED MATCH: S75 Pro (Black&Gray&Pink) — legacy row says \"aula s75 pro black 1089000059824769-3\"; no page uses that exact string.",
+      "catalog_colors": [
+        "Gradient Black",
+        "Black&Gray&Pink"
+      ],
+      "color_evidence": "Official store variant list: 'Gradient Black' (S75Pro-H-XSZ) and 'Black&Gray&Pink' (S75Pro-BF-XSZ / S75Pro-BF-JTZ).",
+      "spec": {
+        "layout": "75%",
+        "connection": "Tri-mode Bluetooth / 2.4G / USB-C",
+        "hotswap": "Yes (hot-swappable)",
+        "battery": "About 30 hours backlit on / about 80 hours backlit off",
+        "switch": "Star Vector, Caramel Latte or Strawberry Mint (per colorway)"
+      },
+      "spec_source_url": "https://www.aulagaming.com/products/aula-s75-pro",
+      "sold_unit_color": null,
+      "image_note": "Official AULA store render for the Black&Gray&Pink colorway. Shown for the. closest documented match, not a confirmed identity"
+    }
+  ]
+}

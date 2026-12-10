@@ -1,0 +1,31 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "fbb-keycaps-sasuke",
+      "sku": "FBB-LONGJING",
+      "name": "FBB Long Jing PBT Cherry Profile Keycap Set",
+      "brand": "FBB",
+      "model": "Long Jing",
+      "category": "keycap",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 133000,
+      "sale_satang": null,
+      "source_product_url": "https://www.mecha.com.my/products/fbb-longjing-pbt-cherry-profile-keycap-set",
+      "source_image_url": "https://cdn.shopify.com/s/files/1/0610/7283/4698/files/longjing.webp?v=1747032051",
+      "local_image_path": "backend/assets/product-images/fbb-keycaps-sasuke.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "Retailer page (Mecha, Malaysia) is titled 'FBB Long Jing PBT Cherry Profile Keycap Set' with the spec list 'High-quality PBT Dye-Sub keycaps in Cherry profile … Thickness：≈1.7mm / Material: PBT / Profile: Cherry profile / Production Method: Dye-sub / Manufacturer: FBB / Keycap keys: 171 (35 Novelties) / Compatibility: Cherry MX switches and MX-style clones'. No page names an FBB keycap set as 'Sasuke'. CLOSEST DOCUMENTED MATCH: Long Jing — legacy row says \"FBB Keycaps Sasuke (พรีออเดอร์)\"; no page uses that exact string.",
+      "catalog_colors": [],
+      "color_evidence": "The page prints no colour options for this set.",
+      "spec": {
+        "keycap_material": "PBT, dye-sublimated, Cherry profile, ≈1.7mm thick"
+      },
+      "spec_source_url": "https://www.mecha.com.my/products/fbb-longjing-pbt-cherry-profile-keycap-set",
+      "sold_unit_color": null,
+      "image_note": "Retailer product image of the FBB Long Jing keycap set. Model reference only; closest documented match, not a confirmed identity."
+    }
+  ]
+}

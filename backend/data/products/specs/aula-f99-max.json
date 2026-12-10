@@ -1,0 +1,34 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "aula-f99-max",
+      "sku": "AULA-F99MAX",
+      "name": "AULA F99MAX Mechanical Keyboard",
+      "brand": "AULA",
+      "model": "F99 Max",
+      "category": "keyboard",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 151500,
+      "sale_satang": null,
+      "source_product_url": "https://www.aulastar.com/mechanical-keyboard/957.html",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "Official AULA page is titled 'AULA F99MAX Mechanical Keyboard' (the catalog writes the same model string as 'F99 Max'). The page prints '97-Key Compact Layout', 'Seamless Tri-Mode Connectivity ... (Wired / Bluetooth / 2.4GHz)', '8000mAh High-Capacity Battery' and 'Full Hot-Swap Support'.",
+      "catalog_colors": [],
+      "color_evidence": "The official page does not print a colour list for the F99MAX; the authorised Thai distributor aulathailand.com sells it as 'AULA F99MAX (BLACK/PINK) REAPER SWITCH', which is a retailer colourway label rather than a manufacturer colour list, so no colours are recorded.",
+      "spec": {
+        "connection": "Wired / Bluetooth / 2.4GHz",
+        "layout": "97-key compact",
+        "battery": "8000 mAh",
+        "hotswap": "Full hot-swap"
+      },
+      "spec_source_url": "https://www.aulastar.com/mechanical-keyboard/957.html",
+      "sold_unit_color": null,
+      "image_note": "Official AULA F99MAX product render on white background from the F99MAX page gallery (the keyboard with the smart display). Catalog/model reference only, not evidence of the colour of any sold unit.",
+      "source_image_url": "https://www.aulastar.com/uploads/allimg/20260929/1-26092911245E53.jpg",
+      "local_image_path": "backend/assets/product-images/aula-f99-max.webp"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+# --- secrets / env ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# --- customer data (never commit) ---
+messages/
+facebook-*/
+data/customer-contacts/*
+!data/customer-contacts/README.md
+sales_report_fb_chats.xlsx
+customers.txt
+*.dump
+*.backup
+backend/data/products/enrichment-merged.json
+
+# --- build output ---
+node_modules/
+.next/
+.next-dev/
+frontend/.next/
+frontend/node_modules/
+*.exe
+backend/api
+
+# --- python ---
+__pycache__/
+*.pyc
+.venv/
+
+# --- tooling ---
+.crush/
+.tmp*/

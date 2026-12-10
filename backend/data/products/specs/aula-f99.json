@@ -1,0 +1,45 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "aula-f99",
+      "sku": "AULA-F99",
+      "name": "AULA F99 Tri-Mode Mechanical Keyboard",
+      "brand": "Aula",
+      "model": "F99",
+      "category": "keyboard",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 45000,
+      "sale_satang": null,
+      "source_product_url": "https://www.aulagaming.com/products/aula-f99",
+      "source_image_url": "https://cdn.shopify.com/s/files/1/0695/6987/1965/files/12_WH_850x850px.webp?v=1753176652",
+      "local_image_path": "backend/assets/product-images/aula-f99.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "AULA's own store titles the product 'AULA F99 Tri-Mode Mechanical Keyboard' (https://aulagaming.com/products/aula-f99) and its description reads '96% Layout Compact Keyboard ... 99-key streamlined layout ... PBT Keycaps ... 8000mAh Large Capacity Battery'. The manufacturer site page for the same model (https://www.aulastar.com/mechanical-keyboard/156.html) is titled 'AULA F99 Gasket Mechanical Keyboard' and specifies 'Wireless tri-mode: BT / 2.4G / Wired', 'Gasket structure', 'Fully hot-swappable keys', '98% layout', 'durable PBT keycaps' and an '8000mAh battery'. The two official pages disagree on layout percentage (96% vs 98%) while both describe a 99-key board, so no layout percentage is recorded. The Thai legacy row behind this ref is a used unit; money is copied from products.json unchanged.",
+      "catalog_colors": [
+        "Blue&White",
+        "Side Printed White",
+        "Side Printed Black",
+        "Side Printed Blue&Purple",
+        "Pink",
+        "White&Gray&Blue",
+        "Black&Grey&White",
+        "Blue&Purple&White",
+        "Blue&White&Black"
+      ],
+      "color_evidence": "Official store color/switch options: 'Blue&White — Reaper Switch', 'Side Printed–White — Barbie Switch', 'Side Printed-Black — Graywood V3 Switch', 'Side Printed–Blue&Purple — Flower Field Switch', 'Pink — Silent Switch', 'White&Gray&Blue — Silent Switch', 'Black&Grey&White — Graywood V3 Switch', 'Blue&Purple&White — Graywood V3 Switch', 'Blue&White&Black — Star switch'.",
+      "spec": {
+        "connection": "Wireless tri-mode: 2.4 GHz / Bluetooth / wired",
+        "layout": "99 keys",
+        "keycap_material": "PBT",
+        "hotswap": "Yes, fully hot-swappable",
+        "battery": "8000 mAh"
+      },
+      "spec_source_url": "https://www.aulastar.com/mechanical-keyboard/156.html",
+      "sold_unit_color": null,
+      "image_note": "Official AULA store product render for the Blue&Purple&White colorway. Shopify serves this .webp URL as JPEG, so the file is stored as .jpg. Model reference only."
+    }
+  ]
+}

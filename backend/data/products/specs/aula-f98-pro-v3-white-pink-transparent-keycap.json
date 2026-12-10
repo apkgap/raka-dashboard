@@ -1,0 +1,33 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "aula-f98-pro-v3-white-pink-transparent-keycap",
+      "sku": "AULA-F98PROV3WHITEPINK",
+      "name": "AULA F98PRO V3 Tri-Mode Smart Screen Customizable Keyboard",
+      "brand": "AULA",
+      "model": "F98PRO V3",
+      "category": "keyboard",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 175000,
+      "sale_satang": null,
+      "source_product_url": "https://www.aulastar.com/mechanical-keyboard/519.html",
+      "source_image_url": "https://www.aulastar.com/uploads/allimg/20260528/1-26052P95110219.jpg",
+      "local_image_path": "backend/assets/product-images/aula-f98-pro-v3-white-pink-transparent-keycap.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "Official AULA site page https://www.aulastar.com/mechanical-keyboard/519.html is titled and headed 'AULA F98PRO V3 Tri-Mode Smart Screen Customizable Keyboard' (same model string as the catalog's 'F98 Pro V3' ignoring case and spacing). Its feature block reads 'AULA F98PRO V3 Tri-Mode Smart Screen Customizable Keyboard; Customizable; Tri-Mode（Wired / 2.4G / BT）; Gasket Structure; Hot-Swappable Full Keys; RGB Backlight. Five-layer Filling Cotton 1.14-inch TFT Screen'. This legacy row is the white/pink transparent-keycap colourway of that model (legacy row 69, 1,750 THB).",
+      "catalog_colors": [],
+      "color_evidence": "The page prints no colourway list and does not mention 'White Pink', so catalog_colors is left empty; 'transparent keycap' is a keycap option of the documented F98PRO V3.",
+      "spec": {
+        "connection": "Tri-Mode (Wired / 2.4G / BT)",
+        "hotswap": "Hot-Swappable Full Keys",
+        "material": "Gasket mount structure with five-layer filling cotton"
+      },
+      "spec_source_url": "https://www.aulastar.com/mechanical-keyboard/519.html",
+      "sold_unit_color": null,
+      "image_note": "Official AULA product image from the F98PRO V3 gallery (800x800). Model reference only."
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+import type {
+  ProductCreateInput,
+  ProductDetailResponse,
+  ProductFacets,
+  ProductListResponse,
+  ProductResponse,
+  ProductSort,
+  ProductStatus,
+  ProductStockFilter,
+  ProductWriteInput,
+  StockAdjustInput,
+  StockAdjustResponse,
+} from "@/types/api";
+
+import { apiFetch, ensureCsrf } from "./client";
+import { toQuery } from "./query";
+
+export type ProductListParams = {
+  query?: string;
+  status?: ProductStatus | "";
+  category?: string;
+  brand?: string;
+  stock?: ProductStockFilter | "";
+  sort?: ProductSort;
+  page: number;
+  limit: number;
+};
+
+export async function getProducts(
+  params: ProductListParams,
+  signal?: AbortSignal,
+): Promise<ProductListResponse> {
+  return apiFetch<ProductListResponse>(`/products?${toQuery(params)}`, {
+    signal,
+  });
+}
+
+export async function getProductFacets(
+  signal?: AbortSignal,
+): Promise<ProductFacets> {
+  return apiFetch<ProductFacets>("/products/facets", { signal });
+}
+
+export async function getProduct(
+  id: number,
+  signal?: AbortSignal,
+): Promise<ProductDetailResponse> {
+  return apiFetch<ProductDetailResponse>(`/products/${id}`, { signal });
+}
+
+export async function createProduct(
+  input: ProductCreateInput,
+  signal?: AbortSignal,
+): Promise<ProductResponse> {
+  await ensureCsrf();
+  return apiFetch<ProductResponse>("/products", {
+    method: "POST",
+    body: JSON.stringify(input),
+    signal,
+  });
+}
+
+export async function updateProduct(
+  id: number,
+  patch: ProductWriteInput,
+  signal?: AbortSignal,
+): Promise<ProductResponse> {
+  await ensureCsrf();
+  return apiFetch<ProductResponse>(`/products/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(patch),
+    signal,
+  });
+}
+
+export async function adjustProductStock(
+  id: number,
+  input: StockAdjustInput,
+  signal?: AbortSignal,
+): Promise<StockAdjustResponse> {
+  await ensureCsrf();
+  return apiFetch<StockAdjustResponse>(`/products/${id}/stock`, {
+    method: "POST",
+    body: JSON.stringify(input),
+    signal,
+  });
+}

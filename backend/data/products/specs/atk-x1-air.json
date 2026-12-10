@@ -1,0 +1,42 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "atk-x1-air",
+      "sku": "ATK-X1AIR",
+      "name": "ATK Blazing Sky X1 V2 Air+ Wireless Esports Mouse",
+      "brand": "ATK",
+      "model": "X1 Air+",
+      "category": "mouse",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 215000,
+      "sale_satang": null,
+      "source_product_url": "https://www.atk.store/products/atk-blazing-sky-x1-v2-series-esports-wireless-mouse",
+      "source_image_url": "https://cdn.shopify.com/s/files/1/0691/4942/5882/files/5689ad8cf382a0b5e30109095f2c5cb5_decc4aa5-9c13-482b-b8aa-a81416462cc1.jpg?v=1779792390",
+      "local_image_path": "backend/assets/product-images/atk-x1-air.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "ATK publishes no model called exactly 'X1 Air' (X1 V1 models: X1 SE / X1 S / X1 / X1 Pro / X1 Pro Max / X1 Ultra / X1 Ultimate). The closest documented same-brand model in the same family is the X1 V2 'Air+', whose page reads 'Introducing the X1 Air+ — lighter and more powerful. Light at 48g, equipped with the latest PAW3955 Master sensor, delivering 75G acceleration, 850 IPS tracking speed, and up to 50,000 DPI', with '8000Hz polling rate' and the spec-table Air+ column 48g±3g, PAW3955 Master, ATK Swiftlight Switches, 300 mAh / 300 hours (1000 Hz), Wired / 2.4 GHz, 127 x 64 x 40 mm. The Air+ product photo itself carries an 'X1 Air' marking. CLOSEST DOCUMENTED MATCH: X1 Air+ — legacy row says \"ATK X1 Air\"; no page uses that exact string.",
+      "catalog_colors": [
+        "Shadow White",
+        "Blaze Silver",
+        "Sunset Orange"
+      ],
+      "color_evidence": "The store's own product data lists exactly three Air+ variants: 'Air+ / Shadow White' (12040049), 'Air+ / Blaze Silver' (12040077) and 'Air+ / Sunset Orange' (12040050).",
+      "spec": {
+        "connection": "Wired / 2.4 GHz",
+        "sensor": "PAW3955 Master",
+        "dpi_max": "50000",
+        "polling_rate": "8000 Hz",
+        "weight_g": "48",
+        "battery": "300 mAh (300 hours at 1000 Hz)",
+        "switch": "ATK Swiftlight Switches",
+        "size_mm": "127 x 64 x 40"
+      },
+      "spec_source_url": "https://www.atk.store/products/atk-blazing-sky-x1-v2-series-esports-wireless-mouse",
+      "sold_unit_color": null,
+      "image_note": "Official ATK image attached to the Air+ / Blaze Silver variant (the mouse shell is printed 'X1 Air'). Shown for the. closest documented match, not a confirmed identity"
+    }
+  ]
+}

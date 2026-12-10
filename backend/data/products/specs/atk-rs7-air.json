@@ -1,0 +1,42 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "atk-rs7-air",
+      "sku": "ATK-RS7AIR",
+      "name": "ATK RS7 Air Esports Hall Effect Gaming Keyboard",
+      "brand": "ATK",
+      "model": "RS7 Air",
+      "category": "keyboard",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 230099,
+      "sale_satang": null,
+      "source_product_url": "https://www.atk.store/products/atk-rs7-air-esports-hall-effect-keyboard",
+      "source_image_url": "https://cdn.shopify.com/s/files/1/0691/4942/5882/files/33ffae0206d3c7cd1aadac09875e5e96_6d41e3ed-47d9-4cd9-b91c-03b320323535.jpg?v=1768985990",
+      "local_image_path": "backend/assets/product-images/atk-rs7-air.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "Official ATK page and its specifications table both name the product 'ATK RS7 Air Esports Hall Effect Keyboard'; the marketing copy says 'RS7 Air features an all-round layout with exceptional feel, available in Lake Green and more colors'.",
+      "catalog_colors": [
+        "White",
+        "Black",
+        "Lake Green",
+        "Pink",
+        "Orange"
+      ],
+      "color_evidence": "Official spec table Color row: ATK Lucid Blade 'White / Black'; ATK Ice Blade 'White / Black / Lake Green / Pink / Orange'. Variants list the same five colors.",
+      "spec": {
+        "connection": "Wired",
+        "polling_rate": "8000 Hz",
+        "switch": "ATK Lucid Blade / ATK Ice Blade, magnetic",
+        "layout": "75% ANSI",
+        "keycap_material": "PC, Cherry profile, frosted top and translucent sides",
+        "hotswap": "Yes"
+      },
+      "spec_source_url": "https://www.atk.store/products/atk-rs7-air-esports-hall-effect-keyboard",
+      "sold_unit_color": null,
+      "image_note": "Official ATK product render from the RS7 Air page (Lucid Blade / White variant image). Model reference only."
+    }
+  ]
+}

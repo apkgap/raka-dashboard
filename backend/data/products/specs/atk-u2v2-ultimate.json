@@ -1,0 +1,43 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "atk-u2v2-ultimate",
+      "sku": "ATK-U2V2ULTIMATE",
+      "name": "ATK Blazing Sky U2 V2 Ultimate Superlight Wireless Gaming Mouse",
+      "brand": "ATK",
+      "model": "U2 V2 Ultimate",
+      "category": "mouse",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 140000,
+      "sale_satang": null,
+      "source_product_url": "https://www.atk.store/products/atk-blazing-sky-u2-v2-superlight-wireless-gaming-mouse",
+      "source_image_url": "https://www.atk.store/cdn/shop/files/1500_cb91ce1f-c88c-4c55-8eec-224e7bd116f2.jpg?width=1200",
+      "local_image_path": "backend/assets/product-images/atk-u2v2-ultimate.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "Official ATK page titled 'ATK Blazing Sky U2 V2 Superlight Wireless Gaming Mouse'; its variant option (printed as 'Modle' on the page) lists the model values 'U2 V2 Ultimate / U2 V2 Ultimate+ / U2 V2 Mini / U2 V2 Mini+' and the specs table repeats 'Product Name ATK Blazing Sky U2 V2 Superlight Wireless Gaming Mouse'. The catalog model 'U2V2 Ultimate' is the option value 'U2 V2 Ultimate' (same string ignoring spacing).",
+      "catalog_colors": [
+        "Black",
+        "White",
+        "Lake Green",
+        "Pink"
+      ],
+      "color_evidence": "Variants sold for model 'U2 V2 Ultimate' are Black, White, Lake Green and Pink; at check time Black and White showed as sold out while Lake Green and Pink were in stock. The Thai catalog row is the mint-green unit, which is ATK's 'Lake Green'.",
+      "spec": {
+        "connection": "Wired / 2.4GHz",
+        "sensor": "PAW3950 Ultra",
+        "dpi_max": "42000",
+        "polling_rate": "8000 Hz",
+        "weight_g": "45",
+        "battery": "500mAh, 500 hours at 1000 Hz",
+        "switch": "ATK Custom Optical",
+        "size_mm": "123.7 x 64.6 x 39.1"
+      },
+      "spec_source_url": "https://www.atk.store/products/atk-blazing-sky-u2-v2-superlight-wireless-gaming-mouse",
+      "sold_unit_color": null,
+      "image_note": "Official ATK image for the 'U2 V2 Ultimate / Black' variant (1500x1500 render on white). Model reference only, not evidence of the color of any sold unit."
+    }
+  ]
+}

@@ -1,0 +1,192 @@
+"use client";
+
+import { AlertTriangle, Info } from "lucide-react";
+
+import { formatCount, formatTHB } from "@/lib/format";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { bahtOrZero } from "@/components/pos/pos-money";
+
+export type BelowCostLine = {
+  key: string;
+  name: string;
+  priceSatang: number;
+  costSatang: number;
+};
+
+export function PosOrderSummary({
+  itemsSubtotalSatang,
+  discountBaht,
+  onDiscountChange,
+  shippingPaidBaht,
+  onShippingPaidChange,
+  shippingActualBaht,
+  onShippingActualChange,
+  feesBaht,
+  onFeesChange,
+  totalSatang,
+  qtyTotal,
+  linesCount,
+  belowCost,
+  fieldErrors,
+  disabled,
+}: {
+  itemsSubtotalSatang: number;
+  discountBaht: string;
+  onDiscountChange: (value: string) => void;
+  shippingPaidBaht: string;
+  onShippingPaidChange: (value: string) => void;
+  shippingActualBaht: string;
+  onShippingActualChange: (value: string) => void;
+  feesBaht: string;
+  onFeesChange: (value: string) => void;
+  totalSatang: number;
+  qtyTotal: number;
+  linesCount: number;
+  belowCost: BelowCostLine[];
+  fieldErrors: Record<string, string>;
+  disabled?: boolean;
+}) {
+  const discountSatang = bahtOrZero(discountBaht) ?? 0;
+  const shippingPaidSatang = bahtOrZero(shippingPaidBaht) ?? 0;
+  const shippingActualSatang = bahtOrZero(shippingActualBaht) ?? 0;
+  const bargainedSatang = itemsSubtotalSatang - discountSatang;
+
+  const rows: { label: string; value: string; tone?: "muted" | "strong" }[] = [
+    {
+      label: `ยอดรวมสินค้า (${formatCount(linesCount)} รายการ, ${formatCount(qtyTotal)} ชิ้น)`,
+      value: formatTHB(itemsSubtotalSatang),
+    },
+    {
+      label: "ยอดหลังต่อรอง",
+      value: formatTHB(bargainedSatang),
+      tone: "muted",
+    },
+  ];
+
+  function moneyInput(
+    id: string,
+    label: string,
+    value: string,
+    onChange: (next: string) => void,
+    field?: string,
+  ) {
+    return (
+      <div data-testid="pos-order-summary-div-1" className="flex items-center justify-between gap-3 border-b py-2 last:border-b-0">
+        <Label htmlFor={id} className="text-sm font-normal text-muted-foreground">
+          {label}
+        </Label>
+        <div data-testid="pos-order-summary-div-2" className="w-[130px]">
+          <Input
+            id={id}
+            type="number"
+            min={0}
+            step="0.01"
+            inputMode="decimal"
+            className="h-8 text-right tabular-nums"
+            value={value}
+            disabled={disabled}
+            aria-invalid={!!(field && fieldErrors[field])}
+            onChange={(event) => onChange(event.target.value)}
+          />
+          {field && fieldErrors[field] && (
+            <p data-testid="pos-order-summary-p-1" className="mt-1 text-right text-xs text-destructive">
+              {fieldErrors[field]}
+            </p>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div data-testid="pos-order-summary-div-3" className="space-y-3">
+      <div data-testid="pos-order-summary-div-4" className="text-sm">
+        {rows.map((row) => (
+          <div data-testid="pos-order-summary-div-5"
+            key={row.label}
+            className="flex items-center justify-between gap-3 border-b py-2 last:border-b-0"
+          >
+            <span data-testid="pos-order-summary-span-1" className="text-muted-foreground">{row.label}</span>
+            <span data-testid="pos-order-summary-span-2" className="whitespace-nowrap tabular-nums">{row.value}</span>
+          </div>
+        ))}
+
+        {moneyInput(
+          "pos-discount",
+          "ส่วนลด (บาท)",
+          discountBaht,
+          onDiscountChange,
+          "discount_satang",
+        )}
+        {moneyInput(
+          "pos-shipping-paid",
+          "ค่าส่งที่เก็บลูกค้า (บาท)",
+          shippingPaidBaht,
+          onShippingPaidChange,
+          "shipping_paid_satang",
+        )}
+        {moneyInput(
+          "pos-shipping-actual",
+          "ค่าส่งจริง (บาท)",
+          shippingActualBaht,
+          onShippingActualChange,
+          "shipping_actual_satang",
+        )}
+        {moneyInput(
+          "pos-fees",
+          "ค่าธรรมเนียม (บาท)",
+          feesBaht,
+          onFeesChange,
+          "fees_satang",
+        )}
+
+        <div data-testid="pos-order-summary-div-6" className="mt-2 flex items-center justify-between gap-3 border-t pt-3">
+          <span data-testid="pos-order-summary-span-3" className="font-medium">ยอดที่ต้องชำระ (ประมาณการ)</span>
+          <span data-testid="pos-order-summary-span-4" className="text-lg font-semibold tabular-nums">
+            {formatTHB(totalSatang)}
+          </span>
+        </div>
+      </div>
+
+      <p data-testid="pos-order-summary-p-1" className="text-xs text-muted-foreground">
+        ยอดที่ต้องชำระ = ยอดหลังต่อรอง + ค่าส่งที่เก็บลูกค้า ส่วนค่าส่งจริงและค่าธรรมเนียมเป็นต้นทุนของร้าน
+        จึงไม่ถูกรวมในยอดที่ลูกค้าต้องจ่าย
+      </p>
+
+      <Alert>
+        <Info className="h-4 w-4" />
+        <AlertTitle>ยอดนี้เป็นเพียงการคำนวณเบื้องต้น</AlertTitle>
+        <AlertDescription>
+          ระบบหลังบ้านเป็นผู้คำนวณยอดขายจริง ต้นทุน ณ วันขาย และเลขที่ออเดอร์
+          หน้าจอนี้ไม่ได้ส่งยอดรวมไปให้เซิร์ฟเวอร์
+        </AlertDescription>
+      </Alert>
+
+      {belowCost.length > 0 && (
+        <Alert variant="warning">
+          <AlertTriangle className="h-4 w-4" />
+          <AlertTitle>มีรายการที่ตั้งราคาต่ำกว่าต้นทุน</AlertTitle>
+          <AlertDescription>
+            <ul data-testid="pos-order-summary-ul-1" className="list-inside list-disc space-y-1">
+              {belowCost.map((line) => (
+                <li data-testid="pos-order-summary-li-1" key={line.key}>
+                  {line.name}: ตั้งราคา {formatTHB(line.priceSatang)} แต่ต้นทุน{" "}
+                  {formatTHB(line.costSatang)}
+                </li>
+              ))}
+            </ul>
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {shippingActualSatang > shippingPaidSatang && (
+        <p data-testid="pos-order-summary-p-2" className="text-xs text-muted-foreground">
+          ค่าส่งจริงสูงกว่าค่าส่งที่เก็บลูกค้า ต่างกัน{" "}
+          {formatTHB(shippingActualSatang - shippingPaidSatang)}
+        </p>
+      )}
+    </div>
+  );
+}

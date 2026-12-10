@@ -1,0 +1,44 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "atk-f1-v3",
+      "sku": "ATK-F1V3",
+      "name": "ATK Blazing Sky F1 V3 Series Esports Wireless Mouse",
+      "brand": "ATK",
+      "model": "F1 V3",
+      "category": "mouse",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 180000,
+      "sale_satang": null,
+      "source_product_url": "https://www.atk.store/products/atk-blazing-sky-f1-v3-series-esports-wireless-mouse",
+      "source_image_url": "https://cdn.shopify.com/s/files/1/0691/4942/5882/files/308f16e04a2ebe3414304d40b04f9ee7.jpg?v=1792388651",
+      "local_image_path": "backend/assets/product-images/atk-f1-v3.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "Official ATK product page is titled 'ATK Blazing Sky F1 V3 Series Esports Wireless Mouse' and the specs table's Product Name row repeats 'ATK Blazing Sky F1 V3 Series Esports Wireless Mouse'. The Series is sold under one Model option with the values 'Ultimate+ / Ultimate+ (Frosted Edition) / Extreme+'; no edition is sold as a bare 'F1 V3'. Specs recorded here are the rows shared by all three editions: 'Sensor PAW3955 Master', 'DPI Adjustment Range 10-40,000 DPI (Overclockable up to 50,000 DPI)', '8000Hz polling rate in both wired and wireless modes', 'Connectivity Wired / 2.4 GHz'.",
+      "catalog_colors": [
+        "Black",
+        "White",
+        "Pearl Blue",
+        "Coral Pink",
+        "Lake Green",
+        "Leviatan Edition",
+        "Frosted Red",
+        "Frosted Green",
+        "Frosted White"
+      ],
+      "color_evidence": "Buy-box colour swatches on the same page read 'Black White Pearl Blue Coral Pink Lake Green Leviatan Edition Frosted Red Frosted Green Frosted White'; the specs table assigns Frosted Red/Green/White to Ultimate+ (Frosted Edition) and Black/White/Coral Pink/Leviatan Edition to Extreme+.",
+      "spec": {
+        "connection": "Wired / 2.4GHz",
+        "sensor": "PAW3955 Master",
+        "dpi_max": "50000",
+        "polling_rate": "8000Hz"
+      },
+      "spec_source_url": "https://www.atk.store/products/atk-blazing-sky-f1-v3-series-esports-wireless-mouse",
+      "sold_unit_color": null,
+      "image_note": "Official ATK product render from the F1 V3 Series gallery, black-to-red gradient shell on a plain background. Model reference only, not evidence of the colour of any sold unit."
+    }
+  ]
+}

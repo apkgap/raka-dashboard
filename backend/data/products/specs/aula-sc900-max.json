@@ -1,0 +1,38 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "aula-sc900-max",
+      "sku": "AULA-SC900MAX",
+      "name": "AULA SC900 Max Wireless Gaming Mouse",
+      "brand": "AULA",
+      "model": "SC900 Max",
+      "category": "mouse",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 80000,
+      "sale_satang": null,
+      "source_product_url": "https://www.amazon.com/clp/B0FCMD3PL4",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "The AULA listing is titled 'AULA SC900 Max Wireless Gaming Mouse, 30000 DPI, 750IPS, PAW3950 Sensor, 62g Lightweight Mouse, Tri-Mode 2.4Ghz/Type-C/BT5.0, Dual 8KHz Polling Rate with Rechargeable Mouse for PC/Mac/Linux (White)' and its product details read 'Brand AULA ... Connectivity Technology 2.4GHZ, BT5.0, USB ... Special Feature 2*400mAh Replaceable Rechargeable Battery, Dual 8000hz Polling Rate, PAW3950 Sensor, Programmable Buttons, Tri-Mode Connection'. AULA's own site page https://www.aulastar.com/gaming-mouse/442.html covers the base 'AULA SC900 Gaming Mouse' (sensors 3395/3950, ~50 g); it does not print 'Max', so the 'Max' model facts are taken from the retail listing.",
+      "catalog_colors": [
+        "White"
+      ],
+      "color_evidence": "The listing is the White version ('... for PC/Mac/Linux (White)'); no other colour is printed on that page, so only White is recorded.",
+      "spec": {
+        "connection": "2.4GHz / Bluetooth 5.0 / USB-C",
+        "sensor": "PAW3950",
+        "dpi_max": "30000",
+        "polling_rate": "8000",
+        "weight_g": "62",
+        "battery": "2 x 400 mAh replaceable rechargeable"
+      },
+      "spec_source_url": "https://www.amazon.com/clp/B0FCMD3PL4",
+      "sold_unit_color": null,
+      "image_note": "Main product image of the AULA SC900 Max (White) from the manufacturer's retail listing. Catalog/model reference only, not evidence of the colour or condition of any sold unit.",
+      "source_image_url": "https://m.media-amazon.com/images/I/51EBZsZZbTL.jpg",
+      "local_image_path": "backend/assets/product-images/aula-sc900-max.webp"
+    }
+  ]
+}

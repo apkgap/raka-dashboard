@@ -1,0 +1,35 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "everglide-ae68pro-black",
+      "sku": "EVERGLIDE-AE68PRO",
+      "name": "EverGlide AE68 Pro Rapid Trigger Keyboard",
+      "brand": "Everglide",
+      "model": "AE68 Pro",
+      "category": "keyboard",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 18000,
+      "sale_satang": null,
+      "source_product_url": "https://www.amazon.com/dp/B0GS24RPFK",
+      "source_image_url": "https://m.media-amazon.com/images/I/71VwY8waJ7L._AC_SL1500_.jpg",
+      "local_image_path": "backend/assets/product-images/everglide-ae68pro-black.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "EverGlide's own branded listing is titled 'EverGlide AE68 Pro White Aluminum Case, Rapid Trigger Keyboard' and states 'Brand: EverGlide'; its bullets read 'Rapid Trigger: 0.001 mm and above', 'Response Speed: 0.09ms', 'Scan Rate: 256K', 'Key Switch: Siren Switch' and 'Case: Aluminum case'. The catalogue's 'BLACK' / 'BLACK-WHITE' wording is a colorway shorthand of the same keyboard (its 18000 satang price is an outlier against the 141500-151500 satang AE68 Pro rows). CLOSEST DOCUMENTED MATCH: AE68 Pro — legacy row says \"Everglide AE68PRO BLACK-WHITE\"; no page uses that exact string.",
+      "catalog_colors": [
+        "White",
+        "Sakura"
+      ],
+      "color_evidence": "The EverGlide listing names the white aluminium case and lists a Sakura colorway; no plain 'Black' or 'Black-White' colourway is printed.",
+      "spec": {
+        "switch": "Siren Switch",
+        "material": "Aluminum case"
+      },
+      "spec_source_url": "https://www.amazon.com/dp/B0GS24RPFK",
+      "sold_unit_color": null,
+      "image_note": "EverGlide listing product photo. Shown for the. closest documented match, not a confirmed identity"
+    }
+  ]
+}

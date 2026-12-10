@@ -1,0 +1,628 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import {
+  Banknote,
+  CalendarDays,
+  MessageSquare,
+  Package,
+  ReceiptText,
+  RefreshCw,
+  ShoppingCart,
+  TrendingUp,
+  UserRound,
+  Wallet,
+} from "lucide-react";
+
+import { ApiError } from "@/lib/api/client";
+import { getCustomer } from "@/lib/api/customers";
+import { getDimensions } from "@/lib/api/dimensions";
+import { useCustomerMetaFields } from "@/hooks/use-customer-meta-fields";
+import {
+  formatCount,
+  formatDateTime,
+  formatShortDate,
+  formatTHB,
+} from "@/lib/format";
+import { useAuthStore } from "@/stores/auth";
+import type {
+  Customer,
+  CustomerDetailResponse,
+  Dimensions,
+} from "@/types/api";
+import { ConditionChips } from "@/components/customers/condition-chips";
+import { CustomerEditForm } from "@/components/customers/customer-edit-form";
+import { CustomerFlagBadge } from "@/components/customers/customer-flag";
+import { CustomerMetaEditor } from "@/components/customers/customer-meta-editor";
+import { DeleteCustomerSheet } from "@/components/customers/delete-sheet";
+import { MergeCustomerSheet } from "@/components/customers/merge-sheet";
+import { TraitsEditor } from "@/components/customers/traits-editor";
+import { LoadError } from "@/components/dashboard/load-error";
+import { NoAccess } from "@/components/dashboard/no-access";
+import { OrderStatusBadge } from "@/components/dashboard/order-status";
+import { StatCard } from "@/components/dashboard/stat-card";
+import { PageHeader } from "@/components/layout/page-header";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+
+const READ_ROLES = ["owner", "admin", "manager", "viewer"];
+const EDIT_ROLES = ["owner", "admin", "manager"];
+
+function toError(error: unknown, fallback: string): Error {
+  return error instanceof Error ? error : new Error(fallback);
+}
+
+function contactLine(customer: Customer): string {
+  return [customer.phone, customer.email, customer.social_name]
+    .filter((value): value is string => !!value)
+    .join(" · ");
+}
+
+function CustomerSkeleton() {
+  return (
+    <div data-testid="customers-id-div-1" className="space-y-4">
+      <Skeleton className="h-8 w-64" />
+      <Skeleton className="h-20 w-full" />
+      <div data-testid="customers-id-div-2" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, index) => (
+          <Skeleton key={index} className="h-24 w-full" />
+        ))}
+      </div>
+      <Skeleton className="h-64 w-full" />
+    </div>
+  );
+}
+
+export default function CustomerDetailPage() {
+  const params = useParams<{ id: string }>();
+  const customerId = Number(params.id);
+  const validId = Number.isInteger(customerId) && customerId > 0;
+
+  const role = useAuthStore((state) => state.user?.role);
+  const allowed = !!role && READ_ROLES.includes(role);
+  const canEdit = !!role && EDIT_ROLES.includes(role);
+
+  const [dimensions, setDimensions] = useState<Dimensions | null>(null);
+  const [detail, setDetail] = useState<CustomerDetailResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<Error | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  const metaFields = useCustomerMetaFields(allowed);
+
+  useEffect(() => {
+    if (!allowed) {
+      return;
+    }
+
+    const controller = new AbortController();
+
+    getDimensions(controller.signal)
+      .then((result) => {
+        if (!controller.signal.aborted) {
+          setDimensions(result);
+        }
+      })
+      .catch(() => undefined);
+
+    return () => controller.abort();
+  }, [allowed, reloadKey]);
+
+  useEffect(() => {
+    if (!allowed || !validId) {
+      setLoading(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    setLoading(true);
+    setError(null);
+
+    getCustomer(customerId, controller.signal)
+      .then((result) => {
+        if (!controller.signal.aborted) {
+          setDetail(result);
+        }
+      })
+      .catch((err: unknown) => {
+        if (controller.signal.aborted) {
+          return;
+        }
+        setDetail(null);
+        setError(toError(err, "ไม่สามารถโหลดข้อมูลลูกค้าได้"));
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [allowed, customerId, reloadKey, validId]);
+
+  function applyCustomer(update: Customer) {
+    setDetail((current) =>
+      current
+        ? {
+            ...current,
+            customer: {
+              ...update,
+              meta: update.meta ?? current.customer.meta,
+            },
+          }
+        : current,
+    );
+  }
+
+  function handleCustomerSaved(customer: Customer) {
+    applyCustomer(customer);
+  }
+
+  function handleTraitsSaved(customer: Customer) {
+    applyCustomer(customer);
+    setReloadKey((value) => value + 1);
+  }
+
+  if (!allowed) {
+    return (
+      <div data-testid="customers-id-div-3" className="space-y-4">
+        <PageHeader title="ข้อมูลลูกค้า" description="ลูกค้า 360 องศา" />
+        <NoAccess
+          title="ไม่มีสิทธิ์ดูลูกค้า"
+          description="ข้อมูลลูกค้าเปิดให้ owner, admin, manager และ viewer เท่านั้น"
+        />
+      </div>
+    );
+  }
+
+  if (!validId) {
+    return (
+      <div data-testid="customers-id-div-4" className="space-y-4">
+        <PageHeader title="ข้อมูลลูกค้า" description="ลูกค้า 360 องศา" />
+        <LoadError error={new Error("รหัสลูกค้าไม่ถูกต้อง")} />
+        <Button asChild variant="outline">
+          <Link href="/customers">กลับไปรายชื่อลูกค้า</Link>
+        </Button>
+      </div>
+    );
+  }
+
+  const customer = detail?.customer ?? null;
+  const chatThreads = detail?.chat_threads ?? [];
+  const orderHistory = detail?.orders ?? [];
+  const dispositionList = detail?.dispositions ?? [];
+
+  const conditionItems = customer
+    ? [
+        {
+          label: "เพศ",
+          value: customer.gender_label,
+          code: customer.gender_code,
+        },
+        {
+          label: "เกรดราคา",
+          value: customer.price_grade_label,
+          code: customer.price_grade_code,
+        },
+        {
+          label: "เกรดความเร่งด่วน",
+          value: customer.urgency_grade_label,
+          code: customer.urgency_grade_code,
+        },
+        {
+          label: "เกรดการคุย",
+          value: customer.talk_grade_label,
+          code: customer.talk_grade_code,
+        },
+        {
+          label: "ประเภทลูกค้า",
+          value: customer.customer_type_label,
+          code: customer.customer_type_code,
+        },
+        {
+          label: "ความสัมพันธ์",
+          value: customer.relationship_label,
+          code: customer.relationship_code,
+        },
+        {
+          label: "ช่องทางที่ชอบ",
+          value: customer.preferred_channel_label,
+          code: customer.preferred_channel_code,
+        },
+      ]
+    : [];
+
+  return (
+    <div data-testid="customers-id-div-5" className="space-y-4">
+      <PageHeader
+        title={customer?.name ?? "ข้อมูลลูกค้า"}
+        description={
+          customer
+            ? contactLine(customer) || "ยังไม่มีข้อมูลการติดต่อ"
+            : "ลูกค้า 360 องศา: เงื่อนไข ประวัติซื้อ แชท และรายการปิดการขาย"
+        }
+        actions={
+          <>
+            {customer?.flag && <CustomerFlagBadge flag={customer.flag} />}
+            <Button asChild variant="ghost" size="sm">
+              <Link href="/customers">รายชื่อลูกค้า</Link>
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setReloadKey((value) => value + 1)}
+              disabled={loading}
+            >
+              <RefreshCw
+                className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"}
+              />
+              รีเฟรช
+            </Button>
+            {customer && (
+              <MergeCustomerSheet
+                fromId={customer.id}
+                fromName={customer.name}
+                disabled={!canEdit}
+              />
+            )}
+            {customer && (
+              <DeleteCustomerSheet
+                customerId={customer.id}
+                customerName={customer.name}
+                ordersCount={customer.orders_count}
+                disabled={!canEdit}
+              />
+            )}
+          </>
+        }
+      />
+
+      {error && (
+        <LoadError
+          error={error}
+          notReadyPath="/api/v1/customers/{id}"
+          onRetry={() => setReloadKey((value) => value + 1)}
+        />
+      )}
+
+      {error instanceof ApiError && error.status === 404 && (
+        <Button asChild variant="outline">
+          <Link href="/customers">กลับไปรายชื่อลูกค้า</Link>
+        </Button>
+      )}
+
+      {loading && !detail && <CustomerSkeleton />}
+
+      {customer && (
+        <>
+          <CustomerEditForm
+            customer={customer}
+            canEdit={canEdit}
+            onSaved={handleCustomerSaved}
+          />
+
+          <CustomerMetaEditor
+            customer={customer}
+            fields={metaFields.fields}
+            loading={metaFields.loading}
+            error={metaFields.error}
+            canEdit={canEdit}
+            onRetry={metaFields.reload}
+            onSaved={handleCustomerSaved}
+          />
+
+          <Card>
+            <CardHeader>
+              <div data-testid="customers-id-div-6" className="flex flex-wrap items-center gap-2">
+                <CardTitle>เงื่อนไขลูกค้า 7 ด้าน</CardTitle>
+                <Badge variant="secondary">
+                  ที่มา: {customer.traits_source ?? "ไม่มีข้อมูล"}
+                </Badge>
+                {customer.traits_updated_at && (
+                  <span data-testid="customers-id-span-1" className="text-xs text-muted-foreground">
+                    อัปเดต {formatDateTime(customer.traits_updated_at)}
+                  </span>
+                )}
+              </div>
+              <CardDescription>
+                แสดงชื่อเงื่อนไขพร้อมรหัสที่บันทึกไว้ในฐานข้อมูล
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <ConditionChips conditions={conditionItems} />
+              <Separator />
+              <div data-testid="customers-id-div-7" className="grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
+                <p data-testid="customers-id-p-1">
+                  แชทที่เชื่อมไว้: {formatCount(customer.chat_threads_count)}{" "}
+                  รายการ
+                </p>
+                <p data-testid="customers-id-p-2">
+                  รายการปิดการขาย: {formatCount(customer.dispositions_count)}{" "}
+                  รายการ
+                </p>
+                {customer.flag_note && (
+                  <p data-testid="customers-id-p-3" className="sm:col-span-2">
+                    หมายเหตุ flag: {customer.flag_note}
+                  </p>
+                )}
+                {customer.sales_channel && (
+                  <p data-testid="customers-id-p-4" className="sm:col-span-2">
+                    ช่องทางที่ขาย: {customer.sales_channel}
+                  </p>
+                )}
+                {customer.notes && (
+                  <p data-testid="customers-id-p-5" className="sm:col-span-2">บันทึก: {customer.notes}</p>
+                )}
+                {customer.social_url && (
+                  <p data-testid="customers-id-p-6" className="sm:col-span-2">
+                    โซเชียล:{" "}
+                    <a data-testid="customers-id-a-1"
+                      href={customer.social_url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="underline underline-offset-4"
+                    >
+                      {customer.social_name ?? customer.social_url}
+                    </a>
+                  </p>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+
+          <div data-testid="customers-id-div-8" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <StatCard
+              label="จำนวนออเดอร์"
+              value={formatCount(customer.orders_count)}
+              hint="ไม่นับออเดอร์ที่ยกเลิก"
+              icon={ShoppingCart}
+            />
+            <StatCard
+              label="จำนวนสินค้า"
+              value={formatCount(customer.qty_total)}
+              hint="รวมทุกบรรทัดของออเดอร์"
+              icon={Package}
+            />
+            <StatCard
+              label="รายได้รวม"
+              value={formatTHB(customer.revenue_satang)}
+              hint="ยอดขายตลอดชีพ"
+              icon={Wallet}
+            />
+            <StatCard
+              label="ชำระแล้ว"
+              value={formatTHB(customer.paid_satang)}
+              hint="ยอดรับชำระจริง"
+              icon={Banknote}
+            />
+            <StatCard
+              label="กำไร"
+              value={formatTHB(customer.profit_satang)}
+              hint={`ต้นทุน ${formatTHB(customer.cost_satang)}`}
+              icon={TrendingUp}
+            />
+            <StatCard
+              label="ยอดเฉลี่ยต่อออเดอร์"
+              value={formatTHB(customer.average_order_satang)}
+              hint="รายได้รวมหารจำนวนออเดอร์"
+              icon={ReceiptText}
+            />
+            <StatCard
+              label="ซื้อล่าสุด"
+              value={
+                customer.last_purchase_on
+                  ? formatShortDate(customer.last_purchase_on)
+                  : "-"
+              }
+              hint="วันที่ขายครั้งล่าสุด"
+              icon={CalendarDays}
+            />
+          </div>
+
+          <TraitsEditor
+            customer={customer}
+            dimensions={dimensions}
+            canEdit={canEdit}
+            onSaved={handleTraitsSaved}
+          />
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <MessageSquare className="h-4 w-4" />
+                แชทที่เชื่อมกับลูกค้า
+              </CardTitle>
+              <CardDescription>
+                ชื่อแชทที่ใช้คุย และช่วงเวลาที่เห็นแชทครั้งแรก-ล่าสุด
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {chatThreads.length === 0 ? (
+                <p data-testid="customers-id-p-7" className="text-sm text-muted-foreground">
+                  ยังไม่มีแชทที่เชื่อมกับลูกค้ารายนี้
+                </p>
+              ) : (
+                <div data-testid="customers-id-div-9" className="space-y-2">
+                  {chatThreads.map((thread) => (
+                    <div data-testid="customers-id-div-10"
+                      key={thread.id}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm"
+                    >
+                      <div data-testid="customers-id-div-11" className="min-w-0">
+                        <p data-testid="customers-id-p-8" className="flex flex-wrap items-center gap-2 font-medium">
+                          {thread.display_name}
+                          {thread.is_primary && (
+                            <Badge variant="success">แชทหลัก</Badge>
+                          )}
+                        </p>
+                        <p data-testid="customers-id-p-9" className="text-xs text-muted-foreground">
+                          {thread.external_ref ?? "ไม่มีเลขอ้างอิง"} ·{" "}
+                          {thread.platform}
+                        </p>
+                      </div>
+                      <p data-testid="customers-id-p-10" className="text-xs text-muted-foreground">
+                        {thread.first_seen_on
+                          ? formatShortDate(thread.first_seen_on)
+                          : "-"}{" "}
+                        ถึง{" "}
+                        {thread.last_seen_on
+                          ? formatShortDate(thread.last_seen_on)
+                          : "-"}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>ประวัติออเดอร์</CardTitle>
+              <CardDescription>
+                ออเดอร์ล่าสุดของลูกค้ารายนี้ (สูงสุด 100 รายการ)
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>เลขออเดอร์</TableHead>
+                    <TableHead className="hidden md:table-cell">
+                      วันที่ขาย
+                    </TableHead>
+                    <TableHead className="hidden lg:table-cell">
+                      ชื่อแชท
+                    </TableHead>
+                    <TableHead className="text-right">จำนวน</TableHead>
+                    <TableHead className="text-right">รายได้</TableHead>
+                    <TableHead className="text-right">กำไร</TableHead>
+                    <TableHead>สถานะ</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {orderHistory.length === 0 && (
+                    <TableRow>
+                      <TableCell
+                        colSpan={7}
+                        className="h-24 text-center text-sm text-muted-foreground"
+                      >
+                        ยังไม่มีออเดอร์ของลูกค้ารายนี้
+                      </TableCell>
+                    </TableRow>
+                  )}
+                  {orderHistory.map((order) => (
+                    <TableRow key={order.id}>
+                      <TableCell className="whitespace-nowrap font-medium">
+                        <Link
+                          href={`/orders/${order.id}`}
+                          className="underline-offset-4 hover:underline"
+                        >
+                          {order.order_no}
+                        </Link>
+                      </TableCell>
+                      <TableCell className="hidden whitespace-nowrap text-muted-foreground md:table-cell">
+                        {formatShortDate(order.sale_day)}
+                      </TableCell>
+                      <TableCell className="hidden max-w-[220px] truncate text-muted-foreground lg:table-cell">
+                        {order.chat_name ?? "-"}
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {formatCount(order.qty_total)}
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap text-right tabular-nums">
+                        {formatTHB(order.revenue_satang)}
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap text-right tabular-nums">
+                        {formatTHB(order.profit_satang)}
+                      </TableCell>
+                      <TableCell>
+                        <OrderStatusBadge status={order.status} />
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <UserRound className="h-4 w-4" />
+                รายการปิดการขายที่ไม่สำเร็จ
+              </CardTitle>
+              <CardDescription>
+                แชทที่คุยแล้วไม่ปิดการขาย และถูกบันทึกไว้กับลูกค้ารายนี้
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {dispositionList.length === 0 ? (
+                <p data-testid="customers-id-p-11" className="text-sm text-muted-foreground">
+                  ไม่มีรายการปิดการขายที่ไม่สำเร็จ
+                </p>
+              ) : (
+                <div data-testid="customers-id-div-12" className="space-y-2">
+                  {dispositionList.map((disposition) => (
+                    <div data-testid="customers-id-div-13"
+                      key={disposition.id}
+                      className="space-y-1 rounded-lg border p-3 text-sm"
+                    >
+                      <div data-testid="customers-id-div-14" className="flex flex-wrap items-center gap-2">
+                        <Badge variant="outline">{disposition.type_label}</Badge>
+                        <span data-testid="customers-id-span-2" className="text-xs text-muted-foreground">
+                          {disposition.occurred_on
+                            ? formatShortDate(disposition.occurred_on)
+                            : (disposition.period_text ?? "-")}
+                        </span>
+                        {disposition.amount_satang !== null && (
+                          <span data-testid="customers-id-span-3" className="text-xs tabular-nums text-muted-foreground">
+                            {formatTHB(disposition.amount_satang)}
+                          </span>
+                        )}
+                      </div>
+                      <p data-testid="customers-id-p-12">{disposition.detail}</p>
+                      <p data-testid="customers-id-p-13" className="text-xs text-muted-foreground">
+                        แชท: {disposition.raw_chat_name}
+                        {disposition.linked_order_id && (
+                          <>
+                            {" · "}
+                            <Link
+                              href={`/orders/${disposition.linked_order_id}`}
+                              className="underline underline-offset-4"
+                            >
+                              ดูออเดอร์ที่เชื่อม
+                            </Link>
+                          </>
+                        )}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </>
+      )}
+    </div>
+  );
+}

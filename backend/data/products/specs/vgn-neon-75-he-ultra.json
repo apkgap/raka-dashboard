@@ -1,0 +1,40 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "vgn-neon-75-he-ultra",
+      "sku": "VGN-NEON75HEAIR",
+      "name": "VGN Neon75HE Air Wireless Magnetic Switch Keyboard",
+      "brand": "VGN",
+      "model": "Neon75HE Air",
+      "category": "keyboard",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 186500,
+      "sale_satang": null,
+      "source_product_url": "https://www.vgnlab.com/products/vgn-neon75he-air-wireless-magnetic-switch-keyboard",
+      "source_image_url": "https://cdn.shopify.com/s/files/1/0775/4927/3398/files/6489f8cbd546b42e97f7db25f0c7be26.jpg?v=1780625368",
+      "local_image_path": "backend/assets/product-images/vgn-neon-75-he-ultra.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "VGN's official store sells no tier called 'Ultra': its Neon keyboard models are 'VGN Neon75HE Air Wireless Magnetic Switch Keyboard' (switch option 'Tianba Air'), 'VGN Neon75 Turbo', 'VGN Neon 68 Extreme' and 'VGN Neon Extreme'. The Neon75HE Air listing states 'Layout：75% / Connectivity：2.4GHz/Bluetooth/Wired / Construction：Gasket / Hot-swappable：YES / Keycap Profile：Cherry Profile / Polling Rate：8000 / RT Precision：0.005mm / Full-Key Scan Rate：128K' and is sold in 'Wired' and 'Tri-Mode' connectivity variants. CLOSEST DOCUMENTED MATCH: Neon75HE Air — legacy row says \"VGN Neon 75 HE Ultra\"; no page uses that exact string.",
+      "catalog_colors": [
+        "White Frosted Transparent",
+        "Blue Frosted Transparent",
+        "Green Frosted Transparent"
+      ],
+      "color_evidence": "Official VGN variant list for Neon75HE Air: 'White Frosted Transparent', 'Blue Frosted Transparent', 'Green Frosted Transparent', each in Wired and Tri-Mode versions.",
+      "spec": {
+        "layout": "75%",
+        "connection": "2.4 GHz / Bluetooth / wired (Tri-Mode), also sold wired-only",
+        "polling_rate": "8000 Hz",
+        "hotswap": "Yes",
+        "keycap_material": "Cherry profile",
+        "material": "Non-metallic"
+      },
+      "spec_source_url": "https://www.vgnlab.com/products/vgn-neon75he-air-wireless-magnetic-switch-keyboard",
+      "sold_unit_color": null,
+      "image_note": "Official VGN product image for the Neon75HE Air (White Frosted Transparent). Shown for the. closest documented match, not a confirmed identity"
+    }
+  ]
+}

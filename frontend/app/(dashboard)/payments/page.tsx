@@ -1,0 +1,504 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { AlertCircle, RefreshCw } from "lucide-react";
+
+import { getDimensions } from "@/lib/api/dimensions";
+import { getPayments, getPaymentsSummary } from "@/lib/api/payments";
+import { isRangeInvalid, resolveRange } from "@/lib/date-range";
+import {
+  daysAgo,
+  formatCount,
+  formatDate,
+  formatDateTime,
+  formatTHB,
+  toDateInput,
+} from "@/lib/format";
+import { cn } from "@/lib/utils";
+import { useAuthStore } from "@/stores/auth";
+import type {
+  Dimensions,
+  PaymentDirection,
+  PaymentListResponse,
+  PaymentsSummary,
+} from "@/types/api";
+import {
+  DateRangeFilter,
+  type RangePreset,
+} from "@/components/dashboard/date-range-filter";
+import { FilterSelect } from "@/components/dashboard/filter-select";
+import { LoadError } from "@/components/dashboard/load-error";
+import { NoAccess } from "@/components/dashboard/no-access";
+import { Pagination } from "@/components/dashboard/pagination";
+import { PageHeader } from "@/components/layout/page-header";
+import { PaymentDirectionBadge } from "@/components/payments/payment-direction-badge";
+import {
+  PaymentsMethodBreakdown,
+  PaymentsSummaryCards,
+} from "@/components/payments/payments-summary";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+
+const READ_ROLES = ["owner", "admin", "manager", "viewer"];
+const DEFAULT_LIMIT = 25;
+
+const directionOptions = [
+  { value: "in", label: "รับเข้า" },
+  { value: "out", label: "จ่ายออก" },
+];
+
+// GET /payments?method= filters the coarse mechanism stored on the payment row
+// (payments.method), whose accepted codes are the six below. /dimensions
+// payment_methods describes the rail the money arrived on (SCB, KBank, ...);
+// the API reports that rail per row but does not filter on it.
+const filterableMethodCodes = [
+  "cash",
+  "transfer",
+  "deposit",
+  "installment",
+  "legacy",
+  "other",
+];
+
+const mechanismLabels: Record<string, string> = {
+  cash: "เงินสด",
+  transfer: "โอนเงิน",
+  deposit: "มัดจำ",
+  installment: "ผ่อนชำระ",
+  legacy: "ยกมาจากสมุดงาน",
+  other: "อื่นๆ",
+};
+
+function mechanismLabel(method: string): string {
+  return mechanismLabels[method] ?? method;
+}
+
+function toError(error: unknown, fallback: string): Error {
+  return error instanceof Error ? error : new Error(fallback);
+}
+
+export default function PaymentsPage() {
+  const role = useAuthStore((state) => state.user?.role);
+  const allowed = !!role && READ_ROLES.includes(role);
+
+  const [dimensions, setDimensions] = useState<Dimensions | null>(null);
+
+  const [preset, setPreset] = useState<RangePreset>("30d");
+  const [customFrom, setCustomFrom] = useState(toDateInput(daysAgo(29)));
+  const [customTo, setCustomTo] = useState(toDateInput(new Date()));
+  const [direction, setDirection] = useState<PaymentDirection | "">("");
+  const [method, setMethod] = useState("");
+
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(DEFAULT_LIMIT);
+  const [data, setData] = useState<PaymentListResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<Error | null>(null);
+
+  const [summary, setSummary] = useState<PaymentsSummary | null>(null);
+  const [summaryLoading, setSummaryLoading] = useState(true);
+  const [summaryError, setSummaryError] = useState<Error | null>(null);
+
+  const [reloadKey, setReloadKey] = useState(0);
+
+  const customInvalid = isRangeInvalid(preset, customFrom, customTo);
+
+  const range = useMemo(() => {
+    if (customInvalid) {
+      return null;
+    }
+    return resolveRange(preset, customFrom, customTo);
+  }, [customFrom, customInvalid, customTo, preset]);
+
+  const methodOptions = useMemo(() => {
+    const fromDimensions = (dimensions?.payment_methods ?? [])
+      .filter((option) => filterableMethodCodes.includes(option.code))
+      .map((option) => ({ value: option.code, label: option.label_th }));
+    const seen = new Set(fromDimensions.map((option) => option.value));
+    const missing = filterableMethodCodes
+      .filter((code) => !seen.has(code))
+      .map((code) => ({ value: code, label: mechanismLabel(code) }));
+    return [...fromDimensions, ...missing];
+  }, [dimensions]);
+
+  useEffect(() => {
+    if (!allowed) {
+      return;
+    }
+
+    const controller = new AbortController();
+
+    getDimensions(controller.signal)
+      .then((result) => {
+        if (!controller.signal.aborted) {
+          setDimensions(result);
+        }
+      })
+      .catch(() => undefined);
+
+    return () => controller.abort();
+  }, [allowed, reloadKey]);
+
+  useEffect(() => {
+    if (!allowed) {
+      return;
+    }
+
+    if (!range) {
+      setLoading(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    setLoading(true);
+    setError(null);
+
+    getPayments(
+      {
+        from: range.from,
+        to: range.to,
+        method,
+        direction,
+        page,
+        limit,
+      },
+      controller.signal,
+    )
+      .then((result) => {
+        if (controller.signal.aborted) {
+          return;
+        }
+
+        const lastPage = Math.max(1, Math.ceil(result.total / result.limit));
+        if (page > lastPage) {
+          setPage(lastPage);
+          return;
+        }
+
+        setData(result);
+      })
+      .catch((err: unknown) => {
+        if (controller.signal.aborted) {
+          return;
+        }
+        setData(null);
+        setError(toError(err, "ไม่สามารถโหลดรายการชำระเงินได้"));
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [allowed, direction, limit, method, page, range, reloadKey]);
+
+  useEffect(() => {
+    if (!allowed || !range) {
+      setSummaryLoading(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    setSummaryLoading(true);
+    setSummaryError(null);
+
+    getPaymentsSummary({ from: range.from, to: range.to }, controller.signal)
+      .then((result) => {
+        if (!controller.signal.aborted) {
+          setSummary(result);
+        }
+      })
+      .catch((err: unknown) => {
+        if (controller.signal.aborted) {
+          return;
+        }
+        setSummary(null);
+        setSummaryError(toError(err, "ไม่สามารถโหลดสรุปยอดชำระเงินได้"));
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setSummaryLoading(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [allowed, range, reloadKey]);
+
+  if (!allowed) {
+    return (
+      <div data-testid="payments-div-1" className="space-y-4">
+        <PageHeader
+          title="รับชำระ"
+          description="รายการรับชำระ มัดจำ และการคืนเงิน"
+        />
+        <NoAccess
+          title="ไม่มีสิทธิ์ดูรายการชำระเงิน"
+          description="รายการชำระเงินเปิดให้ owner, admin, manager และ viewer เพราะผูกกับยอดขายและต้นทุนของออเดอร์"
+        />
+      </div>
+    );
+  }
+
+  const items = data?.items ?? [];
+  const total = data?.total ?? 0;
+
+  function resetPage() {
+    setPage(1);
+  }
+
+  return (
+    <div data-testid="payments-div-2" className="space-y-4">
+      <PageHeader
+        title="รับชำระ"
+        description="รายการรับชำระ มัดจำ และการคืนเงิน พร้อมยอดสรุปตามวิธีชำระ"
+        actions={
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setReloadKey((value) => value + 1)}
+            disabled={loading}
+          >
+            <RefreshCw
+              className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"}
+            />
+            รีเฟรช
+          </Button>
+        }
+      />
+
+      <Card>
+        <CardHeader className="pb-4">
+          <div data-testid="payments-div-3" className="flex flex-wrap items-center gap-2">
+            <CardTitle>ตัวกรอง</CardTitle>
+            {data && (
+              <Badge variant="outline">{formatCount(total)} รายการ</Badge>
+            )}
+          </div>
+          <CardDescription>
+            กรองตามวันที่ชำระ ทิศทาง และวิธีชำระ ยอดสรุปด้านล่างใช้เฉพาะช่วงวันที่
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <DateRangeFilter
+            preset={preset}
+            onPresetChange={(value) => {
+              setPreset(value);
+              resetPage();
+            }}
+            customFrom={customFrom}
+            customTo={customTo}
+            onCustomFromChange={(value) => {
+              setCustomFrom(value);
+              resetPage();
+            }}
+            onCustomToChange={(value) => {
+              setCustomTo(value);
+              resetPage();
+            }}
+            invalid={customInvalid}
+          />
+
+          <div data-testid="payments-div-4" className="flex flex-wrap gap-2">
+            <FilterSelect
+              value={direction}
+              onChange={(value) => {
+                setDirection(value as PaymentDirection | "");
+                resetPage();
+              }}
+              placeholder="ทิศทาง: ทั้งหมด"
+              options={directionOptions}
+            />
+            <FilterSelect
+              value={method}
+              onChange={(value) => {
+                setMethod(value);
+                resetPage();
+              }}
+              placeholder="วิธีชำระ: ทั้งหมด"
+              options={methodOptions}
+            />
+          </div>
+
+          <p data-testid="payments-p-2" className="text-xs text-muted-foreground">
+            ตัวกรองวิธีชำระใช้กลไกการชำระ (เงินสด โอน มัดจำ) ส่วนธนาคารหรือบัญชีที่เงินเข้าจะแสดงในคอลัมน์วิธีชำระของแต่ละรายการ
+          </p>
+
+          {range && (
+            <p data-testid="payments-p-1" className="text-xs text-muted-foreground">
+              ช่วงวันที่: {formatDate(range.from)} - {formatDate(range.to)}
+            </p>
+          )}
+        </CardContent>
+      </Card>
+
+      {customInvalid && (
+        <Alert variant="warning">
+          <AlertCircle className="h-4 w-4" />
+          <AlertTitle>ช่วงวันที่ไม่ถูกต้อง</AlertTitle>
+          <AlertDescription>
+            กรุณาเลือกวันที่เริ่มต้นและสิ้นสุดให้ถูกต้อง
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {summaryError && (
+        <LoadError
+          error={summaryError}
+          notReadyPath="/api/v1/payments/summary"
+          onRetry={() => setReloadKey((value) => value + 1)}
+        />
+      )}
+
+      <PaymentsSummaryCards summary={summary} loading={summaryLoading} />
+
+      <PaymentsMethodBreakdown summary={summary} loading={summaryLoading} />
+
+      {error && (
+        <LoadError
+          error={error}
+          notReadyPath="/api/v1/payments"
+          onRetry={() => setReloadKey((value) => value + 1)}
+        />
+      )}
+
+      <Card>
+        <CardHeader>
+          <CardTitle>รายการชำระเงิน</CardTitle>
+          <CardDescription>
+            ใหม่สุดก่อน ลิงก์เลขออเดอร์และชื่อลูกค้าเปิดไปยังหน้าที่เกี่ยวข้อง
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>วันที่ชำระ</TableHead>
+                <TableHead>ออเดอร์</TableHead>
+                <TableHead>ลูกค้า</TableHead>
+                <TableHead>ทิศทาง</TableHead>
+                <TableHead>วิธีชำระ</TableHead>
+                <TableHead className="text-right">จำนวน</TableHead>
+                <TableHead className="hidden md:table-cell">อ้างอิง</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {loading &&
+                !data &&
+                Array.from({ length: 6 }).map((_, index) => (
+                  <TableRow key={`skeleton-${index}`}>
+                    <TableCell colSpan={7}>
+                      <Skeleton className="h-6 w-full" />
+                    </TableCell>
+                  </TableRow>
+                ))}
+
+              {!loading && !error && items.length === 0 && (
+                <TableRow>
+                  <TableCell
+                    colSpan={7}
+                    className="h-24 text-center text-sm text-muted-foreground"
+                  >
+                    ไม่พบรายการชำระเงินที่ตรงกับเงื่อนไข
+                  </TableCell>
+                </TableRow>
+              )}
+
+              {items.map((payment) => (
+                <TableRow key={payment.id}>
+                  <TableCell className="whitespace-nowrap text-muted-foreground">
+                    {payment.paid_at ? formatDateTime(payment.paid_at) : "-"}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap font-medium">
+                    {payment.order_id && payment.order_no ? (
+                      <Link
+                        href={`/orders/${payment.order_id}`}
+                        className="underline-offset-4 hover:underline"
+                      >
+                        {payment.order_no}
+                      </Link>
+                    ) : (
+                      <span data-testid="payments-span-1" className="text-muted-foreground">
+                        {payment.order_no ?? "-"}
+                      </span>
+                    )}
+                  </TableCell>
+                  <TableCell className="min-w-[160px]">
+                    {payment.customer_id && payment.customer_name ? (
+                      <Link
+                        href={`/customers/${payment.customer_id}`}
+                        className="block max-w-[220px] truncate underline-offset-4 hover:underline"
+                      >
+                        {payment.customer_name}
+                      </Link>
+                    ) : (
+                      <span data-testid="payments-span-2" className="text-muted-foreground">
+                        {payment.customer_name ?? "-"}
+                      </span>
+                    )}
+                  </TableCell>
+                  <TableCell>
+                    <PaymentDirectionBadge direction={payment.direction} />
+                  </TableCell>
+                  <TableCell>
+                    {payment.payment_method_label ?? mechanismLabel(payment.method)}
+                    {payment.payment_method_code &&
+                      payment.payment_method_label && (
+                        <span data-testid="payments-span-3" className="text-xs text-muted-foreground">
+                          {" · "}
+                          {payment.payment_method_code}
+                        </span>
+                      )}
+                  </TableCell>
+                  <TableCell
+                    className={cn(
+                      "whitespace-nowrap text-right tabular-nums",
+                      payment.direction === "out" && "text-destructive",
+                    )}
+                  >
+                    {payment.direction === "out"
+                      ? `−${formatTHB(payment.amount_satang)}`
+                      : formatTHB(payment.amount_satang)}
+                  </TableCell>
+                  <TableCell className="hidden max-w-[220px] truncate text-muted-foreground md:table-cell">
+                    {payment.reference ?? "-"}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+
+          <Pagination
+            page={page}
+            limit={limit}
+            total={total}
+            onPageChange={setPage}
+            onLimitChange={(value) => {
+              setLimit(value);
+              resetPage();
+            }}
+            unit="รายการ"
+          />
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

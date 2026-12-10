@@ -1,0 +1,37 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "aula-f98-pro-v3-black-gundum",
+      "sku": "AULA-F98PROV3",
+      "name": "AULA F98PRO V3 Tri-Mode Smart Screen Customizable Keyboard",
+      "brand": "AULA",
+      "model": "F98PRO V3",
+      "category": "keyboard",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 185000,
+      "sale_satang": null,
+      "source_product_url": "https://www.aulastar.com/mechanical-keyboard/519.html",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "AULA's page is titled 'AULA F98PRO V3 Tri-Mode Smart Screen Customizable Keyboard' and its feature bullets read 'Tri-Mode (Wired / 2.4G / BT); Gasket Structure; Hot-Swappable Full Keys; RGB Backlight', '1.14-inch TFT Screen' and 'Gasket Mount Structure'. CLOSEST DOCUMENTED MATCH: F98PRO V3 — legacy row says \"AULA F98 Pro V3 Black Gundum\"; no page uses that exact string.",
+      "catalog_colors": [
+        "Black/Transparent",
+        "White/Transparent",
+        "Pink/Transparent",
+        "Pink/White"
+      ],
+      "color_evidence": "AULA's own page prints no colour list; the authorised Thai distributor (aulathailand.com) sells this model as 'AULA F98PRO V3 (Black/Transparent) Crystal Switch', '(White/Transparent)', '(Pink/Transparent)' and '(Pink/White) X3 Switch'.",
+      "spec": {
+        "connection": "BT / 2.4G / Wired",
+        "hotswap": "Hot-swappable full keys"
+      },
+      "spec_source_url": "https://www.aulastar.com/mechanical-keyboard/519.html",
+      "sold_unit_color": null,
+      "image_note": "Official AULA F98PRO V3 product render showing the Pink/Transparent colourway of this model; closest documented match, not a confirmed identity.",
+      "source_image_url": "https://www.aulastar.com/uploads/allimg/20260528/1-26052P95110219.jpg",
+      "local_image_path": "backend/assets/product-images/aula-f98-pro-v3-black-gundum.webp"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "aula-f87-v2-black-begonia",
+      "sku": "AULA-F87",
+      "name": "AULA F87 Mechanical Keyboard",
+      "brand": "AULA",
+      "model": "F87",
+      "category": "keyboard",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 105000,
+      "sale_satang": null,
+      "source_product_url": "https://www.aulagaming.com/products/aula-f87",
+      "source_image_url": "https://cdn.shopify.com/s/files/1/0695/6987/1965/files/F87__WH_850x850px_d7544680-7c0c-4e34-a118-14558d983b3e.webp?v=1756284488",
+      "local_image_path": "backend/assets/product-images/aula-f87-v2-black-begonia.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "Official AULA store page is titled 'AULA F87 Mechanical Keyboard'; its description lists 'Sides RGB Light Strips', 'Ergonomic Kickstand', '4000mAh Large Capacity Battery', 'Side Function Keys' and the colour/switch option 'Black — Graywood V3 Switch'. AULA's official lineups are F87, F87 Pro, F87 Pro V2 and F87S; no 'F87 V2' page exists. CLOSEST DOCUMENTED MATCH: F87 — legacy row says \"AULA F87 V2 BLACK BEGONIA\"; no page uses that exact string.",
+      "catalog_colors": [
+        "Sea Salt Blue",
+        "Blue",
+        "Green",
+        "Glacier Blue",
+        "Black",
+        "(Pro)Black Side Printed"
+      ],
+      "color_evidence": "Colour option values and their switches on the page: Sea Salt Blue, Blue, Green, Glacier Blue and Black (Graywood V3 Switch), plus '(Pro)Black Side Printed' (Space gold Switches).",
+      "spec": {
+        "battery": "4000mAh",
+        "switch": "Graywood V3 (Black, Sea Salt Blue, Blue, Green, Glacier Blue) / Space Gold ((Pro)Black Side Printed)"
+      },
+      "spec_source_url": "https://www.aulagaming.com/products/aula-f87",
+      "sold_unit_color": null,
+      "image_note": "Official AULA store image of the F87 in Black. Model reference only; closest documented match, not a confirmed identity."
+    }
+  ]
+}

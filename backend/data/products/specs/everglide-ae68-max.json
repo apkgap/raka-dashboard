@@ -1,0 +1,43 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "everglide-ae68-max",
+      "sku": "EVERGLIDE-AE68MAX",
+      "name": "Everglide AE68 Max 8K Hall Effect Keyboard",
+      "brand": "Everglide",
+      "model": "AE68 Max",
+      "category": "keyboard",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 166500,
+      "sale_satang": null,
+      "source_product_url": "https://keebforce.com/everglide-ae68-max/",
+      "source_image_url": "https://keebforce.com/wp-content/uploads/2025/12/AE68-pro-full-aluminum-version-image.webp",
+      "local_image_path": "backend/assets/product-images/everglide-ae68-max.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "Keebforce (the official Everglide distributor, also credited on everglide.net product URLs) has the page titled 'Everglide AE68 Max | 8K Hall Effect Keyboard' whose body reads 'The **Everglide AE68 Max** combines a compact 68-key layout with an upgraded four-layer PCB and full-key ADC direct connection.' Everglide's own store everglide.net lists /product/everglide-ae68-max-hall-effect-keyboard/ but currently only renders 'Our Store is in the works and will be launching soon', so the distributor page is the source for specs.",
+      "catalog_colors": [
+        "White",
+        "Black",
+        "ABS Black Transparent",
+        "Aluminum White Transparent",
+        "Aluminum Black Transparent",
+        "Aluminum Case + Aluminum Keycap"
+      ],
+      "color_evidence": "The page's 'Additional information' table lists TYPE: 'White(Transparent case + Solid white keycap), Black(Solid black case +Solid black keycap), ABS Black Transparent, Aluminum White Transparent, Aluminum Black Transparent, Aluminum Case + Aluminum Keycap'. The Thai catalog's (สีดำ) and (สีใส) entries map to the Black and Transparent options.",
+      "spec": {
+        "layout": "68-key ANSI",
+        "connection": "USB-C wired",
+        "switch": "YuHeng, Siren V4 or WuKong magnetic switches",
+        "polling_rate": "8K USB polling (8000 Hz)",
+        "material": "ABS or aluminum case, aluminum or carbon fiber plate",
+        "keycap_material": "Solid keycaps on ABS cases; aluminum keycaps on the aluminum edition"
+      },
+      "spec_source_url": "https://keebforce.com/everglide-ae68-max/",
+      "sold_unit_color": null,
+      "image_note": "Product photo from the Keebforce AE68 Max page (AE68 full aluminum version, 1254x1254). The page notes 'Photos show the shared AE68 exterior; the MAX features an upgraded PCB', so this is a model reference only."
+    }
+  ]
+}

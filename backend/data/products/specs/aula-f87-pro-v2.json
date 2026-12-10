@@ -1,0 +1,34 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "aula-f87-pro-v2",
+      "sku": "AULA-F87PROV2",
+      "name": "AULA F87PRO V2 Gasket Mechanical Keyboard",
+      "brand": "AULA",
+      "model": "F87PRO V2",
+      "category": "keyboard",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 100000,
+      "sale_satang": null,
+      "source_product_url": "https://www.aulastar.com/mechanical-keyboard/480.html",
+      "source_image_url": "https://www.aulastar.com/uploads/allimg/20250912/1-250912135429133.jpg",
+      "local_image_path": "backend/assets/product-images/aula-f87-pro-v2.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "Official AULA site page https://www.aulastar.com/mechanical-keyboard/480.html is titled and headed 'AULA F87PRO V2 Gasket Mechanical Keyboard' (the same model string as the catalog's 'F87 Pro V2' ignoring case and spacing). Its feature block reads 'Tri-Mode Connectivity, Gasket Structure, Fully Hot-Swappable Keys, 80% Layout, Ideal for Gaming, Esports, and Office Use, RGB, LED Matrix Display' and the body states 'Dual 8000Hz stable polling rate. 0.125ms lightning-fast response' and 'AULA F87 Pro V2 keyboard Grandmaster Edition features 143 LEDs ... and a 360° integrated lighting zone (80 LEDs)'.",
+      "catalog_colors": [],
+      "color_evidence": "The page prints no colourway list, so catalog_colors is left empty rather than inferred.",
+      "spec": {
+        "connection": "Tri-Mode connectivity (Wired / 2.4G / Bluetooth)",
+        "hotswap": "Fully hot-swappable keys",
+        "polling_rate": "Dual 8000 Hz",
+        "layout": "80% layout"
+      },
+      "spec_source_url": "https://www.aulastar.com/mechanical-keyboard/480.html",
+      "sold_unit_color": null,
+      "image_note": "Official AULA product image from the F87PRO V2 gallery (800x800 render on white). Model reference only."
+    }
+  ]
+}

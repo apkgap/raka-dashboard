@@ -1,0 +1,39 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "atk-a9",
+      "sku": "ATK-A9",
+      "name": "ATK Dragonfly A9 Wireless Mouse",
+      "brand": "ATK",
+      "model": "A9",
+      "category": "mouse",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 190000,
+      "sale_satang": null,
+      "source_product_url": "https://www.atk.store/products/atk-dragonfly-a9-series-lightweight-wireless-mouse",
+      "source_image_url": "https://cdn.shopify.com/s/files/1/0691/4942/5882/files/ATK_Dragonfly_A9_White.jpg?v=1742785677",
+      "local_image_path": "backend/assets/product-images/atk-a9.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "Official ATK store page title reads 'ATK Dragonfly A9 Series Lightweight Wireless Mouse'; its Model selector lists 'A9 SE / A9 / A9 Plus / A9 Pro / A9 Pro Max / A9 Ultra', and the plain 'A9' row is a real variant with SKU 12110150 (A9 / White). This is the same base A9 model the catalog lists.",
+      "catalog_colors": [
+        "White"
+      ],
+      "color_evidence": "On the official A9 Series page the Model option 'A9' carries a single Color value, 'White' (variant SKU 12110150). Black and Pink appear only under A9 Plus / A9 Pro / A9 Pro Max / A9 Ultra.",
+      "spec": {
+        "connection": "Wired / 2.4GHz / Bluetooth",
+        "sensor": "PAW3395 SE",
+        "dpi_max": "18000",
+        "polling_rate": "1000 Hz",
+        "weight_g": "53",
+        "battery": "500mAh, 120 hours at 1000 Hz",
+        "switch": "Huano Blue Glow V2"
+      },
+      "spec_source_url": "https://www.atk.store/pages/product-finder-comparison?product=atk-dragonfly-a9-series-lightweight-wireless-mouse&compare=models",
+      "sold_unit_color": null,
+      "image_note": "Official ATK product image for the A9 / White variant (1200x1200). Model reference only; it does not assert the color of any sold unit."
+    }
+  ]
+}

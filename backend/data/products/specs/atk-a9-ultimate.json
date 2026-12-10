@@ -1,0 +1,42 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "type": "simple",
+      "sale_satang": null,
+      "sold_unit_color": null,
+      "ref": "atk-a9-ultimate",
+      "sku": "ATK-A9ULTIMATE",
+      "name": "ATK Dragonfly A9 Ultimate Wireless Mouse",
+      "brand": "ATK",
+      "model": "A9 Ultimate",
+      "category": "mouse",
+      "cost_satang": 0,
+      "list_satang": 190000,
+      "source_product_url": "https://www.atk.store/products/atk-dragonfly-a9-ultimate-lightweight-wireless-mouse",
+      "source_image_url": "https://cdn.shopify.com/s/files/1/0691/4942/5882/files/4fe40f089696834c4906303a743d01c5_88cffe9f-ac22-49fa-8576-57bc6dd2fa3f.jpg?v=1758277087",
+      "local_image_path": "backend/assets/product-images/atk-a9-ultimate.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "Official ATK product page is titled 'ATK Dragonfly A9 Ultimate Lightweight Wireless Mouse' and its Model selector lists 'Ultimate' as a separate option from 'Ultimate+' and 'Ultimate+ (Magnetic Charging)'. Page lines naming this model: 'Weight (±3g): A9 Mini 39g | A9 Air 47g | A9 Ultimate 55g | A9 Ultra Max 55g', 'A9 Ultimate: 125*63.5*40(mm) Medium-to-large', 'ATK Custom Optical Switches ... (Equipped with Ultimate, Ultimate+, Mini, Mini+ Edition)' and 'Wired / Wireless Dual 8000Hz Polling Rate'. The specs table merges cells for sensor, battery and connectivity, so those are not attributed to Ultimate. The page specimen table resolves per model by colspan: Weights 55g±3g covers Ultra Max/Ultimate/Ultimate+/Ultimate+ MC, Battery 800 mAh with 800 hours at 1000 Hz covers the first three columns, Sensor PAW3950 Ultra covers the first two (Ultra Max, Ultimate), the PAW3950 Ultra row states 10-30,000 DPI overclockable to 42,000, and Connectivity is Wired / 2.4 GHz for every model except Ultra Max.",
+      "catalog_colors": [
+        "Black",
+        "White",
+        "Pink",
+        "Red"
+      ],
+      "color_evidence": "Variant titles for the Ultimate model: 'Ultimate / Black' (SKU 12110007), 'Ultimate / White' (12110008), 'Ultimate / Pink' (12110009), 'Ultimate / Red' (12110010).",
+      "spec": {
+        "connection": "Wired / 2.4 GHz",
+        "sensor": "PAW3950 Ultra",
+        "dpi_max": "42000",
+        "polling_rate": "8000Hz",
+        "weight_g": "55",
+        "battery": "800 mAh (800 hours at 1000 Hz)",
+        "switch": "ATK Custom Optical"
+      },
+      "spec_source_url": "https://www.atk.store/products/atk-dragonfly-a9-ultimate-lightweight-wireless-mouse",
+      "image_note": "Official ATK image used for the Ultimate / Black variant. Model reference only; the colour of any sold unit is not asserted."
+    }
+  ]
+}

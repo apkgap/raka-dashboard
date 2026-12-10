@@ -1,0 +1,39 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "vgn-neon-he",
+      "sku": "VGN-NEON75HEAIR",
+      "name": "VGN Neon75HE Air Wireless Magnetic Switch Keyboard",
+      "brand": "VGN",
+      "model": "Neon75HE Air",
+      "category": "keyboard",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 190000,
+      "sale_satang": null,
+      "source_product_url": "https://www.vgnlab.com/products/vgn-neon75he-air-wireless-magnetic-switch-keyboard",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "VGN's product page is titled 'VGN Neon75HE Air Wireless Magnetic Switch Keyboard' and prints 'Layout 75%', 'Backlighting RGB', 'Connectivity 2.4GHz/Bluetooth/Wired', 'Construction Gasket', 'Hot-swappable YES', 'Keycap Profile Cherry Profile', 'Polling Rate 8000', 'RT Precision 0.005mm', 'Full-Key Scan Rate 128K', with switch option 'Tianba Air'. VGN sells no product called 'Neon HE+'. CLOSEST DOCUMENTED MATCH: Neon75HE Air — legacy row says \"VGN Neon HE+\"; no page uses that exact string.",
+      "catalog_colors": [
+        "White Frosted Transparent",
+        "Blue Frosted Transparent",
+        "Green Frosted Transparent"
+      ],
+      "color_evidence": "Colour option values on the page are 'White Frosted Transparent', 'Blue Frosted Transparent' and 'Green Frosted Transparent'; connectivity option values are 'Wired' and 'Tri-Mode'.",
+      "spec": {
+        "connection": "2.4GHz / Bluetooth / Wired",
+        "layout": "75%",
+        "polling_rate": "8000",
+        "hotswap": "YES",
+        "switch": "Tianba Air (magnetic)"
+      },
+      "spec_source_url": "https://www.vgnlab.com/products/vgn-neon75he-air-wireless-magnetic-switch-keyboard",
+      "sold_unit_color": null,
+      "image_note": "Official VGN product image for the Neon75HE Air; closest documented match, not a confirmed identity.",
+      "source_image_url": "https://cdn.shopify.com/s/files/1/0775/4927/3398/files/6489f8cbd546b42e97f7db25f0c7be26.jpg?v=1780625368",
+      "local_image_path": "backend/assets/product-images/vgn-neon-he.webp"
+    }
+  ]
+}

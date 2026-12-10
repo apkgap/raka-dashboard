@@ -1,0 +1,35 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "everglide-ae68-pro",
+      "sku": "EVERGLIDE-AE68PRO",
+      "name": "EverGlide AE68 Pro Rapid Trigger Keyboard",
+      "brand": "EverGlide",
+      "model": "AE68 Pro",
+      "category": "keyboard",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 146500,
+      "sale_satang": null,
+      "source_product_url": "https://www.amazon.com/dp/B0GS24RPFK",
+      "source_image_url": "https://m.media-amazon.com/images/I/71VwY8waJ7L._AC_SL1500_.jpg",
+      "local_image_path": "backend/assets/product-images/everglide-ae68-pro.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "The EverGlide-branded listing is titled 'EverGlide AE68 Pro White Aluminum Case, Rapid Trigger Keyboard' and states 'Brand: EverGlide'; its About-this-item bullets read 'Rapid Trigger: 0.001 mm and above', 'Response Speed: 0.09ms', 'Scan Rate: 256K', 'Key Switch: Siren Switch', 'Case: Aluminum case'. Everglide's own store (everglide.store) only carries the earlier 'Everglide AE68', so this brand listing is the source for the Pro model.",
+      "catalog_colors": [
+        "White",
+        "Sakura"
+      ],
+      "color_evidence": "EverGlide sells the AE68 Pro in two Amazon listings: 'EverGlide AE68 Pro White Aluminum Case, Rapid Trigger Keyboard' (ASIN B0GS24RPFK) and 'AE68 Pro Sakura Aluminum Case, Rapid Trigger Keyboard' (ASIN B0GS1VSCJV, Brand: EverGlide).",
+      "spec": {
+        "switch": "Siren Switch",
+        "material": "Aluminum case"
+      },
+      "spec_source_url": "https://www.amazon.com/dp/B0GS24RPFK",
+      "sold_unit_color": null,
+      "image_note": "Main product image from the EverGlide AE68 Pro White Aluminum Case listing. Model reference only; the color of any sold unit is not asserted."
+    }
+  ]
+}

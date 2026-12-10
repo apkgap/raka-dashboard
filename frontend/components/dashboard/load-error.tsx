@@ -1,0 +1,56 @@
+"use client";
+
+import { AlertCircle } from "lucide-react";
+
+import { ApiError } from "@/lib/api/client";
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+
+export function isNotReady(error: Error | null): boolean {
+  return (
+    error instanceof ApiError &&
+    (error.status === 404 || error.status === 501)
+  );
+}
+
+export function LoadError({
+  error,
+  onRetry,
+  notReadyPath,
+}: {
+  error: Error;
+  onRetry?: () => void;
+  notReadyPath?: string;
+}) {
+  const notReady = isNotReady(error);
+
+  return (
+    <Alert variant={notReady ? "warning" : "destructive"}>
+      <AlertCircle className="h-4 w-4" />
+      <AlertTitle>
+        {notReady ? "Endpoint ยังไม่พร้อม" : "โหลดข้อมูลไม่สำเร็จ"}
+      </AlertTitle>
+      <AlertDescription className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <span data-testid="dashboard-load-error-span-1">
+          {notReady
+            ? `หน้า UI พร้อมแล้ว แต่ Go API ยังไม่เปิด ${notReadyPath ?? "endpoint นี้"}`
+            : error.message}
+        </span>
+        {onRetry && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="w-fit"
+            onClick={onRetry}
+          >
+            ลองใหม่
+          </Button>
+        )}
+      </AlertDescription>
+    </Alert>
+  );
+}

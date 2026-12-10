@@ -1,0 +1,39 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "atk-dragonfly-a9-air-leviathan",
+      "sku": "ATK-A9AIRLEVIATANEDITION",
+      "name": "ATK Dragonfly A9 Air+ (Leviatan Edition) Wireless Gaming Mouse",
+      "brand": "ATK",
+      "model": "A9 Air+ (Leviatan Edition)",
+      "category": "mouse",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 218000,
+      "sale_satang": null,
+      "source_product_url": "https://www.atk.store/products/atk-dragonfly-a9-ultimate-lightweight-wireless-mouse",
+      "source_image_url": "https://cdn.shopify.com/s/files/1/0691/4942/5882/files/20260818-142053.jpg?v=1787034072",
+      "local_image_path": "backend/assets/product-images/atk-dragonfly-a9-air-leviathan.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "ATK's official A9 page sells this exact edition as the model option 'Air+' in colourway 'Leviatan Edition' (variant sku 12110124), and its spec table gives the Air+ column 47g±3g, PAW3955 Master, ATK Swiftlight Switches, 300 mAh / 300 hours at 1000 Hz, Wired / 2.4 GHz, 125 x 63.5 x 40 mm. Note ATK spells it 'Leviatan', the Thai catalogue spells it 'Leviathan'. CLOSEST DOCUMENTED MATCH: A9 Air+ (Leviatan Edition) — legacy row says \"ATK Dragonfly A9 Air+ Leviathan\"; no page uses that exact string.",
+      "catalog_colors": [
+        "Leviatan Edition"
+      ],
+      "color_evidence": "Official ATK variant list contains 'Air+ / Leviatan Edition' (sku 12110124); the Air+ model is otherwise sold in Black, White, Sunset Orange and Shadow White.",
+      "spec": {
+        "connection": "Wired / 2.4 GHz",
+        "sensor": "PAW3955 Master",
+        "dpi_max": "50000",
+        "weight_g": "47",
+        "battery": "300 mAh (300 hours at 1000 Hz)",
+        "switch": "ATK Swiftlight Switches",
+        "size_mm": "125 x 63.5 x 40"
+      },
+      "spec_source_url": "https://www.atk.store/products/atk-dragonfly-a9-ultimate-lightweight-wireless-mouse",
+      "sold_unit_color": null,
+      "image_note": "Official ATK image attached to the Air+ / Leviatan Edition variant. Shown for the. closest documented match, not a confirmed identity"
+    }
+  ]
+}

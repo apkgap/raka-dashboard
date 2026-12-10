@@ -1,0 +1,39 @@
+# CRUSH.md — ข้อตกลงถาวรของโปรเจกต์นี้
+
+ไฟล์นี้ถูกอ่านทุก session เก็บเฉพาะสิ่งที่ "เคยบอกแล้ว" และไม่ควรถามซ้ำ
+
+## กติกาที่ตกลงไว้แล้ว
+
+- **ห้ามเปลี่ยนรหัสผู้ใช้ระบบ** — `owner@example.com` + รหัสผ่านจริงเก็บในตัวแปรสภาพแวดล้อม (ดู `.env.example`) — ห้ามใส่รหัสลงไฟล์ใน repo
+  (pgAdmin เป็นอีกชุดแยกกัน อย่าสับสน)
+- **ห้าม reset/drop ฐานข้อมูล** โดยไม่ถามก่อน เพราะข้อมูล import มาจาก Excel แล้ว
+- ตอบเป็นภาษาไทย; โค้ด/identifier เป็นภาษาอังกฤษ
+- **ห้าม push ข้อมูลส่วนตัวหรือ SQL ที่มีข้อมูลลูกค้าขึ้น GitHub** — ตรวจด้วย `python scripts/check_no_secrets.py` ก่อน commit ทุกครั้ง
+- โฟลเดอร์ source: ไม่มี `src/` — frontend อยู่ที่ `frontend/{app,components,lib,hooks,stores,types}`,
+  backend ที่ `backend/internal`
+- เงินทั้งหมดเป็น **satang (BIGINT)** ไม่ใช่ float; เวลาเป็น `timestamptz` เขต `Asia/Bangkok`
+
+## สภาพแวดล้อมที่ใช้จริง
+
+| อะไร | ค่า |
+| --- | --- |
+| DB | container `raka-pg` → `postgres://postgres:<password>@localhost:5433/raka?sslmode=disable` (รหัสอยู่ใน container env) |
+| pgAdmin | http://localhost:5051 · อีเมล/รหัสดูจาก container env (`docker inspect raka-pgadmin`) · server ต้องชี้ `host.docker.internal:5433` |
+| Backend | `cd backend` + `DATABASE_URL=... HTTP_ADDR=:8080 CORS_ALLOWED_ORIGINS=http://localhost:3100 go run ./cmd/api` |
+| Frontend | `cd frontend` + `npm run dev` → http://localhost:3100 (ต้องมี backend ที่ 8080) |
+| Migrations | `go run ./cmd/migrate -command up` (goose, 001–008) |
+| Import | `python imports/prepare_sales_workbook.py ../sales_report_fb_chats.xlsx --check` ก่อนเขียนจริง |
+
+## สถานะงานที่ค้าง/เคยแจ้ง
+
+- ระบบสินค้า (`/products`) ยังเป็น placeholder ถึงรอบล่าสุด → กำลังสร้าง API + หน้า UI
+  (ของที่ import มา 134 ตัวเป็น `archived`, `sku = null`, `cost = 0` ต้องเติมภายหลัง)
+- Audit โค้ดซ้ำเสร็จแล้วที่ `docs/duplication-audit.md` (15 findings) — ยังไม่ได้ refactor
+- แผนพอร์ต Excel: `docs/excel-to-db-port-plan.md` · API contract: `docs/api-contract.md`
+
+## Quality gates ที่ต้องผ่านก่อนบอกว่าเสร็จ
+
+```
+cd backend  && go build ./... && go vet ./... && go test ./...
+cd frontend && npx tsc --noEmit && npx next lint && npx next build
+```

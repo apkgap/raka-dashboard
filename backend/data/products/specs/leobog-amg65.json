@@ -1,0 +1,33 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "leobog-amg65",
+      "sku": "LEOBOG-AMG65",
+      "name": "LEOBOG AMG65 Gasket Mechanical Keyboard",
+      "brand": "LEOBOG",
+      "model": "AMG65",
+      "category": "keyboard",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 110000,
+      "sale_satang": null,
+      "source_product_url": "https://www.aulastar.com/mechanical-keyboard/411.html",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "The joint AULA–LEOBOG page is titled 'AULA-LEOBOG AMG65 Gasket Mechanical Keyboard' and its body prints 'LEOBOG AMG65 65% Dot Matrix + Colour Screen Custom Wireless Bluetooth 3-Mode Mechanical Keyboard Gasket Structure', plus 'Wireless tri-mode: BT / 2.4G / Wired', '65% layout' and 'Fully hot-swappable keys'.",
+      "catalog_colors": [],
+      "color_evidence": "The page does not print a colour list for the AMG65, so no colours are recorded.",
+      "spec": {
+        "connection": "BT / 2.4G / Wired",
+        "layout": "65%",
+        "hotswap": "Yes (fully hot-swappable)"
+      },
+      "spec_source_url": "https://www.aulastar.com/mechanical-keyboard/411.html",
+      "sold_unit_color": null,
+      "image_note": "Official LEOBOG AMG65 product render on white background from the AMG65 page gallery; the dot-matrix display reads 'LEOBOG AMG-65'. Catalog/model reference only, not evidence of the colour of any sold unit.",
+      "source_image_url": "https://www.aulastar.com/uploads/allimg/20250217/1-25021G0455R18.jpg",
+      "local_image_path": "backend/assets/product-images/leobog-amg65.webp"
+    }
+  ]
+}

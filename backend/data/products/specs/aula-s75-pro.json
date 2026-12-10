@@ -1,0 +1,41 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "aula-s75-pro",
+      "sku": "AULA-S75PRO",
+      "name": "AULA S75 Pro Knob Mechanical Keyboard",
+      "brand": "AULA",
+      "model": "S75 Pro",
+      "category": "keyboard",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 105000,
+      "sale_satang": null,
+      "source_product_url": "https://www.aulagaming.com/products/aula-s75-pro",
+      "source_image_url": "https://cdn.shopify.com/s/files/1/0695/6987/1965/files/aula-S75pro-1.webp?v=1769160299",
+      "local_image_path": "backend/assets/product-images/aula-s75-pro.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "The brand's own store page title is 'AULA S75 Pro Knob Mechanical Keyboard' and its description block reads '1 Screen & Knob 2 Hot-Swappable 3 Programmable Software / 1 RGB Backlight 2 Advanced Structure 3 75% Compact Layout'.",
+      "catalog_colors": [
+        "White&Blue",
+        "Cream Coffee",
+        "Gradient Pink",
+        "Gradient Black",
+        "Black&Gray&Pink"
+      ],
+      "color_evidence": "Official store variant options: 'White&Blue — Star Vector Switches' (SKU S75Pro-WL-XSZ), 'Cream Coffee — Strawberry Mint Switch' (S75Pro-NK-SMZ), 'Gradient Pink' (S75Pro-F-XSZ), 'Gradient Black' (S75Pro-H-XSZ), 'Black&Gray&Pink' (S75Pro-BF-XSZ).",
+      "spec": {
+        "layout": "75%",
+        "connection": "Tri-mode Bluetooth / 2.4G / USB-C",
+        "hotswap": "Yes (hot-swappable)",
+        "battery": "About 30 hours backlit on / about 80 hours backlit off",
+        "switch": "Star Vector, Caramel Latte or Strawberry Mint (per colorway)"
+      },
+      "spec_source_url": "https://www.aulagaming.com/products/aula-s75-pro",
+      "sold_unit_color": null,
+      "image_note": "Official AULA store product image for the S75 Pro (850x850). Model reference only; the sold unit color is not asserted."
+    }
+  ]
+}

@@ -1,0 +1,225 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import {
+  AlertCircle,
+  ArrowRight,
+  Info,
+  RefreshCw,
+} from "lucide-react";
+
+import { getOverview } from "@/lib/api/dashboard";
+import { ApiError } from "@/lib/api/client";
+import { isRangeInvalid, resolveRange } from "@/lib/date-range";
+import { daysAgo, formatDate, toDateInput } from "@/lib/format";
+import { useAuthStore } from "@/stores/auth";
+import type { Overview } from "@/types/api";
+import {
+  DateRangeFilter,
+  type RangePreset,
+} from "@/components/dashboard/date-range-filter";
+import { OverviewSkeleton } from "@/components/dashboard/overview-skeleton";
+import { RecentOrdersTable } from "@/components/dashboard/recent-orders";
+import { SalesChart } from "@/components/dashboard/sales-chart";
+import { SectionCards } from "@/components/dashboard/section-cards";
+import { PageHeader } from "@/components/layout/page-header";
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+
+function NoAccess() {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>ไม่มีสิทธิ์ดูภาพรวม</CardTitle>
+        <CardDescription>
+          บัญชี staff ใช้สร้างออเดอร์ได้ แต่ไม่สามารถดูรายงานยอดขายได้
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Button asChild>
+          <Link href="/orders/new">
+            ไปที่สร้างออเดอร์ (POS)
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}
+
+export default function OverviewPage() {
+  const user = useAuthStore((state) => state.user);
+  const [preset, setPreset] = useState<RangePreset>("30d");
+  const [customFrom, setCustomFrom] = useState(toDateInput(daysAgo(29)));
+  const [customTo, setCustomTo] = useState(toDateInput(new Date()));
+  const [reloadKey, setReloadKey] = useState(0);
+
+  const [overview, setOverview] = useState<Overview | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<Error | null>(null);
+
+  const customInvalid = isRangeInvalid(preset, customFrom, customTo);
+
+  const range = useMemo(() => {
+    if (customInvalid) {
+      return null;
+    }
+    return resolveRange(preset, customFrom, customTo);
+  }, [customFrom, customInvalid, customTo, preset]);
+
+  useEffect(() => {
+    if (!range || user?.role === "staff") {
+      return;
+    }
+
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+
+    getOverview(range.from, range.to)
+      .then((data) => {
+        if (!cancelled) {
+          setOverview(data);
+        }
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) {
+          setError(
+            err instanceof Error
+              ? err
+              : new Error("ไม่สามารถโหลดข้อมูลภาพรวมได้"),
+          );
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [range, reloadKey, user?.role]);
+
+  if (user?.role === "staff") {
+    return (
+      <div data-testid="home-div-1" className="space-y-4">
+        <PageHeader
+          title="ภาพรวม"
+          description="รายงานยอดขายสำหรับ owner, admin, manager และ viewer"
+        />
+        <NoAccess />
+      </div>
+    );
+  }
+
+  const notReady =
+    error instanceof ApiError && (error.status === 404 || error.status === 501);
+  const currentOverview =
+    !error && overview?.from === range?.from && overview?.to === range?.to
+      ? overview
+      : null;
+
+  return (
+    <div data-testid="home-div-2" className="space-y-4">
+      <PageHeader
+        title="ภาพรวม"
+        description="ยอดขาย จำนวนออเดอร์ และออเดอร์ค้างส่ง ตามช่วงวันที่"
+        actions={
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setReloadKey((value) => value + 1)}
+            disabled={loading || customInvalid}
+          >
+            <RefreshCw className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"} />
+            รีเฟรช
+          </Button>
+        }
+      />
+
+      <div data-testid="home-div-3" className="flex flex-col gap-2 rounded-lg border bg-background p-3 sm:flex-row sm:items-center sm:justify-between">
+        <DateRangeFilter
+          preset={preset}
+          onPresetChange={setPreset}
+          customFrom={customFrom}
+          customTo={customTo}
+          onCustomFromChange={setCustomFrom}
+          onCustomToChange={setCustomTo}
+          invalid={customInvalid}
+        />
+        <p data-testid="home-p-1" className="text-xs text-muted-foreground">
+          {range && `${formatDate(range.from)} - ${formatDate(range.to)}`}
+        </p>
+      </div>
+
+      {customInvalid && (
+        <Alert variant="warning">
+          <AlertCircle className="h-4 w-4" />
+          <AlertTitle>ช่วงวันที่ไม่ถูกต้อง</AlertTitle>
+          <AlertDescription>
+            กรุณาเลือกวันที่เริ่มต้นและสิ้นสุดให้ถูกต้อง
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {range && error && (
+        <Alert variant={notReady ? "warning" : "destructive"}>
+          <AlertCircle className="h-4 w-4" />
+          <AlertTitle>
+            {notReady ? "Endpoint ยังไม่พร้อม" : "โหลดข้อมูลไม่สำเร็จ"}
+          </AlertTitle>
+          <AlertDescription>
+            {notReady
+              ? "UI ภาพรวมพร้อมใช้งานแล้ว แต่ Go API ยังไม่เปิด /api/v1/reports/overview"
+              : error.message}
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {range && loading && !currentOverview && <OverviewSkeleton />}
+
+      {currentOverview && (
+        <>
+          <SectionCards overview={currentOverview} />
+
+          <Card>
+            <CardHeader>
+              <CardTitle>ยอดขายตามวัน</CardTitle>
+              <CardDescription>
+                ยอดขายรับรู้ (paid/shipped ที่ชำระครบ) หน่วยบาท
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <SalesChart data={currentOverview.sales_series} loading={loading} />
+            </CardContent>
+          </Card>
+
+          <RecentOrdersTable
+            orders={currentOverview.recent_orders}
+            loading={loading}
+          />
+
+          <p data-testid="home-p-2" className="flex items-center gap-2 text-xs text-muted-foreground">
+            <Info className="h-3.5 w-3.5" />
+            ตัวเลขคำนวณจาก Go API ตามสูตรที่กำหนดใน README และไม่นับออเดอร์
+            pending เป็นยอดขาย
+          </p>
+        </>
+      )}
+    </div>
+  );
+}

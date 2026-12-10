@@ -1,0 +1,42 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "everglide-ae68pro-white",
+      "sku": "EVERGLIDE-AE68PRO",
+      "name": "Keebforce & Everglide AE68 Pro",
+      "brand": "Everglide",
+      "model": "AE68 Pro",
+      "category": "keyboard",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 150000,
+      "sale_satang": null,
+      "source_product_url": "https://keebforce.com/keebforce-everglide-ae68-pro/",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "The product page is headlined 'Keebforce & Everglide AE68 Pro' and its specification block reads 'Specifications: Name: AE68 Pro', 'RGB: 184 LEDs, north and south dual RGB', 'Case: 6063 CNC aluminum, 220-mesh anodization', 'Plate: Aluminum / Carbon Fiber', 'Number of Keys: 68 Keys', 'Layout: ANSI (US)', 'Weight: 1500 ±50g', 'Keycap: Transparent PC keycap / PBT Keycap', 'Hot-swappable: Yes', 'Connectivity: USB-C Wired'. EverGlide is EPOMAKER's house brand, and the white version is sold as 'EverGlide AE68 Pro White Aluminum Case, Rapid Trigger Keyboard' (Amazon B0GS24RPFK) and 'EverGlide AE68 Pro White Transparent Rapid Trigger Keyboard' (B0GS1K675V); the separate Thai-market 'AE68 MaX' is a different model and is not used here. CLOSEST DOCUMENTED MATCH: AE68 Pro — legacy row says \"Everglide AE68PRO WHITE\"; no page uses that exact string.",
+      "catalog_colors": [
+        "White",
+        "White Transparent",
+        "Black",
+        "Silver",
+        "Sakura"
+      ],
+      "color_evidence": "Keebforce gallery names 'keebforce & everglide ae68 pro - white - plastic', '... - black - aluminum' and '... - silver - aluminum'; EverGlide's Amazon listings add 'White Transparent' (B0GS1K675V) and 'Sakura Aluminum Case' (B0GS1VSCJV), and Amazon's colour facet for the model lists White and Pink.",
+      "spec": {
+        "connection": "USB-C Wired",
+        "layout": "ANSI (US), 68 keys",
+        "polling_rate": "8000",
+        "hotswap": "Yes",
+        "keycap_material": "Transparent PC / PBT",
+        "weight_g": "1500"
+      },
+      "spec_source_url": "https://keebforce.com/keebforce-everglide-ae68-pro/",
+      "sold_unit_color": null,
+      "image_note": "Product image of the white AE68 Pro (white case, frosted keycaps) from the EverGlide retail listing; closest documented match, not a confirmed identity.",
+      "source_image_url": "https://m.media-amazon.com/images/I/71VwY8waJ7L.jpg",
+      "local_image_path": "backend/assets/product-images/everglide-ae68pro-white.webp"
+    }
+  ]
+}

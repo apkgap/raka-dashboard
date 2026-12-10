@@ -1,0 +1,32 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "aula-f98-pro-v3",
+      "sku": "AULA-F98PROV3",
+      "name": "AULA F98PRO V3 Tri-Mode Smart Screen Customizable Keyboard",
+      "brand": "AULA",
+      "model": "F98PRO V3",
+      "category": "keyboard",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 150000,
+      "sale_satang": null,
+      "source_product_url": "https://www.aulastar.com/mechanical-keyboard/519.html",
+      "source_image_url": "https://www.aulastar.com/uploads/allimg/20260528/1-26052P95110219.jpg",
+      "local_image_path": "backend/assets/product-images/aula-f98-pro-v3.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "Official AULA global site page title and heading read 'AULA F98PRO V3 Tri-Mode Smart Screen Customizable Keyboard', and the same page lists the features 'Customizable; Tri-Mode（Wired / 2.4G / BT）; Gasket Structure; Hot-Swappable Full …'. 'F98PRO V3' is the same model string as the catalog's 'F98 PRO V3' ignoring case and spacing. AULA's own download database also lists 'F98PRO V3 ：狼蛛F98PRO V3 三模智能屏客制化键盘'.",
+      "catalog_colors": [],
+      "color_evidence": "The official F98PRO V3 page lists no colorways (it is an inquiry/download page), so no manufacturer color list could be confirmed for this exact model.",
+      "spec": {
+        "connection": "Tri-Mode (Wired / 2.4G / BT)",
+        "hotswap": "Hot-Swappable"
+      },
+      "spec_source_url": "https://www.aulastar.com/mechanical-keyboard/519.html",
+      "sold_unit_color": null,
+      "image_note": "Official AULA F98PRO V3 product image from the aulastar.com gallery. Model reference only; the color of any sold unit is not asserted."
+    }
+  ]
+}

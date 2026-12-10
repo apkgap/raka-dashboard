@@ -1,0 +1,42 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "atk-x1",
+      "sku": "ATK-X1",
+      "name": "ATK Blazing Sky X1 Wireless Mouse",
+      "brand": "ATK",
+      "model": "X1",
+      "category": "mouse",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 205000,
+      "sale_satang": null,
+      "source_product_url": "https://www.atk.store/products/atk-blazing-sky-x1-series-wireless-mouse",
+      "source_image_url": "https://cdn.shopify.com/s/files/1/0691/4942/5882/files/ATK_Blazing_Sky_X1_Black.jpg?v=1756978978",
+      "local_image_path": "backend/assets/product-images/atk-x1.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "Official ATK store page title reads 'ATK Blazing Sky X1 Series Wireless Mouse'; its Model selector lists 'X1 SE / X1 S / X1 / X1 Pro / X1 Pro Max / X1 Ultra / X1 Ultimate', and 'X1' is a real variant (SKU 12020668 X1/Black, SKU 12020667 X1/White).",
+      "catalog_colors": [
+        "Black",
+        "White",
+        "Metallic Purple",
+        "Metallic Red"
+      ],
+      "color_evidence": "Model option 'X1' is offered in Black (SKU 12020668), White (SKU 12020667), Metallic Purple (SKU 12020679) and Metallic Red (SKU 12020680).",
+      "spec": {
+        "connection": "Wired / 2.4GHz / Bluetooth",
+        "sensor": "PAW3395",
+        "dpi_max": "26000",
+        "polling_rate": "8000 Hz",
+        "weight_g": "54",
+        "battery": "500mAh, 150 hours at 1000 Hz",
+        "switch": "Huano Ice Berry Pink Dot"
+      },
+      "spec_source_url": "https://www.atk.store/pages/product-finder-comparison?product=atk-blazing-sky-x1-series-wireless-mouse&compare=models",
+      "sold_unit_color": null,
+      "image_note": "Official ATK image for the X1 / Black variant (1200x1200). Model reference only; the sold unit color is not asserted."
+    }
+  ]
+}

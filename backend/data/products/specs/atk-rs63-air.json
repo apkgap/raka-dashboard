@@ -1,0 +1,42 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "atk-rs63-air",
+      "sku": "ATK-RS63AIR",
+      "name": "ATK RS63 Air Hall Effect Magnetic Keyboard",
+      "brand": "ATK",
+      "model": "RS63 Air",
+      "category": "keyboard",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 186500,
+      "sale_satang": null,
+      "source_product_url": "https://www.atk.store/products/atk-rs63-air-esports-hall-effect-keyboard",
+      "source_image_url": "https://cdn.shopify.com/s/files/1/0691/4942/5882/files/d92e076f69cb1a6f81c9bab8cd8f57a2_d4bbd99b-172a-4443-823c-beb0d2cc6740.jpg?v=1784001504",
+      "local_image_path": "backend/assets/product-images/atk-rs63-air.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "Official ATK store page title reads 'ATK RS63 Air Esports Hall Effect Keyboard' and the body text opens 'Experience the RS63 Air — where high-end performance meets refined design.'",
+      "catalog_colors": [
+        "White",
+        "Black",
+        "Purple",
+        "Pink",
+        "Lake Green"
+      ],
+      "color_evidence": "Color option values on the RS63 Air page are White, Black, Purple, Pink and Lake Green (e.g. SKU 11070546 Ice Blade/White, SKU 11070549 Ice Blade/Black, SKU 11070616 Ice Blade/Purple).",
+      "spec": {
+        "connection": "Wired",
+        "polling_rate": "8000 Hz",
+        "layout": "63% ANSI",
+        "switch": "Magnetic (Hall Effect), Ice Blade / Lucid Blade",
+        "keycap_material": "PC Cherry Profile",
+        "hotswap": "Yes"
+      },
+      "spec_source_url": "https://www.atk.store/pages/product-finder-comparison?product=atk-rs63-air-esports-hall-effect-keyboard&compare=models",
+      "sold_unit_color": null,
+      "image_note": "Official ATK image for the Ice Blade / White variant (1500x1500). Model reference only."
+    }
+  ]
+}

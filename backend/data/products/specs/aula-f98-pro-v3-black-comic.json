@@ -1,0 +1,32 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "aula-f98-pro-v3-black-comic",
+      "sku": "AULA-F98PROV3",
+      "name": "AULA F98PRO V3 Tri-Mode Smart Screen Customizable Keyboard",
+      "brand": "Aula",
+      "model": "F98PRO V3",
+      "category": "keyboard",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 175000,
+      "sale_satang": null,
+      "source_product_url": "https://www.aulastar.com/mechanical-keyboard/519.html",
+      "source_image_url": "https://www.aulastar.com/uploads/allimg/20260528/1-26052P95110219.jpg",
+      "local_image_path": "backend/assets/product-images/aula-f98-pro-v3-black-comic.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "AULA's global site titles the keyboard 'AULA F98PRO V3 Tri-Mode Smart Screen Customizable Keyboard' and lists 'Customizable; Tri-Mode（Wired / 2.4G / BT）; Gasket Structure; Hot-Swappable Full Keys; RGB Backlight' plus a '1.14-inch TFT Screen'. No AULA page lists a 'Black Comic' colorway (the only Comic/Manga items on AULA's store are separate keycap sets), so the colorway part of the legacy name is unverified. CLOSEST DOCUMENTED MATCH: F98PRO V3 — legacy row says \"AULA F98 Pro V3 Black Comic\"; no page uses that exact string.",
+      "catalog_colors": [],
+      "color_evidence": "The manufacturer page prints no colour list for this model (it is an inquiry/download page), so no catalog colours are recorded.",
+      "spec": {
+        "connection": "Tri-Mode (Wired / 2.4G / BT)",
+        "hotswap": "Yes, hot-swappable full keys"
+      },
+      "spec_source_url": "https://www.aulastar.com/mechanical-keyboard/519.html",
+      "sold_unit_color": null,
+      "image_note": "Official AULA product image from the F98PRO V3 page (alt text 'AULA F98PRO V3 Tri-Mode Smart Screen Customizable Keyboard'). Shown for the. closest documented match, not a confirmed identity"
+    }
+  ]
+}

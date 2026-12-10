@@ -1,0 +1,34 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "d-glow-d",
+      "sku": "DGLOW-WEI",
+      "name": "D-GLOW WEI Gaming Mousepad",
+      "brand": "D-Glow",
+      "model": "WEI",
+      "category": "mousepad",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 90000,
+      "sale_satang": null,
+      "source_product_url": "https://dglowgaming.com/product/wei/",
+      "source_image_url": "https://dglowgaming.com/wp-content/uploads/2025/05/fa1dt-l8qd2-scaled.webp",
+      "local_image_path": "backend/assets/product-images/d-glow-d.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "Official D-GLOW product page at dglowgaming.com/product/wei/ is titled 'WEI' with breadcrumb 'Home/Cloth pad/WEI', and its structured data names the seller 'D-GLOW Gaming'. The catalog row behind this ref is 'D-Glow Wei Mousepad (Speed Black)', so the assigned model string 'D' is a truncation of brand+model, not the model name; the model printed by the manufacturer is 'WEI'.",
+      "catalog_colors": [
+        "black",
+        "blue"
+      ],
+      "color_evidence": "Product page variant selectors read 'Size: XL' and 'Color: black, blue'.",
+      "spec": {
+        "material": "cloth control surface, 4.0mm, micro granular texture"
+      },
+      "spec_source_url": "https://dglowgaming.com/product/wei/",
+      "sold_unit_color": null,
+      "image_note": "Official D-GLOW WEI product photo from the manufacturer page (fa1dt-l8qd2, webp). Model reference only; the catalog's 'Speed Black' label does not match the manufacturer's 'Control' type, so no colour or surface claim is made about any sold unit."
+    }
+  ]
+}

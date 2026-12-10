@@ -1,0 +1,40 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "aula-s75-pro-white-sslt711159238953",
+      "sku": "AULA-S75PROWHITEBLUE",
+      "name": "AULA S75 Pro Knob Mechanical Keyboard (White&Blue)",
+      "brand": "AULA",
+      "model": "S75 Pro (White&Blue)",
+      "category": "keyboard",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 115000,
+      "sale_satang": null,
+      "source_product_url": "https://www.aulagaming.com/products/aula-s75-pro",
+      "source_image_url": "https://cdn.shopify.com/s/files/1/0695/6987/1965/files/1_WH_850x850px_770e544d-6bba-4989-9704-77747799ef98.webp?v=1769160299",
+      "local_image_path": "backend/assets/product-images/aula-s75-pro-white-sslt711159238953.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "Official AULA store page is titled 'AULA S75 Pro Knob Mechanical Keyboard'; its first colour/switch option is 'White&Blue — Star Vector Switches' (SKU S75Pro-WL-XSZ), the model's white colourway, and the page prints '75% layout with 84 keys', 'Hot-swappable linear switches', 'Tri-mode Bluetooth/2.4G/USB-C'. CLOSEST DOCUMENTED MATCH: S75 Pro (White&Blue) — legacy row says \"Aula s75 pro white SSLT711159238953\"; no page uses that exact string.",
+      "catalog_colors": [
+        "White&Blue",
+        "Cream Coffee",
+        "Gradient Pink",
+        "Gradient Black",
+        "Black&Gray&Pink"
+      ],
+      "color_evidence": "Colour options: White&Blue (SKUs S75Pro-WL-XSZ / S75Pro-WL-JTZ), Cream Coffee (S75Pro-NK-SMZ), Gradient Pink (S75Pro-F-XSZ), Gradient Black (S75Pro-H-XSZ), Black&Gray&Pink (S75Pro-BF-XSZ).",
+      "spec": {
+        "layout": "75% (84 keys)",
+        "connection": "Tri-mode Bluetooth / 2.4G / USB-C",
+        "hotswap": "Yes (hot-swappable linear switches)",
+        "switch": "Star Vector or Caramel Latte"
+      },
+      "spec_source_url": "https://www.aulagaming.com/products/aula-s75-pro",
+      "sold_unit_color": null,
+      "image_note": "Official AULA store image of the S75 Pro in White&Blue. Model reference only; closest documented match, not a confirmed identity."
+    }
+  ]
+}

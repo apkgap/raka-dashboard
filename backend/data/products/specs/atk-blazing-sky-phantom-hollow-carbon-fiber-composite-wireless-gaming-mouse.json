@@ -1,0 +1,42 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "atk-blazing-sky-phantom-hollow-carbon-fiber-composite-wireless-gaming-mouse",
+      "sku": "ATK-BLAZINGSKYPHANTOWHOLLOWCARBONFIBERCOMPOSITEWIRELESSGAMINGMOUSE",
+      "name": "ATK Blazing Sky Phantom Hollow Carbon Fiber Composite Wireless Gaming Mouse",
+      "brand": "ATK",
+      "model": "Blazing Sky Phantom Hollow Carbon Fiber Composite Wireless Gaming Mouse",
+      "category": "mouse",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 260000,
+      "sale_satang": null,
+      "source_product_url": "https://www.atk.store/products/atk-blazing-sky-phantom-hollow-carbon-fiber-composite-wireless-gaming-mouse",
+      "source_image_url": "https://cdn.shopify.com/s/files/1/0691/4942/5882/files/5ca1becfdfe0062988079bc9711c0d6a.jpg?v=1788512384",
+      "local_image_path": "backend/assets/product-images/atk-blazing-sky-phantom-hollow-carbon-fiber-composite-wireless-gaming-mouse.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "Official ATK store product title is exactly 'ATK Blazing Sky Phantom Hollow Carbon Fiber Composite Wireless Gaming Mouse'; the page only sells the Model 'Ultimate' in four colors (SKU 12130022 is Ultimate / Eon (Black), the color listed in the legacy name).",
+      "catalog_colors": [
+        "Dune (Sand)",
+        "Verge (Blue)",
+        "Eon (Black)",
+        "Prime (White)"
+      ],
+      "color_evidence": "Color option values on the official page: Dune (Sand) SKU 12130020, Verge (Blue) SKU 12130021, Eon (Black) SKU 12130022, Prime (White) SKU 12130019.",
+      "spec": {
+        "connection": "Wired / 2.4GHz",
+        "sensor": "PAW3955 Master",
+        "dpi_max": "50000",
+        "polling_rate": "8000 Hz (dual 8K)",
+        "weight_g": "44",
+        "battery": "300mAh, 200 hours at 1000 Hz",
+        "switch": "Omron Optical"
+      },
+      "spec_source_url": "https://www.atk.store/pages/product-finder-comparison?product=atk-blazing-sky-phantom-hollow-carbon-fiber-composite-wireless-gaming-mouse&compare=models",
+      "sold_unit_color": null,
+      "image_note": "Official ATK image for the Ultimate / Eon (Black) variant (1500x1500). Model reference only; the sold unit color is not asserted."
+    }
+  ]
+}

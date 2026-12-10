@@ -1,0 +1,39 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "atk-liekong-phantom",
+      "sku": "ATK-PHANTOM",
+      "name": "ATK Blazing Sky Phantom Hollow Carbon Fiber Composite Wireless Gaming Mouse",
+      "brand": "ATK",
+      "model": "Phantom",
+      "category": "mouse",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 207761,
+      "sale_satang": null,
+      "source_product_url": "https://www.atk.store/products/atk-blazing-sky-phantom-hollow-carbon-fiber-composite-wireless-gaming-mouse",
+      "source_image_url": "https://cdn.shopify.com/s/files/1/0691/4942/5882/files/19c6d52f10f20929fb1f7db9301e637b.jpg?v=1788512385",
+      "local_image_path": "backend/assets/product-images/atk-liekong-phantom.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "ATK has no product called 'Liekong'; 'Blazing Sky' (烈空) is the English name of that line. The official page titles the mouse 'ATK Blazing Sky Phantom Hollow Carbon Fiber Composite Wireless Gaming Mouse', its Model option is 'Ultimate', and its colors are exactly 'Dune (Sand)', 'Verge (Blue)', 'Eon (Black)', 'Prime (White)' (skus 12130020-12130022, 12130019). The page body states 'this 44g lightweight mouse delivers flagship precision with a 3955 Master sensor, dual 8K support, ultra-low 0.174ms click latency' and 'composite carbon fiber construction'. Thai สีทราย = sand = the 'Dune (Sand)' colorway. CLOSEST DOCUMENTED MATCH: Blazing Sky Phantom (Ultimate, Dune/Sand) — legacy row says \"ATK Liekong Phantom สีทราย\"; no page uses that exact string.",
+      "catalog_colors": [
+        "Dune (Sand)",
+        "Verge (Blue)",
+        "Eon (Black)",
+        "Prime (White)"
+      ],
+      "color_evidence": "Official ATK variant list: 'Ultimate / Dune (Sand)' 12130020, 'Ultimate / Verge (Blue)' 12130021, 'Ultimate / Eon (Black)' 12130022, 'Ultimate / Prime (White)' 12130019.",
+      "spec": {
+        "sensor": "PAW3955 Master",
+        "polling_rate": "dual 8K (8000 Hz)",
+        "weight_g": "44",
+        "material": "Hollow carbon fiber composite"
+      },
+      "spec_source_url": "https://www.atk.store/products/atk-blazing-sky-phantom-hollow-carbon-fiber-composite-wireless-gaming-mouse",
+      "sold_unit_color": null,
+      "image_note": "Official ATK image attached to the Ultimate / Dune (Sand) variant. Shown for the. closest documented match, not a confirmed identity"
+    }
+  ]
+}

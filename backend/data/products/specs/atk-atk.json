@@ -1,0 +1,36 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "atk-atk",
+      "sku": "ATK-MERCURYI",
+      "name": "ATK Mercury I eSports Wireless Tri-mode Headset",
+      "brand": "ATK",
+      "model": "Mercury I",
+      "category": "headset",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 136500,
+      "sale_satang": null,
+      "source_product_url": "https://www.atk.store/products/atk-mercury-i-esports-wireless-tri-mode-headset",
+      "source_image_url": "https://cdn.shopify.com/s/files/1/0691/4942/5882/files/ATK_Mercury_I_White.jpg?v=1741921642",
+      "local_image_path": "backend/assets/product-images/atk-atk.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "Official ATK page is titled 'ATK Mercury I eSports Wireless Tri-mode Headset'; its description reads 'Virtual 7.1 surround sound and powerful 50mm drivers sharpen positional cues for competitive gaming. Tri-mode connectivity with 13ms low-latency wireless keeps switching flexible, while ENC noise cancellation and a breathable ergonomic fit help keep communication clear', and its Model options are 'ATK M1 SE' / 'ATK M1'. CLOSEST DOCUMENTED MATCH: Mercury I — legacy row says \"หูฟังเกมมิ่ง ATK\"; no page uses that exact string.",
+      "catalog_colors": [
+        "White",
+        "Black"
+      ],
+      "color_evidence": "Color option values on the page are White (SKU 14000001) and Black (SKU 14000003).",
+      "spec": {
+        "connection": "Tri-mode, 13ms low-latency wireless",
+        "driver_mm": "50",
+        "microphone": "ENC noise cancellation"
+      },
+      "spec_source_url": "https://www.atk.store/products/atk-mercury-i-esports-wireless-tri-mode-headset",
+      "sold_unit_color": null,
+      "image_note": "Official ATK image of the Mercury I in White. Model reference only; closest documented match, not a confirmed identity."
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "type": "simple",
+      "sale_satang": null,
+      "sold_unit_color": null,
+      "ref": "atk-rs7-turbo",
+      "sku": "ATK-RS7TURBO",
+      "name": "ATK RS7 Turbo Semi-Aluminum Esports Hall Effect Keyboard",
+      "brand": "ATK",
+      "model": "RS7 Turbo",
+      "category": "keyboard",
+      "cost_satang": 0,
+      "list_satang": 260000,
+      "source_product_url": "https://www.atk.store/products/atk-rs7-turbo-semi-aluminum-esports-hall-effect-keyboard",
+      "source_image_url": "https://cdn.shopify.com/s/files/1/0691/4942/5882/files/1500_4a53198a-b6d0-46b5-afac-ce6e896cd081.jpg?v=1766660003",
+      "local_image_path": "backend/assets/product-images/atk-rs7-turbo.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "Official ATK page title is 'ATK RS7 Turbo Semi-Aluminum Esports Hall Effect Keyboard' with product type 'Magnetic Switch Keyboard'. Switch option values are 'Primordial' and 'TTC Magneto'. ATK's own image captions for this product read 'ATK RS7 Turbo 75% esports keyboard with Hall Effect switches, aluminum plate, and frosted PC/PBT keycaps' and 'ATK RS7 Turbo Esports keyboard: 75% layout, aluminum top, PC frosted keycaps, red case'. The text spec table is rendered client-side and was not readable, so polling, RT precision and weight are omitted.",
+      "catalog_colors": [
+        "Black",
+        "White",
+        "Black-Orange"
+      ],
+      "color_evidence": "Variants on the official page: 'Primordial / Black', 'Primordial / White', 'TTC Magneto / Black-Orange'; the Color option values are 'Black', 'White', 'Black-Orange'.",
+      "spec": {
+        "layout": "75%",
+        "switch": "Magnetic (Primordial / TTC Magneto)",
+        "keycap_material": "PC frosted"
+      },
+      "spec_source_url": "https://www.atk.store/products/atk-rs7-turbo-semi-aluminum-esports-hall-effect-keyboard",
+      "image_note": "Official ATK product render from the RS7 Turbo gallery. Model reference only."
+    }
+  ]
+}

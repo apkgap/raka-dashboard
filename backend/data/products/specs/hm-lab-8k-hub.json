@@ -1,0 +1,40 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "hm-lab-8k-hub",
+      "sku": "HMLAB-ZNEO8KUSBGAMINGHUB",
+      "name": "HM Lab - Z-NEO 8K USB GAMING HUB",
+      "brand": "HM Lab",
+      "model": "Z-NEO 8K USB GAMING HUB",
+      "category": "hub",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 66667,
+      "sale_satang": null,
+      "source_product_url": "https://arbiterstudio.com/products/hm-lab-zneo-8k-hub",
+      "source_image_url": "https://cdn.shopify.com/s/files/1/0791/0955/4459/files/hm_lab_zneo_5_881d2ce5-459e-40f8-9fb0-93f43d99d23c.webp?v=1778049256",
+      "local_image_path": "backend/assets/product-images/hm-lab-8k-hub.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "HM Lab's 8K hub, sold by the distributor arbiterstudio.com at https://arbiterstudio.com/products/hm-lab-zneo-8k-hub, titled 'HM Lab - Z-NEO 8K USB GAMING HUB'. Its description reads 'Z-Neo 8K Gaming Hub by HM Lab is a high-performance gamer hub built with a durable aluminum alloy and acrylic chassis. Featuring 8K polling rate support ... a customizable display with an integrated Web Hub ... With an independent power supply, USB 2.0 HighSpeed connection, and 77-frame onboard memory'. The maker's site is hmlab.tech. CLOSEST DOCUMENTED MATCH: Z-NEO 8K USB GAMING HUB — legacy row says \"HM Lab 8K Hub (รุ่น Pro มีจอ)\"; no page uses that exact string.",
+      "catalog_colors": [
+        "Black Wing",
+        "Silver Wing",
+        "White",
+        "Acrylic",
+        "Black",
+        "Lite (No LCD Screen)"
+      ],
+      "color_evidence": "The page's Color option lists 'Black Wing' (AS-HUB-BWING), 'Silver Wing' (AS-HUB-SWING), 'White' (AS-HUB-WH), 'Acrylic' (AS-HUB-ACRY), 'Black' (AS-HUB-BK) and 'Lite (No LCD Screen)' (AS-HUB-LITE); the screen-equipped versions match the legacy row's '(รุ่น Pro มีจอ)'.",
+      "spec": {
+        "connection": "USB 2.0 HighSpeed (independent power supply)",
+        "polling_rate": "8K polling rate support",
+        "material": "Aluminum alloy and acrylic chassis"
+      },
+      "spec_source_url": "https://arbiterstudio.com/products/hm-lab-zneo-8k-hub",
+      "sold_unit_color": null,
+      "image_note": "Distributor product image of the Z-NEO 8K hub with its display running (1500x1500). closest documented match, not a confirmed identity"
+    }
+  ]
+}

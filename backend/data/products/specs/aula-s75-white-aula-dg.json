@@ -1,0 +1,41 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "aula-s75-white-aula-dg",
+      "sku": "AULA-S75PRO",
+      "name": "AULA S75 Pro Knob Mechanical Keyboard",
+      "brand": "AULA",
+      "model": "S75 Pro",
+      "category": "keyboard",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 110000,
+      "sale_satang": null,
+      "source_product_url": "https://www.aulagaming.com/products/aula-s75-pro",
+      "source_image_url": "https://cdn.shopify.com/s/files/1/0695/6987/1965/files/aula-S75pro-1.webp?v=1769160299",
+      "local_image_path": "backend/assets/product-images/aula-s75-white-aula-dg.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "Official AULA store page is titled 'AULA S75 Pro Knob Mechanical Keyboard'; AULA sells no non-Pro S75 (aulagaming.com/products/aula-s75 returns 404, the store sitemap lists only 'aula-s75-pro', and the CN brand site offers NEOS75 and F75 but no S75). The white finish sold for this model is the 'White&Blue — Star Vector Switches' variant (SKU S75Pro-WL-XSZ). This legacy row therefore documents the same product as the sibling S75 Pro rows. CLOSEST DOCUMENTED MATCH: S75 Pro — legacy row says \"s75 white aula dg\"; no page uses that exact string.",
+      "catalog_colors": [
+        "White&Blue",
+        "Cream Coffee",
+        "Gradient Pink",
+        "Gradient Black",
+        "Black&Gray&Pink"
+      ],
+      "color_evidence": "Official store colour options for the S75 Pro: 'White&Blue', 'Cream Coffee', 'Gradient Pink', 'Gradient Black', 'Black&Gray&Pink'.",
+      "spec": {
+        "layout": "75%",
+        "connection": "Tri-mode Bluetooth / 2.4G / USB-C",
+        "hotswap": "Yes (hot-swappable linear switches)",
+        "battery": "About 30 hours backlit on / about 80 hours backlit off",
+        "switch": "Star Vector, Caramel Latte or Strawberry Mint (per colourway)"
+      },
+      "spec_source_url": "https://www.aulagaming.com/products/aula-s75-pro",
+      "sold_unit_color": null,
+      "image_note": "Official AULA store image of the S75 Pro. Model reference only; closest documented match, not a confirmed identity."
+    }
+  ]
+}

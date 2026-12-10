@@ -1,0 +1,39 @@
+{
+  "schema": "raka.product-manifest/v1",
+  "currency": "THB",
+  "products": [
+    {
+      "ref": "ipi-flash-75",
+      "sku": "IPI-FLASH75",
+      "name": "IPI FLASH 75 Magnetic Switch Keyboard",
+      "brand": "IPI",
+      "model": "Flash 75",
+      "category": "keyboard",
+      "type": "simple",
+      "cost_satang": 0,
+      "list_satang": 210000,
+      "sale_satang": null,
+      "source_product_url": "https://www.ipigame.net/en/products/flash75",
+      "source_image_url": "https://www.ipigame.net/images/products/flash75-1.jpg",
+      "local_image_path": "backend/assets/product-images/ipi-flash-75.webp",
+      "source_checked_at": "2026-12-10T00:00:00+07:00",
+      "source_evidence": "Official IPI product page at ipigame.net/en/products/flash75, headed 'IPI FLASH Series - 75% Magnetic Switch Keyboard', i.e. the FLASH 75. The page sells two versions: 'Deep Ocean Balanced' and 'Gemini Tri-Chip'. This catalog entry is the base FLASH 75 (Deep Ocean, Thunder V2 switches, 0.125ms); the Gemini version is the one sold as 'Flash 75 Pro'.",
+      "catalog_colors": [
+        "Silver",
+        "Black"
+      ],
+      "color_evidence": "Official page: Features list says 'Available in Silver / Black' and the Specifications table row 'Colors' says 'Silver / Black'.",
+      "spec": {
+        "layout": "75% layout",
+        "connection": "Wired",
+        "switch": "Thunder V2 (Deep Ocean version)",
+        "polling_rate": "8000 Hz",
+        "keycap_material": "Forged carbon texture translucent PC, side-printed, OEM profile",
+        "material": "Aircraft-grade magnesium-aluminum unibody"
+      },
+      "spec_source_url": "https://www.ipigame.net/en/products/flash75",
+      "sold_unit_color": null,
+      "image_note": "Official IPI store image from the FLASH 75 page (flash75-1.jpg), showing the keyboard as sold; model reference only."
+    }
+  ]
+}
