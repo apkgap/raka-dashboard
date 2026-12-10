@@ -9,7 +9,6 @@ import { AreaTrend } from "@/components/charts/area-trend";
 import { ComboChart } from "@/components/charts/combo";
 import { Histogram } from "@/components/charts/histogram";
 import { LineChartTrend } from "@/components/charts/line-trend";
-import { ScatterPlot } from "@/components/charts/scatter";
 import { StackedBars } from "@/components/charts/stacked-bars";
 import { WaterfallChart } from "@/components/charts/waterfall";
 import { formatCount, formatMonth } from "@/lib/format";
@@ -123,64 +122,6 @@ export function CumulativeRevenueChart({ days }: { days: ActivityDayPoint[] }) {
       label="รายได้สะสม"
       valueKind="baht"
       minPoints={6}
-    />
-  );
-}
-
-export function ProductScatterChart({ rows }: { rows: ProductScatterPoint[] }) {
-  const points = useMemo(
-    () =>
-      rows.slice(0, 60).map((row) => ({
-        label: row.name,
-        x: Number(row.units),
-        y: row.revenue_satang,
-        size: row.margin_bp / 100,
-      })),
-    [rows],
-  );
-
-  return (
-    <ScatterPlot
-      title="ชิ้นที่ขายได้ เทียบรายได้"
-      description="จุดขวาสูงคือขายหลายชิ้นและได้เงินมาก"
-      rows={points}
-      xLabel="ชิ้น"
-      yLabel="รายได้"
-      xKind="count"
-      yKind="baht"
-      sizeLabel="margin % ของสินค้า"
-      height="lg"
-    />
-  );
-}
-
-export function CostRevenueScatterChart({
-  rows,
-}: {
-  rows: ProductScatterPoint[];
-}) {
-  const points = useMemo(
-    () =>
-      rows.slice(0, 80).map((row) => ({
-        label: row.name,
-        x: row.cost_satang,
-        y: row.revenue_satang,
-        size: Number(row.units),
-      })),
-    [rows],
-  );
-
-  return (
-    <ScatterPlot
-      title="ต้นทุนเทียบรายได้ต่อสินค้า"
-      description="จุดที่อยู่ใต้เส้นทแยงคือขายได้มากกว่าต้นทุน · ต้นทุนมาจาก order_items"
-      rows={points}
-      xLabel="ต้นทุน"
-      yLabel="รายได้"
-      xKind="baht"
-      yKind="baht"
-      sizeLabel="จำนวนชิ้นที่ขายได้"
-      height="lg"
     />
   );
 }
