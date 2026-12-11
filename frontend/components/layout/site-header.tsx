@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { LogOut, Menu, PanelLeft } from "lucide-react";
 
+import { ROLE_LABELS } from "@/components/settings/role-labels";
 import { useAuthStore } from "@/stores/auth";
 import { cn } from "@/lib/utils";
 import { useSidebar } from "@/components/layout/sidebar-context";

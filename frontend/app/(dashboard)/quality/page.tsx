@@ -111,6 +111,23 @@ function toError(error: unknown, fallback: string): Error {
 
 const VISIBLE_ROWS = 50;
 
+const DETAIL_LABELS: Record<string, string> = {
+  "customer has no grade recorded": "ลูกค้ารายนี้ยังไม่มีเกรดบันทึกไว้",
+  "order line has no catalog product": "บรรทัดออเดอร์นี้ยังไม่ผูกกับสินค้าในแคตตาล็อก",
+  "order lost money after cost and fees": "ออเดอร์นี้ขาดทุนหลังหักต้นทุนและค่าส่ง",
+  "source profit column differs from net minus cost":
+    "กำไรในไฟล์ต้นทางไม่ตรงกับยอดขายลบต้นทุน (ค่าที่พิมพ์ไว้ในสมุดงาน)",
+  "order has no linked chat thread": "ออเดอร์นี้ไม่ได้ผูกกับแชท",
+  "chat thread is not linked to a customer": "แชทนี้ยังไม่ผูกกับลูกค้า",
+};
+
+function detailLabel(detail: string | null): string {
+  if (!detail) {
+    return "-";
+  }
+  return DETAIL_LABELS[detail] ?? detail;
+}
+
 export default function QualityPage() {
   const role = useAuthStore((state) => state.user?.role);
   const allowed = !!role && READ_ROLES.includes(role);
@@ -277,7 +294,7 @@ export default function QualityPage() {
                         {row.reference ?? "-"}
                       </TableCell>
                       <TableCell className="text-muted-foreground">
-                        {row.detail}
+                        {detailLabel(row.detail)}
                       </TableCell>
                     </TableRow>
                   );
