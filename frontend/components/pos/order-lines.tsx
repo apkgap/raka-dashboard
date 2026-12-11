@@ -177,7 +177,7 @@ export function PosOrderLines({
                   </span>
                 ) : (
                   <span data-testid="pos-order-lines-span-3" className="space-y-0.5">
-                    <span
+                    <span data-testid="pos-order-lines-span-1"
                       className={
                         margin >= 0
                           ? "block font-medium text-emerald-700 dark:text-emerald-300"

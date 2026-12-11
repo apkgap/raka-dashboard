@@ -103,6 +103,7 @@ export function PosPaymentSheet({
   const [slipError, setSlipError] = useState<string | null>(null);
 
   const qrCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const qrImageRef = useRef<HTMLCanvasElement | null>(null);
 
   // Every open starts from the draft's current payment values.
   useEffect(() => {
@@ -195,6 +196,23 @@ export function PosPaymentSheet({
     }).catch(() => setQrError(true));
   }, [qrPayload]);
 
+  // A detached copy gives the slip a QR even when the on-screen block is hidden.
+  useEffect(() => {
+    if (!qrPayload) {
+      qrImageRef.current = null;
+      return;
+    }
+    const canvas = document.createElement("canvas");
+    qrImageRef.current = canvas;
+    void QRCode.toCanvas(canvas, qrPayload, {
+      width: 480,
+      margin: 1,
+      color: { dark: "#111827", light: "#ffffff" },
+    }).catch(() => {
+      qrImageRef.current = null;
+    });
+  }, [qrPayload]);
+
   const amountSatang = amountTouched
     ? parseBahtInput(amountInput)
     : totalSatang;
@@ -265,7 +283,7 @@ export function PosPaymentSheet({
       await downloadPaymentSlip({
         shopName,
         amountSatang,
-        qrCanvas: qrPayload ? qrCanvasRef.current : null,
+        qrCanvas: qrImageRef.current ?? qrCanvasRef.current,
         bankName: configured ? settings.bank_name : null,
         accountNumber: configured ? settings.bank_account : null,
         accountOwner: configured ? settings.bank_owner : null,
@@ -364,7 +382,7 @@ export function PosPaymentSheet({
                 ) : (
                   <div data-testid="pos-payment-sheet-div-7" className="flex flex-col items-center gap-3">
                     {qrPayload && (
-                      <canvas
+                      <canvas data-testid="pos-payment-dialog-canvas-1"
                         ref={qrCanvasRef}
                         aria-label="PromptPay QR สำหรับยอดนี้"
                         className="h-[240px] w-[240px] rounded-md bg-white"

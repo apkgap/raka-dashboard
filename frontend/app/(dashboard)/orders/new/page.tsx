@@ -1,7 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AlertCircle, RefreshCw, ShoppingCart } from "lucide-react";
+import {
+  AlertCircle,
+  CreditCard,
+  RefreshCw,
+  X,
+} from "lucide-react";
 
 import { getDimensions } from "@/lib/api/dimensions";
 import { createOrder } from "@/lib/api/orders";
@@ -16,23 +21,26 @@ import type {
   CreateOrderInput,
   CreateOrderLineInput,
   CreateOrderResponse,
+  Customer,
   CustomerListItem,
   Dimensions,
   ProductListItem,
 } from "@/types/api";
+import { CustomerCreateSheet } from "@/components/customers/customer-create-sheet";
 import { FilterSelect } from "@/components/dashboard/filter-select";
 import { LoadError } from "@/components/dashboard/load-error";
 import { NoAccess } from "@/components/dashboard/no-access";
 import { PageHeader } from "@/components/layout/page-header";
+import { CreateProductSheet } from "@/components/products/product-create-sheet";
 import { PosCustomerPicker } from "@/components/pos/customer-picker";
 import { PosField } from "@/components/pos/pos-field";
 import { PosOrderLines } from "@/components/pos/order-lines";
-import { PosOrderResult } from "@/components/pos/order-result";
 import { PosOrderSummary } from "@/components/pos/order-summary";
-import { PosPaymentBlock } from "@/components/pos/payment-block";
+import { PosPaymentSheet, type PaymentSubmit } from "@/components/pos/payment-dialog";
 import { PosProductPicker } from "@/components/pos/product-picker";
 import {
   bahtOrZero,
+  lineCostSatang,
   lineIsBelowCost,
   lineTotalSatang,
   lineUnitSatang,
@@ -58,6 +66,36 @@ import { Input } from "@/components/ui/input";
 
 const READ_ROLES = ["owner", "admin", "manager", "viewer"];
 const WRITE_ROLES = ["owner", "admin", "manager"];
+const SHOP_NAME = process.env.NEXT_PUBLIC_SHOP_NAME ?? "RAKA GADGET";
+
+function makeDraftRef(): string {
+  const day = toDateInput(new Date()).replace(/-/g, "");
+  const random = Math.random().toString(36).slice(2, 8).toUpperCase();
+  return `POS-${day}-${random}`;
+}
+
+function customerToListItem(customer: Customer): CustomerListItem {
+  return {
+    id: customer.id,
+    name: customer.name,
+    phone: customer.phone,
+    email: customer.email,
+    gender_label: customer.gender_label,
+    price_grade_code: customer.price_grade_code,
+    price_grade_label: customer.price_grade_label,
+    talk_grade_code: customer.talk_grade_code,
+    talk_grade_label: customer.talk_grade_label,
+    urgency_grade_code: customer.urgency_grade_code,
+    urgency_grade_label: customer.urgency_grade_label,
+    customer_type_label: customer.customer_type_label,
+    preferred_channel_label: customer.preferred_channel_label,
+    orders_count: customer.orders_count,
+    revenue_satang: customer.revenue_satang,
+    last_purchase_on: customer.last_purchase_on,
+    flag: customer.flag,
+    dispositions_count: customer.dispositions_count,
+  };
+}
 
 export default function NewOrderPage() {
   const role = useAuthStore((state) => state.user?.role);
@@ -81,14 +119,11 @@ export default function NewOrderPage() {
   const [shippingActual, setShippingActual] = useState("0");
   const [fees, setFees] = useState("0");
 
-  const [methodCode, setMethodCode] = useState("");
-  const [amountInput, setAmountInput] = useState("");
-  const [amountTouched, setAmountTouched] = useState(false);
-  const [reference, setReference] = useState("");
+  const [draftRef, setDraftRef] = useState(makeDraftRef);
+  const [paymentOpen, setPaymentOpen] = useState(false);
 
   const [saving, setSaving] = useState(false);
   const [submitError, setSubmitError] = useState<Error | null>(null);
-  const [formError, setFormError] = useState<string | null>(null);
   const [result, setResult] = useState<CreateOrderResponse | null>(null);
 
   useEffect(() => {
@@ -132,6 +167,34 @@ export default function NewOrderPage() {
     [lines],
   );
 
+  const costSummary = useMemo(() => {
+    let costSatang = 0;
+    let revenueSatang = 0;
+    let knownLines = 0;
+    let unknownCostLines = 0;
+
+    for (const line of lines) {
+      const cost = lineCostSatang(line);
+      const total = lineTotalSatang(line);
+      if (cost === null) {
+        unknownCostLines += 1;
+        continue;
+      }
+      if (total === null) {
+        continue;
+      }
+      knownLines += 1;
+      costSatang += cost * line.qty;
+      revenueSatang += total;
+    }
+
+    return {
+      costSatang,
+      profitSatang: knownLines > 0 ? revenueSatang - costSatang : null,
+      unknownCostLines,
+    };
+  }, [lines]);
+
   const discountSatang = bahtOrZero(discount);
   const shippingPaidSatang = bahtOrZero(shippingPaid);
   const shippingActualSatang = bahtOrZero(shippingActual);
@@ -145,10 +208,6 @@ export default function NewOrderPage() {
     (discountSatang ?? 0) +
     (shippingPaidSatang ?? 0);
 
-  const paymentAmountSatang = amountTouched
-    ? bahtOrZero(amountInput)
-    : previewTotalSatang;
-
   const belowCost = useMemo(
     () =>
       lines
@@ -157,7 +216,7 @@ export default function NewOrderPage() {
           key: line.key,
           name: line.product.name,
           priceSatang: lineUnitSatang(line) ?? 0,
-          costSatang: line.product.cost_satang,
+          costSatang: lineCostSatang(line) ?? line.product.cost_satang,
         })),
     [lines],
   );
@@ -172,20 +231,17 @@ export default function NewOrderPage() {
     (line) => lineUnitSatang(line) === null || line.qty < 1,
   );
 
-  const amountInvalid = amountTouched && paymentAmountSatang === null;
-  const canSave =
-    canWrite &&
-    !!customer &&
-    lines.length > 0 &&
-    !linesInvalid &&
-    !moneyInvalid &&
-    !amountInvalid &&
-    !saving;
+  const canOpenPayment =
+    canWrite && !!customer && lines.length > 0 && !saving;
+
+  const deliveryChannelLabel =
+    (dimensions?.delivery_channels ?? []).find(
+      (channel) => channel.code === deliveryChannel,
+    )?.label_th ?? "";
 
   const fieldErrors = orderFieldErrors(submitError);
 
   function handleAddProduct(product: ProductListItem) {
-    setFormError(null);
     setSubmitError(null);
     setLines((current) => {
       const existing = current.find((line) => line.product.id === product.id);
@@ -202,6 +258,10 @@ export default function NewOrderPage() {
           product,
           qty: 1,
           priceBaht: formatBahtInput(product.price_satang),
+          costBaht:
+            product.cost_source === "unknown"
+              ? ""
+              : formatBahtInput(product.cost_satang),
           notes: "",
         },
       ];
@@ -230,42 +290,83 @@ export default function NewOrderPage() {
     setShippingPaid("0");
     setShippingActual("0");
     setFees("0");
-    setMethodCode("");
-    setAmountInput("");
-    setAmountTouched(false);
-    setReference("");
+    setDraftRef(makeDraftRef());
+    setPaymentOpen(false);
     setSubmitError(null);
-    setFormError(null);
     setResult(null);
   }
 
-  async function handleSubmit() {
-    setFormError(null);
+  function handleCancelOrder() {
+    if (saving) {
+      return;
+    }
+    const hasDraft =
+      !!customer ||
+      lines.length > 0 ||
+      notes.trim() !== "" ||
+      deliveryChannel !== "" ||
+      discount !== "0" ||
+      shippingPaid !== "0" ||
+      shippingActual !== "0" ||
+      fees !== "0";
+
+    if (
+      hasDraft &&
+      !window.confirm(
+        "ยกเลิกออเดอร์นี้? รายการสินค้า ลูกค้า และข้อมูลทั้งหมดที่กรอกจะถูกล้าง (ยังไม่มีข้อมูลถูกบันทึกบนเซิร์ฟเวอร์)",
+      )
+    ) {
+      return;
+    }
+
+    resetDraft();
+  }
+
+  function openPayment() {
+    if (!canOpenPayment) {
+      return;
+    }
+    setSubmitError(null);
+    setResult(null);
+    setPaymentOpen(true);
+  }
+
+  function handlePaymentOpenChange(next: boolean) {
+    setPaymentOpen(next);
+    if (!next && result) {
+      resetDraft();
+    }
+  }
+
+  async function handleSubmit(payment: PaymentSubmit) {
     setSubmitError(null);
 
     if (!customer) {
-      setFormError("กรุณาเลือกลูกค้าก่อนบันทึกออเดอร์");
+      setSubmitError(new Error("กรุณาเลือกลูกค้าก่อนบันทึกออเดอร์"));
       return;
     }
     if (lines.length === 0) {
-      setFormError("ต้องมีรายการสินค้าอย่างน้อย 1 รายการ");
+      setSubmitError(new Error("ต้องมีรายการสินค้าอย่างน้อย 1 รายการ"));
       return;
     }
     if (linesInvalid) {
-      setFormError("มีรายการที่จำนวนหรือราคาไม่ถูกต้อง");
+      setSubmitError(new Error("มีรายการที่จำนวนหรือราคาไม่ถูกต้อง"));
       return;
     }
     if (moneyInvalid) {
-      setFormError("ส่วนลด ค่าส่ง หรือค่าธรรมเนียมไม่ใช่ตัวเลขที่ถูกต้อง");
+      setSubmitError(
+        new Error("ส่วนลด ค่าส่ง หรือค่าธรรมเนียมไม่ใช่ตัวเลขที่ถูกต้อง"),
+      );
       return;
     }
-    if (paymentAmountSatang === null) {
-      setFormError("ยอดรับชำระไม่ใช่ตัวเลขที่ถูกต้อง");
+    if (payment.amountSatang < 0) {
+      setSubmitError(new Error("ยอดรับชำระไม่ใช่ตัวเลขที่ถูกต้อง"));
       return;
     }
 
     const items: CreateOrderLineInput[] = lines.map((line) => {
       const unit = lineUnitSatang(line);
+      const cost = lineCostSatang(line);
       const item: CreateOrderLineInput = {
         product_id: line.product.id,
         qty: line.qty,
@@ -273,6 +374,9 @@ export default function NewOrderPage() {
       };
       if (unit !== null) {
         item.unit_price_satang = unit;
+      }
+      if (line.costBaht.trim() !== "" && cost !== null) {
+        item.unit_cost_satang = cost;
       }
       return item;
     });
@@ -287,12 +391,13 @@ export default function NewOrderPage() {
       fees_satang: feesSatang ?? 0,
       notes: notes.trim() === "" ? null : notes.trim(),
       delivery_channel_code: deliveryChannel === "" ? null : deliveryChannel,
-      payment_method_code: methodCode === "" ? null : methodCode,
+      payment_method_code: payment.methodCode === "" ? null : payment.methodCode,
       payment:
-        paymentAmountSatang > 0
+        payment.amountSatang > 0
           ? {
-              amount_satang: paymentAmountSatang,
-              reference: reference.trim() === "" ? null : reference.trim(),
+              amount_satang: payment.amountSatang,
+              reference:
+                payment.reference === "" ? null : payment.reference,
             }
           : null,
     };
@@ -330,27 +435,29 @@ export default function NewOrderPage() {
       title="สร้างออเดอร์ (POS)"
       description="คีย์ขายหน้าร้าน: เลือกลูกค้า เพิ่มสินค้า ตั้งราคา และบันทึกการชำระเงิน"
       actions={
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setReloadKey((value) => value + 1)}
-          disabled={saving}
-        >
-          <RefreshCw className="h-4 w-4" />
-          โหลดตัวเลือกใหม่
-        </Button>
+        <>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleCancelOrder}
+            disabled={saving}
+          >
+            <X className="h-4 w-4" />
+            ยกเลิก
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setReloadKey((value) => value + 1)}
+            disabled={saving}
+          >
+            <RefreshCw className="h-4 w-4" />
+            โหลดตัวเลือกใหม่
+          </Button>
+        </>
       }
     />
   );
-
-  if (result) {
-    return (
-      <div data-testid="orders-new-div-2" className="space-y-4">
-        {header}
-        <PosOrderResult result={result} onNewOrder={resetDraft} />
-      </div>
-    );
-  }
 
   const restErrors = Object.entries(fieldErrors.rest).filter(
     ([field]) => !field.startsWith("items."),
@@ -379,15 +486,7 @@ export default function NewOrderPage() {
         </Alert>
       )}
 
-      {formError && (
-        <Alert variant="warning">
-          <AlertCircle className="h-4 w-4" />
-          <AlertTitle>ยังบันทึกไม่ได้</AlertTitle>
-          <AlertDescription>{formError}</AlertDescription>
-        </Alert>
-      )}
-
-      {submitError && (
+      {submitError && !paymentOpen && (
         <Alert
           variant={
             isMissingReference(submitError) || isOrderEndpointMissing(submitError)
@@ -438,6 +537,15 @@ export default function NewOrderPage() {
                   setCustomer(next);
                 }}
                 disabled={saving}
+                action={
+                  <CustomerCreateSheet
+                    disabled={!canWrite || saving}
+                    onCreated={(created) => {
+                      setSubmitError(null);
+                      setCustomer(customerToListItem(created));
+                    }}
+                  />
+                }
               />
             </CardContent>
           </Card>
@@ -518,12 +626,21 @@ export default function NewOrderPage() {
                 )}
               </div>
               <CardDescription>
-                ค้นหาสินค้าที่เปิดขาย แล้วปรับจำนวนหรือราคาต่อหน่วยได้
-                ราคาที่แก้จะถูกส่งไปเป็น unit_price_satang
+                ค้นหาสินค้าที่เปิดขาย ปรับจำนวน ราคา และต้นทุนต่อหน่วยได้
+                ต้นทุนที่กรอกจะถูกส่งเป็น unit_cost_satang เพื่อให้กำไรตรงกับที่เห็น
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <PosProductPicker onAdd={handleAddProduct} disabled={saving} />
+              <PosProductPicker
+                onAdd={handleAddProduct}
+                disabled={saving}
+                action={
+                  <CreateProductSheet
+                    disabled={!canWrite || saving}
+                    onCreated={(product) => handleAddProduct(product)}
+                  />
+                }
+              />
 
               <PosOrderLines
                 lines={lines}
@@ -546,6 +663,9 @@ export default function NewOrderPage() {
             <CardContent>
               <PosOrderSummary
                 itemsSubtotalSatang={itemsSubtotalSatang}
+                costSatang={costSummary.costSatang}
+                profitSatang={costSummary.profitSatang}
+                unknownCostLines={costSummary.unknownCostLines}
                 discountBaht={discount}
                 onDiscountChange={setDiscount}
                 shippingPaidBaht={shippingPaid}
@@ -567,54 +687,49 @@ export default function NewOrderPage() {
           <Card>
             <CardHeader>
               <div data-testid="orders-new-div-10" className="flex flex-wrap items-center gap-2">
-                <CardTitle>การชำระเงิน</CardTitle>
-                <Badge variant="outline">ไม่บังคับ</Badge>
+                <CardTitle>ชำระเงิน</CardTitle>
+                <Badge variant="outline">
+                  {customer && lines.length > 0 ? "พร้อมชำระ" : "รอข้อมูล"}
+                </Badge>
               </div>
               <CardDescription>
-                บันทึกได้หนึ่งรายการต่อออเดอร์ ถ้าไม่กรอก
-                ออเดอร์จะถูกบันทึกเป็นรอชำระ
+                เปิดหน้าต่างชำระเงินเพื่อสแกน PromptPay บันทึกรูปสลิป
+                และบันทึกออเดอร์ในครั้งเดียว
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
-              <PosPaymentBlock
-                methods={dimensions?.payment_methods ?? []}
-                methodCode={methodCode}
-                onMethodChange={setMethodCode}
-                amountValue={
-                  amountTouched ? amountInput : formatBahtInput(previewTotalSatang)
-                }
-                onAmountChange={(value) => {
-                  setAmountTouched(true);
-                  setAmountInput(value);
-                }}
-                reference={reference}
-                onReferenceChange={setReference}
-                totalSatang={previewTotalSatang}
-                amountSatang={paymentAmountSatang}
-                amountTouched={amountTouched}
-                onUseTotal={() => {
-                  setAmountTouched(false);
-                  setAmountInput("");
-                }}
-                fieldErrors={fieldErrors.rest}
-                disabled={saving}
-              />
+              <div data-testid="orders-new-div-11" className="space-y-1 rounded-lg border bg-muted/30 p-3 text-sm">
+                <div data-testid="orders-new-div-12" className="flex items-center justify-between gap-3">
+                  <span data-testid="orders-new-span-1" className="text-muted-foreground">ยอดที่ต้องชำระ</span>
+                  <span data-testid="orders-new-span-2" className="text-lg font-semibold tabular-nums">
+                    {formatTHB(previewTotalSatang)}
+                  </span>
+                </div>
+                <p data-testid="orders-new-p-2" className="text-xs text-muted-foreground">
+                  {customer ? `ลูกค้า: ${customer.name}` : "ยังไม่เลือกลูกค้า"} ·{" "}
+                  {formatCount(lines.length)} รายการ
+                </p>
+              </div>
 
               <Button
                 className="w-full"
-                onClick={handleSubmit}
-                disabled={!canSave}
+                onClick={openPayment}
+                disabled={!canOpenPayment}
                 title={
-                  canWrite
-                    ? undefined
-                    : "การบันทึกออเดอร์เปิดให้ owner, admin และ manager เท่านั้น"
+                  !canWrite
+                    ? "การบันทึกออเดอร์เปิดให้ owner, admin และ manager เท่านั้น"
+                    : !customer
+                      ? "เลือกลูกค้าก่อน"
+                      : lines.length === 0
+                        ? "เพิ่มสินค้าอย่างน้อย 1 รายการก่อน"
+                        : undefined
                 }
               >
-                <ShoppingCart className="h-4 w-4" />
-                {saving ? "กำลังบันทึก..." : "บันทึกออเดอร์"}
+                <CreditCard className="h-4 w-4" />
+                ชำระเงิน
               </Button>
 
-              <p data-testid="orders-new-p-2" className="text-xs text-muted-foreground">
+              <p data-testid="orders-new-p-3" className="text-xs text-muted-foreground">
                 เซิร์ฟเวอร์เป็นผู้คำนวณยอดขาย ต้นทุน และเลขออเดอร์
                 หน้าจอนี้ไม่ได้ส่งยอดรวมไป
                 {previewTotalSatang > 0
@@ -625,6 +740,25 @@ export default function NewOrderPage() {
           </Card>
         </div>
       </div>
+
+      <PosPaymentSheet
+        open={paymentOpen}
+        onOpenChange={handlePaymentOpenChange}
+        totalSatang={previewTotalSatang}
+        draftRef={draftRef}
+        shopName={SHOP_NAME}
+        saleDate={saleDate}
+        deliveryChannelLabel={deliveryChannelLabel}
+        methods={dimensions?.payment_methods ?? []}
+        initialMethodCode=""
+        initialReference=""
+        saving={saving}
+        submitError={submitError}
+        fieldErrors={fieldErrors.rest}
+        result={result}
+        onSubmit={handleSubmit}
+        onNewOrder={resetDraft}
+      />
     </div>
   );
 }
