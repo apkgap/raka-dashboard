@@ -305,7 +305,7 @@ export function TopCustomersTable({
             )}
             {rows.map((row) => (
               <TableRow key={row.id}>
-                <TableCell className="font-medium">
+                <TableCell className="max-w-[220px] truncate font-medium">
                   <Link
                     href={`/customers/${row.id}`}
                     className="underline-offset-4 hover:underline"

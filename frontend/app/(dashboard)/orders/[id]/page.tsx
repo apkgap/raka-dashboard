@@ -421,7 +421,7 @@ export default function OrderDetailPage() {
                   {detail.items.map((item) => (
                     <TableRow key={item.id}>
                       <TableCell>
-                        <p data-testid="orders-id-p-14" className="font-medium">{item.name}</p>
+                        <p data-testid="orders-id-p-14" className="max-w-[240px] truncate font-medium">{item.name}</p>
                         <p data-testid="orders-id-p-15" className="text-xs text-muted-foreground">
                           {item.sku ?? "ไม่มี SKU"}
                         </p>

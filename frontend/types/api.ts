@@ -429,6 +429,8 @@ export type CreateOrderLineInput = {
   qty: number;
   /** Omit to let the server fall back to products.price_satang. */
   unit_price_satang?: number;
+  /** Omit to let the server freeze products.cost_satang as the line cost. */
+  unit_cost_satang?: number;
   notes?: string | null;
 };
 
@@ -517,6 +519,26 @@ export type PaymentSeriesPoint = {
 
 export type PaymentSeriesResponse = {
   items: PaymentSeriesPoint[];
+};
+
+/**
+ * Bank details the POS shows at checkout (`GET /settings/payment`). Every field
+ * is always present; an unconfigured value is "" and the client hides it rather
+ * than showing a placeholder.
+ */
+export type PaymentSettings = {
+  promptpay_id: string;
+  promptpay_name: string;
+  bank_name: string;
+  bank_account: string;
+  bank_owner: string;
+  note: string;
+};
+
+/** EMVCo payload that the POS renders into the PromptPay QR (`qrcode`). */
+export type PromptPayQrResponse = {
+  payload: string;
+  amount_satang: number;
 };
 
 export type DispositionListResponse = {

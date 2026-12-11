@@ -402,7 +402,7 @@ export default function ProductsPage() {
                       <ProductThumb path={product.image_path} name={product.name} />
                       <Link
                         href={`/products/${product.slug}`}
-                        className="font-medium underline-offset-4 hover:underline"
+                        className="block max-w-[220px] truncate font-medium underline-offset-4 hover:underline"
                       >
                         {product.name}
                       </Link>

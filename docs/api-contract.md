@@ -441,3 +441,35 @@ buckets are comparable between runs.
 {"items":[{"month":"2026-02","in_satang":572800,"out_satang":0,"count":5}]}
 ```
 One row per month that has a payment, ascending.
+
+## Taking payment at the POS
+
+`GET /settings/payment` (read group) — shop payment details, from the `settings`
+row `payment.promptpay`, falling back to `PROMPTPAY_ID`, `PROMPTPAY_NAME`,
+`BANK_NAME`, `BANK_ACCOUNT`, `BANK_OWNER` when the row is absent. An unset field
+is `""`, and the client hides that block rather than showing a blank label.
+
+```json
+{"promptpay_id":"0812345678","promptpay_name":"RAKA GADGET",
+ "bank_name":"KBank","bank_account":"xxx-x-x1234-5","bank_owner":"RAKA GADGET",
+ "note":"โอนแล้วส่งสลิปในแชท"}
+```
+
+`GET /payments/promptpay?amount_satang=120000` (read group) — an EMVCo
+PromptPay payload for that amount:
+
+```json
+{"payload":"00020101021229370016A00000067701011101130066812345678530376454071200.005802TH6304XXXX","amount_satang":120000}
+```
+
+Tags are emitted in spec order `00, 01, 29, 53, 54, 58, 63`; the amount is
+`amount_satang / 100` with two decimals; `63` carries CRC-16/CCITT-FALSE over
+everything before it. `amount_satang` 1..100000000, else `400 invalid_field`;
+no configured PromptPay id → `400 invalid_code`.
+
+`POST /orders` gains an optional per-line `unit_cost_satang` (>= 0). When it is
+present the line is written with that cost and `cost_source = 'manual'`; when it
+is absent the catalog cost is frozen as before (`cost_source = 'snapshot'`).
+A negative value, a non-integer, or an explicit `null` is `400 invalid_field`
+with `items.<n>.unit_cost_satang`. The order's `cost_total_satang` and
+`profit_satang` follow from the lines; the client never sends a total.

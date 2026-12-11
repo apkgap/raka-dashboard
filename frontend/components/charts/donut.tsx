@@ -166,7 +166,7 @@ export function DonutShare({
                         : seriesColor(index),
                   }}
                 />
-                <span data-testid="charts-donut-span-2" className="flex-1 truncate text-muted-foreground">
+                <span data-testid="charts-donut-span-2" className="min-w-0 flex-1 truncate text-muted-foreground">
                   {row.label}
                 </span>
                 <span data-testid="charts-donut-span-3" className="tabular-nums">

@@ -37,7 +37,7 @@ export function DateRangeFilter({
   invalid: boolean;
 }) {
   return (
-    <div data-testid="dashboard-date-range-filter-div-1" className="flex flex-col gap-2">
+    <div data-testid="dashboard-date-range-filter-div-1" className="flex min-w-0 flex-col gap-2">
       <div data-testid="dashboard-date-range-filter-div-2" className="flex flex-wrap items-center gap-2">
         <CalendarDays className="h-4 w-4 text-muted-foreground" />
         <Label htmlFor="range-preset" className="sr-only">
@@ -47,7 +47,7 @@ export function DateRangeFilter({
           value={preset}
           onValueChange={(value) => onPresetChange(value as RangePreset)}
         >
-          <SelectTrigger id="range-preset" className="h-9 w-[150px]">
+          <SelectTrigger id="range-preset" className="h-9 w-full sm:w-[150px]">
             <SelectValue placeholder="เลือกช่วงวันที่" />
           </SelectTrigger>
           <SelectContent>
@@ -64,7 +64,7 @@ export function DateRangeFilter({
             <Input
               type="date"
               aria-label="วันที่เริ่มต้น"
-              className="h-9 w-[150px]"
+              className="h-9 w-full min-w-0 sm:w-[150px]"
               value={customFrom}
               onChange={(event) => onCustomFromChange(event.target.value)}
             />
@@ -72,7 +72,7 @@ export function DateRangeFilter({
             <Input
               type="date"
               aria-label="วันที่สิ้นสุด"
-              className="h-9 w-[150px]"
+              className="h-9 w-full min-w-0 sm:w-[150px]"
               value={customTo}
               onChange={(event) => onCustomToChange(event.target.value)}
             />

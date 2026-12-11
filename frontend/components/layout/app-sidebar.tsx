@@ -73,7 +73,7 @@ function NavList({
             >
               <Icon className="h-4 w-4 shrink-0" />
               {!collapsed && (
-                <span data-testid="layout-app-sidebar-span-1" className="truncate">
+                <span data-testid="layout-app-sidebar-span-1" className="min-w-0 truncate">
                   {item.title}
                 </span>
               )}
@@ -99,7 +99,7 @@ function NavList({
                 )}
               >
                 <Icon className="h-4 w-4 shrink-0" />
-                <span data-testid="layout-app-sidebar-span-1" className="truncate">{item.title}</span>
+                <span data-testid="layout-app-sidebar-span-1" className="min-w-0 truncate">{item.title}</span>
               </Link>
               <button data-testid="layout-app-sidebar-button-1"
                 type="button"
@@ -133,7 +133,7 @@ function NavList({
                             : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground",
                         )}
                       >
-                        <span data-testid="layout-app-sidebar-span-2" className="truncate">{child.title}</span>
+                        <span data-testid="layout-app-sidebar-span-2" className="min-w-0 truncate">{child.title}</span>
                       </Link>
                     </li>
                   );
@@ -208,7 +208,7 @@ export function AppSidebar() {
       </aside>
 
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-        <SheetContent side="left" className="w-72 p-0">
+        <SheetContent side="left" className="w-72 overflow-y-auto p-0">
           <SidebarBrand collapsed={false} />
           <div data-testid="layout-app-sidebar-div-3" className="py-3">
             <NavList collapsed={false} onNavigate={() => setMobileOpen(false)} />

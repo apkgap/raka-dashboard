@@ -239,16 +239,16 @@ func (s *salesService) CreateOrder(ctx context.Context, request *orderCreateRequ
 	}
 
 	for _, line := range plan.lines {
-		// unit_cost_satang is the catalogue cost frozen at sale time, and
-		// cost_source says where it came from.
+		// unit_cost_satang is the cost frozen at sale time, and cost_source
+		// says where it came from: the catalogue snapshot or a POS override.
 		if _, err := tx.Exec(ctx, `INSERT INTO order_items (
             order_id, product_id, name_snapshot, sku_snapshot, qty,
             unit_price_satang, unit_cost_satang, line_price_satang, line_cost_satang,
             cost_source, notes
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'snapshot', $10)`,
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
 			orderID, line.ProductID, line.Name, line.SKU, line.Qty,
 			line.UnitPriceSatang, line.UnitCostSatang, line.LinePriceSatang, line.LineCostSatang,
-			line.Notes); err != nil {
+			line.CostSource, line.Notes); err != nil {
 			return nil, fmt.Errorf("insert order %d line: %w", orderID, err)
 		}
 	}

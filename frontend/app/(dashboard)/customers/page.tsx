@@ -404,7 +404,7 @@ export default function CustomersPage() {
                     <div data-testid="customers-div-5" className="flex flex-wrap items-center gap-2">
                       <Link
                         href={`/customers/${customer.id}`}
-                        className="font-medium underline-offset-4 hover:underline"
+                        className="max-w-[220px] truncate font-medium underline-offset-4 hover:underline"
                       >
                         {customer.name}
                       </Link>

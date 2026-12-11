@@ -80,11 +80,11 @@ export function SiteHeader() {
         />
       </Button>
 
-      <h1 data-testid="layout-site-header-h1-1" className="truncate text-sm font-semibold md:text-base">
+      <h1 data-testid="layout-site-header-h1-1" className="min-w-0 truncate text-sm font-semibold md:text-base">
         {titleFor(pathname)}
       </h1>
 
-      <div data-testid="layout-site-header-div-1" className="ml-auto flex items-center gap-2">
+      <div data-testid="layout-site-header-div-1" className="ml-auto flex shrink-0 items-center gap-2">
         {user && (
           <>
             <span data-testid="layout-site-header-span-1" className="hidden text-xs text-muted-foreground sm:inline">

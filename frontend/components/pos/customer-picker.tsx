@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { UserCheck } from "lucide-react";
 
 import { getCustomers } from "@/lib/api/customers";
@@ -19,10 +19,13 @@ export function PosCustomerPicker({
   value,
   onChange,
   disabled,
+  action,
 }: {
   value: CustomerListItem | null;
   onChange: (customer: CustomerListItem | null) => void;
   disabled?: boolean;
+  /** Rendered next to the search box, for the "add customer" trigger. */
+  action?: ReactNode;
 }) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<CustomerListItem[]>([]);
@@ -112,18 +115,21 @@ export function PosCustomerPicker({
                 : ""}
             </p>
           </div>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={disabled}
-            onClick={() => {
-              onChange(null);
-              setQuery("");
-            }}
-          >
-            เปลี่ยนลูกค้า
-          </Button>
+          <div data-testid="pos-customer-picker-div-6" className="flex flex-wrap items-center gap-2">
+            {action}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={disabled}
+              onClick={() => {
+                onChange(null);
+                setQuery("");
+              }}
+            >
+              เปลี่ยนลูกค้า
+            </Button>
+          </div>
         </div>
 
         <ConditionChips conditions={conditions} />
@@ -133,12 +139,17 @@ export function PosCustomerPicker({
 
   return (
     <div data-testid="pos-customer-picker-div-5" className="space-y-2">
-      <SearchInput
-        value={query}
-        onChange={setQuery}
-        placeholder="ค้นหาชื่อหรือเบอร์โทรลูกค้า"
-        ariaLabel="ค้นหาลูกค้าสำหรับออเดอร์นี้"
-      />
+      <div data-testid="pos-customer-picker-div-7" className="flex items-start gap-2">
+        <div data-testid="pos-customer-picker-div-8" className="min-w-0 flex-1">
+          <SearchInput
+            value={query}
+            onChange={setQuery}
+            placeholder="ค้นหาชื่อหรือเบอร์โทรลูกค้า"
+            ariaLabel="ค้นหาลูกค้าสำหรับออเดอร์นี้"
+          />
+        </div>
+        {action}
+      </div>
 
       {!searching && (
         <p data-testid="pos-customer-picker-p-2" className="text-xs text-muted-foreground">

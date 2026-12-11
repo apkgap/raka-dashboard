@@ -21,6 +21,7 @@ type orderItemRequest struct {
 	ProductID       optionalInt  `json:"product_id"`
 	Qty             optionalInt  `json:"qty"`
 	UnitPriceSatang optionalInt  `json:"unit_price_satang"`
+	UnitCostSatang  optionalInt  `json:"unit_cost_satang"`
 	Notes           optionalText `json:"notes"`
 }
 
@@ -99,12 +100,24 @@ func parseOrderCreateRequest(w http.ResponseWriter, r *http.Request, loc *time.L
 			problems.add(key("qty"), "must be "+strconv.Itoa(math.MaxInt32)+" or less")
 		}
 
-		// An absent or null override means "use the catalogue price".
+		// An absent or null price override means "use the catalogue price".
 		switch {
 		case item.UnitPriceSatang.invalid:
 			problems.add(key("unit_price_satang"), "must be an integer number of satang")
 		case item.UnitPriceSatang.present && !item.UnitPriceSatang.null && item.UnitPriceSatang.value < 0:
 			problems.add(key("unit_price_satang"), "must be zero or greater")
+		}
+
+		// An absent cost override means "use the catalogue cost". Unlike the
+		// price, an explicit null is rejected: the screen either knows the real
+		// cost of this line or omits the key entirely.
+		switch {
+		case item.UnitCostSatang.invalid:
+			problems.add(key("unit_cost_satang"), "must be an integer number of satang")
+		case item.UnitCostSatang.present && item.UnitCostSatang.null:
+			problems.add(key("unit_cost_satang"), "cannot be null")
+		case item.UnitCostSatang.present && item.UnitCostSatang.value < 0:
+			problems.add(key("unit_cost_satang"), "must be zero or greater")
 		}
 
 		if item.Notes.invalid {
@@ -232,7 +245,10 @@ type orderLinePlan struct {
 	UnitCostSatang  int64
 	LinePriceSatang int64
 	LineCostSatang  int64
-	Notes           *string
+	// CostSource is order_items.cost_source: "snapshot" when the catalogue
+	// cost was frozen, "manual" when the POS typed the real cost.
+	CostSource string
+	Notes      *string
 }
 
 // orderPlan is every number the order row needs, computed from the catalogue
@@ -281,15 +297,28 @@ func buildOrderPlan(request *orderCreateRequest, catalog map[int64]orderCatalogP
 			continue
 		}
 
+		unitCost := product.CostSatang
+		costSource := "snapshot"
+		if item.UnitCostSatang.present && !item.UnitCostSatang.null {
+			unitCost = item.UnitCostSatang.value
+			costSource = "manual"
+		}
+
+		if unitCost > 0 && qty > 0 && unitCost > math.MaxInt64/qty {
+			problems.add(fmt.Sprintf("items.%d.unit_cost_satang", index), "line total is too large")
+			continue
+		}
+
 		line := orderLinePlan{
 			ProductID:       product.ID,
 			Name:            product.Name,
 			SKU:             product.SKU,
 			Qty:             int32(qty),
 			UnitPriceSatang: unitPrice,
-			UnitCostSatang:  product.CostSatang,
+			UnitCostSatang:  unitCost,
 			LinePriceSatang: unitPrice * qty,
-			LineCostSatang:  product.CostSatang * qty,
+			LineCostSatang:  unitCost * qty,
+			CostSource:      costSource,
 			Notes:           item.Notes.trimmed(),
 		}
 		if line.UnitPriceSatang < line.UnitCostSatang {

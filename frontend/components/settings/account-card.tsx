@@ -47,7 +47,7 @@ export function AccountCard() {
             <div data-testid="settings-account-card-div-6" className="flex flex-wrap items-center gap-2 font-medium">
               {user ? ROLE_LABELS[user.role] : "-"}
               {user && (
-                <Badge variant="secondary" className="font-mono text-[10px]">
+                <Badge variant="secondary" className="font-mono text-[11px]">
                   {user.role}
                 </Badge>
               )}
@@ -64,7 +64,7 @@ export function AccountCard() {
           </p>
           <div data-testid="settings-account-card-div-7">
             บัญชี{" "}
-            <Badge variant="secondary" className="font-mono text-[10px]">
+            <Badge variant="secondary" className="font-mono text-[11px]">
               staff
             </Badge>{" "}
             ไม่อยู่ในกลุ่มอ่านหรือเขียนของ API ชุดนี้ จึงไม่เห็นต้นทุน

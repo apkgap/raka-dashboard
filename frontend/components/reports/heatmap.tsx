@@ -91,7 +91,7 @@ export function ActivityCalendarHeatmap({ days }: { days: ActivityDayPoint[] }) 
       cols={cols}
       cells={cells}
       valueKind="baht"
-      rowWidth={24}
+      rowWidth={40}
       showColLabels={false}
       cellClassName="h-3"
       caveat={
@@ -141,7 +141,7 @@ export function WeekdayHourHeatmap({ buckets }: { buckets: WeekdayHourPoint[] })
       cols={HOUR_COLS}
       cells={cells}
       valueKind="count"
-      rowWidth={24}
+      rowWidth={40}
       cellClassName="h-4"
       emptyMessage="ยังไม่มีข้อมูลเพียงพอสำหรับ heatmap"
     />

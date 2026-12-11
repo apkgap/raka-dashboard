@@ -275,7 +275,7 @@ function DimensionChips({ items }: { items: DimensionChip[] }) {
           className="inline-flex items-center gap-2 rounded-full border bg-muted/40 px-3 py-1 text-xs"
         >
           <span data-testid="settings-condition-dimensions-card-span-2">{item.label}</span>
-          <span data-testid="settings-condition-dimensions-card-span-3" className="rounded bg-background px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+          <span data-testid="settings-condition-dimensions-card-span-3" className="rounded bg-background px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
             {item.code}
           </span>
         </span>
@@ -373,7 +373,7 @@ export function ConditionDimensionsCard() {
                 {group.kind === "table" ? group.rows.length : group.items.length}{" "}
                 รหัส
               </Badge>
-              <Badge variant="outline" className="font-mono text-[10px]">
+              <Badge variant="outline" className="max-w-full truncate font-mono text-[11px]">
                 {group.key}
               </Badge>
             </div>

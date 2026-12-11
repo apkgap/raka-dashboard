@@ -23,7 +23,7 @@ export function ProductThumb({
       <div data-testid="products-product-thumb-div-1"
         className={cn(
           box,
-          "flex shrink-0 items-center justify-center rounded-md border border-dashed text-[10px] text-muted-foreground",
+          "flex shrink-0 items-center justify-center overflow-hidden rounded-md border border-dashed px-1 text-center text-[11px] leading-[1.1] text-muted-foreground",
         )}
         aria-hidden
       >

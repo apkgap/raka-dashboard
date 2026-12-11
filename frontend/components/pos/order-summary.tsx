@@ -17,6 +17,9 @@ export type BelowCostLine = {
 
 export function PosOrderSummary({
   itemsSubtotalSatang,
+  costSatang,
+  profitSatang,
+  unknownCostLines,
   discountBaht,
   onDiscountChange,
   shippingPaidBaht,
@@ -33,6 +36,12 @@ export function PosOrderSummary({
   disabled,
 }: {
   itemsSubtotalSatang: number;
+  /** Cost of the lines whose cost is known, in satang. */
+  costSatang: number;
+  /** Profit of the known-cost lines; null when no line has a known cost. */
+  profitSatang: number | null;
+  /** Lines still missing a cost, excluded from `profitSatang`. */
+  unknownCostLines: number;
   discountBaht: string;
   onDiscountChange: (value: string) => void;
   shippingPaidBaht: string;
@@ -63,6 +72,19 @@ export function PosOrderSummary({
       value: formatTHB(bargainedSatang),
       tone: "muted",
     },
+    {
+      label: "ต้นทุนสินค้า (ประมาณการ)",
+      value: formatTHB(costSatang),
+      tone: "muted",
+    },
+    {
+      label:
+        unknownCostLines > 0
+          ? "กำไร (เฉพาะรายการที่ทราบต้นทุน)"
+          : "กำไร (ประมาณการ)",
+      value: profitSatang === null ? "—" : formatTHB(profitSatang),
+      tone: "strong",
+    },
   ];
 
   function moneyInput(
@@ -77,7 +99,7 @@ export function PosOrderSummary({
         <Label htmlFor={id} className="text-sm font-normal text-muted-foreground">
           {label}
         </Label>
-        <div data-testid="pos-order-summary-div-2" className="w-[130px]">
+        <div data-testid="pos-order-summary-div-2" className="w-full max-w-[8rem] min-w-0 sm:w-[130px]">
           <Input
             id={id}
             type="number"
@@ -154,6 +176,18 @@ export function PosOrderSummary({
         ยอดที่ต้องชำระ = ยอดหลังต่อรอง + ค่าส่งที่เก็บลูกค้า ส่วนค่าส่งจริงและค่าธรรมเนียมเป็นต้นทุนของร้าน
         จึงไม่ถูกรวมในยอดที่ลูกค้าต้องจ่าย
       </p>
+
+      {unknownCostLines > 0 && (
+        <Alert variant="warning">
+          <AlertTriangle className="h-4 w-4" />
+          <AlertTitle>กำไรยังไม่ครบทุกบรรทัด</AlertTitle>
+          <AlertDescription>
+            มี {formatCount(unknownCostLines)} รายการที่ยังไม่ทราบต้นทุน
+            กำไรด้านบนจึงนับเฉพาะรายการที่กรอกหรือมีต้นทุนจากสินค้าแล้ว
+            กรอกช่องต้นทุนต่อหน่วยในตารางเพื่อให้ตัวเลขครบ
+          </AlertDescription>
+        </Alert>
+      )}
 
       <Alert>
         <Info className="h-4 w-4" />

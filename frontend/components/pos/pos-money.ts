@@ -22,13 +22,35 @@ export function lineTotalSatang(line: PosLine): number | null {
   return unit === null ? null : unit * line.qty;
 }
 
-export function lineIsBelowCost(line: PosLine): boolean {
+/**
+ * The unit cost the line will be saved with. A typed value wins, otherwise the
+ * catalogue cost is the fallback — except when the catalogue does not know the
+ * cost, in which case null means "unknown" rather than zero.
+ */
+export function lineCostSatang(line: PosLine): number | null {
+  if (line.costBaht.trim() !== "") {
+    return parseBahtInput(line.costBaht);
+  }
   if (line.product.cost_source === "unknown") {
-    return false;
+    return null;
   }
+  return line.product.cost_satang;
+}
+
+export function lineMarginSatang(line: PosLine): number | null {
   const unit = lineUnitSatang(line);
-  if (unit === null) {
+  const cost = lineCostSatang(line);
+  if (unit === null || cost === null) {
+    return null;
+  }
+  return unit - cost;
+}
+
+export function lineIsBelowCost(line: PosLine): boolean {
+  const unit = lineUnitSatang(line);
+  const cost = lineCostSatang(line);
+  if (unit === null || cost === null) {
     return false;
   }
-  return unit < line.product.cost_satang;
+  return unit < cost;
 }

@@ -124,6 +124,45 @@ func TestParseOrderCreateRequest(t *testing.T) {
 		}
 	})
 
+	t.Run("a negative cost override is rejected", func(t *testing.T) {
+		body := `{"customer_id":18,"items":[{"product_id":52,"qty":1,"unit_cost_satang":-1}]}`
+		_, paramErr := orderRequest(t, body)
+		if paramErr == nil {
+			t.Fatal("expected an error")
+		}
+		if paramErr.code != apiCodeInvalidField {
+			t.Fatalf("expected %s, got %s", apiCodeInvalidField, paramErr.code)
+		}
+		if paramErr.fields["items.0.unit_cost_satang"] != "must be zero or greater" {
+			t.Fatalf("unexpected fields: %v", paramErr.fields)
+		}
+	})
+
+	t.Run("a non-integer cost override is rejected", func(t *testing.T) {
+		body := `{"customer_id":18,"items":[{"product_id":52,"qty":1,"unit_cost_satang":"cheap"}]}`
+		_, paramErr := orderRequest(t, body)
+		if paramErr == nil {
+			t.Fatal("expected an error")
+		}
+		if paramErr.fields["items.0.unit_cost_satang"] != "must be an integer number of satang" {
+			t.Fatalf("unexpected fields: %v", paramErr.fields)
+		}
+	})
+
+	t.Run("an explicit null cost override is rejected", func(t *testing.T) {
+		body := `{"customer_id":18,"items":[{"product_id":52,"qty":1,"unit_cost_satang":null}]}`
+		_, paramErr := orderRequest(t, body)
+		if paramErr == nil {
+			t.Fatal("expected an error")
+		}
+		if paramErr.code != apiCodeInvalidField {
+			t.Fatalf("expected %s, got %s", apiCodeInvalidField, paramErr.code)
+		}
+		if paramErr.fields["items.0.unit_cost_satang"] != "cannot be null" {
+			t.Fatalf("unexpected fields: %v", paramErr.fields)
+		}
+	})
+
 	t.Run("a negative discount is rejected", func(t *testing.T) {
 		body := `{"customer_id":18,"items":[{"product_id":52,"qty":1}],"discount_satang":-5}`
 		_, paramErr := orderRequest(t, body)
@@ -210,6 +249,46 @@ func TestBuildOrderPlan(t *testing.T) {
 		}
 		if plan.costTotalSatang != 432000 {
 			t.Fatalf("unexpected cost total: %d", plan.costTotalSatang)
+		}
+		if plan.lines[0].CostSource != "snapshot" {
+			t.Fatalf("unexpected cost source: %s", plan.lines[0].CostSource)
+		}
+	})
+
+	t.Run("a manual cost override freezes the typed cost per line", func(t *testing.T) {
+		body := `{"customer_id":18,"items":[{"product_id":52,"qty":2,"unit_cost_satang":90000}]}`
+		request, _ := orderRequest(t, body)
+		plan, _, planErr := buildOrderPlan(request, testCatalog())
+		if planErr != nil {
+			t.Fatalf("unexpected error: %v", planErr)
+		}
+		if plan.lines[0].UnitCostSatang != 90000 {
+			t.Fatalf("unexpected unit cost: %d", plan.lines[0].UnitCostSatang)
+		}
+		if plan.lines[0].LineCostSatang != 180000 {
+			t.Fatalf("unexpected line cost: %d", plan.lines[0].LineCostSatang)
+		}
+		if plan.costTotalSatang != 180000 {
+			t.Fatalf("unexpected cost total: %d", plan.costTotalSatang)
+		}
+		if plan.lines[0].CostSource != "manual" {
+			t.Fatalf("unexpected cost source: %s", plan.lines[0].CostSource)
+		}
+		// The catalogue price still wins for revenue; only cost changed.
+		if plan.bargainedTotalSatang != 380000 {
+			t.Fatalf("unexpected bargained total: %d", plan.bargainedTotalSatang)
+		}
+	})
+
+	t.Run("a zero cost override is a real manual cost", func(t *testing.T) {
+		body := `{"customer_id":18,"items":[{"product_id":52,"qty":1,"unit_cost_satang":0}]}`
+		request, _ := orderRequest(t, body)
+		plan, _, planErr := buildOrderPlan(request, testCatalog())
+		if planErr != nil {
+			t.Fatalf("unexpected error: %v", planErr)
+		}
+		if plan.lines[0].UnitCostSatang != 0 || plan.lines[0].CostSource != "manual" {
+			t.Fatalf("unexpected line: %+v", plan.lines[0])
 		}
 	})
 

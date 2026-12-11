@@ -59,7 +59,7 @@ export function Pagination({
           </SelectContent>
         </Select>
 
-        <div data-testid="dashboard-pagination-div-3" className="flex items-center gap-1">
+        <div data-testid="dashboard-pagination-div-3" className="flex flex-wrap items-center gap-1">
           <Button
             variant="outline"
             size="sm"

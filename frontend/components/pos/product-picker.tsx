@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Plus } from "lucide-react";
 
 import { getProducts } from "@/lib/api/products";
@@ -16,9 +16,12 @@ const RESULT_LIMIT = 8;
 export function PosProductPicker({
   onAdd,
   disabled,
+  action,
 }: {
   onAdd: (product: ProductListItem) => void;
   disabled?: boolean;
+  /** Rendered next to the search box, for the "add product" trigger. */
+  action?: ReactNode;
 }) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<ProductListItem[]>([]);
@@ -73,12 +76,17 @@ export function PosProductPicker({
 
   return (
     <div data-testid="pos-product-picker-div-1" className="space-y-2">
-      <SearchInput
-        value={query}
-        onChange={setQuery}
-        placeholder="ค้นหาชื่อสินค้า SKU หรือรุ่น"
-        ariaLabel="ค้นหาสินค้าเพื่อเพิ่มในออเดอร์"
-      />
+      <div data-testid="pos-product-picker-div-2" className="flex items-start gap-2">
+        <div data-testid="pos-product-picker-div-3" className="min-w-0 flex-1">
+          <SearchInput
+            value={query}
+            onChange={setQuery}
+            placeholder="ค้นหาชื่อสินค้า SKU หรือรุ่น"
+            ariaLabel="ค้นหาสินค้าเพื่อเพิ่มในออเดอร์"
+          />
+        </div>
+        {action}
+      </div>
 
       {!searching && (
         <p data-testid="pos-product-picker-p-1" className="text-xs text-muted-foreground">

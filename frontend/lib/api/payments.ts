@@ -2,7 +2,9 @@ import type {
   PaymentDirection,
   PaymentListResponse,
   PaymentSeriesResponse,
+  PaymentSettings,
   PaymentsSummary,
+  PromptPayQrResponse,
 } from "@/types/api";
 
 import { apiFetch } from "./client";
@@ -52,4 +54,36 @@ export async function getPaymentSeries(
   return apiFetch<PaymentSeriesResponse>(`/payments/series?${toQuery(params)}`, {
     signal,
   });
+}
+
+/**
+ * Bank details for the checkout popup. Unconfigured fields come back as "" so
+ * the caller can decide whether the shop has set payment up at all.
+ */
+export async function getPaymentSettings(
+  signal?: AbortSignal,
+): Promise<PaymentSettings> {
+  return apiFetch<PaymentSettings>("/settings/payment", { signal });
+}
+
+/**
+ * The EMVCo PromptPay payload for the amount. The POS renders it to a QR with
+ * the `qrcode` package; `ref` is passed for the caller's own correlation and is
+ * not part of the payload.
+ */
+export async function getPromptPayQr(
+  amountSatang: number,
+  ref: string,
+  signal?: AbortSignal,
+): Promise<PromptPayQrResponse> {
+  const query = toQuery({ amount_satang: amountSatang, ref });
+  return apiFetch<PromptPayQrResponse>(`/payments/promptpay?${query}`, {
+    signal,
+  });
+}
+
+/** True when the shop has not filled any of the bank/PromptPay fields yet. */
+export function paymentSettingsConfigured(settings: PaymentSettings): boolean {
+  return [settings.bank_name, settings.bank_account, settings.bank_owner, settings.promptpay_name]
+    .some((value) => value.trim() !== "");
 }

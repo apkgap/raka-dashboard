@@ -67,6 +67,10 @@ func (s *Server) routes() http.Handler {
 			// Same reason: the literal series path is registered before any
 			// /payments/{id} route would be, so it is never read as an id.
 			r.Get("/payments/series", s.handlePaymentSeries)
+			// Literal too: the shop's bank details and the PromptPay QR the POS
+			// shows at checkout live alongside the ledger.
+			r.Get("/payments/promptpay", s.handlePromptPayQR)
+			r.Get("/settings/payment", s.handlePaymentSettings)
 			r.Get("/dispositions", s.handleDispositions)
 			r.Get("/products", s.handleProductList)
 			r.Get("/products/facets", s.handleProductFacets)

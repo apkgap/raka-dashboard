@@ -12,6 +12,7 @@ export type OrderFieldErrors = {
 const lineFieldMap: Record<string, keyof PosLineFieldErrors> = {
   qty: "qty",
   unit_price_satang: "unit_price_satang",
+  unit_cost_satang: "unit_cost_satang",
   notes: "notes",
 };
 
