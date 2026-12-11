@@ -11,16 +11,7 @@ import { ProductField } from "@/components/products/product-field";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
+import { EntitySheet } from "@/components/ui/entity-sheet";
 
 type Draft = {
   name: string;
@@ -126,31 +117,39 @@ export function CreateProductSheet({
   }
 
   return (
-    <Sheet open={open} onOpenChange={handleOpenChange}>
-      <SheetTrigger asChild>
-        <Button
-          size="sm"
-          disabled={disabled}
-          title={
-            disabled
-              ? "การเพิ่มสินค้าเปิดให้ owner, admin และ manager เท่านั้น"
-              : undefined
-          }
-        >
-          <Plus className="h-4 w-4" />
-          เพิ่มสินค้า
-        </Button>
-      </SheetTrigger>
-      <SheetContent side="right" className="flex flex-col">
-        <SheetHeader>
-          <SheetTitle>เพิ่มสินค้า</SheetTitle>
-          <SheetDescription>
-            ชื่อสินค้าเป็นข้อมูลบังคับ ส่วนราคาและต้นทุนกรอกเป็นบาท
-            ถ้าเว้นว่างระบบจะบันทึกเป็น 0 และสินค้าจะเริ่มต้นด้วยสถานะเปิดขาย
-          </SheetDescription>
-        </SheetHeader>
-
-        <div data-testid="products-product-create-sheet-div-1" className="flex-1 space-y-4 overflow-y-auto py-4">
+    <>
+      <Button
+        size="sm"
+        disabled={disabled}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={() => setOpen(true)}
+        title={
+          disabled
+            ? "การเพิ่มสินค้าเปิดให้ owner, admin และ manager เท่านั้น"
+            : undefined
+        }
+      >
+        <Plus className="h-4 w-4" />
+        เพิ่มสินค้า
+      </Button>
+      <EntitySheet
+        open={open}
+        onOpenChange={handleOpenChange}
+        title="เพิ่มสินค้า"
+        description="ชื่อสินค้าเป็นข้อมูลบังคับ ส่วนราคาและต้นทุนกรอกเป็นบาท ถ้าเว้นว่างระบบจะบันทึกเป็น 0 และสินค้าจะเริ่มต้นด้วยสถานะเปิดขาย"
+        size="md"
+        busy={saving}
+        footer={{
+          cancelLabel: "ยกเลิก",
+          primary: {
+            label: "บันทึกสินค้า",
+            busyLabel: "กำลังบันทึก...",
+            onClick: handleSubmit,
+            disabled: !valid,
+          },
+        }}
+      >
           <ProductField
             label="ชื่อสินค้า"
             htmlFor="create-product-name"
@@ -283,17 +282,7 @@ export function CreateProductSheet({
               <AlertDescription>{error}</AlertDescription>
             </Alert>
           )}
-        </div>
-
-        <SheetFooter className="gap-2">
-          <SheetClose asChild>
-            <Button variant="outline">ยกเลิก</Button>
-          </SheetClose>
-          <Button onClick={handleSubmit} disabled={!valid || saving}>
-            {saving ? "กำลังบันทึก..." : "บันทึกสินค้า"}
-          </Button>
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
+      </EntitySheet>
+    </>
   );
 }

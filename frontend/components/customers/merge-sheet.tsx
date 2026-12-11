@@ -11,16 +11,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
+import { EntitySheet } from "@/components/ui/entity-sheet";
 
 function mergeErrorMessage(error: unknown): string {
   if (error instanceof ApiError) {
@@ -87,24 +78,38 @@ export function MergeCustomerSheet({
   }
 
   return (
-    <Sheet open={open} onOpenChange={handleOpenChange}>
-      <SheetTrigger asChild>
-        <Button variant="outline" size="sm" disabled={disabled}>
-          <GitMerge className="h-4 w-4" />
-          รวมลูกค้า
-        </Button>
-      </SheetTrigger>
-      <SheetContent side="right" className="flex flex-col">
-        <SheetHeader>
-          <SheetTitle>รวมลูกค้า</SheetTitle>
-          <SheetDescription>
-            รวม &quot;{fromName}&quot; (id {fromId}) เข้ากับลูกค้าปลายทาง
-            ประวัติแชทและรายการปิดการขายจะถูกย้ายไปที่ปลายทาง
-            และรายการต้นทางจะถูกซ่อนจากระบบ
-          </SheetDescription>
-        </SheetHeader>
-
-        <div data-testid="customers-merge-sheet-div-1" className="flex-1 space-y-4 overflow-y-auto py-4">
+    <>
+      <Button
+        variant="outline"
+        size="sm"
+        disabled={disabled}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={() => setOpen(true)}
+      >
+        <GitMerge className="h-4 w-4" />
+        รวมลูกค้า
+      </Button>
+      <EntitySheet
+        open={open}
+        onOpenChange={handleOpenChange}
+        title="รวมลูกค้า"
+        description={`รวม "${fromName}" (id ${fromId}) เข้ากับลูกค้าปลายทาง ประวัติแชทและรายการปิดการขายจะถูกย้ายไปที่ปลายทาง และรายการต้นทางจะถูกซ่อนจากระบบ`}
+        size="md"
+        destructive
+        busy={saving}
+        footer={{
+          cancelLabel: result ? "ปิด" : "ยกเลิก",
+          primary: result
+            ? undefined
+            : {
+                label: "รวมลูกค้า",
+                busyLabel: "กำลังรวม...",
+                onClick: handleMerge,
+                disabled: !targetValid,
+              },
+        }}
+      >
           {!result && (
             <>
               <div data-testid="customers-merge-sheet-div-2" className="space-y-1.5">
@@ -152,21 +157,7 @@ export function MergeCustomerSheet({
               </AlertDescription>
             </Alert>
           )}
-        </div>
-
-        <SheetFooter className="gap-2">
-          <SheetClose asChild>
-            <Button variant="outline">ปิด</Button>
-          </SheetClose>
-          <Button
-            variant="destructive"
-            onClick={handleMerge}
-            disabled={!targetValid || saving || !!result}
-          >
-            {saving ? "กำลังรวม..." : "ยืนยันการรวมลูกค้า"}
-          </Button>
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
+      </EntitySheet>
+    </>
   );
 }

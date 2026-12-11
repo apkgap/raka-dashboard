@@ -32,14 +32,7 @@ import {
 } from "@/components/pos/pos-errors";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
+import { EntitySheet } from "@/components/ui/entity-sheet";
 
 export type PaymentSubmit = {
   amountSatang: number;
@@ -305,34 +298,54 @@ export function PosPaymentSheet({
   const settingsUnavailable = settingsError || (!settingsLoading && settings !== null && !configured);
 
   return (
-    <Sheet open={open} onOpenChange={handleOpenChange}>
-      <SheetContent side="right" className="flex w-full flex-col sm:max-w-2xl">
-        <SheetHeader>
-          <SheetTitle>ชำระเงิน</SheetTitle>
-          <SheetDescription>
-            ตรวจยอดและสแกน PromptPay หรือบันทึกออเดอร์โดยไม่รับชำระ
-            ระบบหลังบ้านเป็นผู้คำนวณยอดจริงและเลขออเดอร์
-          </SheetDescription>
-        </SheetHeader>
-
+    <EntitySheet
+      open={open}
+      onOpenChange={handleOpenChange}
+      title="ชำระเงิน"
+      description="ตรวจยอดและสแกน PromptPay หรือบันทึกออเดอร์โดยไม่รับชำระ ระบบหลังบ้านเป็นผู้คำนวณยอดจริงและเลขออเดอร์"
+      size="lg"
+      busy={saving}
+      footer={
+        result
+          ? { cancelLabel: "ปิดหน้าต่าง" }
+          : {
+              secondary: (
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={slipBusy || amountInvalid}
+                  onClick={handleSlip}
+                  className="w-full sm:w-auto"
+                >
+                  {slipBusy ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Download className="h-4 w-4" />
+                  )}
+                  {slipBusy ? "กำลังสร้างรูป..." : "บันทึกรูปภาพ"}
+                </Button>
+              ),
+              cancelLabel: "ยกเลิก",
+              onCancel: requestClose,
+              primary: {
+                label: "บันทึกออเดอร์",
+                busyLabel: "กำลังบันทึก...",
+                onClick: handleSave,
+                disabled: amountInvalid,
+              },
+            }
+      }
+    >
         {result ? (
-          <div data-testid="pos-payment-sheet-div-1" className="flex-1 overflow-y-auto py-4">
-            <PosOrderResult
-              result={result}
-              onNewOrder={() => {
-                onNewOrder();
-                onOpenChange(false);
-              }}
-            />
-            <div data-testid="pos-payment-sheet-div-2" className="pt-2">
-              <Button variant="outline" className="w-full" onClick={requestClose}>
-                ปิดหน้าต่าง
-              </Button>
-            </div>
-          </div>
+          <PosOrderResult
+            result={result}
+            onNewOrder={() => {
+              onNewOrder();
+              onOpenChange(false);
+            }}
+          />
         ) : (
           <>
-            <div data-testid="pos-payment-sheet-div-3" className="flex-1 space-y-5 overflow-y-auto py-4">
               <div data-testid="pos-payment-sheet-div-4" className="rounded-xl border bg-muted/40 p-4 text-center">
                 <p data-testid="pos-payment-sheet-p-1" className="text-xs uppercase tracking-wide text-muted-foreground">
                   ยอดที่ต้องชำระ
@@ -487,42 +500,8 @@ export function PosPaymentSheet({
                   </AlertDescription>
                 </Alert>
               )}
-            </div>
-
-            <SheetFooter className="gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                disabled={saving}
-                onClick={requestClose}
-              >
-                ยกเลิก
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={slipBusy || amountInvalid}
-                onClick={handleSlip}
-              >
-                {slipBusy ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Download className="h-4 w-4" />
-                )}
-                {slipBusy ? "กำลังสร้างรูป..." : "บันทึกรูปภาพ"}
-              </Button>
-              <Button
-                type="button"
-                disabled={saving || amountInvalid}
-                onClick={handleSave}
-              >
-                {saving && <Loader2 className="h-4 w-4 animate-spin" />}
-                {saving ? "กำลังบันทึก..." : "บันทึกออเดอร์"}
-              </Button>
-            </SheetFooter>
           </>
         )}
-      </SheetContent>
-    </Sheet>
+    </EntitySheet>
   );
 }

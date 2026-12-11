@@ -23,16 +23,7 @@ import { FilterSelect } from "@/components/dashboard/filter-select";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
+import { EntitySheet } from "@/components/ui/entity-sheet";
 import { Textarea } from "@/components/ui/textarea";
 
 type Draft = {
@@ -178,34 +169,39 @@ export function CustomerCreateSheet({
   }
 
   return (
-    <Sheet open={open} onOpenChange={handleOpenChange}>
-      <SheetTrigger asChild>
-        <Button
-          size="sm"
-          disabled={disabled}
-          title={
-            disabled
-              ? "การเพิ่มลูกค้าเปิดให้ owner, admin และ manager เท่านั้น"
-              : undefined
-          }
-        >
-          <Plus className="h-4 w-4" />
-          เพิ่มลูกค้า
-        </Button>
-      </SheetTrigger>
-      <SheetContent
-        side="right"
-        className="flex w-full flex-col sm:max-w-xl"
+    <>
+      <Button
+        size="sm"
+        disabled={disabled}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={() => setOpen(true)}
+        title={
+          disabled
+            ? "การเพิ่มลูกค้าเปิดให้ owner, admin และ manager เท่านั้น"
+            : undefined
+        }
       >
-        <SheetHeader>
-          <SheetTitle>เพิ่มลูกค้า</SheetTitle>
-          <SheetDescription>
-            ชื่อลูกค้าเป็นข้อมูลบังคับ ช่องอื่นเว้นว่างได้
-            ข้อมูลนี้ใช้ภายในร้านเท่านั้น ลูกค้าไม่ต้องมีบัญชีหรือเข้าสู่ระบบ
-          </SheetDescription>
-        </SheetHeader>
-
-        <div data-testid="customers-customer-create-sheet-div-1" className="flex-1 space-y-4 overflow-y-auto py-4">
+        <Plus className="h-4 w-4" />
+        เพิ่มลูกค้า
+      </Button>
+      <EntitySheet
+        open={open}
+        onOpenChange={handleOpenChange}
+        title="เพิ่มลูกค้า"
+        description="ชื่อลูกค้าเป็นข้อมูลบังคับ ช่องอื่นเว้นว่างได้ ข้อมูลนี้ใช้ภายในร้านเท่านั้น ลูกค้าไม่ต้องมีบัญชีหรือเข้าสู่ระบบ"
+        size="lg"
+        busy={saving}
+        footer={{
+          cancelLabel: "ยกเลิก",
+          primary: {
+            label: "บันทึกลูกค้า",
+            busyLabel: "กำลังบันทึก...",
+            onClick: handleSubmit,
+            disabled: !valid,
+          },
+        }}
+      >
           <CustomerField
             label="ชื่อลูกค้า"
             htmlFor="create-customer-name"
@@ -357,17 +353,7 @@ export function CustomerCreateSheet({
               <AlertDescription>{error}</AlertDescription>
             </Alert>
           )}
-        </div>
-
-        <SheetFooter className="gap-2">
-          <SheetClose asChild>
-            <Button variant="outline">ยกเลิก</Button>
-          </SheetClose>
-          <Button onClick={handleSubmit} disabled={!valid || saving}>
-            {saving ? "กำลังบันทึก..." : "บันทึกลูกค้า"}
-          </Button>
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
+      </EntitySheet>
+    </>
   );
 }

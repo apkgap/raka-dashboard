@@ -8,16 +8,7 @@ import { deleteCustomer } from "@/lib/api/customers";
 import { deleteCustomerErrorMessage } from "@/components/customers/customer-errors";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
+import { EntitySheet } from "@/components/ui/entity-sheet";
 
 export function DeleteCustomerSheet({
   customerId,
@@ -59,32 +50,40 @@ export function DeleteCustomerSheet({
   }
 
   return (
-    <Sheet open={open} onOpenChange={handleOpenChange}>
-      <SheetTrigger asChild>
-        <Button
-          variant="destructive"
-          size="sm"
-          disabled={disabled}
-          title={
-            disabled
-              ? "การลบลูกค้าเปิดให้ owner, admin และ manager เท่านั้น"
-              : undefined
-          }
-        >
-          <Trash2 className="h-4 w-4" />
-          ลบลูกค้า
-        </Button>
-      </SheetTrigger>
-      <SheetContent side="right" className="flex flex-col">
-        <SheetHeader>
-          <SheetTitle>ยืนยันการลบลูกค้า</SheetTitle>
-          <SheetDescription>
-            จะลบ &quot;{customerName}&quot; (id {customerId})
-            ออกจากรายชื่อลูกค้า ข้อมูลติดต่อและข้อมูลเพิ่มเติมจะไม่แสดงอีก
-          </SheetDescription>
-        </SheetHeader>
-
-        <div data-testid="customers-delete-sheet-div-1" className="flex-1 space-y-4 overflow-y-auto py-4">
+    <>
+      <Button
+        variant="destructive"
+        size="sm"
+        disabled={disabled}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={() => setOpen(true)}
+        title={
+          disabled
+            ? "การลบลูกค้าเปิดให้ owner, admin และ manager เท่านั้น"
+            : undefined
+        }
+      >
+        <Trash2 className="h-4 w-4" />
+        ลบลูกค้า
+      </Button>
+      <EntitySheet
+        open={open}
+        onOpenChange={handleOpenChange}
+        title="ยืนยันการลบลูกค้า"
+        description={`จะลบ "${customerName}" (id ${customerId}) ออกจากรายชื่อลูกค้า ข้อมูลติดต่อและข้อมูลเพิ่มเติมจะไม่แสดงอีก`}
+        size="md"
+        destructive
+        busy={saving}
+        footer={{
+          cancelLabel: "ยกเลิก",
+          primary: {
+            label: "ลบลูกค้า",
+            busyLabel: "กำลังลบ...",
+            onClick: handleDelete,
+          },
+        }}
+      >
           <Alert variant="warning">
             <AlertTitle>ลบแล้วกู้คืนจากหน้าเว็บไม่ได้</AlertTitle>
             <AlertDescription>
@@ -106,21 +105,7 @@ export function DeleteCustomerSheet({
               <AlertDescription>{error}</AlertDescription>
             </Alert>
           )}
-        </div>
-
-        <SheetFooter className="gap-2">
-          <SheetClose asChild>
-            <Button variant="outline">ยกเลิก</Button>
-          </SheetClose>
-          <Button
-            variant="destructive"
-            onClick={handleDelete}
-            disabled={saving}
-          >
-            {saving ? "กำลังลบ..." : "ยืนยันการลบ"}
-          </Button>
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
+      </EntitySheet>
+    </>
   );
 }
