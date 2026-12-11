@@ -141,7 +141,10 @@ func (s *salesService) orderListWhere(params orderListParams) (string, []any) {
 		add(`urgency_grade_code = $%d`, params.urgencyGrade)
 	}
 	if params.channel != "" {
-		add(`delivery_channel_code = $%d`, params.channel)
+		// The channel reports and the matrix group by the channel the customer
+		// asked for; filtering by the shipped channel here made the list and the
+		// chart disagree on 23 orders.
+		add(`preferred_channel_code = $%d`, params.channel)
 	}
 	if params.source != "" {
 		add(`source_code = $%d`, params.source)
