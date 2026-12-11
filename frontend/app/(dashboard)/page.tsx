@@ -10,11 +10,12 @@ import {
 } from "lucide-react";
 
 import { getOverview } from "@/lib/api/dashboard";
+import { getReportSummary } from "@/lib/api/reports";
 import { ApiError } from "@/lib/api/client";
 import { isRangeInvalid, resolveRange } from "@/lib/date-range";
 import { daysAgo, formatDate, toDateInput } from "@/lib/format";
 import { useAuthStore } from "@/stores/auth";
-import type { Overview } from "@/types/api";
+import type { Overview, ReportSummary } from "@/types/api";
 import {
   DateRangeFilter,
   type RangePreset,
@@ -67,6 +68,7 @@ export default function OverviewPage() {
   const [reloadKey, setReloadKey] = useState(0);
 
   const [overview, setOverview] = useState<Overview | null>(null);
+  const [summary, setSummary] = useState<ReportSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
 
@@ -88,10 +90,22 @@ export default function OverviewPage() {
     setLoading(true);
     setError(null);
 
-    getOverview(range.from, range.to)
-      .then((data) => {
-        if (!cancelled) {
-          setOverview(data);
+    Promise.allSettled([
+      getOverview(range.from, range.to),
+      getReportSummary({ from: range.from, to: range.to }),
+    ])
+      .then(([overviewResult, summaryResult]) => {
+        if (cancelled) {
+          return;
+        }
+        if (overviewResult.status === "fulfilled") {
+          setOverview(overviewResult.value);
+        }
+        if (summaryResult.status === "fulfilled") {
+          setSummary(summaryResult.value);
+        }
+        if (overviewResult.status === "rejected" && summaryResult.status === "rejected") {
+          throw overviewResult.reason;
         }
       })
       .catch((err: unknown) => {
@@ -194,7 +208,7 @@ export default function OverviewPage() {
 
       {currentOverview && (
         <>
-          <SectionCards overview={currentOverview} />
+          <SectionCards overview={currentOverview} summary={summary} />
 
           <Card>
             <CardHeader>

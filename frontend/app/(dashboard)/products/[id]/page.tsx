@@ -121,8 +121,10 @@ function ProductSkeleton() {
 
 export default function ProductDetailPage() {
   const params = useParams<{ id: string }>();
-  const productId = Number(params.id);
-  const validId = Number.isInteger(productId) && productId > 0;
+  // The list links by slug (readable, not enumerable); the API accepts either,
+  // so both /products/atk-a9 and /products/52 work.
+  const productRef = decodeURIComponent((params.id ?? "").toString()).trim();
+  const validId = productRef.length > 0;
 
   const role = useAuthStore((state) => state.user?.role);
   const allowed = !!role && READ_ROLES.includes(role);
@@ -143,7 +145,7 @@ export default function ProductDetailPage() {
     setLoading(true);
     setError(null);
 
-    getProduct(productId, controller.signal)
+    getProduct(productRef, controller.signal)
       .then((result) => {
         if (!controller.signal.aborted) {
           setDetail(result);
@@ -163,7 +165,7 @@ export default function ProductDetailPage() {
       });
 
     return () => controller.abort();
-  }, [allowed, productId, reloadKey, validId]);
+  }, [allowed, productRef, reloadKey, validId]);
 
   function handleSaved(product: Product) {
     setDetail((current) => (current ? { ...current, product } : current));

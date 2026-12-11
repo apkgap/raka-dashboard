@@ -147,8 +147,24 @@ func (s *salesService) CreateOrder(ctx context.Context, request *orderCreateRequ
 	}
 
 	var chatThreadID *int64
-	if request.ChatThreadID.present && !request.ChatThreadID.null && request.ChatThreadID.value > 0 {
+	if request.ChatThreadID.present && !request.ChatThreadID.null {
 		id := request.ChatThreadID.value
+		if id <= 0 {
+			return nil, &orderFieldError{fields: map[string]string{
+				"chat_thread_id": "must be a positive chat thread id",
+			}}
+		}
+		// A stale id would otherwise reach the foreign key and surface as a 500.
+		var exists bool
+		if err := s.pool.QueryRow(ctx,
+			`SELECT EXISTS (SELECT 1 FROM chat_threads WHERE id = $1)`, id).Scan(&exists); err != nil {
+			return nil, fmt.Errorf("check chat thread %d: %w", id, err)
+		}
+		if !exists {
+			return nil, &orderFieldError{fields: map[string]string{
+				"chat_thread_id": "is not a known chat thread",
+			}}
+		}
 		chatThreadID = &id
 	}
 

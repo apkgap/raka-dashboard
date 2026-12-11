@@ -58,7 +58,11 @@ function averageOrderSatang(row: MonthlyReportRow): number {
  * The "สถิติออเดอร์" panel body. Mounted only when the panel is opened, so the
  * monthly series, the summary and the activity matrix load lazily.
  */
-export function OrderStatsPanel() {
+export function OrderStatsPanel({
+  range = {},
+}: {
+  range?: { from?: string; to?: string };
+} = {}) {
   const [stats, setStats] = useState<OrderStats>(EMPTY_STATS);
   const [loading, setLoading] = useState(true);
   const [reloadKey, setReloadKey] = useState(0);
@@ -69,9 +73,9 @@ export function OrderStatsPanel() {
     setLoading(true);
 
     Promise.allSettled([
-      getMonthlyReport({}, signal),
-      getReportSummary({}, signal),
-      getActivityReport({}, signal),
+      getMonthlyReport(range, signal),
+      getReportSummary(range, signal),
+      getActivityReport(range, signal),
     ]).then(([monthly, summary, activity]) => {
       if (signal.aborted) {
         return;
@@ -91,7 +95,7 @@ export function OrderStatsPanel() {
     });
 
     return () => controller.abort();
-  }, [reloadKey]);
+  }, [range.from, range.to, reloadKey]);
 
   const retry = () => setReloadKey((value) => value + 1);
 

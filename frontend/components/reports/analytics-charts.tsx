@@ -11,6 +11,7 @@ import { Histogram } from "@/components/charts/histogram";
 import { LineChartTrend } from "@/components/charts/line-trend";
 import { StackedBars } from "@/components/charts/stacked-bars";
 import { WaterfallChart } from "@/components/charts/waterfall";
+import { productCategoryLabel } from "@/lib/product-categories";
 import { formatCount, formatMonth } from "@/lib/format";
 import type {
   ActivityDayPoint,
@@ -277,7 +278,7 @@ export function CategoryProfitChart({ rows }: { rows: ProductReportRow[] }) {
     for (const row of rows) {
       const entry =
         byCategory.get(row.category) ??
-        { label: row.category, revenue: 0, profit: 0 };
+        { label: productCategoryLabel(row.category), revenue: 0, profit: 0 };
       entry.revenue += row.revenue_satang;
       entry.profit += row.profit_satang;
       byCategory.set(row.category, entry);

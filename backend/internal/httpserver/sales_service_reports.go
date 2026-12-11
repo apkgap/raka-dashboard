@@ -246,6 +246,18 @@ FROM talk_grades tg
 LEFT JOIN customers c ON c.talk_grade_id = tg.id AND c.deleted_at IS NULL
 LEFT JOIN customer_revenue cr ON cr.customer_id = c.id
 GROUP BY tg.code, tg.label_th, tg.severity
+UNION ALL
+SELECT 'price', 'unknown', 'ไม่ระบุ', count(c.id)::bigint, COALESCE(SUM(cr.revenue_satang), 0)::bigint
+FROM customers c LEFT JOIN customer_revenue cr ON cr.customer_id = c.id
+WHERE c.deleted_at IS NULL AND c.price_grade_id IS NULL
+UNION ALL
+SELECT 'urgency', 'unknown', 'ไม่ระบุ', count(c.id)::bigint, COALESCE(SUM(cr.revenue_satang), 0)::bigint
+FROM customers c LEFT JOIN customer_revenue cr ON cr.customer_id = c.id
+WHERE c.deleted_at IS NULL AND c.urgency_grade_id IS NULL
+UNION ALL
+SELECT 'talk', 'unknown', 'ไม่ระบุ', count(c.id)::bigint, COALESCE(SUM(cr.revenue_satang), 0)::bigint
+FROM customers c LEFT JOIN customer_revenue cr ON cr.customer_id = c.id
+WHERE c.deleted_at IS NULL AND c.talk_grade_id IS NULL
 ORDER BY 1, 2`, []any{from, to},
 		func(row pgx.Rows) (gradePoint, error) {
 			var item gradePoint

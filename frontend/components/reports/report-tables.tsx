@@ -9,6 +9,7 @@ import {
   formatShortDate,
   formatTHB,
 } from "@/lib/format";
+import { productCategoryLabel } from "@/lib/product-categories";
 import type {
   ChannelReportRow,
   GradeDimension,
@@ -138,7 +139,7 @@ export function ProductsReportTable({ rows }: { rows: ProductReportRow[] }) {
             )}
             {rows.map((row) => (
               <TableRow key={`${row.category}-${row.brand}`}>
-                <TableCell className="font-medium">{row.category}</TableCell>
+                <TableCell className="font-medium">{productCategoryLabel(row.category)}</TableCell>
                 <TableCell className="text-muted-foreground">
                   {row.brand || "-"}
                 </TableCell>

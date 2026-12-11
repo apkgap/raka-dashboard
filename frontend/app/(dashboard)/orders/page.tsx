@@ -377,7 +377,7 @@ export default function OrdersPage() {
         title="สถิติออเดอร์"
         description="ออเดอร์และรายได้รายเดือน ช่วงเวลาที่ขายดี และเส้นทางจากรายได้ถึงกำไร — โหลดเมื่อกดแสดงสถิติ"
       >
-        <OrderStatsPanel />
+        <OrderStatsPanel range={range ?? {}} />
       </StatsPanel>
 
       <Card>

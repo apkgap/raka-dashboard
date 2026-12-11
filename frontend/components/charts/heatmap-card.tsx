@@ -408,6 +408,11 @@ export function HeatmapCard({
   // A calendar labels only the first week of each month, so the label has to
   // span the weeks it covers. Truncating it into a single 16px column is what
   // cut month names off.
+  const cellIndex = useMemo(
+    () => new Map(grid.cells.map((cell) => [`${cell.row}|${cell.col}`, cell])),
+    [grid.cells],
+  );
+
   const columnLabels = useMemo(() => {
     const nodes: ReactNode[] = [];
     for (let index = 0; index < grid.cols.length; index += 1) {
@@ -550,6 +555,7 @@ export function HeatmapCard({
             <div
               data-testid="charts-heatmap-card-div-8"
               className="w-full space-y-[3px]"
+              style={{ minWidth: Math.max(320, grid.cols.length * 13 + 56) }}
             >
               <div
                 data-testid="charts-heatmap-card-div-9"
@@ -574,9 +580,7 @@ export function HeatmapCard({
                     {row.label}
                   </span>
                   {grid.cols.map((col) => {
-                    const cell = grid.cells.find(
-                      (entry) => entry.row === row.key && entry.col === col.key,
-                    );
+                    const cell = cellIndex.get(`${row.key}|${col.key}`);
                     const value = cell ? metricValue(cell, metric) : 0;
                     const level = cell?.hasData ? heatLevel(value, max) : 0;
                     return (

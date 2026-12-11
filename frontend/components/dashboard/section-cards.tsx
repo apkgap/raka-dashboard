@@ -3,27 +3,39 @@
 import { ReceiptText, ShoppingCart, Truck, Wallet } from "lucide-react";
 
 import { formatCount, formatTHB } from "@/lib/format";
-import type { Overview } from "@/types/api";
+import type { Overview, ReportSummary } from "@/types/api";
 import { StatCard } from "@/components/dashboard/stat-card";
 
-export function SectionCards({ overview }: { overview: Overview }) {
+export function SectionCards({
+  overview,
+  summary,
+}: {
+  overview: Overview;
+  // The reports pages count every closed order; this card used to count only
+  // paid+shipped ones, so the same word meant two different numbers. When the
+  // summary is present it wins, and the home page says which definition it uses.
+  summary?: ReportSummary | null;
+}) {
+  const revenue = summary?.revenue_satang ?? overview.revenue_satang;
+  const orders = summary?.orders_count ?? overview.orders_count;
+  const average = orders > 0 ? Math.round(revenue / orders) : 0;
   return (
     <div data-testid="dashboard-section-cards-div-1" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <StatCard
         label="ยอดขายรับรู้"
-        value={formatTHB(overview.revenue_satang)}
-        hint="นับเฉพาะ paid/shipped ที่ชำระครบ"
+        value={formatTHB(revenue)}
+        hint="ไม่นับออเดอร์ที่ยกเลิกหรือคืนเงิน"
         icon={Wallet}
       />
       <StatCard
         label="จำนวนออเดอร์"
-        value={formatCount(overview.orders_count)}
-        hint="ไม่นับออเดอร์ pending"
+        value={formatCount(orders)}
+        hint="นับออเดอร์ที่ปิดการขายแล้ว"
         icon={ShoppingCart}
       />
       <StatCard
         label="ยอดเฉลี่ยต่อออเดอร์"
-        value={formatTHB(overview.average_order_satang)}
+        value={formatTHB(average)}
         hint="ยอดขายรับรู้หารจำนวนออเดอร์"
         icon={ReceiptText}
       />

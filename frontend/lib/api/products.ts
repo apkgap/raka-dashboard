@@ -42,10 +42,10 @@ export async function getProductFacets(
 }
 
 export async function getProduct(
-  id: number,
+  ref: string,
   signal?: AbortSignal,
 ): Promise<ProductDetailResponse> {
-  return apiFetch<ProductDetailResponse>(`/products/${id}`, { signal });
+  return apiFetch<ProductDetailResponse>(`/products/${encodeURIComponent(ref)}`, { signal });
 }
 
 export async function createProduct(

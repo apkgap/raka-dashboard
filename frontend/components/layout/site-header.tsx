@@ -37,6 +37,9 @@ function titleFor(pathname: string): string {
   if (pathname.startsWith("/products/")) {
     return "รายละเอียดสินค้า";
   }
+  if (pathname.startsWith("/reports")) {
+    return "รายงาน";
+  }
   return "RAKA Dashboard";
 }
 

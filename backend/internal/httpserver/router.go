@@ -13,7 +13,9 @@ func (s *Server) routes() http.Handler {
 	r := chi.NewRouter()
 
 	r.Use(middleware.RequestID)
-	r.Use(middleware.RealIP)
+	// RealIP is deliberately absent: it rewrites RemoteAddr from the client's
+	// own X-Forwarded-For, which made the per-IP login throttle trivially
+	// bypassable. Behind a trusted proxy, set the header there instead.
 	r.Use(middleware.Recoverer)
 	r.Use(middleware.Timeout(30 * time.Second))
 	r.Use(s.logRequests)
