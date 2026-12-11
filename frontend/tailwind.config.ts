@@ -21,8 +21,9 @@ const config: Config = {
         "4xl": ["2.25rem", { lineHeight: "2.5rem" }],
       },
       fontFamily: {
-        // Kanit is loaded by next/font/local and exposed as --font-kanit.
-        sans: ["var(--font-kanit)", "system-ui", "sans-serif"],
+        // next/font/local emits @font-face with the family name "kanit"; the CSS
+        // variable alone is not enough because it is scoped to its own class.
+        sans: ["kanit", "var(--font-kanit)", "system-ui", "sans-serif"],
       },
       colors: {
         border: "hsl(var(--border))",

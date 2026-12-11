@@ -473,3 +473,43 @@ is absent the catalog cost is frozen as before (`cost_source = 'snapshot'`).
 A negative value, a non-integer, or an explicit `null` is `400 invalid_field`
 with `items.<n>.unit_cost_satang`. The order's `cost_total_satang` and
 `profit_satang` follow from the lines; the client never sends a total.
+
+## Telegram bot for orders
+
+The bot is optional and configured by environment only, so a token never lives in
+the database or the repo: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`. Both must be
+set for anything to happen; when they are missing every route below answers
+`configured: false` and nothing is sent.
+
+`GET /notifications/telegram` (read group) — status only, never the token:
+
+```json
+{"configured":true,"chat_id_set":true,"commands":["/today","/order <order_no>","/help"]}
+```
+
+`POST /notifications/telegram/test` (owner, admin) — sends `ทดสอบการเชื่อมต่อ RAKA`
+to the configured chat. Returns `{"sent":true}` or `502 telegram_error` with the
+Bot API reason.
+
+**Outbound.** A new order sends one message after the transaction commits:
+
+```
+🛒 ออเดอร์ใหม่ ORD-20261210-0001
+ลูกค้า: Anuwat JL · 0812345678
+ยอด: ฿1,900 · ชำระ: KBank ฿1,900
+ส่ง: พัสดุ (EMS/Flash/SPX) · 1 ชิ้น
+เปิด: /orders/221
+```
+Failure to send never fails the order; it is logged as `audit_log`
+`notification.telegram_failed` and the response still returns 201.
+
+**Inbound.** `POST /telegram/webhook` (no session; authenticated by the
+`X-Telegram-Bot-Api-Secret-Token` header matching `TELEGRAM_WEBHOOK_SECRET`, and
+by the message's chat id matching `TELEGRAM_CHAT_ID`). Handles:
+- `/today` → orders and revenue for today (Bangkok)
+- `/order <order_no>` → status, customer, total, paid, tracking
+- `/help` → the command list
+Anything else is ignored with `200 {"ok":true}` so Telegram does not retry.
+
+`POST /telegram/webhook` returns `401 telegram_unauthorized` on a bad secret or a
+foreign chat id.

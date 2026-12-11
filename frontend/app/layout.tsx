@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="th" className={kanit.variable}>
+    <html lang="th" className={`${kanit.variable} ${kanit.className}`}>
       <head>
         <script
           // Runs before React: applies the stored theme so the first paint is
@@ -22,7 +22,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           }}
         />
       </head>
-      <body className="font-sans">
+      <body className={`font-sans ${kanit.className}`}>
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
