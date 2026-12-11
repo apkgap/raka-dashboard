@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { AccountCard } from "@/components/settings/account-card";
 import { ConditionDimensionsCard } from "@/components/settings/condition-dimensions-card";
 import { DataQualityCard } from "@/components/settings/data-quality-card";
+import { PaymentSettingsCard } from "@/components/settings/payment-settings-card";
 import { RolePermissionsCard } from "@/components/settings/role-permissions-card";
 
 const SETTINGS_ROLES: Role[] = ["owner", "admin"];
@@ -36,6 +37,7 @@ export default function SettingsPage() {
         title="ตั้งค่า"
         description="บัญชีที่ใช้อยู่ สิทธิ์การใช้งาน เงื่อนไขลูกค้า และคุณภาพข้อมูล — ทั้งหมดอ่านอย่างเดียว"
       />
+      <PaymentSettingsCard />
       <AccountCard />
       <RolePermissionsCard />
       <ConditionDimensionsCard />

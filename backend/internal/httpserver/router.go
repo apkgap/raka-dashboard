@@ -100,6 +100,7 @@ func (s *Server) routes() http.Handler {
 		r.Group(func(r chi.Router) {
 			r.Use(s.requireAuth)
 			r.Use(s.requireRole("owner", "admin", "manager"))
+			r.Patch("/settings/payment", s.handlePaymentSettingsUpdate)
 			r.Patch("/customers/{id}/traits", s.handleCustomerTraits)
 			r.Post("/customers/merge", s.handleCustomerMerge)
 			r.Post("/customers", s.handleCustomerCreate)

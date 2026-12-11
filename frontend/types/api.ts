@@ -535,6 +535,19 @@ export type PaymentSettings = {
   note: string;
 };
 
+/**
+ * PATCH /api/v1/settings/payment. Every key is optional; an explicit `null`
+ * clears that key so the environment fallback can apply again.
+ */
+export type PaymentSettingsUpdate = {
+  promptpay_id?: string | null;
+  promptpay_name?: string | null;
+  bank_name?: string | null;
+  bank_account?: string | null;
+  bank_owner?: string | null;
+  note?: string | null;
+};
+
 /** EMVCo payload that the POS renders into the PromptPay QR (`qrcode`). */
 export type PromptPayQrResponse = {
   payload: string;

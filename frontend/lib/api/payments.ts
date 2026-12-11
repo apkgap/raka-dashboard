@@ -3,11 +3,12 @@ import type {
   PaymentListResponse,
   PaymentSeriesResponse,
   PaymentSettings,
+  PaymentSettingsUpdate,
   PaymentsSummary,
   PromptPayQrResponse,
 } from "@/types/api";
 
-import { apiFetch } from "./client";
+import { apiFetch, ensureCsrf } from "./client";
 import { toQuery } from "./query";
 
 export type PaymentListParams = {
@@ -64,6 +65,23 @@ export async function getPaymentSettings(
   signal?: AbortSignal,
 ): Promise<PaymentSettings> {
   return apiFetch<PaymentSettings>("/settings/payment", { signal });
+}
+
+/**
+ * Save the shop's PromptPay and bank details. The API merges only the keys sent,
+ * so the card can send the whole form and leave unused keys intact. A `null`
+ * value clears a key so the environment fallback can apply again.
+ */
+export async function updatePaymentSettings(
+  input: PaymentSettingsUpdate,
+  signal?: AbortSignal,
+): Promise<PaymentSettings> {
+  await ensureCsrf();
+  return apiFetch<PaymentSettings>("/settings/payment", {
+    method: "PATCH",
+    body: JSON.stringify(input),
+    signal,
+  });
 }
 
 /**
