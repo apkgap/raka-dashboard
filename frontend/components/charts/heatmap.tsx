@@ -143,7 +143,7 @@ export function GridHeatmap({
       {hasData ? (
         <div data-testid="charts-heatmap-div-2" className="overflow-x-auto pb-1" {...a11yProps(ariaLabel)}>
           <div data-testid="charts-heatmap-div-3"
-            className="grid gap-0.5 text-[10px] text-muted-foreground"
+            className="grid gap-0.5 text-xs text-muted-foreground"
             style={{
               gridTemplateColumns: `${rowWidth}px repeat(${cols.length}, minmax(8px, 1fr))`,
             }}
@@ -183,7 +183,7 @@ export function GridHeatmap({
                       aria-label={titleText}
                     >
                       {cell?.text ? (
-                        <span data-testid="charts-heatmap-span-8" className="text-[9px] leading-none text-foreground/80">
+                        <span data-testid="charts-heatmap-span-8" className="text-xs leading-none text-foreground/80">
                           {cell.text}
                         </span>
                       ) : null}

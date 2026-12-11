@@ -106,7 +106,7 @@ export function RolePermissionsCard() {
               <TableRow key={row.role}>
                 <TableCell className="whitespace-nowrap">
                   <span data-testid="settings-role-permissions-card-span-1" className="font-medium">{ROLE_LABELS[row.role]}</span>
-                  <span data-testid="settings-role-permissions-card-span-2" className="ml-2 font-mono text-[11px] text-muted-foreground">
+                  <span data-testid="settings-role-permissions-card-span-2" className="ml-2 font-mono text-xs text-muted-foreground">
                     {row.role}
                   </span>
                 </TableCell>

@@ -342,7 +342,7 @@ function formatMetric(metric: HeatmapMetric, value: number): string {
 function KpiCard({ label, value }: { label: string; value: string }) {
   return (
     <div data-testid="charts-heatmap-card-div-1" className="rounded-md border px-2.5 py-1.5">
-      <p data-testid="charts-heatmap-card-p-1" className="text-[11px] leading-tight text-muted-foreground">{label}</p>
+      <p data-testid="charts-heatmap-card-p-1" className="text-xs leading-tight text-muted-foreground">{label}</p>
       <p data-testid="charts-heatmap-card-p-2" className="truncate text-sm font-semibold tabular-nums">{value}</p>
     </div>
   );
@@ -432,7 +432,7 @@ export function HeatmapCard({
           data-testid="charts-heatmap-card-span-3"
           key={col.key}
           style={{ gridColumn: `span ${span}` }}
-          className="whitespace-nowrap text-left text-[9px] leading-none text-muted-foreground"
+          className="whitespace-nowrap text-left text-xs leading-none text-muted-foreground"
           title={col.label}
         >
           {col.label}
@@ -574,7 +574,7 @@ export function HeatmapCard({
                 >
                   <span
                     data-testid="charts-heatmap-card-span-4"
-                    className="truncate text-[10px] leading-none text-muted-foreground"
+                    className="truncate text-xs leading-none text-muted-foreground"
                     title={row.label}
                   >
                     {row.label}
@@ -610,7 +610,7 @@ export function HeatmapCard({
           <ChartEmpty message={emptyMessage} />
         )}
 
-        <div data-testid="charts-heatmap-card-div-11" className="flex flex-wrap items-center justify-end gap-1.5 text-[10px] text-muted-foreground">
+        <div data-testid="charts-heatmap-card-div-11" className="flex flex-wrap items-center justify-end gap-1.5 text-xs text-muted-foreground">
           <span data-testid="charts-heatmap-card-span-6">น้อย</span>
           {HEAT_STEPS.map((depth, index) => (
             <span data-testid="charts-heatmap-card-span-7"

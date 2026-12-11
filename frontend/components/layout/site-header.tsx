@@ -5,6 +5,7 @@ import { LogOut, Menu, PanelLeft } from "lucide-react";
 
 import { ROLE_LABELS } from "@/components/settings/role-labels";
 import { useAuthStore } from "@/stores/auth";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { cn } from "@/lib/utils";
 import { useSidebar } from "@/components/layout/sidebar-context";
 import { Badge } from "@/components/ui/badge";
@@ -90,11 +91,10 @@ export function SiteHeader() {
             <span data-testid="layout-site-header-span-1" className="hidden text-xs text-muted-foreground sm:inline">
               {user.email}
             </span>
-            <Badge variant="outline" className="capitalize">
-              {user.role}
-            </Badge>
+            <Badge variant="outline">{ROLE_LABELS[user.role] ?? user.role}</Badge>
           </>
         )}
+        <ThemeToggle />
         <Button
           variant="ghost"
           size="icon"

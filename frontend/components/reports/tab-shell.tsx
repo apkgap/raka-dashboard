@@ -3,10 +3,8 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import {
-  REPORTS_SECTIONS,
   REPORTS_SUBTABS,
   reportsSectionLabel,
-  resolveSubTab,
   subTabHref,
   type ReportsTabId,
 } from "./sections";

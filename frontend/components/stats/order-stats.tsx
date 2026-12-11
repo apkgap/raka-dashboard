@@ -95,7 +95,7 @@ export function OrderStatsPanel({
     });
 
     return () => controller.abort();
-  }, [range.from, range.to, reloadKey]);
+  }, [range, reloadKey]);
 
   const retry = () => setReloadKey((value) => value + 1);
 

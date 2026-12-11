@@ -58,7 +58,7 @@ export function WorkbookSheetList({
               <span data-testid="workbook-workbook-sheet-list-span-2" className="block truncate font-medium">
                 {sheet.label}
               </span>
-              <span data-testid="workbook-workbook-sheet-list-span-3" className="block text-[11px] text-muted-foreground">
+              <span data-testid="workbook-workbook-sheet-list-span-3" className="block text-xs text-muted-foreground">
                 ข้อมูลย้อนหลัง
               </span>
             </span>

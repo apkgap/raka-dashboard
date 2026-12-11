@@ -257,7 +257,7 @@ export default function QualityPage() {
               <Badge variant="destructive">
                 {formatCount(group.rows.length)} รายการ
               </Badge>
-              <Badge variant="outline" className="max-w-full truncate font-mono text-[11px]">
+              <Badge variant="outline" className="max-w-full truncate font-mono text-xs">
                 {group.issue}
               </Badge>
             </div>

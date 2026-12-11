@@ -127,7 +127,7 @@ function NavList({
                         onClick={onNavigate}
                         aria-current={childIsActive ? "page" : undefined}
                         className={cn(
-                          "flex h-8 items-center rounded-md px-2 text-[13px] transition-colors",
+                          "flex h-8 items-center rounded-md px-2 text-xs transition-colors",
                           childIsActive
                             ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground"
                             : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground",
@@ -164,7 +164,7 @@ function SidebarBrand({ collapsed }: { collapsed: boolean }) {
           <span data-testid="layout-app-sidebar-span-4" className="block text-sm font-semibold leading-tight">
             RAKA
           </span>
-          <span data-testid="layout-app-sidebar-span-5" className="block text-[11px] leading-tight text-muted-foreground">
+          <span data-testid="layout-app-sidebar-span-5" className="block text-xs leading-tight text-muted-foreground">
             Dashboard
           </span>
         </span>
@@ -190,7 +190,7 @@ export function AppSidebar() {
         </div>
         <div data-testid="layout-app-sidebar-div-2" className="border-t p-3">
           {!collapsed && (
-            <p data-testid="layout-app-sidebar-p-1" className="mb-2 px-1 text-[11px] leading-relaxed text-muted-foreground">
+            <p data-testid="layout-app-sidebar-p-1" className="mb-2 px-1 text-xs leading-relaxed text-muted-foreground">
               ระบบหลังบ้านแบบ Standalone
             </p>
           )}

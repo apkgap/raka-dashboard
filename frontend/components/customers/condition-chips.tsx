@@ -21,7 +21,7 @@ export function ConditionChips({ conditions }: { conditions: ConditionChipItem[]
             <span data-testid="customers-condition-chips-span-4" className="text-muted-foreground">ไม่ระบุ</span>
           )}
           {condition.code && (
-            <span data-testid="customers-condition-chips-span-5" className="rounded bg-background px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+            <span data-testid="customers-condition-chips-span-5" className="rounded bg-background px-1.5 py-0.5 font-mono text-xs text-muted-foreground">
               {condition.code}
             </span>
           )}
