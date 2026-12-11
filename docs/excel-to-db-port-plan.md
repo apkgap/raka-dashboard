@@ -1,7 +1,7 @@
 # แผนพอร์ต `sales_report_fb_chats.xlsx` ลงฐานข้อมูล RAKA (Odoo-style)
 
-> ที่มา: `sales_report_fb_chats.xlsx` (6 ชีต) + schema ปัจจุบัน `backend/migrations/001`–`005`
-> สถานะ: ข้อเสนอเพื่ออนุมัติ ยังไม่มีการแก้ schema
+> ที่มา: `sales_report_fb_chats.xlsx` (6 ชีต) + schema ปัจจุบัน `backend/migrations/001`–`013`
+> สถานะ: 006–013 ถูกเพิ่มและใช้งานแล้ว; เอกสารนี้เก็บไว้เป็นบันทึกการออกแบบ
 
 ---
 
@@ -37,7 +37,7 @@
 | `สรุปยอดปิดการขาย` | 217 ออเดอร์ / 230 ชิ้น / 352,250.99 / 358,812.99 / 274,677.38 / กำไร 76,090.62 (มีแถว `รวมทั้งหมด` ต้องข้าม) | `orders` + `order_items` + `payments` |
 | `สรุปตามสินค้า` | 17 หมวด + แถวรวม | view (จาก `products.category` + `products.brand`) |
 | `สรุปรายเดือน` | 12 เดือน | view (จาก `orders.sale_date`) |
-| `โปรไฟล์ลูกค้า (CRM)` | 163 คน (มีแถว `163 ราย` ต้องข้าม) | `customers` + trait FK + rollup view |
+| `โปรไฟล์ลูกค้า (CRM)` | 163 CRM rows → 180 customers (มีแถว `163 ราย` ต้องข้าม) | `customers` + trait FK + rollup view |
 | `แชทที่ยกเลิกหรือสอบถาม` | 15 แถว | `order_dispositions` |
 
 **ปัญหา data quality ที่เจอจริง (ต้องแก้ในขั้น import, ไม่ใช่แก้มือ)**
@@ -64,7 +64,7 @@
 - **Snapshot ตามเวลาขาย**: `orders.*_id` = ค่าที่บันทึกตอนขาย, `customers.*_id` = ค่าปัจจุบัน (ทับด้วยค่าล่าสุด) — ตามหลัก snapshot-at-sale-time ของ README
 - **ใส่ business rule ลงใน dimension** เพื่อให้ "condition ระหว่างการซื้อขาย" ใช้งานได้จริง ไม่ใช่แค่ label
 
-### 3.1 ตารางใหม่ 9 ตัว (`006_customer_traits.sql`)
+### 3.1 ตาราง dimension 10 ตัว (`006_customer_traits.sql` — รวมตาราง support ทั้งหมด 13)
 
 ```sql
 CREATE TABLE genders (

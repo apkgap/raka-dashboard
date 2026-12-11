@@ -5,6 +5,15 @@ Base: `/api/v1`. Every response is `{ "data": … }`; errors are
 JSON is snake_case. Money is `*_satang` (integer, 1/100 baht). Dates are
 `YYYY-MM-DD`; timestamps are RFC3339 with `+07:00`.
 
+ขอบเขตของไฟล์นี้: dimensions, customers (list/detail/create/update/delete/traits/merge),
+orders (list/detail/create), dispositions, payments, products, data-quality,
+`workbook/reconciliations` และ reports ชุด `summary`/`monthly`/`products`/`channels`/
+`grades`/`top-customers` รวมถึง `customer-mix`/`product-mix`/`payments/series`.
+ยังไม่ครอบคลุมในไฟล์นี้: auth (`/auth/*` — ไม่มีเอกสารที่อื่น), การ browse workbook
+(`/workbook/sheets`, `/workbook/sheets/{id}`) และ report ที่เหลือ (`overview`, `matrix`,
+`customers`, `payment-methods`, `products/scatter`, `conversion`, `histogram`,
+`sales-heatmap`, `activity`) — ดูเส้นทางจริงที่ `backend/internal/httpserver/router.go`
+
 ## Dimensions
 
 `GET /dimensions`
@@ -44,7 +53,7 @@ Filters take **codes** (`price_grade=E`). `page` 1..10000, `limit` 1..100.
     "orders_count": 13, "revenue_satang": 1238099, "last_purchase_on": "2026-10-19",
     "flag": "", "dispositions_count": 0
   }],
-  "page": 1, "limit": 25, "total": 163
+  "page": 1, "limit": 25, "total": 177
 }
 ```
 
@@ -114,6 +123,7 @@ Writes `audit_log(action='customer.merge')`. Returns `{"moved_threads":2,"moved_
   "chat_name": "Anuwat JL (Order 1)",
   "price_grade_code": "E", "talk_grade_code": "F", "urgency_grade_code": "F",
   "delivery_channel_label": "แมส (Lalamove/Bolt)",
+  "preferred_channel_code": "mess", "preferred_channel_label": "แมส (Lalamove/Bolt)",
   "payment_method_label": "KBank", "source_label": "แชทเข้ารหัส (E2EE)",
   "qty_total": 1, "revenue_satang": 90000, "paid_satang": 90000,
   "cost_satang": 70000, "profit_satang": 20000,
@@ -152,9 +162,9 @@ Asia/Bangkok). No range means all time. Money in satang; rates in basis points.
 
 | Endpoint | Payload |
 | --- | --- |
-| `GET /reports/summary` | `{orders_count, qty_total, revenue_satang, paid_satang, cost_satang, profit_satang, legacy_profit_satang, margin_bp, customers_count}` |
-| `GET /reports/monthly` | `{items:[{month:"2026-02", orders_count, qty_total, revenue_satang, paid_satang, cost_satang, profit_satang, margin_bp}]}` |
-| `GET /reports/products` | `{items:[{category, brand, orders_count, qty_total, revenue_satang, cost_satang, profit_satang}]}` |
+| `GET /reports/summary` | `{orders_count, qty_total, revenue_satang, paid_satang, cost_satang, shipping_paid_satang, shipping_actual_satang, fees_satang, profit_satang, legacy_profit_satang, margin_bp, legacy_margin_bp, customers_count}` |
+| `GET /reports/monthly` | `{items:[{month:"2026-02", orders_count, qty_total, revenue_satang, paid_satang, cost_satang, profit_satang, margin_bp, legacy_margin_bp}]}` |
+| `GET /reports/products` | `{items:[{category, brand, orders_count, qty_total, revenue_satang, cost_satang, profit_satang, legacy_profit_satang}]}` |
 | `GET /reports/channels` | `{items:[{channel_code, channel_label, orders_count, revenue_satang}]}` |
 | `GET /reports/grades` | `{items:[{dimension:"price"|"urgency"|"talk", grade_code, grade_label, customers_count, revenue_satang}]}` |
 | `GET /reports/top-customers` | `{items:[{id, name, orders_count, revenue_satang, price_grade_code, talk_grade_code, last_purchase_on}]}` |
@@ -175,8 +185,9 @@ from `v_data_quality`.
 ## Access
 
 All new routes sit behind `requireAuth`. Read routes use the existing role group
-`owner, admin, manager, viewer`. `PATCH /customers/{id}/traits` and
-`POST /customers/merge` require `owner, admin, manager`.
+`owner, admin, manager, viewer` — this includes products, payments, workbook,
+data-quality และ stats สามตัวท้ายไฟล์ (`customer-mix`, `product-mix`, `payments/series`).
+`PATCH /customers/{id}/traits` and `POST /customers/merge` require `owner, admin, manager`.
 `staff` is intentionally outside both groups: cost and profit are visible in
 these payloads.
 
@@ -194,16 +205,17 @@ Read routes: `owner, admin, manager, viewer`. Write routes (`POST`/`PATCH`/stock
 
 ```json
 {"items":[{
-  "id": 12, "name": "ATK A9 Air", "sku": null, "brand": "ATK", "model": null,
+  "id": 12, "slug": "atk-a9-air", "name": "ATK A9 Air", "sku": null, "brand": "ATK", "model": null,
   "category": "เมาส์", "type": "simple", "status": "archived",
-  "price_satang": 229000, "cost_satang": 0, "stock_qty": 0,
+  "price_satang": 229000, "cost_satang": 0, "cost_source": "unknown",
+  "image_path": null, "stock_qty": 0, "stock_tracked": false,
   "low_stock_threshold": 0, "allow_oversell": false,
   "margin_bp": 10000, "units_sold": 12, "revenue_satang": 2548000,
   "last_sold_on": "2026-10-19"
-}], "page":1, "limit":25, "total":134}
+}], "page":1, "limit":25, "total":187}
 ```
 
-`GET /products/facets` → `{"categories":[{"value":"เมาส์","count":66}],"brands":[{"value":"ATK","count":60}],"statuses":[{"value":"archived","count":134}]}`
+`GET /products/facets` → `{"categories":[{"value":"keyboard","count":76}],"brands":[{"value":"ATK","count":82}],"statuses":[{"value":"archived","count":136},{"value":"active","count":51}]}`
 (built from the products table, not from a hardcoded list).
 
 `GET /products/{id}`
@@ -331,7 +343,7 @@ Read routes: `owner, admin, manager, viewer`.
 
 ```json
 {"in_satang":35881299,"out_satang":0,"net_satang":35881299,
- "by_method":[{"code":"scb","label":"SCB","count":57,"amount_satang":9648000}]}
+ "by_method":[{"code":"scb","label":"SCB","count":57,"amount_satang":9831900}]}
 ```
 
 ## Create an order (POS)
@@ -372,7 +384,7 @@ Rules:
 - **Stock is not deducted in this round.** The order is written with
   `stock_movements` untouched; the response carries
   `"stock_deducted": false` so the screen can say so plainly.
-- Returns `201 {"order": {...same shape as GET /orders/{id}...}, "stock_deducted": false}`.
+- Returns `201 {"order": {...same shape as GET /orders/{id}...}, "summary": {"below_cost": false}, "stock_deducted": false}`.
 
 Errors: `customer_not_found` 404 · `product_not_found` 404 (message names the
 offending id) · `invalid_field` 400 with `fields` (`items.0.qty`, ...).
@@ -393,13 +405,13 @@ one call instead of stitching several list filters together. All take the same
 
 ```json
 {
-  "total_customers": 180,
-  "with_orders": 159,
-  "by_gender": [{"code":"M","label":"ชาย","customers":121,"revenue_satang":0}],
-  "by_type": [{"code":"casual","label":"ขาจร (ซื้อครั้งเดียว)","customers":129,"revenue_satang":0}],
-  "by_relationship": [{"code":"new","label":"ลูกค้าใหม่","customers":140,"revenue_satang":0}],
-  "by_channel": [{"code":"parcel","label":"พัสดุ (EMS/Flash/SPX)","customers":94,"revenue_satang":0}],
-  "by_price_grade": [{"code":"E","label":"ต่อหนักมาก (5+ รอบ/ขอราคาทุน)","customers":24,"revenue_satang":0}]
+  "total_customers": 177,
+  "with_orders": 156,
+  "by_gender": [{"code":"M","label":"ชาย","customers":118,"revenue_satang":0}],
+  "by_type": [{"code":"casual","label":"ขาจร (ซื้อครั้งเดียว)","customers":126,"revenue_satang":0}],
+  "by_relationship": [{"code":"new","label":"ลูกค้าใหม่","customers":130,"revenue_satang":0}],
+  "by_channel": [{"code":"parcel","label":"พัสดุ (EMS/Flash/SPX)","customers":91,"revenue_satang":0}],
+  "by_price_grade": [{"code":"E","label":"ต่อหนักมาก (5+ รอบ/ขอราคาทุน)","customers":21,"revenue_satang":0}]
 }
 ```
 Counts are customers, `revenue_satang` is that group's lifetime revenue inside
@@ -410,14 +422,14 @@ the window. A customer with no grade lands in `code: "unknown"`.
 ```json
 {
   "total_products": 187,
-  "active": 0,
-  "archived": 187,
+  "active": 51,
+  "archived": 136,
   "with_image": 53,
   "with_spec": 53,
-  "cost_unknown": 4,
-  "stock_untracked": 187,
-  "by_category": [{"value":"เมาส์","count":53}],
-  "price_buckets": [{"label":"0–500","count":12}]
+  "cost_unknown": 65,
+  "stock_untracked": 134,
+  "by_category": [{"value":"keyboard","count":76}],
+  "price_buckets": [{"label":"0–500","count":14}]
 }
 ```
 `price_buckets` uses fixed 500 บาท steps up to 5,000 then `5,000+`, so the
@@ -426,9 +438,6 @@ buckets are comparable between runs.
 `GET /payments/series?from=&to=`
 
 ```json
-{"items":[{"month":"2026-02","in_satang":569300,"out_satang":0,"count":5}]}
+{"items":[{"month":"2026-02","in_satang":572800,"out_satang":0,"count":5}]}
 ```
 One row per month that has a payment, ascending.
-
-## Access
-All three sit in the existing read group (`owner, admin, manager, viewer`).

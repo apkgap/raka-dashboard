@@ -15,6 +15,8 @@
 components/charts/
   theme.ts          palette, axis/tooltip formatters, toBaht
   chart-card.tsx    ChartCard + ChartEmpty + ChartDataTable
+  chart-picker.tsx  ChartPicker (segmented control เลือก metric/grain)
+  heatmap-card.tsx  HeatmapCard (การ์ด heatmap มาตรฐาน)
   line-trend.tsx    LineChartTrend
   area-trend.tsx    AreaTrend
   bars.tsx          BarsChart (เดี่ยว/กลุ่ม)
@@ -23,10 +25,12 @@ components/charts/
   sparkline.tsx     Sparkline (ไม่มีแกน)
   heatmap.tsx       GridHeatmap (matrix row×col)
   histogram.tsx     Histogram (auto-bin)
-  scatter.tsx       ScatterPlot
   combo.tsx         ComboChart (แท่ง + เส้น dual axis)
   waterfall.tsx     WaterfallChart
 ```
+
+> ไม่มี Scatter ในชุดนี้แล้ว — จุดถูกถอดออกจากกราฟ จึงไม่มีการ์ด scatter ให้ใช้
+> (`/reports/products/scatter` ยังมีอยู่ แต่หน้าจอไม่วาดเป็น scatter)
 
 ## 11 รูปแบบ: เมื่อไหร่ใช้ และสัญญาข้อมูล
 
@@ -40,7 +44,7 @@ components/charts/
 | 6 | **Sparkline** | แนวโน้มจิ๋วในการ์ด KPI | `number[]` | ไม่มีแกน ไม่มี tooltip; ต้องมี `aria-label` บอกทิศทางและช่วง |
 | 7 | **Heatmap** | ความหนาแน่นสองมิติ (วัน×ชั่วโมง, เกรด×เดือน) | `{row, col, value}[]` | ต้องมี legend 5 ระดับ และ tooltip ที่บอกค่าจริง |
 | 8 | **Histogram** | การกระจุกตัวของค่าต่อเนื่อง (ยอดออเดอร์, กำไรต่อออเดอร์) | `number[]` หรือ bins สำเร็จรูป | กำหนด bin เองที่ backend เพื่อให้ทุกหน้าจอเห็น bin เดียวกัน |
-| 9 | **Scatter** | ความสัมพันธ์ของ 2 ค่า (ชิ้น vs รายได้) | `{x, y, label}[]` | ต้องบอกว่า "ความสัมพันธ์ไม่ใช่เหตุผล" |
+| 9 | **Scatter** | ความสัมพันธ์ของ 2 ค่า (ชิ้น vs รายได้) — ไม่ใช้แล้ว: จุดถูกถอดออกจากกราฟ | `{x, y, label}[]` | ต้องบอกว่า "ความสัมพันธ์ไม่ใช่เหตุผล" |
 | 10 | **Combo** | แท่ง = ปริมาณ, เส้น = อัตรา (รายได้ vs margin %) | `{x, bar, line}[]` | ต้องมีแกนขวาแยกและ label ต่อแกน |
 | 11 | **Waterfall** | ไล่บวกลบจนเหลือกำไร (รายได้ → −ต้นทุน → −ค่าส่ง → −ค่าธรรมเนียม → กำไร) | `{label, delta, total?}[]` | แท่งสุดท้ายเป็น total; ค่าบวก/ลบสีต่างกัน; ต้องรวมได้เท่ากับผลจริง |
 
@@ -54,15 +58,15 @@ components/charts/
 | "สัดส่วนเป็นอย่างไร" | Donut (≤5) |
 | "เงินหายไปไหนจากรายได้ถึงกำไร" | Waterfall |
 | "ลูกค้าส่วนใหญ่จ่ายเท่าไร" | Histogram |
-| "ขายเยอะแล้วได้เงินเยอะไหม" | Scatter |
+| "ขายเยอะแล้วได้เงินเยอะไหม" | Scatter (ไม่ใช้แล้ว) |
 | "ช่วงไหนขายดี" | Heatmap |
 | "รายได้กับ margin ไปทางเดียวกันไหม" | Combo |
 
-## Data contract ที่ backend ต้องเพิ่ม
+## Data contract ที่ backend มีให้
 
-มีแล้ว: `/reports/summary`, `/monthly`, `/products`, `/channels`, `/grades`, `/top-customers`, `/activity`, `/customers`, `/matrix`, `/payment-methods`, `/products/scatter`, `/conversion`
+มีแล้ว: `/reports/summary`, `/monthly`, `/products`, `/channels`, `/grades`, `/top-customers`, `/activity`, `/customers`, `/matrix`, `/payment-methods`, `/products/scatter`, `/conversion`, `/histogram`, `/sales-heatmap`, `/customer-mix`, `/product-mix`
 
-ต้องเพิ่ม 1 ตัว:
+`/reports/histogram` (`?metric=order_total|order_profit&bins=12&from=&to=`) คืน:
 
 ```
 GET /reports/histogram?metric=order_total|order_profit&bins=12&from=&to=
@@ -81,8 +85,8 @@ bin คำนวณที่ backend เพื่อให้ทุกหน้�
 
 ## ลำดับงาน
 
-1. `components/charts/*` (12 ไฟล์) + `ChartCard`
-2. `/reports/histogram` (backend) + types + client
+1. `components/charts/*` (14 ไฟล์) + `ChartCard`
+2. `/reports/histogram` (backend) + types + client — ทำแล้ว
 3. ย้ายกราฟใน 7 แท็บมาใช้ kit (แทนสำเนาใน `components/reports/*`)
 4. เพิ่มกราฟที่ยังไม่มี: Sparkline ใน `StatCard`, Waterfall ในแท็บภาพรวม, Combo รายได้×margin, Line อัตราเติบโต, Histogram ยอดออเดอร์
 5. ตรวจ: `tsc`, `lint`, `next build`, `check:ids`, และเทียบตัวเลขกับ SQL ตรง 3 ค่า (ยอดรวม, bin count, waterfall รวม)
@@ -120,7 +124,7 @@ bin คำนวณที่ backend เพื่อให้ทุกหน้�
 7. ทุกเซลล์มี `title` (วันที่ · จำนวน · รายได้) และ `aria-label`
 
 **กติกา**
-- ใช้ `HeatmapCard` จาก `components/charts/heatmap-card.tsx` เท่านั้น; heatmap ที่เขียนเองในหน้าใดหน้าหนึ่งถือว่าผิดมาตรฐาน
+- ใช้ `HeatmapCard` จาก `components/charts/heatmap-card.tsx` เท่านั้นสำหรับ heatmap ที่ใช้งานจริง; heatmap ที่เขียนกริดเองในหน้าใดหน้าหนึ่งถือว่าผิดมาตรฐาน (ยังมีโค้ดเก่าที่ยังไม่ย้าย ห้ามใช้เป็นแบบอย่าง)
 - ตัวเลือก metric/grain ที่ข้อมูลไม่รองรับให้ disable พร้อมเหตุผล ไม่ซ่อน
 - ถ้าข้อมูลมีแกนเดียว (เช่น customer รายคน) ให้ไม่แสดงการ์ดนี้เลย ดีกว่าฝืนวาด
-- ขนาดเซลล์คงที่ 14px, gap 3px, scroll แนวนอนได้ถ้าคอลัมน์เกินพื้นที่
+- กริดแบ่งความกว้างการ์ดเอง: คอลัมน์ละ `minmax(0, 1fr)` ต่อจากคอลัมน์ label `3.5rem`, gap 3px; ความสูงเซลล์ขึ้นกับ grain (`h-4` รายวัน, `h-5` รายเดือน/matrix, `h-7` รายปี) และ wrapper เลื่อนแนวนอนได้เมื่อพื้นที่แคบกว่าค่าต่ำสุด `max(320px, จำนวนคอลัมน์ × 13px + 56px)`

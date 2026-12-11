@@ -29,8 +29,8 @@
 | 10 | `WorkbookTable` ม้วน pagination เอง | `workbook-table.tsx` | near-duplicate | `<Pagination>` | S | low |
 | 11 | เรนเดอร์ satang ที่เป็น null 4 แบบ | 4 ไฟล์ | near-duplicate | `formatTHBOrDash()` | S | low |
 | 12 | helper "log + generic 500" 3 ชื่อ + inline 4 จุด | `sales_handlers.go`, `workbook_handlers.go`, `auth_handlers.go`, `report_handlers.go` | near-duplicate | `s.internalError(w, op, err, code)` | S | low |
-| 13 | แปลง dimension → option ของ select เขียนสด 24 จุด | 4 ไฟล์ | exact-logic | `toDimensionOptions()` ใน `lib/api/dimensions.ts` | S | low |
-| 14 | `toQuery` มี 2 ฉบับ + 2 ไฟล์ API ม้วน query string เอง | `customers.ts`, `query.ts`, `workbook.ts`, `dashboard.ts` | exact-logic | `lib/api/query.ts` ที่เดียว | S | low |
+| 13 | แปลง dimension → option ของ select เขียนสด 15 จุด | 7 ไฟล์ | exact-logic | `toDimensionOptions()` ใน `lib/api/dimensions.ts` | S | low |
+| 14 | `toQuery` เหลือฉบับเดียว แต่ยังมี 2 ไฟล์ API ม้วน query string เอง | `query.ts`, `workbook.ts`, `dashboard.ts` | exact-logic | `lib/api/query.ts` ที่เดียว | S | low |
 | 15 | dead code: `setCsrfToken`, `config.Telegram*`, `sales_daily` | 3 ที่ | dead code | ลบ หรือต่อผู้ใช้ให้ครบ | S | low |
 
 ---
@@ -39,15 +39,21 @@
 
 **หลักฐาน**
 
-- `toError` เหมือนกันทุกตัวอักษร 7 ไฟล์: `orders/page.tsx:57` · `customers/page.tsx:57`
-  · `dispositions/page.tsx:56` · `quality/page.tsx:108` · `workbook/page.tsx:38`
-  · `orders/[id]/page.tsx:62` · `customers/[id]/page.tsx:66`
-- `const READ_ROLES = ["owner","admin","manager","viewer"]` **8 ไฟล์** (ไม่ใช่ 7 ตามที่ candidate สรุป):
-  `orders/page.tsx:54` · `customers/page.tsx:48` · `dispositions/page.tsx:53`
-  · `quality/page.tsx:39` · `reports/page.tsx:55` · `orders/[id]/page.tsx:44`
-  · `customers/[id]/page.tsx:63` · `workbook/page.tsx:35` (ชื่อ `ALLOWED_ROLES`)
-- `DEFAULT_LIMIT = 25` 4 ไฟล์: `orders/page.tsx:55` · `customers/page.tsx:49`
-  · `dispositions/page.tsx:54` · `workbook/page.tsx:36`
+- `toError` 13 ไฟล์: `orders/page.tsx:59` · `customers/page.tsx:62` · `dispositions/page.tsx:56`
+  · `quality/page.tsx:108` · `workbook/page.tsx:38` · `orders/[id]/page.tsx:62`
+  · `customers/[id]/page.tsx:72` · `payments/page.tsx:96` · `products/page.tsx:71`
+  · `products/[id]/page.tsx:78` · `components/settings/condition-dimensions-card.tsx:287`
+  · `components/settings/data-quality-card.tsx:37` · `components/tools/product-images-card.tsx:77`
+  (10 หน้า app ใช้ `(error, fallback)` เหมือนกันทุกตัวอักษร; 3 component ใช้ `(error)` และฮาร์ดโค้ดข้อความ)
+- `const READ_ROLES = ["owner","admin","manager","viewer"]` **11 ไฟล์**:
+  `orders/page.tsx:56` · `customers/page.tsx:52` · `dispositions/page.tsx:53`
+  · `quality/page.tsx:39` · `components/reports/section-view.tsx:66` · `orders/[id]/page.tsx:44`
+  · `customers/[id]/page.tsx:69` · `orders/new/page.tsx:59` · `payments/page.tsx:62`
+  · `products/page.tsx:56` · `products/[id]/page.tsx:65`
+  (และอีก 1 ไฟล์ใช้ชื่อ `ALLOWED_ROLES`: `workbook/page.tsx:35`)
+- `DEFAULT_LIMIT = 25` **6 ไฟล์**: `orders/page.tsx:57` · `customers/page.tsx:54`
+  · `dispositions/page.tsx:54` · `workbook/page.tsx:36` · `payments/page.tsx:63`
+  · `products/page.tsx:58`
 - effect โหลด list (gate → AbortController → setLoading/setError → clamp หน้า → finally)
   `customers/page.tsx:110-157` · `dispositions/page.tsx:105-156` · `orders/page.tsx:114-184`
   · `quality/page.tsx:123-152` · `workbook/page.tsx:122-161`
@@ -59,7 +65,7 @@
   · `dispositions/page.tsx:192` · `quality/page.tsx:187` · `reports/page.tsx:184` · `page.tsx:148`
 - **drift ที่เกิดขึ้นแล้ว:** `page.tsx:87` ใช้ `let cancelled = false` แทน AbortController และ
   `lib/api/dashboard.ts:5 getOverview(from,to)` ไม่รับ `signal` เลย — สำเนาที่พัฒนาต่างจังหวะ
-  จน API ของมันเองต่างจากอีก 8 หน้า
+  จน API ของมันเองต่างจากหน้าอื่น — สำเนาที่พัฒนาต่างจังหวะ
 
 **ทำไมซ้ำ:** state quartet (data/loading/error/reloadKey) + gate `!allowed` + ลำดับ set-state
 ใน then/catch/finally ถูกคัดลอกทั้งก้อน ต่างกันแค่ฟังก์ชันที่เรียกกับ dependency list
@@ -118,11 +124,11 @@ backend/internal` ต้องเหลือ 0 · import ต้องยัง 
 **หลักฐาน**
 
 - const ใช้ร่วม: `sales_service_orders.go:91` (`orderSummarySelect`) + scanner `:99`
-- inline copy ใน `Order()`: `sales_service_orders.go:186` (SELECT 21 คอลัมน์เขียนมืออีกรอบ)
-- **หลักฐาน drift:** ระหว่าง audit ไฟล์นี้มี 21 คอลัมน์แต่ scanner มี 19 target
+- inline copy ใน `Order()`: `sales_service_orders.go:189` (SELECT 35 คอลัมน์เขียนมืออีกรอบ)
+- **หลักฐาน drift:** ตอน audit ไฟล์นี้มี 21 คอลัมน์แต่ scanner มี 19 target
   (`preferred_channel_code`/`preferred_channel_label` หลุด) → `GET /orders` และ
   `GET /customers/{id}` ตอบ 500 ทันทีเมื่อมีข้อมูล follower สองตัว observe เหตุการณ์นี้
-  คนละเวลา (หนึ่งในนั้นบันทึกว่า "ไฟล์ถูกแก้ระหว่าง audit") ตอนนี้แก้เป็น 21 target แล้ว
+  คนละเวลา (หนึ่งในนั้นบันทึกว่า "ไฟล์ถูกแก้ระหว่าง audit") ตอนนี้เป็น 35 คอลัมน์ / 35 target แล้ว
   และยืนยันสด: `/orders` = 217 รายการ, `/customers/18` มี 13 ออร์เดอร์
 
 **ทำไมซ้ำ:** รายชื่อคอลัมน์เป็นสัญญาระหว่าง SQL กับ Go — เขียนซ้ำที่ไหนก็ตามที่ไม่มี
@@ -130,7 +136,7 @@ compiler ช่วยตรวจ จำนวนไม่ตรงคือ run
 
 **ยุบรวม:** `orderSummarySelect` เป็นแหล่งเดียว, `Order()` ใช้ `orderSummarySelect + " WHERE id = $1"`
 แล้ว scan ด้วย `scanOrderSummary` ตัวเดียว (ฟิลด์เพิ่มเติมค่อยดึงด้วย query ที่สองหรือ
-`LEFT JOIN` แบบละเอียด) — ลบ inline SELECT 21 บรรทัดทิ้ง
+`LEFT JOIN` แบบละเอียด) — ลบ inline SELECT 35 คอลัมน์ทิ้ง
 
 **ตรวจสอบ:** `grep -c "FROM v_order_360" backend/internal/httpserver/*.go` ต้องเท่ากับจำนวน
 const ที่ประกาศ (ไม่ใช่จำนวนจุดที่พิมพ์คอลัมน์) · `go test ./internal/httpserver/...` ·
@@ -304,11 +310,12 @@ err error, code string)` ที่ log ด้วย `op` แล้วตอบ 5
 
 ---
 
-## 13. แปลง dimension → option ของ select เขียนสด 24 จุด
+## 13. แปลง dimension → option ของ select เขียนสด 15 จุด
 
 **หลักฐาน** `{value: item.code, label: `${item.code} - ${item.label_th}`}` ถูกประกอบใหม่
-ในตัว component: `customers/page.tsx` (10 จุด) · `orders/page.tsx` (10) ·
-`dispositions/page.tsx` (2) · `traits-editor.tsx` (2) — ทั้งที่ `traits-editor.tsx` มี
+ในตัว component: `customers/page.tsx` (5 จุด) · `orders/page.tsx` (5) ·
+`dispositions/page.tsx` (1) · `orders/new/page.tsx` (1) · `payments/page.tsx` (1) ·
+`traits-editor.tsx` (1) · `pos/payment-block.tsx` (1) — ทั้งที่ `traits-editor.tsx` มี
 `optionsFrom()` ที่ทำหน้าที่นี้อยู่แล้วแต่เป็น private
 
 **ยุบรวม:** ย้ายไป `lib/api/dimensions.ts` เป็น `toDimensionOptions(items)` และใช้ร่วมทุก select
@@ -319,12 +326,11 @@ dropdown ต้องเท่าเดิม (count + label)
 
 ---
 
-## 14. `toQuery` มี 2 ฉบับ และอีก 2 ไฟล์ม้วน query string เอง
+## 14. `toQuery` เหลือฉบับเดียว แต่มีอีก 2 ไฟล์ม้วน query string เอง
 
-**หลักฐาน** `lib/api/query.ts:3` (รองรับ null + boolean) กับ `lib/api/customers.ts:24`
-(เฉพาะ string|number, กรองแค่ `undefined`/`""`) — logic ต่างกันเล็กน้อยจนเป็นกับดัก:
-ค่า `null` ผ่านตัวหนึ่งถูกตัด อีกตัวไม่ · `lib/api/workbook.ts:29` และ `lib/api/dashboard.ts:5`
-ประกอบ `URLSearchParams` เองแทนที่จะใช้ helper
+**หลักฐาน** `lib/api/query.ts:3` เป็นตัวเดียวที่ export `toQuery` และ `customers.ts`
+เปลี่ยนมาใช้ตัวนี้แล้ว — แต่ `lib/api/workbook.ts:29` และ `lib/api/dashboard.ts:6`
+ยังประกอบ `URLSearchParams` เองแทนที่จะใช้ helper
 
 **ยุบรวม:** เหลือ `lib/api/query.ts` ตัวเดียว ลบสำเนาใน customers.ts และเปลี่ยน workbook/dashboard
 ให้เรียก `toQuery`
@@ -379,17 +385,17 @@ aggregate ที่คำนวณสด; ถ้าไม่ใช้ ให้ 
 ## บันทึกการแก้ที่เกิดระหว่าง audit
 
 1. **scan/select mismatch (finding 3)** — เป็น bug จริง ณ เวลาที่ candidate อ่านไฟล์
-   (21 คอลัมน์ / 19 target) ไม่ใช่การกล่าวเกินจริง ผมแก้เป็น 21 target แล้วและยืนยันสดว่า
-   `/orders` คืน 217 รายการ · `/customers/18` คืน 13 ออร์เดอร์ · `/orders/18` มีทั้ง
+   (21 คอลัมน์ / 19 target) ไม่ใช่การกล่าวเกินจริง ตอนนี้ `Order()` เป็น 35 คอลัมน์ / 35 target แล้ว
+   และยืนยันสดว่า `/orders` คืน 217 รายการ · `/customers/18` คืน 13 ออร์เดอร์ · `/orders/18` มีทั้ง
    preferred และ actual channel
    ข้อควรจำ: `go build`/`go vet` ไม่จับความผิดพลาดชนิดนี้ ต้องมี test ที่ยิง endpoint กับ DB จริง
-2. **แก้ตัวเลขจาก candidate** — `READ_ROLES` มี 8 ไฟล์ไม่ใช่ 7 · จุดที่ประกอบ option
-   จาก dimension มี 24 จุดไม่ใช่ 11 · glm ระบุว่า bug เป็น "false positive" ในการตรวจของ judge
-   เพราะ judge อ่านหลังผมแก้ไปแล้ว — ลำดับเวลาเป็นเหตุ ไม่ใช่การกุเรื่อง
+2. **แก้ตัวเลขจาก candidate** — `READ_ROLES` มี 11 ไฟล์ (+1 `ALLOWED_ROLES`) · จุดที่ประกอบ option
+   จาก dimension มี 15 จุด · `toError` 13 ไฟล์ · `DEFAULT_LIMIT` 6 ไฟล์ · glm ระบุว่า bug เป็น
+   "false positive" ในการตรวจของ judge เพราะ judge อ่านหลังผมแก้ไปแล้ว — ลำดับเวลาเป็นเหตุ ไม่ใช่การกุเรื่อง
 
 ## ข้อสรุปบรรทัดเดียว
 
 งานที่คุ้มที่สุดคือ **กวาด 9 หน้าไปใช้ `useApiResource`/`usePagedList` + `lib/roles.ts` +
 `lib/constants.ts` + `lib/errors.ts`** เพราะมันคือสิ่งที่ทุกหน้าใหม่จะคัดลอกต่อ และมี
-สำเนาย่อย 5 กลุ่มซ้อนอยู่ข้างใน (toError 7, READ_ROLES 8, DEFAULT_LIMIT 4, date-range 4,
+สำเนาย่อย 5 กลุ่มซ้อนอยู่ข้างใน (toError 13, READ_ROLES 11, DEFAULT_LIMIT 6, date-range 4,
 refresh 6) โดยมี `page.tsx` เป็นหลักฐานว่า drift เกิดขึ้นจริงแล้ว

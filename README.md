@@ -112,7 +112,7 @@ flowchart LR
 ### 2.2 Request flow
 
 1. Next.js เรียก `POST /api/v1/orders` พร้อม cookie และ `X-CSRF-Token`
-2. Go ตรวจ session, role, CSRF, idempotency
+2. Go ตรวจ session, role, CSRF
 3. Go คำนวณราคา/ต้นทุนจาก DB และตรวจสต็อก
 4. Go เขียน `orders`, `order_items`, `payments`, `stock_movements` ใน transaction
 5. Trigger ใน PostgreSQL อัปเดต `stock_qty`, `payment_status`, `sales_daily`
@@ -172,73 +172,73 @@ flowchart LR
 raka-dashboard/
 ├── backend/
 │   ├── cmd/
-│   │   └── api/
-│   │       └── main.go
+│   │   ├── api/               # HTTP server
+│   │   ├── createuser/        # CLI สร้างผู้ใช้
+│   │   ├── import-products/   # CLI import สินค้า
+│   │   └── migrate/           # goose migrate
 │   ├── internal/
+│   │   ├── auth/              # password, session helpers
 │   │   ├── config/            # env config
-│   │   ├── httpserver/        # router, middleware, handlers
-│   │   │   ├── middleware/    # auth, cors, csrf, request id
-│   │   │   └── handlers/      # JSON handlers
-│   │   ├── auth/              # session, password, totp, rbac
-│   │   ├── customer/
-│   │   ├── catalog/           # products, categories, search
-│   │   ├── inventory/         # stock movements, stock checks
-│   │   ├── order/             # order, pricing, status machine
-│   │   ├── payment/           # deposits, installments, refunds
-│   │   ├── report/            # aggregates + CSV
-│   │   ├── importexport/      # legacy migration + CSV/JSON import
-│   │   ├── notify/            # telegram + outbox
-│   │   ├── audit/
-│   │   ├── settings/
-│   │   ├── money/             # satang helpers
-│   │   ├── clock/             # testable time
-│   │   └── db/                # sqlc generated (DO NOT EDIT)
-│   ├── migrations/
-│   │   ├── 001_init.sql
-│   │   └── README.md
-│   ├── queries/
-│   │   └── system.sql
+│   │   ├── database/          # pgx pool
+│   │   ├── db/                # sqlc generated (DO NOT EDIT)
+│   │   ├── httpserver/        # router, middleware, handlers, services
+│   │   ├── importexport/      # catalog manifest + normalize
+│   │   └── report/            # overview aggregate
+│   ├── imports/               # prepare_sales_workbook.py + sales_workbook.sql
+│   ├── migrations/            # 001–013 + README.md
+│   ├── queries/               # sqlc SQL (system, users, sessions, reports)
+│   ├── assets/product-images/
+│   ├── data/products/
 │   ├── sqlc.yaml
 │   ├── go.mod
-│   └── go.sum
+│   ├── go.sum
+│   └── .env.example
 ├── frontend/
 │   ├── app/
 │   │   ├── (auth)/login/page.tsx
 │   │   ├── (dashboard)/layout.tsx
 │   │   ├── (dashboard)/page.tsx
-│   │   ├── (dashboard)/orders/...
-│   │   ├── (dashboard)/customers/...
-│   │   ├── (dashboard)/products/...
+│   │   ├── (dashboard)/orders/{page.tsx,new,[id]}
+│   │   ├── (dashboard)/customers/{page.tsx,[id]}
+│   │   ├── (dashboard)/products/{page.tsx,[id]}
 │   │   ├── (dashboard)/payments/page.tsx
-│   │   ├── (dashboard)/reports/page.tsx
+│   │   ├── (dashboard)/dispositions/page.tsx
+│   │   ├── (dashboard)/reports/{page.tsx,[section]}
+│   │   ├── (dashboard)/workbook/page.tsx
+│   │   ├── (dashboard)/quality/page.tsx
 │   │   ├── (dashboard)/settings/page.tsx
 │   │   └── (dashboard)/tools/page.tsx
 │   ├── components/
 │   │   ├── ui/                # shadcn components
-│   │   ├── charts/            # ECharts wrappers
-│   │   └── layouts/
+│   │   ├── charts/            # chart kit (ECharts wrappers)
+│   │   ├── layout/            # sidebar, header
+│   │   └── customers/ dashboard/ payments/ pos/ products/
+│   │       reports/ settings/ stats/ tools/ workbook/
 │   ├── lib/
 │   │   ├── api/               # client + endpoints
 │   │   ├── format.ts          # money/date
 │   │   └── utils.ts
+│   ├── hooks/
 │   ├── stores/
-│   │   ├── auth.ts
-│   │   ├── pos.ts
-│   │   ├── ui.ts
-│   │   └── reports.ts
+│   │   └── auth.ts
 │   ├── types/
-│   │   └── api.ts
+│   ├── .env.example
 │   ├── package.json
 │   ├── next.config.ts
 │   ├── tailwind.config.ts
 │   └── tsconfig.json
 ├── docs/
-│   ├── API.md
-│   ├── DATA-MODEL.md
-│   └── MIGRATION.md
-├── docker-compose.yml
+│   ├── analytics-plan.md
+│   ├── api-contract.md
+│   ├── chart-kit.md
+│   ├── duplication-audit.md
+│   └── excel-to-db-port-plan.md
+├── scripts/check_no_secrets.py
+├── data/                      # ข้อมูล local (บางส่วนถูก gitignore)
 └── README.md
 ```
+
+> repo นี้ไม่มี `docker-compose.yml` — ใช้ PostgreSQL container ที่มีอยู่ (`raka-pg`) ตามหัวข้อ 14.2
 
 ---
 
@@ -252,7 +252,7 @@ raka-dashboard/
 | Role แยกสิทธิ์ | `manage_options` / `edit_posts` | `internal/auth/rbac` | P0 | owner, admin, manager, staff, viewer |
 | 2FA | ไม่มี | `internal/auth/totp` | P1 | บังคับ owner/admin |
 | Audit log | ไม่มี | `internal/audit` | P0 | การเงินทุกจุด |
-| จัดการผู้ใช้ | WP users | `/api/v1/users` | P1 | invite/reset/disable |
+| จัดการผู้ใช้ | WP users | `/api/v1/users` (plan) | P1 | invite/reset/disable |
 
 **Roles**
 
@@ -272,15 +272,15 @@ raka-dashboard/
 | ส่งแล้ว vs ค้างส่ง | `OverviewTab` | `/api/v1/reports/overview` | P0 |
 | จำนวนลูกค้า/สินค้า | `OverviewTab` | `/api/v1/reports/overview` | P1 |
 | ออเดอร์ล่าสุด 7 วัน | `OverviewTab` | `/api/v1/reports/overview` | P0 |
-| Pie สถานะจัดส่ง | `OverviewTab` | `/api/v1/reports/delivery` | P1 |
-| ยอดขายตามวัน/สัปดาห์/เดือน | `MonthlySalesTab` | `/api/v1/reports/sales` | P0 |
-| Heatmap + drill-down | `HeatmapTab` | `/api/v1/reports/heatmap` | P1 |
-| กำไร/ต้นทุน/ Margin | `ProfitTab` | `/api/v1/reports/profit` | P0 |
-| สัดส่วนสถานะ | `OrderStatusTab` | `/api/v1/reports/status` | P1 |
+| Pie สถานะจัดส่ง | `OverviewTab` | `/api/v1/reports/delivery` (plan) | P1 |
+| ยอดขายตามวัน/สัปดาห์/เดือน | `MonthlySalesTab` | `/api/v1/reports/sales` (plan) | P0 |
+| Heatmap + drill-down | `HeatmapTab` | `/api/v1/reports/heatmap` (plan) | P1 |
+| กำไร/ต้นทุน/ Margin | `ProfitTab` | `/api/v1/reports/profit` (plan) | P0 |
+| สัดส่วนสถานะ | `OrderStatusTab` | `/api/v1/reports/status` (plan) | P1 |
 | Top products | `TopProductsTab` | `/api/v1/reports/products` | P0 |
 | Top customers + ranking | `CustomersTab` | `/api/v1/reports/customers` | P1 |
-| เงินรับจริง/ยอดคงค้าง | ไม่มี | `/api/v1/reports/cashflow` | P1 |
-| CSV export | `graph/export-csv` | `/api/v1/exports/reports.csv` | P1 |
+| เงินรับจริง/ยอดคงค้าง | ไม่มี | `/api/v1/reports/cashflow` (plan) | P1 |
+| CSV export | `graph/export-csv` | `/api/v1/exports/reports.csv` (plan) | P1 |
 
 ### 5.3 POS / Orders
 
@@ -314,7 +314,7 @@ raka-dashboard/
 | Avatar URL + attachment | `wsr_fb_avatar_*` | `attachments` | P2 |
 | Spam flag / flag note | `wsr_fb_avatar_spam`, `wsr_fb_flag*` | `customers.flag` | P1 |
 | อันดับ VIP/Gold/Silver | hardcode | `internal/report` | P1 |
-| ประวัติซื้อ | คำนวณสด | `/api/v1/customers/{id}/orders` | P0 |
+| ประวัติซื้อ | คำนวณสด | `/api/v1/customers/{id}/orders` (plan) | P0 |
 | เปรียบเทียบลูกค้า vs หลักฐาน | side-by-side | `/orders/[id]` UI | P2 |
 
 ### 5.5 Products / Stock
@@ -328,8 +328,8 @@ raka-dashboard/
 | Category/Brand/Model | taxonomy | `products` | P1 | text ก่อน |
 | สร้าง/แก้สินค้า | ต้องใช้ Woo | `/api/v1/products` | P0 | |
 | ปรับสต็อก/รับเข้า | ไม่มี | `/api/v1/products/{id}/stock` | P0 | เขียน movement |
-| Import/Export สินค้า | `wsr-tools` | `/api/v1/tools/...` | P1 | CSV/JSON |
-| Bulk update ราคา/ต้นทุน | `handle_sync_product_prices` | `/api/v1/tools/bulk-cost` | P2 | ต้องมี audit |
+| Import/Export สินค้า | `wsr-tools` | `/api/v1/tools/...` (plan) | P1 | CSV/JSON |
+| Bulk update ราคา/ต้นทุน | `handle_sync_product_prices` | `/api/v1/tools/bulk-cost` (plan) | P2 | ต้องมี audit |
 
 ### 5.6 Tools / Notifications / Settings
 
@@ -340,7 +340,7 @@ raka-dashboard/
 | ข้อมูลร้านสำหรับใบเสร็จ | theme options | `settings` | P0 |
 | เลขผู้เสียภาษี/ที่อยู่ | theme options | `settings` | P1 |
 | จัดการวิธีจัดส่ง/สถานะ | hardcode | `settings` | P1 |
-| Export/Import JSON | `wsr-tools` | `/api/v1/tools` | P2 |
+| Export/Import JSON | `wsr-tools` | `/api/v1/tools` (plan) | P2 |
 | Backup/restore | ไม่มี | CLI + pg_dump | P1 |
 | Health check | ไม่มี | `/healthz`, `/readyz` | P0 |
 
@@ -352,7 +352,7 @@ raka-dashboard/
 | Multi-item | `_preorder_items` | `preorder_items` | P3 |
 | 8-step timeline | `_preorder_steps` | `preorder_steps` | P3 |
 | Tracking/courier | `_preorder_tracking*` | `preorders` | P3 |
-| Import/Export | `class-preorder-export-import.php` | `/api/v1/preorders/import` | P3 |
+| Import/Export | `class-preorder-export-import.php` | `/api/v1/preorders/import` (plan) | P3 |
 | หน้าสถานะลูกค้า | React public app | คงไว้ที่ WordPress | - |
 
 ---
@@ -413,100 +413,102 @@ Schema อยู่ที่ `backend/migrations/001_init.sql` และมี�
 - Content-Type: `application/json`
 - Auth: HttpOnly session cookie + `X-CSRF-Token` header สำหรับ mutating request
 - CORS: allowlist จาก `CORS_ALLOWED_ORIGINS`
-- Idempotency: `Idempotency-Key` บังคับสำหรับ `POST /orders` และ `POST /orders/{id}/payments`
+- Idempotency: CORS ยอมรับ header `Idempotency-Key` แต่ยังไม่มี handler ใดบังคับใช้ (รอทำภายหลัง)
 - เงิน: `int64` satang ใน JSON
 - เวลา: ISO 8601 (`2026-10-12T10:00:00+07:00`)
 - Success: `{"data": ...}`
 - Error: `{"error": {"code": "...", "message": "...", "fields": {...}}}`
-- Pagination: `?page=1&per_page=25`, response มี `meta: {page, per_page, total, total_pages}`
+- Pagination: `?page=1&limit=25` (page 1–10000, limit 1–100), response เป็น `{items, page, limit, total}` แบน ไม่มี `meta`
+- ตัวกรองรายการใช้ `query=` (ไม่ใช่ `q=`) และ orders ไม่มีตัวกรอง `payment_status`
 
-### 7.2 Auth / Users
+### 7.2 Auth
 
 | Method | Path | สิทธิ์ | ใช้ทำอะไร |
 |---|---|---|---|
-| POST | `/api/v1/auth/login` | public | login + set session/CSRF cookie |
-| POST | `/api/v1/auth/logout` | logged-in | logout |
-| GET | `/api/v1/auth/me` | logged-in | ข้อมูลผู้ใช้ปัจจุบัน |
 | GET | `/api/v1/auth/csrf` | public | ออก CSRF token |
-| POST | `/api/v1/auth/password` | logged-in | เปลี่ยนรหัสผ่าน |
-| POST | `/api/v1/auth/totp/setup` | logged-in | เริ่มตั้ง TOTP |
-| POST | `/api/v1/auth/totp/verify` | logged-in | ยืนยัน TOTP |
-| GET | `/api/v1/users` | owner/admin | รายการผู้ใช้ |
-| POST | `/api/v1/users` | owner/admin | สร้างผู้ใช้ |
-| PATCH | `/api/v1/users/{id}` | owner/admin | แก้ role/สถานะ |
-| POST | `/api/v1/users/{id}/reset-password` | owner/admin | reset รหัส |
+| POST | `/api/v1/auth/login` | public | login + set session cookie |
+| GET | `/api/v1/auth/me` | logged-in | ข้อมูลผู้ใช้ปัจจุบัน |
+| POST | `/api/v1/auth/logout` | logged-in | logout |
+
+> ยังไม่มี endpoint เปลี่ยนรหัสผ่าน/TOTP/จัดการผู้ใช้ใน API — สร้างผู้ใช้ด้วย CLI `cmd/createuser`
 
 ### 7.3 Customers
 
-| Method | Path | ใช้ทำอะไร |
-|---|---|---|
-| GET | `/api/v1/customers?q=&page=` | ค้นหา/รายการ |
-| POST | `/api/v1/customers` | สร้างลูกค้า |
-| GET | `/api/v1/customers/{id}` | รายละเอียด |
-| PATCH | `/api/v1/customers/{id}` | แก้ไข |
-| DELETE | `/api/v1/customers/{id}` | soft delete |
-| GET | `/api/v1/customers/{id}/orders` | ประวัติซื้อ |
+| Method | Path | สิทธิ์ | ใช้ทำอะไร |
+|---|---|---|---|
+| GET | `/api/v1/customers?query=&price_grade=&talk_grade=&urgency_grade=&type=&channel=&sort=&page=&limit=` | read group | ค้นหา/รายการ |
+| GET | `/api/v1/customers/meta-fields` | read group | registry ของ meta field |
+| GET | `/api/v1/customers/{id}` | read group | รายละเอียด + orders/threads/dispositions/meta |
+| POST | `/api/v1/customers` | write group | สร้างลูกค้า |
+| PATCH | `/api/v1/customers/{id}` | write group | แก้ไข |
+| DELETE | `/api/v1/customers/{id}` | write group | soft delete (409 ถ้ามีออเดอร์) |
+| PATCH | `/api/v1/customers/{id}/traits` | write group | แก้เงื่อนไขลูกค้า 8 ด้าน |
+| POST | `/api/v1/customers/merge` | write group | รวมลูกค้า (ย้าย threads/dispositions) |
 
 ### 7.4 Products / Stock
 
-| Method | Path | ใช้ทำอะไร |
-|---|---|---|
-| GET | `/api/v1/products?q=&status=&page=` | รายการ/ค้นหา |
-| POST | `/api/v1/products` | สร้างสินค้า |
-| GET | `/api/v1/products/{id}` | รายละเอียด + variants |
-| PATCH | `/api/v1/products/{id}` | แก้ราคา/ต้นทุน/ข้อมูล |
-| DELETE | `/api/v1/products/{id}` | archive |
-| POST | `/api/v1/products/{id}/stock` | ปรับสต็อก/รับเข้า |
-| GET | `/api/v1/products/{id}/stock-movements` | ประวัติสต็อก |
-| POST | `/api/v1/products/import` | import CSV/JSON |
-| GET | `/api/v1/products/export` | export CSV/JSON |
+| Method | Path | สิทธิ์ | ใช้ทำอะไร |
+|---|---|---|---|
+| GET | `/api/v1/products?query=&status=&category=&brand=&stock=&sort=&page=&limit=` | read group | รายการ/ค้นหา |
+| GET | `/api/v1/products/facets` | read group | ตัวนับ category/brand/status |
+| GET | `/api/v1/products/{id}` | read group | รายละเอียด + variants/movements/orders |
+| POST | `/api/v1/products` | write group | สร้างสินค้า |
+| PATCH | `/api/v1/products/{id}` | write group | แก้ราคา/ต้นทุน/ข้อมูล |
+| POST | `/api/v1/products/{id}/stock` | write group | ปรับสต็อก (เขียน `stock_movements`) |
 
-### 7.5 Orders / Payments
+> ยังไม่มี delete/archive, import/export หรือ stock-movements endpoint — archive ทำผ่าน `PATCH status=archived`
+> รูปสินค้าเสิร์ฟที่ `GET /media/products/{file}` (นอก `/api/v1`)
 
-| Method | Path | ใช้ทำอะไร |
-|---|---|---|
-| GET | `/api/v1/orders?q=&status=&payment_status=&from=&to=&page=` | รายการ |
-| POST | `/api/v1/orders` | สร้างออเดอร์ (Idempotency-Key) |
-| GET | `/api/v1/orders/{id}` | รายละเอียด |
-| PATCH | `/api/v1/orders/{id}` | แก้ไขก่อน shipped |
-| POST | `/api/v1/orders/{id}/status` | เปลี่ยนสถานะ |
-| POST | `/api/v1/orders/{id}/cancel` | ยกเลิก + คืนสต็อก |
-| POST | `/api/v1/orders/{id}/refund` | คืนเงิน (เลือก restock) |
-| POST | `/api/v1/orders/{id}/payments` | บันทึกชำระ/มัดจำ |
-| GET | `/api/v1/orders/{id}/payments` | รายการชำระ |
-| GET | `/api/v1/orders/{id}/receipt` | ข้อมูลใบเสร็จ (JSON) |
-| POST | `/api/v1/orders/{id}/attachments` | แนบหลักฐาน |
-| GET | `/api/v1/payments?from=&to=&method=` | รายการรับชำระ |
+### 7.5 Orders / Payments / Dispositions
 
-### 7.6 Reports / Exports
+| Method | Path | สิทธิ์ | ใช้ทำอะไร |
+|---|---|---|---|
+| GET | `/api/v1/orders?query=&from=&to=&price_grade=&talk_grade=&urgency_grade=&channel=&source=&status=&page=&limit=` | read group | รายการ |
+| GET | `/api/v1/orders/{id}` | read group | รายละเอียด + items + payments |
+| POST | `/api/v1/orders` | write group | สร้างออเดอร์ (ตอบ `summary.below_cost`) |
+| GET | `/api/v1/payments?from=&to=&method=&direction=&page=&limit=` | read group | รายการรับชำระ |
+| GET | `/api/v1/payments/summary?from=&to=` | read group | ยอดรับ/จ่ายตามวิธี |
+| GET | `/api/v1/payments/series?from=&to=` | read group | ยอดรับรายเดือน |
+| GET | `/api/v1/dispositions?type=&from=&to=&page=&limit=` | read group | แชทที่ไม่ปิดการขาย |
+
+### 7.6 Reports
+
+ทุก endpoint อยู่ใน read group และรับ `from`/`to` (`YYYY-MM-DD`, inclusive, `Asia/Bangkok`)
 
 | Method | Path | ใช้ทำอะไร |
 |---|---|---|
-| GET | `/api/v1/reports/overview?from=&to=` | KPI |
-| GET | `/api/v1/reports/sales?group=day|week|month` | ยอดขาย |
-| GET | `/api/v1/reports/profit` | revenue/cost/profit |
-| GET | `/api/v1/reports/status` | pie สถานะ |
-| GET | `/api/v1/reports/delivery` | pie วิธีจัดส่ง |
-| GET | `/api/v1/reports/products?group_by=` | top products |
-| GET | `/api/v1/reports/customers` | top customers |
-| GET | `/api/v1/reports/heatmap` | calendar |
-| GET | `/api/v1/reports/orders?date=` | drill-down |
-| GET | `/api/v1/reports/cashflow` | เงินรับจริง/ยอดคงค้าง |
-| GET | `/api/v1/exports/orders.csv` | CSV |
-| GET | `/api/v1/exports/reports.csv?tab=` | CSV |
+| GET | `/api/v1/reports/overview?from=&to=` | KPI หน้า dashboard |
+| GET | `/api/v1/reports/summary` | revenue/cost/profit + legacy margin |
+| GET | `/api/v1/reports/monthly` | ยอดรายเดือน |
+| GET | `/api/v1/reports/products` | ยอดตามหมวด/แบรนด์ |
+| GET | `/api/v1/reports/channels` | ยอดตามช่องทาง |
+| GET | `/api/v1/reports/grades` | จำนวนลูกค้า/รายได้ตามเกรด |
+| GET | `/api/v1/reports/top-customers` | top customers |
+| GET | `/api/v1/reports/activity` | ปฏิทินกิจกรรม (by day + weekday×hour) |
+| GET | `/api/v1/reports/matrix?rows=price_grade\|talk_grade\|urgency_grade\|channel\|customer_type\|payment_method\|product_category` | matrix มิติ × เดือน |
+| GET | `/api/v1/reports/customers` | LTV buckets + new vs repeat |
+| GET | `/api/v1/reports/payment-methods` | วิธีจ่าย |
+| GET | `/api/v1/reports/products/scatter` | ชิ้น × รายได้ × ต้นทุน |
+| GET | `/api/v1/reports/conversion` | อัตราปิดการขาย |
+| GET | `/api/v1/reports/histogram?metric=&bins=` | histogram ยอด/กำไรต่อออเดอร์ |
+| GET | `/api/v1/reports/sales-heatmap?grain=` | heatmap ยอดขาย |
+| GET | `/api/v1/reports/customer-mix` | สถิติหน้าลูกค้า |
+| GET | `/api/v1/reports/product-mix` | สถิติหน้าสินค้า |
 
-### 7.7 Settings / Tools / Health
+### 7.7 Workbook / Dimensions / Data quality / Health
 
-| Method | Path | ใช้ทำอะไร |
-|---|---|---|
-| GET | `/api/v1/settings` | ค่าทั้งหมด |
-| PATCH | `/api/v1/settings` | แก้ค่า |
-| POST | `/api/v1/settings/telegram/test` | ทดสอบ Telegram |
-| POST | `/api/v1/tools/import-products` | import สินค้า |
-| GET | `/api/v1/tools/export-products` | export สินค้า |
-| POST | `/api/v1/tools/bulk-cost` | bulk update ต้นทุน |
-| GET | `/healthz` | liveness |
-| GET | `/readyz` | DB check |
+| Method | Path | สิทธิ์ | ใช้ทำอะไร |
+|---|---|---|---|
+| GET | `/api/v1/dimensions` | read group | เงื่อนไข/ช่องทาง/วิธีจ่ายทั้งหมด |
+| GET | `/api/v1/workbook/sheets` | read group | รายชื่อชีตที่ archive ไว้ |
+| GET | `/api/v1/workbook/sheets/{id}?page=&limit=` | read group | แถวของชีต |
+| GET | `/api/v1/workbook/reconciliations` | read group | ผลกระทบยอดของ import ล่าสุด |
+| GET | `/api/v1/data-quality` | read group | `v_data_quality` |
+| GET | `/healthz` | public | liveness |
+| GET | `/readyz` | public | DB check |
+
+> read group = `owner, admin, manager, viewer` · write group = `owner, admin, manager`
+> (มาจาก `requireRole` ใน `backend/internal/httpserver/router.go`)
 
 ---
 
@@ -520,30 +522,28 @@ Schema อยู่ที่ `backend/migrations/001_init.sql` และมี�
 | `/` | Dashboard |
 | `/orders` | รายการออเดอร์ |
 | `/orders/new` | POS สร้างออเดอร์ |
-| `/orders/[id]` | รายละเอียด + payments |
-| `/orders/[id]/edit` | แก้ไข |
-| `/orders/[id]/receipt` | ใบเสร็จสำหรับ print |
+| `/orders/[id]` | รายละเอียด + payments + สถิติ |
 | `/customers` | รายการลูกค้า |
 | `/customers/[id]` | โปรไฟล์ + ประวัติ |
 | `/products` | แคตตาล็อก |
-| `/products/new` | สร้างสินค้า |
 | `/products/[id]` | รายละเอียด/แก้ไข + stock |
 | `/payments` | รายการรับชำระ |
-| `/reports` | Reports + tabs |
-| `/settings` | ตั้งค่า |
-| `/tools` | import/export |
-| `/preorders` | Phase 3 (ถ้ายืนยัน) |
+| `/dispositions` | แชทที่ไม่ปิดการขาย |
+| `/quality` | data quality |
+| `/workbook` | ดูชีตที่ archive จาก Excel |
+| `/reports` | redirect ไป `/reports/overview` (คง `?tab=` เดิมให้ทำงาน) |
+| `/reports/[section]` | 7 ส่วน: overview · sales · channels · conditions · customers · products · time (sub-tab ผ่าน `?view=`) |
+| `/settings` | บัญชี/สิทธิ์ + dimensions + data quality |
+| `/tools` | import Excel + catalog manifest + รูปสินค้า + reconciliation |
 
 ### 8.2 State (Zustand)
 
 | Store | เก็บอะไร |
 |---|---|
 | `auth.ts` | user, role, login/logout, bootstrap |
-| `pos.ts` | รายการสินค้าในตะกร้า, ลูกค้าที่เลือก, ค่าส่ง, วิธีชำระ |
-| `ui.ts` | sidebar, toast, modal |
-| `reports.ts` | date range, group by, active tab |
 
-> `pos.ts` เป็นแค่ state ชั่วคราวของ UI; ยอดจริงต้องมาจาก `POST /api/v1/orders`
+> มี store เดียวที่ `stores/auth.ts` — state ของ POS/reports อยู่ใน component state (sub-tab ของ reports อยู่ใน URL `?view=`)
+> ยอดจริงต้องมาจาก `POST /api/v1/orders`
 
 ### 8.3 API client
 
@@ -552,7 +552,8 @@ Schema อยู่ที่ `backend/migrations/001_init.sql` และมี�
   - `credentials: 'include'`
   - แนบ `X-CSRF-Token`
   - จัดการ error shape กลาง
-- `lib/api/endpoints.ts` แยกฟังก์ชันตามโดเมน
+- `lib/api/query.ts` แปลง params เป็น query string (`toQuery`)
+- `lib/api/{auth,customers,orders,products,payments,dispositions,dimensions,reports,analytics,dashboard,workbook,quality}.ts` แยกฟังก์ชันตามโดเมน
 - `types/api.ts` mirror response ของ Go
 
 ### 8.4 UI
@@ -1052,8 +1053,8 @@ NEXT_PUBLIC_APP_NAME=RAKA Dashboard
 | กำไรที่ระบบคำนวณ | `orders.profit_satang` (generated: ยอดขาย + ค่าส่งที่เก็บได้ - ต้นทุน - ค่าส่งจริง - ค่าธรรมเนียม) |
 | ราคาตั้ง / กำไรตามราคาตั้ง | `orders.list_price_total_satang` / `orders.list_profit_satang` (มีเฉพาะ 13 แถว) |
 
-กำไรตามไฟล์เป็นค่าที่กรอกมือ 15 จาก 217 แถวไม่ตรงกับสูตรใด ๆ (`docs/excel-to-db-port-plan.md` §2)
-จึงเก็บไว้เป็น `legacy_profit_satang` และกระทบยอดกับคอลัมน์นั้น ไม่ใช่ `profit_satang`
+กำไรตามไฟล์เป็นค่าที่กรอกมือ 12 จาก 217 แถวไม่ตรงกับสูตร (อีก 3 แถวไม่มีทั้งต้นทุนและกำไร จึงเทียบไม่ได้)
+(`docs/excel-to-db-port-plan.md` §2) จึงเก็บไว้เป็น `legacy_profit_satang` และกระทบยอดกับคอลัมน์นั้น ไม่ใช่ `profit_satang`
 
 ### 18.3 ขั้นตอน import
 
@@ -1062,9 +1063,12 @@ cd backend
 export DATABASE_URL="postgres://postgres:test@localhost:5433/raka?sslmode=disable"
 
 go run ./cmd/migrate -command up
-python imports/prepare_sales_workbook.py --check      # ตรวจยอดจากไฟล์ ไม่ต้องต่อ DB
-python imports/prepare_sales_workbook.py --dry-run    # พิมพ์แผนที่ import
-python imports/prepare_sales_workbook.py              # เขียนจริง (abort ถ้ายอดไม่ตรง)
+python imports/prepare_sales_workbook.py ../sales_report_fb_chats.xlsx --check     # ตรวจยอดจากไฟล์ ไม่ต้องต่อ DB
+python imports/prepare_sales_workbook.py ../sales_report_fb_chats.xlsx --dry-run   # พิมพ์แผน ไม่เขียนอะไร
+python imports/prepare_sales_workbook.py ../sales_report_fb_chats.xlsx \
+  --importer imports/sales_workbook.sql \
+  --output "$HOME/raka-import/sales_workbook.sql"   # เขียน SQL นอก repo (abort ถ้ายอดไม่ตรง)
+psql "$DATABASE_URL" -f "$HOME/raka-import/sales_workbook.sql"
 ```
 
 ตัวเลขที่ต้องได้หลัง import (`workbook_reconciliations` จะบันทึกให้):
@@ -1073,7 +1077,7 @@ python imports/prepare_sales_workbook.py              # เขียนจริ
 | --- | --- |
 | สรุปยอดปิดการขาย | 217 ออเดอร์ · 230 ชิ้น · 35,225,099 · 35,881,299 · 27,467,738 · 7,609,062 (สตางค์) |
 | โปรไฟล์ลูกค้า (CRM) | 163 คน |
-| แชทที่ยกเลิกหรือสอบถาม | 15 แถวต้นทาง (แตกเป็น 23 แถวเมื่อแยกแถวที่รวม 9 คน) |
+| แชทที่ยกเลิกหรือสอบถาม | 15 แถวต้นทาง (แตกเป็น 25 แถวเมื่อแยกแถวที่รวม 9 คน) |
 | สรุปตามสินค้า | 17 หมวด/แบรนด์ |
 | สรุปรายเดือน | 12 เดือน |
 
