@@ -412,32 +412,6 @@ export function HeatmapCard({
     [grid.cells],
   );
 
-  // The operator's reference: one thin frame per month, only the days that have
-  // data are filled, and a single gradient legend with the min/max numbers.
-  const monthFrames = useMemo(() => {
-    if (activeLayout !== "day") {
-      return [] as { key: string; label: string; start: number; span: number }[];
-    }
-    const frames: { key: string; label: string; start: number; span: number }[] = [];
-    grid.cols.forEach((col, index) => {
-      const label = col.label || "";
-      if (!label) {
-        return;
-      }
-      let span = 1;
-      while (index + span < grid.cols.length && !grid.cols[index + span].label) {
-        span += 1;
-      }
-      frames.push({ key: col.key, label, start: index, span });
-    });
-    return frames;
-  }, [activeLayout, grid.cols]);
-
-  const rangeMax = useMemo(() => {
-    const filled = grid.cells.filter((cell) => cell.hasData);
-    return filled.reduce((top, cell) => Math.max(top, metricValue(cell, metric)), 0);
-  }, [grid.cells, metric]);
-
   const columnLabels = useMemo(() => {
     const nodes: ReactNode[] = [];
     for (let index = 0; index < grid.cols.length; index += 1) {
@@ -572,27 +546,27 @@ export function HeatmapCard({
         </div>
 
         {hasGrid ? (
-          // Framed calendar: every month gets a thin outline, cells sit inside
-          // their month, and a day with no sale stays empty instead of grey.
+          // Day view: one thin frame per month, empty days stay blank so the
+          // shape of the data reads. Other grains keep a filled grid because
+          // there every cell is a real bucket.
           <div data-testid="charts-heatmap-card-div-7" className="w-full overflow-x-auto pb-1">
             <div
               data-testid="charts-heatmap-card-div-8"
               className="flex w-full items-stretch gap-2"
-              style={{ minWidth: Math.max(320, grid.cols.length * 13 + 74) }}
+              style={{ minWidth: Math.max(320, grid.cols.length * 14 + 74) }}
             >
-              {activeLayout === "day" ? (
-                <span
-                  data-testid="charts-heatmap-card-span-10"
-                  className="flex w-4 shrink-0 items-center justify-center text-xs text-muted-foreground"
-                  style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
-                >
-                  {grid.cols[0]?.key?.slice(0, 4) ?? ""}
-                </span>
-              ) : (
-                <span data-testid="charts-heatmap-card-span-11" className="w-4 shrink-0" aria-hidden />
-              )}
+              <span
+                data-testid="charts-heatmap-card-span-10"
+                aria-hidden
+                className="flex w-4 shrink-0 items-center justify-center text-xs text-muted-foreground"
+                style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
+              >
+                {activeLayout === "day"
+                  ? grid.cols[grid.cols.length - 1]?.key.slice(0, 4) ?? ""
+                  : ""}
+              </span>
 
-              <div data-testid="charts-heatmap-card-div-1" className="relative flex-1">
+              <div data-testid="charts-heatmap-card-div-12" className="min-w-0 flex-1">
                 <div
                   data-testid="charts-heatmap-card-div-9"
                   className="grid items-center gap-[3px] pb-1"
@@ -602,65 +576,50 @@ export function HeatmapCard({
                   {columnLabels}
                 </div>
 
-                <div data-testid="charts-heatmap-card-div-2" className="relative" style={{ display: "grid", gridTemplateColumns: labelPlusColumns }}>
-                  {activeLayout === "day" ? (
-                    <div
-                      data-testid="charts-heatmap-card-div-12"
-                      aria-hidden
-                      className="pointer-events-none absolute inset-y-0 left-0 grid"
-                      style={{
-                        gridColumn: "2 / -1",
-                        gridTemplateColumns: `repeat(${Math.max(grid.cols.length, 1)}, minmax(0, 1fr))`,
-                        gap: "3px",
-                      }}
+                {grid.rows.map((row) => (
+                  <div
+                    data-testid="charts-heatmap-card-div-10"
+                    key={row.key}
+                    className="grid items-center gap-[3px]"
+                    style={{ gridTemplateColumns: labelPlusColumns }}
+                  >
+                    <span
+                      data-testid="charts-heatmap-card-span-4"
+                      className="truncate text-xs leading-none text-muted-foreground"
+                      title={row.label}
                     >
-                      {monthFrames.map((frame) => (
-                        <div data-testid="charts-heatmap-card-div-3"
-                          key={frame.key}
-                          className="rounded-[4px] border border-border"
-                          style={{ gridColumn: `${frame.start + 1} / span ${frame.span}` }}
+                      {row.label}
+                    </span>
+                    {grid.cols.map((col, index) => {
+                      const cell = cellIndex.get(`${row.key}|${col.key}`);
+                      const value = cell ? metricValue(cell, metric) : 0;
+                      const level = cell?.hasData ? heatLevel(value, max) : 0;
+                      const framed = activeLayout === "day";
+                      const isFirst = framed && Boolean(col.label);
+                      const isLast =
+                        framed &&
+                        (index === grid.cols.length - 1 || Boolean(grid.cols[index + 1].label));
+                      return (
+                        <span
+                          data-testid="charts-heatmap-card-span-5"
+                          key={`${row.key}-${col.key}`}
+                          role="img"
+                          aria-label={cell ? cellTitle(cell) : `${row.label} ${col.label}`}
+                          title={cell ? cellTitle(cell) : undefined}
+                          className={cn(
+                            "w-full rounded-[3px]",
+                            cellHeightClass,
+                            !cell?.hasData && "bg-muted/60",
+                            framed && "border-y border-border/70",
+                            isFirst && "border-l border-border/70",
+                            isLast && "border-r border-border/70",
+                          )}
+                          style={cell?.hasData ? heatCellStyle(level) : undefined}
                         />
-                      ))}
-                    </div>
-                  ) : null}
-
-                  {grid.rows.map((row) => (
-                    <div
-                      data-testid="charts-heatmap-card-div-10"
-                      key={row.key}
-                      className="grid items-center gap-[3px]"
-                      style={{ gridTemplateColumns: labelPlusColumns, gridColumn: "1 / -1" }}
-                    >
-                      <span
-                        data-testid="charts-heatmap-card-span-4"
-                        className="truncate text-xs leading-none text-muted-foreground"
-                        title={row.label}
-                      >
-                        {row.label}
-                      </span>
-                      {grid.cols.map((col) => {
-                        const cell = cellIndex.get(`${row.key}|${col.key}`);
-                        const value = cell ? metricValue(cell, metric) : 0;
-                        const level = cell?.hasData ? heatLevel(value, max) : 0;
-                        return (
-                          <span
-                            data-testid="charts-heatmap-card-span-5"
-                            key={`${row.key}-${col.key}`}
-                            role="img"
-                            aria-label={cell ? cellTitle(cell) : `${row.label} ${col.label}`}
-                            title={cell ? cellTitle(cell) : undefined}
-                            className={cn("w-full rounded-[3px]", cellHeightClass)}
-                            style={
-                              cell?.hasData
-                                ? heatCellStyle(level)
-                                : { backgroundColor: "transparent" }
-                            }
-                          />
-                        );
-                      })}
-                    </div>
-                  ))}
-                </div>
+                      );
+                    })}
+                  </div>
+                ))}
               </div>
             </div>
           </div>
@@ -682,7 +641,7 @@ export function HeatmapCard({
                 "linear-gradient(90deg, hsl(var(--primary) / 0.08), hsl(var(--primary) / 0.35), hsl(var(--primary) / 0.7), hsl(var(--primary)))",
             }}
           />
-          <span data-testid="charts-heatmap-card-span-8">{formatMetric(metric, rangeMax)}</span>
+          <span data-testid="charts-heatmap-card-span-8">{formatMetric(metric, max)}</span>
           <span data-testid="charts-heatmap-card-span-9">
             · {metric === "revenue" ? "รายได้ (บาท)" : "จำนวนออเดอร์"}
           </span>
