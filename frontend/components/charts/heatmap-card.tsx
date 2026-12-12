@@ -190,14 +190,25 @@ function buildDayGrid(
     return EMPTY_GRID;
   }
 
-  const start = mondayOf(parseDate(from));
-  const lastDay = parseDate(to);
+  // A calendar year is the unit people read: always start at January 1 of the
+  // first year in the window and stop at December 31 of the last, so the axis
+  // cannot begin in the previous December or end in the next one.
+  const firstYear = parseDate(from).getFullYear();
+  const lastYear = parseDate(to).getFullYear();
+  const calendarFrom = `${firstYear}-01-01`;
+  const calendarTo = `${lastYear}-12-31`;
+
+  const start = mondayOf(parseDate(calendarFrom));
+  const lastDay = parseDate(calendarTo);
   const end = addDays(lastDay, 6 - ((lastDay.getDay() + 6) % 7));
 
   const cols: Grid["cols"] = [];
   const cursor = new Date(start);
   while (cursor <= end) {
-    const month = MONTH_LABELS[cursor.getMonth()];
+    // The label belongs to the month of the first calendar day in that column,
+    // so a week that straddles a month boundary is not labelled twice.
+    const firstInCalendar = cursor < parseDate(calendarFrom) ? parseDate(calendarFrom) : cursor;
+    const month = MONTH_LABELS[firstInCalendar.getMonth()];
     const previous = cols[cols.length - 1];
     cols.push({
       key: isoDate(cursor),
@@ -225,7 +236,7 @@ function buildDayGrid(
         revenue: period?.revenue_satang ?? 0,
         label: formatShortDate(key),
         hasData: period !== undefined,
-        inRange: key >= from && key <= to,
+        inRange: key >= calendarFrom && key <= calendarTo,
       });
     }
   }

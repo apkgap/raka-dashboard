@@ -35,6 +35,7 @@ import {
   AlertTitle,
 } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -74,6 +75,9 @@ export default function OrdersPage() {
   const [source, setSource] = useState("");
   const [status, setStatus] = useState<OrderStatus | "">("");
 
+  // "ออเดอร์รวม" is the whole ledger: the same table, no date window, so a
+  // search can reach an order older than the last 30 days.
+  const [scope, setScope] = useState<"range" | "all">("range");
   const [preset, setPreset] = useState<RangePreset>("30d");
   const [customFrom, setCustomFrom] = useState(toDateInput(daysAgo(29)));
   const [customTo, setCustomTo] = useState(toDateInput(new Date()));
@@ -130,8 +134,8 @@ export default function OrdersPage() {
     getOrders(
       {
         query: debouncedQuery,
-        from: range.from,
-        to: range.to,
+        from: scope === "all" ? undefined : range.from,
+        to: scope === "all" ? undefined : range.to,
         price_grade: priceGrade,
         talk_grade: talkGrade,
         urgency_grade: urgencyGrade,
@@ -174,6 +178,7 @@ export default function OrdersPage() {
     allowed,
     channel,
     debouncedQuery,
+    scope,
     limit,
     page,
     priceGrade,
@@ -238,6 +243,23 @@ export default function OrdersPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
+          <Tabs
+            value={scope}
+            onValueChange={(value) => {
+              setScope(value === "all" ? "all" : "range");
+              resetPage();
+            }}
+          >
+            <TabsList className="h-auto w-full justify-start gap-1">
+              <TabsTrigger value="range" className="text-xs">
+                ออเดอร์ตามช่วงวันที่
+              </TabsTrigger>
+              <TabsTrigger value="all" className="text-xs">
+                ออเดอร์รวม
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+
           <div data-testid="orders-div-4" className="grid gap-2 lg:grid-cols-[minmax(0,1fr)_auto]">
             <SearchInput
               value={query}
@@ -247,6 +269,7 @@ export default function OrdersPage() {
               }}
               placeholder="ค้นหาเลขออเดอร์ ชื่อแชท หรือชื่อลูกค้า"
             />
+            {scope === "range" ? (
             <DateRangeFilter
               preset={preset}
               onPresetChange={(value) => {
@@ -265,6 +288,7 @@ export default function OrdersPage() {
               }}
               invalid={customInvalid}
             />
+            ) : null}
           </div>
 
           <div data-testid="orders-div-5" className="flex flex-wrap gap-2">
@@ -377,7 +401,7 @@ export default function OrdersPage() {
         title="สถิติออเดอร์"
         description="ออเดอร์และรายได้รายเดือน ช่วงเวลาที่ขายดี และเส้นทางจากรายได้ถึงกำไร — โหลดเมื่อกดแสดงสถิติ"
       >
-        <OrderStatsPanel range={range ?? {}} />
+        <OrderStatsPanel range={scope === "all" ? {} : (range ?? {})} />
       </StatsPanel>
 
       <Card>
