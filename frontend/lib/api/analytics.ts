@@ -109,3 +109,35 @@ export async function getProductMix(
     signal,
   });
 }
+
+export type SalesHeatmapGrain = "day" | "weekday" | "month" | "year";
+
+export type SalesHeatmapCell = {
+  day?: string;
+  weekday?: number;
+  label?: string;
+  year?: number;
+  month?: number;
+  orders_count: number;
+  revenue_satang: number;
+  days?: number;
+};
+
+export type SalesHeatmapReport = {
+  grain: SalesHeatmapGrain;
+  from?: string;
+  to?: string;
+  total: { orders_count: number; revenue_satang: number };
+  cells: SalesHeatmapCell[];
+};
+
+export async function getSalesHeatmap(
+  grain: SalesHeatmapGrain,
+  range: AnalyticsRange,
+  signal?: AbortSignal,
+): Promise<SalesHeatmapReport> {
+  return apiFetch<SalesHeatmapReport>(
+    `/reports/sales-heatmap?${toQuery({ ...range, grain })}`,
+    { signal },
+  );
+}

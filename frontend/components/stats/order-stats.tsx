@@ -9,6 +9,8 @@ import { GridHeatmap, type HeatCell, type HeatKey } from "@/components/charts/he
 import { LineChartTrend } from "@/components/charts/line-trend";
 import { WaterfallChart } from "@/components/charts/waterfall";
 import { reasonText } from "@/components/stats/errors";
+import { HeatmapCard, type HeatmapPeriod } from "@/components/charts/heatmap-card";
+import { getSalesHeatmap } from "@/lib/api/analytics";
 import { StatSection, type StatOption } from "@/components/stats/stat-section";
 import { getActivityReport, getMonthlyReport, getReportSummary } from "@/lib/api/reports";
 import { formatCount, formatMargin, formatMonth, formatTHB } from "@/lib/format";
@@ -37,6 +39,8 @@ type OrderStats = {
   summaryError: string | null;
   activity: ActivityReport | null;
   activityError: string | null;
+  heatmap: HeatmapPeriod[] | null;
+  heatmapError: string | null;
 };
 
 const EMPTY_STATS: OrderStats = {
@@ -46,6 +50,8 @@ const EMPTY_STATS: OrderStats = {
   summaryError: null,
   activity: null,
   activityError: null,
+  heatmap: null,
+  heatmapError: null,
 };
 
 function averageOrderSatang(row: MonthlyReportRow): number {
@@ -76,7 +82,8 @@ export function OrderStatsPanel({
       getMonthlyReport(range, signal),
       getReportSummary(range, signal),
       getActivityReport(range, signal),
-    ]).then(([monthly, summary, activity]) => {
+      getSalesHeatmap("day", range, signal),
+    ]).then(([monthly, summary, activity, heatmap]) => {
       if (signal.aborted) {
         return;
       }
@@ -90,6 +97,18 @@ export function OrderStatsPanel({
         activity: activity.status === "fulfilled" ? activity.value : null,
         activityError:
           activity.status === "rejected" ? reasonText(activity.reason) : null,
+        heatmap:
+          heatmap.status === "fulfilled"
+            ? heatmap.value.cells
+                .filter((cell) => cell.day)
+                .map((cell) => ({
+                  key: cell.day as string,
+                  orders_count: cell.orders_count,
+                  revenue_satang: cell.revenue_satang,
+                }))
+            : null,
+        heatmapError:
+          heatmap.status === "rejected" ? reasonText(heatmap.reason) : null,
       });
       setLoading(false);
     });
@@ -325,6 +344,35 @@ export function OrderStatsPanel({
 
   return (
     <div data-testid="stats-order-stats-div-1" className="grid gap-5 xl:grid-cols-2">
+      <div data-testid="stats-order-stats-div-2" className="xl:col-span-2">
+        {stats.heatmap ? (
+          <HeatmapCard
+            title="ออเดอร์รายวัน"
+            description="หนึ่งช่องต่อหนึ่งวัน สีเข้มคือวันที่ขายได้มาก"
+            periods={stats.heatmap}
+            periodGrain="day"
+            range={{ from: range.from, to: range.to }}
+            emptyMessage="ยังไม่มีออเดอร์ในช่วงนี้"
+          />
+        ) : (
+          <StatSection
+            className="xl:col-span-2"
+            title="ออเดอร์รายวัน"
+            options={[
+              {
+                value: "heatmap",
+                label: "ปฏิทิน",
+                chart: (
+                  <p data-testid="stats-order-stats-p-1" className="text-xs text-muted-foreground">
+                    {stats.heatmapError ?? "ยังไม่มีข้อมูลรายวัน"}
+                  </p>
+                ),
+              },
+            ]}
+            onRetry={retry}
+          />
+        )}
+      </div>
       <StatSection
         className="xl:col-span-2"
         title="ยอดขายรายเดือน"
