@@ -59,6 +59,15 @@ type heatmapDayCell struct {
 	Weekday       int    `json:"weekday"`
 	OrdersCount   int64  `json:"orders_count"`
 	RevenueSatang int64  `json:"revenue_satang"`
+	// Customers names the buyers of that day, busiest first, capped at five so a
+	// tooltip stays readable. The count is what makes the name useful.
+	Customers []heatmapBuyer `json:"customers,omitempty"`
+}
+
+type heatmapBuyer struct {
+	Name          string `json:"name"`
+	OrdersCount   int64  `json:"orders_count"`
+	RevenueSatang int64  `json:"revenue_satang"`
 }
 
 func (c heatmapDayCell) heatmapAmount() heatmapTotal {
@@ -138,6 +147,58 @@ func heatmapDayKey(day string) (year, month, weekday int, ok bool) {
 
 // heatmapDayCells passes the daily rows through: the query already returned one
 // row per day, so the day grain is a rename, not an aggregate.
+// heatmapBuyers returns, per Bangkok sale day, the customers who bought that day.
+// One query for the whole window keeps it at a single round trip.
+func (s *salesService) heatmapBuyers(ctx context.Context, from, to any) (map[string][]heatmapBuyer, error) {
+	rows, err := collectRows(ctx, s.pool, `SELECT day::text, name, orders, revenue FROM (
+    SELECT (o.sale_date AT TIME ZONE 'Asia/Bangkok')::date AS day,
+           c.name,
+           count(*)::bigint AS orders,
+           COALESCE(SUM(o.bargained_total_satang), 0)::bigint AS revenue,
+           row_number() OVER (
+             PARTITION BY (o.sale_date AT TIME ZONE 'Asia/Bangkok')::date
+             ORDER BY count(*) DESC, SUM(o.bargained_total_satang) DESC, c.name
+           ) AS rn
+    FROM orders o
+    JOIN customers c ON c.id = o.customer_id
+    WHERE o.status NOT IN ('cancelled', 'refunded')
+      AND ($1::date IS NULL OR (o.sale_date AT TIME ZONE 'Asia/Bangkok')::date >= $1::date)
+      AND ($2::date IS NULL OR (o.sale_date AT TIME ZONE 'Asia/Bangkok')::date <= $2::date)
+    GROUP BY 1, 2
+) ranked WHERE rn <= 5 ORDER BY day, rn`, []any{from, to},
+		func(row pgx.Rows) (struct {
+			Day   string
+			Buyer heatmapBuyer
+		}, error) {
+			var item struct {
+				Day   string
+				Buyer heatmapBuyer
+			}
+			err := row.Scan(&item.Day, &item.Buyer.Name, &item.Buyer.OrdersCount, &item.Buyer.RevenueSatang)
+			return item, err
+		})
+	if err != nil {
+		return nil, fmt.Errorf("heatmap buyers: %w", err)
+	}
+	buyers := make(map[string][]heatmapBuyer, len(rows))
+	for _, item := range rows {
+		buyers[item.Day] = append(buyers[item.Day], item.Buyer)
+	}
+	return buyers, nil
+}
+
+// attachBuyers fills the day cells' customer list.
+func attachBuyers(cells []heatmapCell, buyers map[string][]heatmapBuyer) {
+	for i, cell := range cells {
+		day, ok := cell.(heatmapDayCell)
+		if !ok {
+			continue
+		}
+		day.Customers = buyers[day.Day]
+		cells[i] = day
+	}
+}
+
 func heatmapDayCells(rows []heatmapRow) []heatmapCell {
 	cells := make([]heatmapCell, 0, len(rows))
 	for _, row := range rows {
@@ -388,6 +449,17 @@ func (s *salesService) ReportSalesHeatmap(ctx context.Context, window dateRange,
 	payload, err := heatmapPayloadFrom(grain, window, rows, s.loc)
 	if err != nil {
 		return nil, fmt.Errorf("sales heatmap %s: %w", grain, err)
+	}
+
+	// Only the day view names buyers: a month cell would need a top-5 of the
+	// whole month, which is not what the tooltip is for.
+	if grain == heatmapGrainDay {
+		from, to := window.bounds()
+		buyers, err := s.heatmapBuyers(ctx, from, to)
+		if err != nil {
+			return nil, err
+		}
+		attachBuyers(payload.Cells, buyers)
 	}
 	return payload, nil
 }

@@ -38,10 +38,14 @@ export type HeatmapMetric = "orders" | "revenue";
 export type HeatmapLayout = "day" | "month" | "year" | "matrix";
 
 /** One period of data. The key is an ISO date, "YYYY-MM" or "YYYY". */
+export type HeatmapBuyer = { name: string; orders_count: number };
+
 export type HeatmapPeriod = {
   key: string;
   orders_count: number;
   revenue_satang: number;
+  /** Who bought that day, busiest first (day grain only). */
+  customers?: HeatmapBuyer[];
 };
 
 /** A grid that is not a calendar (weekday × hour) is handed over as-is. */
@@ -418,6 +422,37 @@ export function HeatmapCard({
   // A calendar labels only the first week of each month, so the label has to
   // span the weeks it covers. Truncating it into a single 16px column is what
   // cut month names off.
+  // day -> (row key) -> buyers, so a tooltip costs one lookup
+  const buyerIndex = useMemo(() => {
+    const byDay = new Map<string, HeatmapBuyer[]>();
+    for (const period of periods ?? []) {
+      if (period.customers?.length) {
+        byDay.set(period.key, period.customers);
+      }
+    }
+    const byCell = new Map<string, Map<string, HeatmapBuyer[]>>();
+    if (byDay.size === 0) {
+      return byCell;
+    }
+    for (const col of grid.cols) {
+      const weekStart = new Date(`${col.key}T00:00:00`);
+      for (let weekday = 0; weekday < 7; weekday += 1) {
+        const day = new Date(weekStart);
+        day.setDate(day.getDate() + weekday);
+        const key = day.toISOString().slice(0, 10);
+        const buyers = byDay.get(key);
+        if (!buyers) {
+          continue;
+        }
+        if (!byCell.has(col.key)) {
+          byCell.set(col.key, new Map());
+        }
+        byCell.get(col.key)?.set(String(weekday), buyers);
+      }
+    }
+    return byCell;
+  }, [grid.cols, periods]);
+
   const cellIndex = useMemo(
     () => new Map(grid.cells.map((cell) => [`${cell.row}|${cell.col}`, cell])),
     [grid.cells],
@@ -492,10 +527,15 @@ export function HeatmapCard({
     [grid, metric],
   );
 
-  const cellTitle = (cell: GridCell) =>
-    `${cell.label} · ${formatCount(cell.orders)} ออเดอร์ · ${formatTHB(
-      cell.revenue,
-    )}`;
+  const cellTitle = (cell: GridCell) => {
+    const base = `${cell.label} · ${formatCount(cell.orders)} ออเดอร์ · ${formatTHB(cell.revenue)}`;
+    const buyers = buyerIndex.get(cell.col)?.get(cell.row);
+    if (!buyers || buyers.length === 0) {
+      return base;
+    }
+    const names = buyers.slice(0, 4).map((buyer) => buyer.name).join(", ");
+    return `${base} · ผู้ซื้อ: ${names}${buyers.length > 4 ? " …" : ""}`;
+  };
 
   const changeGrain = (id: string) => {
     setInnerGrain(id);

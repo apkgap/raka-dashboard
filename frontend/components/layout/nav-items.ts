@@ -45,6 +45,10 @@ export const navItems: NavItem[] = [
     title: "ออเดอร์",
     href: "/orders",
     icon: ShoppingCart,
+    children: [
+      { title: "ตามช่วงวันที่", href: "/orders" },
+      { title: "ออเดอร์รวม", href: "/orders/all" },
+    ],
   },
   {
     title: "ลูกค้า",

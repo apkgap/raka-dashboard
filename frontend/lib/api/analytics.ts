@@ -121,6 +121,7 @@ export type SalesHeatmapCell = {
   orders_count: number;
   revenue_satang: number;
   days?: number;
+  customers?: { name: string; orders_count: number; revenue_satang: number }[];
 };
 
 export type SalesHeatmapReport = {

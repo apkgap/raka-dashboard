@@ -521,6 +521,7 @@ function salesPeriods(
         key: cell.day as string,
         orders_count: cell.orders_count,
         revenue_satang: cell.revenue_satang,
+        customers: cell.customers,
       }));
   }
 

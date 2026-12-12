@@ -113,6 +113,8 @@ export type SalesHeatmapCell = {
   month?: number;
   /** `weekday` grain: how many days the row aggregates. */
   days?: number;
+  /** `day` grain: who bought that day, busiest first. */
+  customers?: { name: string; orders_count: number; revenue_satang: number }[];
   orders_count: number;
   revenue_satang: number;
 };
