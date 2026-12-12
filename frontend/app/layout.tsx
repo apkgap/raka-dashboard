@@ -12,11 +12,17 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="th" className={`${kanit.variable} ${kanit.className}`}>
+    // suppressHydrationWarning: the pre-paint script adds the `dark` class and
+    // color-scheme before React hydrates, so these attributes intentionally
+    // differ from the server render.
+    <html
+      lang="th"
+      className={`${kanit.variable} ${kanit.className}`}
+      suppressHydrationWarning
+    >
       <head>
+        {/* Applies the stored theme before React so the first paint is right. */}
         <script
-          // Runs before React: applies the stored theme so the first paint is
-          // already dark when the operator chose dark.
           dangerouslySetInnerHTML={{
             __html: `(function(){try{var s=localStorage.getItem("raka-theme");var d=s==="dark"||((!s||s==="system")&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);document.documentElement.style.colorScheme=d?"dark":"light";}catch(e){}})();`,
           }}

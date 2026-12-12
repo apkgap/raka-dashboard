@@ -29,6 +29,11 @@ func (s *Server) routes() http.Handler {
 		MaxAge:           300,
 	}))
 
+	// Telegram calls this directly: no session cookie, no CSRF. It authenticates
+	// with the X-Telegram-Bot-Api-Secret-Token header instead, so it must stay
+	// outside /api/v1 (and outside csrfProtect).
+	r.Post("/telegram/webhook", s.handleTelegramWebhook)
+
 	r.Get("/healthz", s.handleHealthz)
 	r.Get("/media/products/{file}", s.handleProductImage)
 	r.Get("/readyz", s.handleReadyz)
@@ -95,6 +100,8 @@ func (s *Server) routes() http.Handler {
 			r.Get("/reports/product-mix", s.handleReportProductMix)
 			r.Get("/workbook/reconciliations", s.handleWorkbookReconciliations)
 			r.Get("/data-quality", s.handleDataQuality)
+			// Status only: the token itself is never exposed.
+			r.Get("/notifications/telegram", s.handleTelegramStatus)
 		})
 
 		r.Group(func(r chi.Router) {
@@ -110,6 +117,12 @@ func (s *Server) routes() http.Handler {
 			r.Post("/products", s.handleProductCreate)
 			r.Patch("/products/{id}", s.handleProductUpdate)
 			r.Post("/products/{id}/stock", s.handleProductStock)
+		})
+
+		r.Group(func(r chi.Router) {
+			r.Use(s.requireAuth)
+			r.Use(s.requireRole("owner", "admin"))
+			r.Post("/notifications/telegram/test", s.handleTelegramTest)
 		})
 	})
 

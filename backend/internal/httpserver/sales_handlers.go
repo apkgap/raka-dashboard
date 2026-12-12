@@ -180,7 +180,8 @@ func (s *Server) handleOrderCreate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	payload, err := s.sales.CreateOrder(r.Context(), request, actorID(r.Context()))
+	actor := actorID(r.Context())
+	payload, err := s.sales.CreateOrder(r.Context(), request, actor)
 	if errors.Is(err, errCustomerNotFound) {
 		writeError(w, http.StatusNotFound, apiCodeCustomerNotFound, "customer not found")
 		return
@@ -205,6 +206,11 @@ func (s *Server) handleOrderCreate(w http.ResponseWriter, r *http.Request) {
 		s.salesFailure(w, "create order", err)
 		return
 	}
+
+	// The order is committed. The notification runs asynchronously, so the POS
+	// still gets its 201 even when Telegram is unset, slow or broken.
+	s.notifyNewOrder(payload.Order.Order, actor)
+
 	writeData(w, http.StatusCreated, payload)
 }
 

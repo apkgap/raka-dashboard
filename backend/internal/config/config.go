@@ -9,25 +9,27 @@ import (
 )
 
 type Config struct {
-	AppEnv             string
-	HTTPAddr           string
-	DatabaseURL        string
-	CORSAllowedOrigins []string
-	CookieDomain       string
-	CookieSecure       bool
-	SessionTTL         time.Duration
-	TelegramBotToken   string
-	TelegramChatID     string
+	AppEnv                string
+	HTTPAddr              string
+	DatabaseURL           string
+	CORSAllowedOrigins    []string
+	CookieDomain          string
+	CookieSecure          bool
+	SessionTTL            time.Duration
+	TelegramBotToken      string
+	TelegramChatID        string
+	TelegramWebhookSecret string
 }
 
 func Load() (Config, error) {
 	cfg := Config{
-		AppEnv:           getenv("APP_ENV", "development"),
-		HTTPAddr:         getenv("HTTP_ADDR", ":8080"),
-		DatabaseURL:      strings.TrimSpace(os.Getenv("DATABASE_URL")),
-		CookieDomain:     strings.TrimSpace(os.Getenv("COOKIE_DOMAIN")),
-		TelegramBotToken: strings.TrimSpace(os.Getenv("TELEGRAM_BOT_TOKEN")),
-		TelegramChatID:   strings.TrimSpace(os.Getenv("TELEGRAM_CHAT_ID")),
+		AppEnv:                getenv("APP_ENV", "development"),
+		HTTPAddr:              getenv("HTTP_ADDR", ":8080"),
+		DatabaseURL:           strings.TrimSpace(os.Getenv("DATABASE_URL")),
+		CookieDomain:          strings.TrimSpace(os.Getenv("COOKIE_DOMAIN")),
+		TelegramBotToken:      strings.TrimSpace(os.Getenv("TELEGRAM_BOT_TOKEN")),
+		TelegramChatID:        strings.TrimSpace(os.Getenv("TELEGRAM_CHAT_ID")),
+		TelegramWebhookSecret: strings.TrimSpace(os.Getenv("TELEGRAM_WEBHOOK_SECRET")),
 	}
 
 	if cfg.DatabaseURL == "" {

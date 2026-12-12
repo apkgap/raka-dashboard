@@ -10,6 +10,7 @@ import (
 	"github.com/raka-gadget/raka-dashboard/backend/internal/auth"
 	"github.com/raka-gadget/raka-dashboard/backend/internal/config"
 	"github.com/raka-gadget/raka-dashboard/backend/internal/db"
+	"github.com/raka-gadget/raka-dashboard/backend/internal/notify"
 	"github.com/raka-gadget/raka-dashboard/backend/internal/report"
 )
 
@@ -21,6 +22,7 @@ type Server struct {
 	report       *report.Service
 	sales        *salesService
 	products     *productService
+	telegram     *notify.Telegram
 	log          *slog.Logger
 	loginLimiter *rateLimiter
 	router       http.Handler
@@ -37,6 +39,7 @@ func New(cfg config.Config, pool *pgxpool.Pool, logger *slog.Logger) *Server {
 		report:       report.NewService(queries),
 		sales:        newSalesService(pool),
 		products:     newProductService(pool),
+		telegram:     notify.NewTelegram(cfg.TelegramBotToken, cfg.TelegramChatID),
 		log:          logger,
 		loginLimiter: newRateLimiter(5, 15*time.Minute),
 	}
