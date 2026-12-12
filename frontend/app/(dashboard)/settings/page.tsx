@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useState } from "react";
+
 import { useAuthStore } from "@/stores/auth";
 import type { Role } from "@/types/api";
 import { NoAccess } from "@/components/dashboard/no-access";
@@ -9,12 +11,45 @@ import { ConditionDimensionsCard } from "@/components/settings/condition-dimensi
 import { DataQualityCard } from "@/components/settings/data-quality-card";
 import { PaymentSettingsCard } from "@/components/settings/payment-settings-card";
 import { RolePermissionsCard } from "@/components/settings/role-permissions-card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const SETTINGS_ROLES: Role[] = ["owner", "admin"];
+
+const SETTINGS_TABS = [
+  { id: "payment", label: "รับชำระเงิน" },
+  { id: "account", label: "บัญชีและสิทธิ์" },
+  { id: "conditions", label: "เงื่อนไขลูกค้า" },
+  { id: "quality", label: "คุณภาพข้อมูล" },
+] as const;
+
+type SettingsTab = (typeof SETTINGS_TABS)[number]["id"];
+
+function isSettingsTab(value: string | null): value is SettingsTab {
+  return SETTINGS_TABS.some((tab) => tab.id === value);
+}
 
 export default function SettingsPage() {
   const role = useAuthStore((state) => state.user?.role);
   const allowed = !!role && SETTINGS_ROLES.includes(role);
+  const [tab, setTab] = useState<SettingsTab>("payment");
+
+  // The tab lives in the URL so a refresh or a shared link opens the same block.
+  useEffect(() => {
+    const initial = new URLSearchParams(window.location.search).get("tab");
+    if (isSettingsTab(initial)) {
+      setTab(initial);
+    }
+  }, []);
+
+  function selectTab(next: string) {
+    if (!isSettingsTab(next)) {
+      return;
+    }
+    setTab(next);
+    const url = new URL(window.location.href);
+    url.searchParams.set("tab", next);
+    window.history.replaceState(null, "", url.toString());
+  }
 
   if (!allowed) {
     return (
@@ -35,13 +70,32 @@ export default function SettingsPage() {
     <div data-testid="settings-div-2" className="space-y-4">
       <PageHeader
         title="ตั้งค่า"
-        description="บัญชีที่ใช้อยู่ สิทธิ์การใช้งาน เงื่อนไขลูกค้า และคุณภาพข้อมูล — ทั้งหมดอ่านอย่างเดียว"
+        description="เลือกหัวข้อที่ต้องการดู — แต่ละแท็บโหลดเฉพาะข้อมูลของตัวเอง"
       />
-      <PaymentSettingsCard />
-      <AccountCard />
-      <RolePermissionsCard />
-      <ConditionDimensionsCard />
-      <DataQualityCard />
+
+      <Tabs value={tab} onValueChange={selectTab}>
+        <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">
+          {SETTINGS_TABS.map((entry) => (
+            <TabsTrigger key={entry.id} value={entry.id} className="text-xs">
+              {entry.label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+
+        <TabsContent value="payment" className="space-y-4">
+          <PaymentSettingsCard />
+        </TabsContent>
+        <TabsContent value="account" className="space-y-4">
+          <AccountCard />
+          <RolePermissionsCard />
+        </TabsContent>
+        <TabsContent value="conditions" className="space-y-4">
+          <ConditionDimensionsCard />
+        </TabsContent>
+        <TabsContent value="quality" className="space-y-4">
+          <DataQualityCard />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
