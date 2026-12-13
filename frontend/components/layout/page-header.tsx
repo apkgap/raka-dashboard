@@ -12,7 +12,7 @@ export function PageHeader({
   return (
     <div id="layout-page-header-div-1" data-testid="layout-page-header-div-1" className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
       <div id="layout-page-header-div-2" data-testid="layout-page-header-div-2" className="min-w-0">
-        <h2 id="layout-page-header-h2-1" data-testid="layout-page-header-h2-1" className="text-xl font-light tracking-tight md:text-2xl">
+        <h2 id="layout-page-header-h2-1" data-testid="layout-page-header-h2-1" className="text-xl font-semibold tracking-tight md:text-2xl">
           {title}
         </h2>
         {description && (

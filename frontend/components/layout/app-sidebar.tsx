@@ -111,8 +111,8 @@ function NavList({
               className={cn(
                 "flex items-center rounded-md",
                 active &&
-                  !childActive &&
-                  "bg-sidebar-accent text-sidebar-accent-foreground",
+                !childActive &&
+                "bg-sidebar-accent text-sidebar-accent-foreground",
               )}
             >
               <Link data-testid="layout-app-sidebar-Link-2" id={`layout-app-sidebar-Link-2-${item.href}`}
@@ -120,7 +120,7 @@ function NavList({
                 onClick={onNavigate}
                 aria-current={active && !childActive ? "page" : undefined}
                 className={cn(
-                  "flex h-9 flex-1 items-center gap-3 px-3 text-sm font-medium",
+                  "flex h-9 flex-1 items-center gap-3 px-3 text-sm font-normal",
                   active
                     ? "text-sidebar-accent-foreground"
                     : "text-sidebar-foreground/80 hover:text-sidebar-accent-foreground",
@@ -184,7 +184,7 @@ function SidebarBrand({ collapsed }: { collapsed: boolean }) {
         collapsed && "justify-center px-0",
       )}
     >
-      <span id="layout-app-sidebar-span-2" data-testid="layout-app-sidebar-span-2" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary text-xs font-bold text-primary-foreground">
+      <span id="layout-app-sidebar-span-2" data-testid="layout-app-sidebar-span-2" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary text-xs font-normal text-primary-foreground">
         R
       </span>
       {!collapsed && (
