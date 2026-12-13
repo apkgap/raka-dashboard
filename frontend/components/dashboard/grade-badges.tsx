@@ -17,11 +17,14 @@ export type GradeValue = {
   label: string | null;
 };
 
-const gradeKinds = [
-  { key: "price", label: "ราคา" },
-  { key: "talk", label: "คุย" },
-  { key: "urgency", label: "ด่วน" },
-] as const;
+/** The three dimensions every customer and order is graded on. */
+export type GradeKind = "price" | "talk" | "urgency";
+
+export const GRADE_KIND_LABELS: Record<GradeKind, string> = {
+  price: "การต่อรอง",
+  talk: "การคุย",
+  urgency: "ความด่วน",
+};
 
 /**
  * Grades run A (best) to F (worst) in all three dimensions, and each step up the
@@ -60,53 +63,46 @@ function gradeStep(code: string) {
   return step >= 0 ? GRADE_STEPS[step] : null;
 }
 
-export function GradeBadges({
-  price,
-  talk,
-  urgency,
+/**
+ * One grade cell. The table header already says which dimension the column is,
+ * so the badge carries the face, the letter and the colour, not the Thai name.
+ */
+export function GradeBadge({
+  kind,
+  value,
 }: {
-  price: GradeValue;
-  talk: GradeValue;
-  urgency: GradeValue;
+  kind: GradeKind;
+  value: GradeValue;
 }) {
-  const grades = { price, talk, urgency };
-  const present = gradeKinds.filter(({ key }) => grades[key].code);
+  const code = value.code ?? "";
 
-  if (present.length === 0) {
-    return <span data-testid="dashboard-grade-badges-span-1" className="text-xs text-muted-foreground">-</span>;
+  if (!code) {
+    return (
+      <span data-testid="dashboard-grade-badges-span-1" className="text-xs text-muted-foreground">
+        -
+      </span>
+    );
   }
 
+  const step = gradeStep(code);
+
   return (
-    <div data-testid="dashboard-grade-badges-div-1" className="flex flex-wrap gap-1">
-      {present.map(({ key, label }) => {
-        const grade = grades[key];
-        const code = grade.code ?? "";
-        const step = gradeStep(code);
-        const Face = step?.Face;
-        return (
-          <Badge
-            key={key}
-            variant="outline"
-            className={cn(
-              "gap-1 whitespace-nowrap px-1.5 py-0 font-medium",
-              step?.tone ?? "text-muted-foreground",
-            )}
-            title={grade.label ?? `${label} ${code}`}
-          >
-            {Face ? (
-              <Face
-                data-testid="dashboard-grade-badges-svg-1"
-                aria-hidden
-                className="h-3.5 w-3.5"
-              />
-            ) : null}
-            <span data-testid="dashboard-grade-badges-span-2" aria-hidden>
-              {label}
-            </span>
-            {code}
-          </Badge>
-        );
-      })}
-    </div>
+    <Badge
+      variant="outline"
+      className={cn(
+        "gap-1 whitespace-nowrap px-1.5 py-0 text-xs font-medium",
+        step?.tone ?? "text-muted-foreground",
+      )}
+      title={value.label ?? `${GRADE_KIND_LABELS[kind]} ${code}`}
+    >
+      {step ? (
+        <step.Face
+          data-testid="dashboard-grade-badges-svg-1"
+          aria-hidden
+          className="h-3.5 w-3.5"
+        />
+      ) : null}
+      {code}
+    </Badge>
   );
 }

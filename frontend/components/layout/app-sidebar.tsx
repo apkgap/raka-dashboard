@@ -13,11 +13,26 @@ import { useSidebar } from "@/components/layout/sidebar-context";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 
-function isActive(pathname: string, href: string): boolean {
+/** True when `href` is the page itself or an ancestor of it. */
+function matchesPath(pathname: string, href: string): boolean {
   if (href === "/") {
     return pathname === "/";
   }
   return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+/**
+ * The deepest menu entry that covers `pathname`. Only one entry may be active,
+ * so `/orders/new` beats `/orders` and `/orders/all` beats `/orders` instead of
+ * lighting up the POS page and both order sub-items at once.
+ */
+function deepestMatch(pathname: string, hrefs: string[]): string | null {
+  return hrefs.reduce<string | null>((best, href) => {
+    if (!matchesPath(pathname, href)) {
+      return best;
+    }
+    return best === null || href.length > best.length ? href : best;
+  }, null);
 }
 
 function NavList({
@@ -34,8 +49,15 @@ function NavList({
 
   // A group opens by itself when one of its children is the current page, so a
   // refresh or a shared link lands with the menu already showing where you are.
+  const activeHref = deepestMatch(
+    pathname,
+    items.flatMap((item) => [
+      item.href,
+      ...(item.children ?? []).map((child) => child.href),
+    ]),
+  );
   const activeGroup = items.find((item) =>
-    item.children?.some((child) => isActive(pathname, child.href)),
+    (item.children ?? []).some((child) => child.href === activeHref),
   )?.href;
 
   const linkClass = (active: boolean) =>
@@ -57,8 +79,10 @@ function NavList({
       {items.map((item) => {
         const Icon = item.icon;
         const children = item.children ?? [];
-        const childActive = children.some((child) => isActive(pathname, child.href));
-        const active = children.length > 0 ? childActive : isActive(pathname, item.href);
+        const childActive = children.some((child) => child.href === activeHref);
+        const active =
+          activeHref !== null &&
+          (item.href === activeHref || childActive);
         const open = openGroups[item.href] ?? item.href === activeGroup;
 
         if (children.length === 0 || collapsed) {
@@ -86,7 +110,9 @@ function NavList({
             <div data-testid="layout-app-sidebar-div-2"
               className={cn(
                 "flex items-center rounded-md",
-                active && "bg-sidebar-accent text-sidebar-accent-foreground",
+                active &&
+                  !childActive &&
+                  "bg-sidebar-accent text-sidebar-accent-foreground",
               )}
             >
               <Link
@@ -95,7 +121,9 @@ function NavList({
                 aria-current={active && !childActive ? "page" : undefined}
                 className={cn(
                   "flex h-9 flex-1 items-center gap-3 px-3 text-sm font-medium",
-                  !active && "text-sidebar-foreground/80 hover:text-sidebar-accent-foreground",
+                  active
+                    ? "text-sidebar-accent-foreground"
+                    : "text-sidebar-foreground/80 hover:text-sidebar-accent-foreground",
                 )}
               >
                 <Icon className="h-4 w-4 shrink-0" />
@@ -119,7 +147,7 @@ function NavList({
             {open && (
               <ul data-testid="layout-app-sidebar-ul-1" className="mb-1 ml-4 mt-0.5 flex flex-col gap-0.5 border-l pl-2">
                 {children.map((child) => {
-                  const childIsActive = isActive(pathname, child.href);
+                  const childIsActive = child.href === activeHref;
                   return (
                     <li data-testid="layout-app-sidebar-li-1" key={child.href}>
                       <Link

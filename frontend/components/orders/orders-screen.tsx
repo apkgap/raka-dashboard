@@ -20,7 +20,7 @@ import {
   type RangePreset,
 } from "@/components/dashboard/date-range-filter";
 import { FilterSelect } from "@/components/dashboard/filter-select";
-import { GradeBadges } from "@/components/dashboard/grade-badges";
+import { GradeBadge } from "@/components/dashboard/grade-badges";
 import { LoadError } from "@/components/dashboard/load-error";
 import { NoAccess } from "@/components/dashboard/no-access";
 import { orderStatusLabels, OrderStatusBadge } from "@/components/dashboard/order-status";
@@ -394,13 +394,15 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <Table>
+          <Table className="min-w-[880px]">
             <TableHeader>
               <TableRow>
                 <TableHead>เลขออเดอร์</TableHead>
                 <TableHead className="hidden md:table-cell">วันที่ขาย</TableHead>
                 <TableHead>ลูกค้า / แชท</TableHead>
-                <TableHead>เกรด</TableHead>
+                <TableHead className="whitespace-nowrap">การต่อรอง</TableHead>
+                <TableHead className="whitespace-nowrap">การคุย</TableHead>
+                <TableHead className="whitespace-nowrap">ความด่วน</TableHead>
                 <TableHead className="hidden lg:table-cell">ช่องทางส่ง</TableHead>
                 <TableHead className="text-right">จำนวน</TableHead>
                 <TableHead className="text-right">รายได้</TableHead>
@@ -413,7 +415,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
                 !data &&
                 Array.from({ length: 6 }).map((_, index) => (
                   <TableRow key={`skeleton-${index}`}>
-                    <TableCell colSpan={9}>
+                    <TableCell colSpan={11}>
                       <Skeleton className="h-6 w-full" />
                     </TableCell>
                   </TableRow>
@@ -422,7 +424,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
               {!loading && !error && items.length === 0 && (
                 <TableRow>
                   <TableCell
-                    colSpan={9}
+                    colSpan={11}
                     className="h-24 text-center text-sm text-muted-foreground"
                   >
                     ไม่พบออเดอร์ที่ตรงกับเงื่อนไข
@@ -455,13 +457,21 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
                     </span>
                   </TableCell>
                   <TableCell>
-                    <GradeBadges
-                      price={{ code: order.price_grade_code, label: null }}
-                      talk={{ code: order.talk_grade_code, label: null }}
-                      urgency={{
-                        code: order.urgency_grade_code,
-                        label: null,
-                      }}
+                    <GradeBadge
+                      kind="price"
+                      value={{ code: order.price_grade_code, label: null }}
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <GradeBadge
+                      kind="talk"
+                      value={{ code: order.talk_grade_code, label: null }}
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <GradeBadge
+                      kind="urgency"
+                      value={{ code: order.urgency_grade_code, label: null }}
                     />
                   </TableCell>
                   <TableCell className="hidden text-muted-foreground lg:table-cell">

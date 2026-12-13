@@ -22,7 +22,7 @@ import type {
 import { CustomerCreateSheet } from "@/components/customers/customer-create-sheet";
 import { CustomerFlagBadge } from "@/components/customers/customer-flag";
 import { FilterSelect } from "@/components/dashboard/filter-select";
-import { GradeBadges } from "@/components/dashboard/grade-badges";
+import { GradeBadge } from "@/components/dashboard/grade-badges";
 import { LoadError } from "@/components/dashboard/load-error";
 import { NoAccess } from "@/components/dashboard/no-access";
 import { Pagination } from "@/components/dashboard/pagination";
@@ -363,11 +363,13 @@ export default function CustomersPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <Table>
+          <Table className="min-w-[760px]">
             <TableHeader>
               <TableRow>
                 <TableHead>ลูกค้า</TableHead>
-                <TableHead>เกรด</TableHead>
+                <TableHead className="whitespace-nowrap">การต่อรอง</TableHead>
+                <TableHead className="whitespace-nowrap">การคุย</TableHead>
+                <TableHead className="whitespace-nowrap">ความด่วน</TableHead>
                 <TableHead className="text-right">ออเดอร์</TableHead>
                 <TableHead className="text-right">รายได้</TableHead>
                 <TableHead className="hidden md:table-cell">
@@ -381,7 +383,7 @@ export default function CustomersPage() {
                 !data &&
                 Array.from({ length: 6 }).map((_, index) => (
                   <TableRow key={`skeleton-${index}`}>
-                    <TableCell colSpan={6}>
+                    <TableCell colSpan={8}>
                       <Skeleton className="h-6 w-full" />
                     </TableCell>
                   </TableRow>
@@ -390,7 +392,7 @@ export default function CustomersPage() {
               {!loading && !error && items.length === 0 && (
                 <TableRow>
                   <TableCell
-                    colSpan={6}
+                    colSpan={8}
                     className="h-24 text-center text-sm text-muted-foreground"
                   >
                     ไม่พบลูกค้าที่ตรงกับเงื่อนไข
@@ -423,16 +425,27 @@ export default function CustomersPage() {
                     )}
                   </TableCell>
                   <TableCell>
-                    <GradeBadges
-                      price={{
+                    <GradeBadge
+                      kind="price"
+                      value={{
                         code: customer.price_grade_code,
                         label: customer.price_grade_label,
                       }}
-                      talk={{
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <GradeBadge
+                      kind="talk"
+                      value={{
                         code: customer.talk_grade_code,
                         label: customer.talk_grade_label,
                       }}
-                      urgency={{
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <GradeBadge
+                      kind="urgency"
+                      value={{
                         code: customer.urgency_grade_code,
                         label: customer.urgency_grade_label,
                       }}
