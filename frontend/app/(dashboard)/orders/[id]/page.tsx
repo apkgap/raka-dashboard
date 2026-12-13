@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { RefreshCw } from "lucide-react";
+import { RiRefreshLine } from "@remixicon/react";
 
 import { getDimensions } from "@/lib/api/dimensions";
 import { getOrder } from "@/lib/api/orders";
@@ -222,7 +222,7 @@ export default function OrderDetailPage() {
               onClick={() => setReloadKey((value) => value + 1)}
               disabled={loading}
             >
-              <RefreshCw
+              <RiRefreshLine
                 className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"}
               />
               รีเฟรช

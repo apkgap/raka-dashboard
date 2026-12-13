@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Save } from "lucide-react";
+import { RiCheckLine, RiSaveLine } from "@remixicon/react";
 
 import { ApiError } from "@/lib/api/client";
 import { updateCustomerTraits } from "@/lib/api/customers";
@@ -231,7 +231,7 @@ export function TraitsEditor({
 
         {saved && (
           <Alert>
-            <Check className="h-4 w-4" />
+            <RiCheckLine className="h-4 w-4" />
             <AlertTitle>บันทึกแล้ว</AlertTitle>
             <AlertDescription>เงื่อนไขลูกค้าถูกอัปเดตเรียบร้อย</AlertDescription>
           </Alert>
@@ -243,7 +243,7 @@ export function TraitsEditor({
             onClick={handleSave}
             disabled={!canEdit || !dimensions || !dirty || saving}
           >
-            <Save className={saving ? "h-4 w-4 animate-pulse" : "h-4 w-4"} />
+            <RiSaveLine className={saving ? "h-4 w-4 animate-pulse" : "h-4 w-4"} />
             บันทึกเงื่อนไข
           </Button>
           {!canEdit && (

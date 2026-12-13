@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { CalendarDays } from "lucide-react";
+import { RiCalendarLine } from "@remixicon/react";
 
 import { HeatmapCard } from "@/components/charts/heatmap-card";
 import type { HeatmapPeriod } from "@/components/charts/heatmap-card";
@@ -36,7 +36,7 @@ export function CustomerPurchaseHeatmap({ orders }: { orders: OrderSummary[] }) 
     <HeatmapCard
       title="วันที่ลูกค้ารายนี้ซื้อ"
       description="หนึ่งช่องต่อหนึ่งวัน สีเข้มคือวันที่ซื้อหลายครั้งหรือซื้อเยอะ"
-      icon={<CalendarDays className="h-4 w-4" />}
+      icon={<RiCalendarLine className="h-4 w-4" />}
       periods={periods}
       range={range}
       grainOptions={[]}

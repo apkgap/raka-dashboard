@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, CheckCircle2, RefreshCw } from "lucide-react";
+import { RiAlertLine, RiCheckboxCircleLine, RiRefreshLine } from "@remixicon/react";
 
 import { getDataQuality } from "@/lib/api/quality";
 import { formatCount } from "@/lib/format";
@@ -201,7 +201,7 @@ export default function QualityPage() {
             onClick={() => setReloadKey((value) => value + 1)}
             disabled={loading}
           >
-            <RefreshCw
+            <RiRefreshLine
               className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"}
             />
             รีเฟรช
@@ -227,7 +227,7 @@ export default function QualityPage() {
 
       {data && totalIssues === 0 && (
         <Alert>
-          <CheckCircle2 className="h-4 w-4" />
+          <RiCheckboxCircleLine className="h-4 w-4" />
           <AlertTitle>ไม่พบปัญหาในข้อมูล</AlertTitle>
           <AlertDescription>
             ทุกออเดอร์ แชท ลูกค้า และสินค้าเชื่อมโยงกันครบถ้วน
@@ -243,7 +243,7 @@ export default function QualityPage() {
               label={issueLabel(issue)}
               value={formatCount(count)}
               hint={issueDescription(issue)}
-              icon={AlertTriangle}
+              icon={RiAlertLine}
             />
           ))}
         </div>

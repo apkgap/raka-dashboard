@@ -1,6 +1,6 @@
 "use client";
 
-import { Flag } from "lucide-react";
+import { RiFlagLine } from "@remixicon/react";
 
 import type { CustomerFlag } from "@/types/api";
 import { Badge } from "@/components/ui/badge";
@@ -39,7 +39,7 @@ export function CustomerFlagBadge({
         variant="destructive"
         className={className ? `gap-1 ${className}` : "gap-1"}
       >
-        <Flag className="h-3 w-3" />
+        <RiFlagLine className="h-3 w-3" />
         {customerFlagLabel(flag)}
       </Badge>
     );

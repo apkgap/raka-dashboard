@@ -8,7 +8,7 @@ import {
   subTabHref,
   type ReportsTabId,
 } from "./sections";
-import { AlertCircle } from "lucide-react";
+import { RiErrorWarningLine } from "@remixicon/react";
 
 import {
   Card,
@@ -164,7 +164,7 @@ export function DatasetBoundary({
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <AlertCircle className="h-4 w-4 text-destructive" />
+            <RiErrorWarningLine className="h-4 w-4 text-destructive" />
             โหลด{label}ไม่สำเร็จ
           </CardTitle>
           <CardDescription>

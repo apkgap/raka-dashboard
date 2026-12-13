@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CheckCircle2, ShieldAlert } from "lucide-react";
+import { RiCheckboxCircleLine, RiShieldCrossLine } from "@remixicon/react";
 
 import { getWorkbookReconciliations } from "@/lib/api/workbook";
 import { formatCount, formatDateTime } from "@/lib/format";
@@ -154,7 +154,7 @@ export function ReconciliationPanel({ reloadKey }: { reloadKey: number }) {
           <>
             {data?.all_match ? (
               <Alert>
-                <CheckCircle2 className="h-4 w-4" />
+                <RiCheckboxCircleLine className="h-4 w-4" />
                 <AlertTitle>ตัวเลขตรงกับสมุดงานทุกช่อง</AlertTitle>
                 <AlertDescription>
                   ทุกตัวชี้วัดที่ตรวจสอบตรงกับไฟล์ Excel ต้นทาง
@@ -162,7 +162,7 @@ export function ReconciliationPanel({ reloadKey }: { reloadKey: number }) {
               </Alert>
             ) : (
               <Alert variant="destructive">
-                <ShieldAlert className="h-4 w-4" />
+                <RiShieldCrossLine className="h-4 w-4" />
                 <AlertTitle>พบตัวเลขไม่ตรงกับสมุดงาน</AlertTitle>
                 <AlertDescription>
                   ตรวจสอบแถวที่ทำเครื่องหมาย DIFF ก่อนใช้งานรายงานชุดนี้

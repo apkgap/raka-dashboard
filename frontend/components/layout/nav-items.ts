@@ -1,18 +1,5 @@
-import {
-  BarChart3,
-  History,
-  LayoutDashboard,
-  MessageSquareOff,
-  Package,
-  PlusCircle,
-  Settings,
-  ShieldCheck,
-  ShoppingCart,
-  Users,
-  Wallet,
-  Wrench,
-  type LucideIcon,
-} from "lucide-react";
+import { RiBarChart2Line, RiHistoryLine, RiDashboardLine, RiChatOffLine, RiInboxLine, RiAddCircleLine, RiSettings3Line, RiShieldCheckLine, RiShoppingCartLine, RiGroupLine, RiWalletLine, RiWrenchLine } from "@remixicon/react";
+import type { RemixiconComponentType } from "@remixicon/react";
 
 import type { Role } from "@/types/api";
 
@@ -24,7 +11,7 @@ export type NavChild = {
 export type NavItem = {
   title: string;
   href: string;
-  icon: LucideIcon;
+  icon: RemixiconComponentType;
   roles?: Role[];
   children?: NavChild[];
 };
@@ -33,18 +20,18 @@ export const navItems: NavItem[] = [
   {
     title: "ภาพรวม",
     href: "/",
-    icon: LayoutDashboard,
+    icon: RiDashboardLine,
     roles: ["owner", "admin", "manager", "viewer"],
   },
   {
     title: "สร้างออเดอร์ (POS)",
     href: "/orders/new",
-    icon: PlusCircle,
+    icon: RiAddCircleLine,
   },
   {
     title: "ออเดอร์",
     href: "/orders",
-    icon: ShoppingCart,
+    icon: RiShoppingCartLine,
     children: [
       { title: "ตามช่วงวันที่", href: "/orders" },
       { title: "ออเดอร์รวม", href: "/orders/all" },
@@ -53,30 +40,30 @@ export const navItems: NavItem[] = [
   {
     title: "ลูกค้า",
     href: "/customers",
-    icon: Users,
+    icon: RiGroupLine,
   },
   {
     title: "สินค้า",
     href: "/products",
-    icon: Package,
+    icon: RiInboxLine,
     roles: ["owner", "admin", "manager", "viewer"],
   },
   {
     title: "รับชำระ",
     href: "/payments",
-    icon: Wallet,
+    icon: RiWalletLine,
     roles: ["owner", "admin", "manager", "viewer"],
   },
   {
     title: "แชทที่ไม่ปิดการขาย",
     href: "/dispositions",
-    icon: MessageSquareOff,
+    icon: RiChatOffLine,
     roles: ["owner", "admin", "manager", "viewer"],
   },
   {
     title: "รายงาน",
     href: "/reports/overview",
-    icon: BarChart3,
+    icon: RiBarChart2Line,
     roles: ["owner", "admin", "manager", "viewer"],
     children: [
       { title: "ภาพรวม", href: "/reports/overview" },
@@ -91,25 +78,25 @@ export const navItems: NavItem[] = [
   {
     title: "คุณภาพข้อมูล",
     href: "/quality",
-    icon: ShieldCheck,
+    icon: RiShieldCheckLine,
     roles: ["owner", "admin", "manager", "viewer"],
   },
   {
     title: "ข้อมูลย้อนหลัง",
     href: "/workbook",
-    icon: History,
+    icon: RiHistoryLine,
     roles: ["owner", "admin", "manager", "viewer"],
   },
   {
     title: "ตั้งค่า",
     href: "/settings",
-    icon: Settings,
+    icon: RiSettings3Line,
     roles: ["owner", "admin"],
   },
   {
     title: "เครื่องมือ",
     href: "/tools",
-    icon: Wrench,
+    icon: RiWrenchLine,
     roles: ["owner", "admin"],
   },
 ];

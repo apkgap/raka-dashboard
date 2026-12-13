@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { AlertCircle, RefreshCw } from "lucide-react";
+import { RiErrorWarningLine, RiRefreshLine } from "@remixicon/react";
 
 import { getDimensions } from "@/lib/api/dimensions";
 import { getOrders, orderStatusValues } from "@/lib/api/orders";
@@ -222,7 +222,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
             onClick={() => setReloadKey((value) => value + 1)}
             disabled={loading}
           >
-            <RefreshCw
+            <RiRefreshLine
               className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"}
             />
             รีเฟรช
@@ -363,7 +363,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
 
       {customInvalid && (
         <Alert variant="warning">
-          <AlertCircle className="h-4 w-4" />
+          <RiErrorWarningLine className="h-4 w-4" />
           <AlertTitle>ช่วงวันที่ไม่ถูกต้อง</AlertTitle>
           <AlertDescription>
             กรุณาเลือกวันที่เริ่มต้นและสิ้นสุดให้ถูกต้อง
@@ -402,7 +402,6 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
                 <TableHead>ลูกค้า / แชท</TableHead>
                 <TableHead>เกรด</TableHead>
                 <TableHead className="hidden lg:table-cell">ช่องทางส่ง</TableHead>
-                <TableHead className="hidden lg:table-cell">การชำระ</TableHead>
                 <TableHead className="text-right">จำนวน</TableHead>
                 <TableHead className="text-right">รายได้</TableHead>
                 <TableHead className="text-right">กำไร</TableHead>
@@ -414,7 +413,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
                 !data &&
                 Array.from({ length: 6 }).map((_, index) => (
                   <TableRow key={`skeleton-${index}`}>
-                    <TableCell colSpan={10}>
+                    <TableCell colSpan={9}>
                       <Skeleton className="h-6 w-full" />
                     </TableCell>
                   </TableRow>
@@ -423,7 +422,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
               {!loading && !error && items.length === 0 && (
                 <TableRow>
                   <TableCell
-                    colSpan={10}
+                    colSpan={9}
                     className="h-24 text-center text-sm text-muted-foreground"
                   >
                     ไม่พบออเดอร์ที่ตรงกับเงื่อนไข
@@ -467,9 +466,6 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
                   </TableCell>
                   <TableCell className="hidden text-muted-foreground lg:table-cell">
                     {order.delivery_channel_label ?? "-"}
-                  </TableCell>
-                  <TableCell className="hidden text-muted-foreground lg:table-cell">
-                    {order.payment_method_label ?? "-"}
                   </TableCell>
                   <TableCell className="text-right tabular-nums">
                     {formatCount(order.qty_total)}

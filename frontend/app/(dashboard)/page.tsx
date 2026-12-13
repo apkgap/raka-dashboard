@@ -2,12 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import {
-  AlertCircle,
-  ArrowRight,
-  Info,
-  RefreshCw,
-} from "lucide-react";
+import { RiErrorWarningLine, RiArrowRightLine, RiInformationLine, RiRefreshLine } from "@remixicon/react";
 
 import { getOverview } from "@/lib/api/dashboard";
 import { getReportSummary } from "@/lib/api/reports";
@@ -52,7 +47,7 @@ function NoAccess() {
         <Button asChild>
           <Link href="/orders/new">
             ไปที่สร้างออเดอร์ (POS)
-            <ArrowRight className="h-4 w-4" />
+            <RiArrowRightLine className="h-4 w-4" />
           </Link>
         </Button>
       </CardContent>
@@ -159,7 +154,7 @@ export default function OverviewPage() {
             onClick={() => setReloadKey((value) => value + 1)}
             disabled={loading || customInvalid}
           >
-            <RefreshCw className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"} />
+            <RiRefreshLine className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"} />
             รีเฟรช
           </Button>
         }
@@ -182,7 +177,7 @@ export default function OverviewPage() {
 
       {customInvalid && (
         <Alert variant="warning">
-          <AlertCircle className="h-4 w-4" />
+          <RiErrorWarningLine className="h-4 w-4" />
           <AlertTitle>ช่วงวันที่ไม่ถูกต้อง</AlertTitle>
           <AlertDescription>
             กรุณาเลือกวันที่เริ่มต้นและสิ้นสุดให้ถูกต้อง
@@ -192,7 +187,7 @@ export default function OverviewPage() {
 
       {range && error && (
         <Alert variant={notReady ? "warning" : "destructive"}>
-          <AlertCircle className="h-4 w-4" />
+          <RiErrorWarningLine className="h-4 w-4" />
           <AlertTitle>
             {notReady ? "Endpoint ยังไม่พร้อม" : "โหลดข้อมูลไม่สำเร็จ"}
           </AlertTitle>
@@ -228,7 +223,7 @@ export default function OverviewPage() {
           />
 
           <p data-testid="home-p-2" className="flex items-center gap-2 text-xs text-muted-foreground">
-            <Info className="h-3.5 w-3.5" />
+            <RiInformationLine className="h-3.5 w-3.5" />
             ตัวเลขคำนวณจาก Go API ตามสูตรที่กำหนดใน README และไม่นับออเดอร์
             pending เป็นยอดขาย
           </p>

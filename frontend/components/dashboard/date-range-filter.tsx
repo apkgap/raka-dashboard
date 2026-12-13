@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays } from "lucide-react";
+import { RiCalendarLine } from "@remixicon/react";
 
 import {
   rangePresetLabels,
@@ -39,7 +39,7 @@ export function DateRangeFilter({
   return (
     <div data-testid="dashboard-date-range-filter-div-1" className="flex min-w-0 flex-col gap-2">
       <div data-testid="dashboard-date-range-filter-div-2" className="flex flex-wrap items-center gap-2">
-        <CalendarDays className="h-4 w-4 text-muted-foreground" />
+        <RiCalendarLine className="h-4 w-4 text-muted-foreground" />
         <Label htmlFor="range-preset" className="sr-only">
           ช่วงวันที่
         </Label>

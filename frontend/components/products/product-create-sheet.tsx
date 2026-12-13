@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Plus } from "lucide-react";
+import { RiAddLine } from "@remixicon/react";
 
 import { createProduct } from "@/lib/api/products";
 import { parseBahtInput } from "@/lib/format";
@@ -130,7 +130,7 @@ export function CreateProductSheet({
             : undefined
         }
       >
-        <Plus className="h-4 w-4" />
+        <RiAddLine className="h-4 w-4" />
         เพิ่มสินค้า
       </Button>
       <EntitySheet

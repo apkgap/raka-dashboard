@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, GitMerge } from "lucide-react";
+import { RiArrowRightLine, RiGitMergeLine } from "@remixicon/react";
 
 import { ApiError } from "@/lib/api/client";
 import { mergeCustomers } from "@/lib/api/customers";
@@ -87,7 +87,7 @@ export function MergeCustomerSheet({
         aria-expanded={open}
         onClick={() => setOpen(true)}
       >
-        <GitMerge className="h-4 w-4" />
+        <RiGitMergeLine className="h-4 w-4" />
         รวมลูกค้า
       </Button>
       <EntitySheet
@@ -151,7 +151,7 @@ export function MergeCustomerSheet({
                 <Button asChild variant="outline" size="sm">
                   <Link href={`/customers/${parsedTarget}`}>
                     ไปที่ลูกค้าปลายทาง
-                    <ArrowRight className="h-4 w-4" />
+                    <RiArrowRightLine className="h-4 w-4" />
                   </Link>
                 </Button>
               </AlertDescription>

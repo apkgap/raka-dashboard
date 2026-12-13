@@ -2,14 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
-import {
-  AlertCircle,
-  Check,
-  Copy,
-  Download,
-  Loader2,
-  QrCode,
-} from "lucide-react";
+import { RiErrorWarningLine, RiCheckLine, RiFileCopyLine, RiDownloadLine, RiLoader4Line, RiQrCodeLine } from "@remixicon/react";
 
 import {
   getPaymentSettings,
@@ -318,9 +311,9 @@ export function PosPaymentSheet({
                   className="w-full sm:w-auto"
                 >
                   {slipBusy ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <RiLoader4Line className="h-4 w-4 animate-spin" />
                   ) : (
-                    <Download className="h-4 w-4" />
+                    <RiDownloadLine className="h-4 w-4" />
                   )}
                   {slipBusy ? "กำลังสร้างรูป..." : "บันทึกรูปภาพ"}
                 </Button>
@@ -361,9 +354,9 @@ export function PosPaymentSheet({
                   onClick={handleCopy}
                 >
                   {copied ? (
-                    <Check className="h-4 w-4" />
+                    <RiCheckLine className="h-4 w-4" />
                   ) : (
-                    <Copy className="h-4 w-4" />
+                    <RiFileCopyLine className="h-4 w-4" />
                   )}
                   {copied ? "คัดลอกแล้ว" : "คัดลอกยอด"}
                 </Button>
@@ -376,16 +369,16 @@ export function PosPaymentSheet({
 
               <div data-testid="pos-payment-sheet-div-5" className="rounded-xl border p-4">
                 <div data-testid="pos-payment-sheet-div-6" className="mb-3 flex items-center gap-2">
-                  <QrCode className="h-4 w-4 text-muted-foreground" />
+                  <RiQrCodeLine className="h-4 w-4 text-muted-foreground" />
                   <p data-testid="pos-payment-sheet-p-4" className="text-sm font-medium">
                     PromptPay QR
                   </p>
-                  {qrLoading && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
+                  {qrLoading && <RiLoader4Line className="h-4 w-4 animate-spin text-muted-foreground" />}
                 </div>
 
                 {settingsUnavailable || qrError ? (
                   <Alert variant="warning">
-                    <AlertCircle className="h-4 w-4" />
+                    <RiErrorWarningLine className="h-4 w-4" />
                     <AlertTitle>ยังไม่ตั้งค่าการรับเงิน</AlertTitle>
                     <AlertDescription>
                       ยังโหลดข้อมูลบัญชีหรือ PromptPay ไม่ได้ในขณะนี้
@@ -473,7 +466,7 @@ export function PosPaymentSheet({
 
               {slipError && (
                 <Alert variant="destructive">
-                  <AlertCircle className="h-4 w-4" />
+                  <RiErrorWarningLine className="h-4 w-4" />
                   <AlertTitle>บันทึกรูปภาพไม่สำเร็จ</AlertTitle>
                   <AlertDescription>{slipError}</AlertDescription>
                 </Alert>
@@ -487,7 +480,7 @@ export function PosPaymentSheet({
                       : "destructive"
                   }
                 >
-                  <AlertCircle className="h-4 w-4" />
+                  <RiErrorWarningLine className="h-4 w-4" />
                   <AlertTitle>
                     {isMissingReference(submitError)
                       ? "ข้อมูลอ้างอิงไม่พบ"

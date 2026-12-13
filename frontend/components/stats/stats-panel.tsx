@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
-import { BarChart3, ChevronDown, ChevronUp } from "lucide-react";
+import { RiBarChart2Line, RiArrowDownSLine, RiArrowUpSLine } from "@remixicon/react";
 
 import { Button } from "@/components/ui/button";
 
@@ -32,7 +32,7 @@ export function StatsPanel({
       <div data-testid="stats-stats-panel-div-1" className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
         <div data-testid="stats-stats-panel-div-2" className="min-w-0 space-y-0.5">
           <h2 data-testid="stats-stats-panel-h2-1" className="flex items-center gap-2 text-base font-semibold">
-            <BarChart3 className="h-4 w-4 text-muted-foreground" />
+            <RiBarChart2Line className="h-4 w-4 text-muted-foreground" />
             {title}
           </h2>
           {description ? (
@@ -49,9 +49,9 @@ export function StatsPanel({
           onClick={() => setOpen((value) => !value)}
         >
           {open ? (
-            <ChevronUp className="h-4 w-4" />
+            <RiArrowUpSLine className="h-4 w-4" />
           ) : (
-            <ChevronDown className="h-4 w-4" />
+            <RiArrowDownSLine className="h-4 w-4" />
           )}
           {open ? closeLabel : openLabel}
         </Button>

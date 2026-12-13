@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { RiArrowLeftSLine, RiArrowRightSLine } from "@remixicon/react";
 
 import { formatCount } from "@/lib/format";
 import { Button } from "@/components/ui/button";
@@ -67,7 +67,7 @@ export function Pagination({
             disabled={page <= 1}
             aria-label="หน้าก่อนหน้า"
           >
-            <ChevronLeft className="h-4 w-4" />
+            <RiArrowLeftSLine className="h-4 w-4" />
             ก่อนหน้า
           </Button>
           <span data-testid="dashboard-pagination-span-1" className="px-2 text-xs text-muted-foreground">
@@ -81,7 +81,7 @@ export function Pagination({
             aria-label="หน้าถัดไป"
           >
             ถัดไป
-            <ChevronRight className="h-4 w-4" />
+            <RiArrowRightSLine className="h-4 w-4" />
           </Button>
         </div>
       </div>

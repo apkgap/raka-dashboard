@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, TriangleAlert } from "lucide-react";
+import { RiCheckLine, RiFileCopyLine, RiAlertLine } from "@remixicon/react";
 
 import { Button } from "@/components/ui/button";
 
@@ -37,11 +37,11 @@ export function CommandBlock({
         <p data-testid="tools-command-block-p-1" className="text-sm font-medium">{label}</p>
         <Button variant="ghost" size="sm" onClick={handleCopy}>
           {status === "copied" ? (
-            <Check className="h-4 w-4" />
+            <RiCheckLine className="h-4 w-4" />
           ) : status === "failed" ? (
-            <TriangleAlert className="h-4 w-4" />
+            <RiAlertLine className="h-4 w-4" />
           ) : (
-            <Copy className="h-4 w-4" />
+            <RiFileCopyLine className="h-4 w-4" />
           )}
           {status === "copied"
             ? "คัดลอกแล้ว"

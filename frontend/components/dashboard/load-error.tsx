@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle } from "lucide-react";
+import { RiErrorWarningLine } from "@remixicon/react";
 
 import { ApiError } from "@/lib/api/client";
 import {
@@ -30,7 +30,7 @@ export function LoadError({
 
   return (
     <Alert variant={notReady ? "warning" : "destructive"}>
-      <AlertCircle className="h-4 w-4" />
+      <RiErrorWarningLine className="h-4 w-4" />
       <AlertTitle>
         {notReady ? "Endpoint ยังไม่พร้อม" : "โหลดข้อมูลไม่สำเร็จ"}
       </AlertTitle>

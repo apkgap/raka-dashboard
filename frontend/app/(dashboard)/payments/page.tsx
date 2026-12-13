@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { AlertCircle, RefreshCw } from "lucide-react";
+import { RiErrorWarningLine, RiRefreshLine } from "@remixicon/react";
 
 import { getDimensions } from "@/lib/api/dimensions";
 import { getPayments, getPaymentsSummary } from "@/lib/api/payments";
@@ -279,7 +279,7 @@ export default function PaymentsPage() {
             onClick={() => setReloadKey((value) => value + 1)}
             disabled={loading}
           >
-            <RefreshCw
+            <RiRefreshLine
               className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"}
             />
             รีเฟรช
@@ -354,7 +354,7 @@ export default function PaymentsPage() {
 
       {customInvalid && (
         <Alert variant="warning">
-          <AlertCircle className="h-4 w-4" />
+          <RiErrorWarningLine className="h-4 w-4" />
           <AlertTitle>ช่วงวันที่ไม่ถูกต้อง</AlertTitle>
           <AlertDescription>
             กรุณาเลือกวันที่เริ่มต้นและสิ้นสุดให้ถูกต้อง

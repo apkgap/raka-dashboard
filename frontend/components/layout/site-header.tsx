@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { LogOut, Menu, PanelLeft } from "lucide-react";
+import { RiLogoutBoxRLine, RiMenuLine, RiSideBarLine } from "@remixicon/react";
 
 import { ROLE_LABELS } from "@/components/settings/role-labels";
 import { useAuthStore } from "@/stores/auth";
@@ -66,7 +66,7 @@ export function SiteHeader() {
         onClick={() => setMobileOpen(true)}
         aria-label="เปิดเมนู"
       >
-        <Menu className="h-4 w-4" />
+        <RiMenuLine className="h-4 w-4" />
       </Button>
 
       <Button
@@ -76,7 +76,7 @@ export function SiteHeader() {
         onClick={toggleCollapsed}
         aria-label={collapsed ? "ขยายเมนู" : "ย่อเมนู"}
       >
-        <PanelLeft
+        <RiSideBarLine
           className={cn("h-4 w-4 transition-transform", collapsed && "rotate-180")}
         />
       </Button>
@@ -102,7 +102,7 @@ export function SiteHeader() {
           aria-label="ออกจากระบบ"
           title="ออกจากระบบ"
         >
-          <LogOut className="h-4 w-4" />
+          <RiLogoutBoxRLine className="h-4 w-4" />
         </Button>
       </div>
     </header>

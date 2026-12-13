@@ -1,12 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  AlertCircle,
-  CreditCard,
-  RefreshCw,
-  X,
-} from "lucide-react";
+import { RiErrorWarningLine, RiBankCardLine, RiRefreshLine, RiCloseLine } from "@remixicon/react";
 
 import { getDimensions } from "@/lib/api/dimensions";
 import { createOrder } from "@/lib/api/orders";
@@ -442,7 +437,7 @@ export default function NewOrderPage() {
             onClick={handleCancelOrder}
             disabled={saving}
           >
-            <X className="h-4 w-4" />
+            <RiCloseLine className="h-4 w-4" />
             ยกเลิก
           </Button>
           <Button
@@ -451,7 +446,7 @@ export default function NewOrderPage() {
             onClick={() => setReloadKey((value) => value + 1)}
             disabled={saving}
           >
-            <RefreshCw className="h-4 w-4" />
+            <RiRefreshLine className="h-4 w-4" />
             โหลดตัวเลือกใหม่
           </Button>
         </>
@@ -477,7 +472,7 @@ export default function NewOrderPage() {
 
       {!canWrite && (
         <Alert variant="warning">
-          <AlertCircle className="h-4 w-4" />
+          <RiErrorWarningLine className="h-4 w-4" />
           <AlertTitle>บัญชีนี้ดูข้อมูลได้แต่บันทึกออเดอร์ไม่ได้</AlertTitle>
           <AlertDescription>
             การสร้างออเดอร์เปิดให้ owner, admin และ manager เท่านั้น
@@ -494,7 +489,7 @@ export default function NewOrderPage() {
               : "destructive"
           }
         >
-          <AlertCircle className="h-4 w-4" />
+          <RiErrorWarningLine className="h-4 w-4" />
           <AlertTitle>
             {isMissingReference(submitError)
               ? "ข้อมูลอ้างอิงไม่พบ"
@@ -725,7 +720,7 @@ export default function NewOrderPage() {
                         : undefined
                 }
               >
-                <CreditCard className="h-4 w-4" />
+                <RiBankCardLine className="h-4 w-4" />
                 ชำระเงิน
               </Button>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, Info } from "lucide-react";
+import { RiAlertLine, RiInformationLine } from "@remixicon/react";
 
 import { formatCount, formatTHB } from "@/lib/format";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -179,7 +179,7 @@ export function PosOrderSummary({
 
       {unknownCostLines > 0 && (
         <Alert variant="warning">
-          <AlertTriangle className="h-4 w-4" />
+          <RiAlertLine className="h-4 w-4" />
           <AlertTitle>กำไรยังไม่ครบทุกบรรทัด</AlertTitle>
           <AlertDescription>
             มี {formatCount(unknownCostLines)} รายการที่ยังไม่ทราบต้นทุน
@@ -190,7 +190,7 @@ export function PosOrderSummary({
       )}
 
       <Alert>
-        <Info className="h-4 w-4" />
+        <RiInformationLine className="h-4 w-4" />
         <AlertTitle>ยอดนี้เป็นเพียงการคำนวณเบื้องต้น</AlertTitle>
         <AlertDescription>
           ระบบหลังบ้านเป็นผู้คำนวณยอดขายจริง ต้นทุน ณ วันขาย และเลขที่ออเดอร์
@@ -200,7 +200,7 @@ export function PosOrderSummary({
 
       {belowCost.length > 0 && (
         <Alert variant="warning">
-          <AlertTriangle className="h-4 w-4" />
+          <RiAlertLine className="h-4 w-4" />
           <AlertTitle>มีรายการที่ตั้งราคาต่ำกว่าต้นทุน</AlertTitle>
           <AlertDescription>
             <ul data-testid="pos-order-summary-ul-1" className="list-inside list-disc space-y-1">

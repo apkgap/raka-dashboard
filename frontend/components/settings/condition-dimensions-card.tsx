@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { RefreshCw } from "lucide-react";
+import { RiRefreshLine } from "@remixicon/react";
 
 import { getDimensions } from "@/lib/api/dimensions";
 import { formatTHB } from "@/lib/format";
@@ -343,7 +343,7 @@ export function ConditionDimensionsCard() {
             onClick={() => setReloadKey((value) => value + 1)}
             disabled={loading}
           >
-            <RefreshCw className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"} />
+            <RiRefreshLine className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"} />
             รีเฟรช
           </Button>
         </div>

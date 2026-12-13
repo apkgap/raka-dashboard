@@ -1,6 +1,6 @@
 "use client";
 
-import { Info } from "lucide-react";
+import { RiInformationLine } from "@remixicon/react";
 
 import { useAuthStore } from "@/stores/auth";
 import { ROLE_LABELS } from "@/components/settings/role-labels";
@@ -74,7 +74,7 @@ export function AccountCard() {
         </div>
 
         <Alert>
-          <Info className="h-4 w-4" />
+          <RiInformationLine className="h-4 w-4" />
           <AlertTitle>ยังไม่มีหน้าจัดการผู้ใช้</AlertTitle>
           <AlertDescription className="space-y-2">
             <p data-testid="settings-account-card-p-7">

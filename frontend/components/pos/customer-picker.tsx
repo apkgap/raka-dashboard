@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { UserCheck } from "lucide-react";
+import { RiUserFollowLine } from "@remixicon/react";
 
 import { getCustomers } from "@/lib/api/customers";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
@@ -103,7 +103,7 @@ export function PosCustomerPicker({
         <div data-testid="pos-customer-picker-div-2" className="flex flex-wrap items-start justify-between gap-2 rounded-lg border bg-muted/30 p-3">
           <div data-testid="pos-customer-picker-div-3" className="min-w-0 space-y-1">
             <div data-testid="pos-customer-picker-div-4" className="flex flex-wrap items-center gap-2">
-              <UserCheck className="h-4 w-4 text-muted-foreground" />
+              <RiUserFollowLine className="h-4 w-4 text-muted-foreground" />
               <span data-testid="pos-customer-picker-span-1" className="font-medium">{value.name}</span>
               <CustomerFlagBadge flag={value.flag} />
             </div>

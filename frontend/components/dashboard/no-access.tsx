@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { RiArrowRightLine } from "@remixicon/react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -29,7 +29,7 @@ export function NoAccess({
         <Button asChild>
           <Link href="/orders/new">
             ไปที่สร้างออเดอร์ (POS)
-            <ArrowRight className="h-4 w-4" />
+            <RiArrowRightLine className="h-4 w-4" />
           </Link>
         </Button>
       </CardContent>

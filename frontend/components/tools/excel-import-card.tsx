@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, History, Terminal } from "lucide-react";
+import { RiArrowRightLine, RiHistoryLine, RiTerminalBoxLine } from "@remixicon/react";
 
 import { CommandBlock } from "@/components/tools/command-block";
 import {
@@ -35,7 +35,7 @@ export function ExcelImportCard() {
       </CardHeader>
       <CardContent className="space-y-4">
         <Alert>
-          <Terminal className="h-4 w-4" />
+          <RiTerminalBoxLine className="h-4 w-4" />
           <AlertTitle>ไม่มีปุ่มนำเข้าในหน้านี้</AlertTitle>
           <AlertDescription>
             การนำเข้าเขียนข้อมูลทั้งชุดและต้องอ่าน log เต็ม ๆ ก่อนสรุปผล
@@ -94,9 +94,9 @@ export function ExcelImportCard() {
 
         <Button asChild variant="outline" size="sm" className="w-fit">
           <Link href="/workbook">
-            <History className="h-4 w-4" />
+            <RiHistoryLine className="h-4 w-4" />
             เปิดหน้าข้อมูลย้อนหลัง (/workbook)
-            <ArrowRight className="h-4 w-4" />
+            <RiArrowRightLine className="h-4 w-4" />
           </Link>
         </Button>
       </CardContent>

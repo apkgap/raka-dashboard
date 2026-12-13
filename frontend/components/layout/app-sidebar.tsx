@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronDown, PlusCircle } from "lucide-react";
+import { RiArrowDownSLine, RiAddCircleLine } from "@remixicon/react";
 
 import { useAuthStore } from "@/stores/auth";
 import { cn } from "@/lib/utils";
@@ -110,7 +110,7 @@ function NavList({
                 aria-label={`${open ? "ย่อ" : "ขยาย"}เมนู ${item.title}`}
                 className="mr-1 flex h-7 w-7 items-center justify-center rounded text-sidebar-foreground/60 hover:bg-sidebar-accent/60"
               >
-                <ChevronDown
+                <RiArrowDownSLine
                   className={cn("h-3.5 w-3.5 transition-transform", open && "rotate-180")}
                 />
               </button>
@@ -200,7 +200,7 @@ export function AppSidebar() {
             className={cn("w-full", collapsed && "w-9")}
           >
             <Link href="/orders/new" title="สร้างออเดอร์">
-              <PlusCircle className="h-4 w-4" />
+              <RiAddCircleLine className="h-4 w-4" />
               {!collapsed && <span data-testid="layout-app-sidebar-span-6">สร้างออเดอร์</span>}
             </Link>
           </Button>

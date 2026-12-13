@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, type ReactNode } from "react";
-import { CalendarDays } from "lucide-react";
+import { RiCalendarLine } from "@remixicon/react";
 
 import {
   ChartCaveat,
@@ -550,7 +550,7 @@ export function HeatmapCard({
         <div data-testid="charts-heatmap-card-div-2" className="flex flex-wrap items-start justify-between gap-3">
           <div data-testid="charts-heatmap-card-div-3" className="flex min-w-0 gap-2">
             <span data-testid="charts-heatmap-card-span-1" className="mt-0.5 rounded-md border bg-muted/40 p-1.5 text-muted-foreground">
-              {icon ?? <CalendarDays className="h-4 w-4" />}
+              {icon ?? <RiCalendarLine className="h-4 w-4" />}
             </span>
             <div data-testid="charts-heatmap-card-div-4" className="min-w-0 space-y-1">
               <CardTitle className="text-base font-semibold">{title}</CardTitle>

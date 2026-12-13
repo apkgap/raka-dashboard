@@ -151,7 +151,7 @@ flowchart LR
 | Forms | react-hook-form + zod | มาตรฐานของ shadcn forms |
 | Charts | Apache ECharts 5 | ครอบคลุมกราฟเดิมทุกแบบ |
 | Data fetching | fetch wrapper + Zustand | ไม่เพิ่ม library ที่ไม่จำเป็น |
-| Icons | lucide-react | ใช้ร่วมกับ shadcn |
+| Icons | @remixicon/react | ชุดเดียวทั้งแอป (line icons) |
 
 **หมายเหตุ**: `NEXT_PUBLIC_*` ใช้ได้เฉพาะค่าที่เปิดเผยได้ ห้ามใส่ secret
 

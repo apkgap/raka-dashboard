@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AlertCircle, RefreshCw } from "lucide-react";
+import { RiErrorWarningLine, RiRefreshLine } from "@remixicon/react";
 
 import {
   getCustomersAnalytics,
@@ -489,7 +489,7 @@ export function ReportsSectionView({
             onClick={() => setReloadKey((value) => value + 1)}
             disabled={loading}
           >
-            <RefreshCw
+            <RiRefreshLine
               className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"}
             />
             รีเฟรช
@@ -514,7 +514,7 @@ export function ReportsSectionView({
 
       {customInvalid && (
         <Alert variant="warning">
-          <AlertCircle className="h-4 w-4" />
+          <RiErrorWarningLine className="h-4 w-4" />
           <AlertTitle>ช่วงวันที่ไม่ถูกต้อง</AlertTitle>
           <AlertDescription>
             กรุณาเลือกวันที่เริ่มต้นและสิ้นสุดให้ถูกต้อง
@@ -524,7 +524,7 @@ export function ReportsSectionView({
 
       {partial && (
         <Alert variant="warning">
-          <AlertCircle className="h-4 w-4" />
+          <RiErrorWarningLine className="h-4 w-4" />
           <AlertTitle>รายงานบางส่วนโหลดไม่สำเร็จ</AlertTitle>
           <AlertDescription>
             บาง endpoint ของรายงานยังไม่ตอบกลับ ตัวเลขที่แสดงอาจไม่ครบทุกส่วน

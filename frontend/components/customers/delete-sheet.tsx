@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Trash2 } from "lucide-react";
+import { RiDeleteBinLine } from "@remixicon/react";
 
 import { deleteCustomer } from "@/lib/api/customers";
 import { deleteCustomerErrorMessage } from "@/components/customers/customer-errors";
@@ -64,7 +64,7 @@ export function DeleteCustomerSheet({
             : undefined
         }
       >
-        <Trash2 className="h-4 w-4" />
+        <RiDeleteBinLine className="h-4 w-4" />
         ลบลูกค้า
       </Button>
       <EntitySheet

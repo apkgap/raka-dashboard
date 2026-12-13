@@ -3,18 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import {
-  Banknote,
-  CalendarDays,
-  MessageSquare,
-  Package,
-  ReceiptText,
-  RefreshCw,
-  ShoppingCart,
-  TrendingUp,
-  UserRound,
-  Wallet,
-} from "lucide-react";
+import { RiMoneyDollarCircleLine, RiCalendarLine, RiChat3Line, RiInboxLine, RiReceiptLine, RiRefreshLine, RiShoppingCartLine, RiLineChartLine, RiUser3Line, RiWalletLine } from "@remixicon/react";
 
 import { ApiError } from "@/lib/api/client";
 import { getCustomer } from "@/lib/api/customers";
@@ -274,7 +263,7 @@ export default function CustomerDetailPage() {
               onClick={() => setReloadKey((value) => value + 1)}
               disabled={loading}
             >
-              <RefreshCw
+              <RiRefreshLine
                 className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"}
               />
               รีเฟรช
@@ -396,37 +385,37 @@ export default function CustomerDetailPage() {
               label="จำนวนออเดอร์"
               value={formatCount(customer.orders_count)}
               hint="ไม่นับออเดอร์ที่ยกเลิก"
-              icon={ShoppingCart}
+              icon={RiShoppingCartLine}
             />
             <StatCard
               label="จำนวนสินค้า"
               value={formatCount(customer.qty_total)}
               hint="รวมทุกบรรทัดของออเดอร์"
-              icon={Package}
+              icon={RiInboxLine}
             />
             <StatCard
               label="รายได้รวม"
               value={formatTHB(customer.revenue_satang)}
               hint="ยอดขายตลอดชีพ"
-              icon={Wallet}
+              icon={RiWalletLine}
             />
             <StatCard
               label="ชำระแล้ว"
               value={formatTHB(customer.paid_satang)}
               hint="ยอดรับชำระจริง"
-              icon={Banknote}
+              icon={RiMoneyDollarCircleLine}
             />
             <StatCard
               label="กำไร"
               value={formatTHB(customer.profit_satang)}
               hint={`ต้นทุน ${formatTHB(customer.cost_satang)}`}
-              icon={TrendingUp}
+              icon={RiLineChartLine}
             />
             <StatCard
               label="ยอดเฉลี่ยต่อออเดอร์"
               value={formatTHB(customer.average_order_satang)}
               hint="รายได้รวมหารจำนวนออเดอร์"
-              icon={ReceiptText}
+              icon={RiReceiptLine}
             />
             <StatCard
               label="ซื้อล่าสุด"
@@ -436,7 +425,7 @@ export default function CustomerDetailPage() {
                   : "-"
               }
               hint="วันที่ขายครั้งล่าสุด"
-              icon={CalendarDays}
+              icon={RiCalendarLine}
             />
           </div>
 
@@ -454,7 +443,7 @@ export default function CustomerDetailPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <MessageSquare className="h-4 w-4" />
+                <RiChat3Line className="h-4 w-4" />
                 แชทที่เชื่อมกับลูกค้า
               </CardTitle>
               <CardDescription>
@@ -574,7 +563,7 @@ export default function CustomerDetailPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <UserRound className="h-4 w-4" />
+                <RiUser3Line className="h-4 w-4" />
                 รายการปิดการขายที่ไม่สำเร็จ
               </CardTitle>
               <CardDescription>

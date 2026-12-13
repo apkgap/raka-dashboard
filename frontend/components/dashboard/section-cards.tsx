@@ -1,6 +1,6 @@
 "use client";
 
-import { ReceiptText, ShoppingCart, Truck, Wallet } from "lucide-react";
+import { RiReceiptLine, RiShoppingCartLine, RiTruckLine, RiWalletLine } from "@remixicon/react";
 
 import { formatCount, formatTHB } from "@/lib/format";
 import type { Overview, ReportSummary } from "@/types/api";
@@ -25,25 +25,25 @@ export function SectionCards({
         label="ยอดขายรับรู้"
         value={formatTHB(revenue)}
         hint="ไม่นับออเดอร์ที่ยกเลิกหรือคืนเงิน"
-        icon={Wallet}
+        icon={RiWalletLine}
       />
       <StatCard
         label="จำนวนออเดอร์"
         value={formatCount(orders)}
         hint="นับออเดอร์ที่ปิดการขายแล้ว"
-        icon={ShoppingCart}
+        icon={RiShoppingCartLine}
       />
       <StatCard
         label="ยอดเฉลี่ยต่อออเดอร์"
         value={formatTHB(average)}
         hint="ยอดขายรับรู้หารจำนวนออเดอร์"
-        icon={ReceiptText}
+        icon={RiReceiptLine}
       />
       <StatCard
         label="ออเดอร์ค้างส่ง"
         value={formatCount(overview.pending_shipments)}
         hint="ชำระแล้วแต่ยังไม่ได้จัดส่ง"
-        icon={Truck}
+        icon={RiTruckLine}
       />
     </div>
   );

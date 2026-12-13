@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { AlertTriangle, CheckCircle2, PackageX } from "lucide-react";
+import { RiAlertLine, RiCheckboxCircleLine, RiInboxUnarchiveLine } from "@remixicon/react";
 
 import { formatTHB } from "@/lib/format";
 import type { CreateOrderResponse } from "@/types/api";
@@ -31,7 +31,7 @@ export function PosOrderResult({
   return (
     <div data-testid="pos-order-result-div-1" className="space-y-4">
       <Alert>
-        <CheckCircle2 className="h-4 w-4" />
+        <RiCheckboxCircleLine className="h-4 w-4" />
         <AlertTitle>บันทึกออเดอร์แล้ว</AlertTitle>
         <AlertDescription>
           ระบบสร้างเลขออเดอร์และคำนวณยอดขายให้เรียบร้อยแล้ว
@@ -40,7 +40,7 @@ export function PosOrderResult({
 
       {result.summary?.below_cost && (
         <Alert variant="warning">
-          <AlertTriangle className="h-4 w-4" />
+          <RiAlertLine className="h-4 w-4" />
           <AlertTitle>มีรายการที่ตั้งราคาต่ำกว่าต้นทุน</AlertTitle>
           <AlertDescription>
             ระบบบันทึกออเดอร์ให้แล้ว แต่มีสินค้าอย่างน้อยหนึ่งรายการที่ราคาขายต่ำกว่าต้นทุน
@@ -51,7 +51,7 @@ export function PosOrderResult({
 
       {!result.stock_deducted && (
         <Alert variant="warning">
-          <PackageX className="h-4 w-4" />
+          <RiInboxUnarchiveLine className="h-4 w-4" />
           <AlertTitle>ยังไม่ตัดสต็อก</AlertTitle>
           <AlertDescription>
             ออเดอร์นี้บันทึกโดยไม่ตัดสต็อกสินค้า (stock_deducted: false)

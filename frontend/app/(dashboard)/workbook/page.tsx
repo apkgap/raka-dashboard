@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { AlertCircle, Archive, ArrowRight, RefreshCw } from "lucide-react";
+import { RiErrorWarningLine, RiArchiveLine, RiArrowRightLine, RiRefreshLine } from "@remixicon/react";
 
 import { getWorkbookSheet, getWorkbookSheets } from "@/lib/api/workbook";
 import { ApiError } from "@/lib/api/client";
@@ -57,7 +57,7 @@ function LoadError({
 
   return (
     <Alert variant={notReady ? "warning" : "destructive"}>
-      <AlertCircle className="h-4 w-4" />
+      <RiErrorWarningLine className="h-4 w-4" />
       <AlertTitle>
         {notReady ? "Endpoint ยังไม่พร้อม" : "โหลดข้อมูลไม่สำเร็จ"}
       </AlertTitle>
@@ -93,7 +93,7 @@ function NoAccess() {
         <Button asChild>
           <Link href="/orders/new">
             ไปที่สร้างออเดอร์ (POS)
-            <ArrowRight className="h-4 w-4" />
+            <RiArrowRightLine className="h-4 w-4" />
           </Link>
         </Button>
       </CardContent>
@@ -259,7 +259,7 @@ export default function WorkbookPage() {
               onClick={handleRefresh}
               disabled={refreshing}
             >
-              <RefreshCw
+              <RiRefreshLine
                 className={refreshing ? "h-4 w-4 animate-spin" : "h-4 w-4"}
               />
               รีเฟรช
@@ -269,8 +269,8 @@ export default function WorkbookPage() {
       />
 
       <Alert>
-        <Archive className="h-4 w-4" />
-        <AlertTitle>ข้อมูลย้อนหลัง (Archive snapshot)</AlertTitle>
+        <RiArchiveLine className="h-4 w-4" />
+        <AlertTitle>ข้อมูลย้อนหลัง (RiArchiveLine snapshot)</AlertTitle>
         <AlertDescription>
           ข้อมูลชุดนี้เป็นสำเนาของสมุดงานเดิมเพื่อการอ้างอิง ไม่ใช่ข้อมูลจริงที่
           แก้ไขได้ และแท็บที่เป็นแดชบอร์ดภาพจะแสดงเป็นแถวข้อมูลตามที่บันทึกไว้

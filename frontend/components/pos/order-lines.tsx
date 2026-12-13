@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, Trash2 } from "lucide-react";
+import { RiAlertLine, RiDeleteBinLine } from "@remixicon/react";
 
 import { formatMargin, formatTHB } from "@/lib/format";
 import { Badge } from "@/components/ui/badge";
@@ -93,7 +93,7 @@ export function PosOrderLines({
                   )}
                   {belowCost && (
                     <Badge variant="destructive" className="gap-1">
-                      <AlertTriangle className="h-3 w-3" />
+                      <RiAlertLine className="h-3 w-3" />
                       ต่ำกว่าต้นทุน
                     </Badge>
                   )}
@@ -209,7 +209,7 @@ export function PosOrderLines({
                   aria-label={`ลบ ${line.product.name}`}
                   onClick={() => onRemove(line.key)}
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <RiDeleteBinLine className="h-4 w-4" />
                 </Button>
               </TableCell>
             </TableRow>

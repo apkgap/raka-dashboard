@@ -1,6 +1,6 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { RiSearchLine } from "@remixicon/react";
 
 import { Input } from "@/components/ui/input";
 
@@ -17,7 +17,7 @@ export function SearchInput({
 }) {
   return (
     <div data-testid="dashboard-search-input-div-1" className="relative">
-      <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+      <RiSearchLine className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
       <Input
         value={value}
         onChange={(event) => onChange(event.target.value)}

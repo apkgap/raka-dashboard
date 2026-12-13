@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Save } from "lucide-react";
+import { RiCheckLine, RiSaveLine } from "@remixicon/react";
 
 import { updateProduct } from "@/lib/api/products";
 import { formatBahtInput, parseBahtInput } from "@/lib/format";
@@ -370,7 +370,7 @@ export function ProductEditForm({
 
         {saved && (
           <Alert>
-            <Check className="h-4 w-4" />
+            <RiCheckLine className="h-4 w-4" />
             <AlertTitle>บันทึกแล้ว</AlertTitle>
             <AlertDescription>ข้อมูลสินค้าถูกอัปเดตเรียบร้อย</AlertDescription>
           </Alert>
@@ -382,7 +382,7 @@ export function ProductEditForm({
             onClick={handleSave}
             disabled={!canEdit || !dirty || !valid || saving}
           >
-            <Save className={saving ? "h-4 w-4 animate-pulse" : "h-4 w-4"} />
+            <RiSaveLine className={saving ? "h-4 w-4 animate-pulse" : "h-4 w-4"} />
             บันทึกข้อมูล
           </Button>
           {!canEdit && (

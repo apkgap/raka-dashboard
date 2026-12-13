@@ -1,6 +1,6 @@
 "use client";
 
-import { PackageSearch } from "lucide-react";
+import { RiSearchEyeLine } from "@remixicon/react";
 
 import { CommandBlock } from "@/components/tools/command-block";
 import {
@@ -34,7 +34,7 @@ export function CatalogManifestCard() {
       </CardHeader>
       <CardContent className="space-y-4">
         <Alert>
-          <PackageSearch className="h-4 w-4" />
+          <RiSearchEyeLine className="h-4 w-4" />
           <AlertTitle>สินค้าที่ไม่มีในแคตตาล็อกต้องใส่ -create</AlertTitle>
           <AlertDescription>
             ถ้าไม่ใส่ <code data-testid="tools-catalog-manifest-card-code-3" className="font-mono">-create</code>{" "}

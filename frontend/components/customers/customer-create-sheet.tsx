@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Plus } from "lucide-react";
+import { RiAddLine } from "@remixicon/react";
 
 import { createCustomer } from "@/lib/api/customers";
 import { useCustomerMetaFields } from "@/hooks/use-customer-meta-fields";
@@ -182,7 +182,7 @@ export function CustomerCreateSheet({
             : undefined
         }
       >
-        <Plus className="h-4 w-4" />
+        <RiAddLine className="h-4 w-4" />
         เพิ่มลูกค้า
       </Button>
       <EntitySheet

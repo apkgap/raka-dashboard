@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { Plus } from "lucide-react";
+import { RiAddLine } from "@remixicon/react";
 
 import { getProducts } from "@/lib/api/products";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
@@ -145,7 +145,7 @@ export function PosProductPicker({
                     tracked={product.stock_tracked}
                   />
                   <Badge variant="secondary" className="gap-1">
-                    <Plus className="h-3 w-3" />
+                    <RiAddLine className="h-3 w-3" />
                     เพิ่ม
                   </Badge>
                 </span>

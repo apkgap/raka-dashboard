@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { RefreshCw } from "lucide-react";
+import { RiRefreshLine } from "@remixicon/react";
 
 import { ApiError } from "@/lib/api/client";
 import { getCustomers } from "@/lib/api/customers";
@@ -219,7 +219,7 @@ export default function CustomersPage() {
               onClick={() => setReloadKey((value) => value + 1)}
               disabled={loading}
             >
-              <RefreshCw
+              <RiRefreshLine
                 className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"}
               />
               รีเฟรช

@@ -1,6 +1,6 @@
 "use client";
 
-import { Moon, Sun } from "lucide-react";
+import { RiMoonLine, RiSunLine } from "@remixicon/react";
 
 import { Button } from "@/components/ui/button";
 import { useTheme } from "@/components/layout/theme-provider";
@@ -17,7 +17,7 @@ export function ThemeToggle() {
       title={label}
       aria-label={label}
     >
-      {resolved === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+      {resolved === "dark" ? <RiSunLine className="h-4 w-4" /> : <RiMoonLine className="h-4 w-4" />}
     </Button>
   );
 }

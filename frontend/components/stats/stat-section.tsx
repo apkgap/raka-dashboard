@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { AlertCircle, RefreshCw } from "lucide-react";
+import { RiErrorWarningLine, RiRefreshLine } from "@remixicon/react";
 
 import { ChartPicker, type ChartPickerOption } from "@/components/charts/chart-picker";
 import { Button } from "@/components/ui/button";
@@ -95,12 +95,12 @@ export function StatSection({
           className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-dashed px-3 py-2 text-sm text-muted-foreground"
         >
           <span data-testid="stats-stat-section-span-1" className="flex items-center gap-2">
-            <AlertCircle className="h-4 w-4 shrink-0 text-destructive" />
+            <RiErrorWarningLine className="h-4 w-4 shrink-0 text-destructive" />
             {active?.error ?? "โหลดข้อมูลไม่สำเร็จ"}
           </span>
           {onRetry ? (
             <Button variant="outline" size="sm" onClick={onRetry}>
-              <RefreshCw className="h-3.5 w-3.5" />
+              <RiRefreshLine className="h-3.5 w-3.5" />
               ลองใหม่
             </Button>
           ) : null}

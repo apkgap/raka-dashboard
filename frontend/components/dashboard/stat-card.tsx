@@ -1,6 +1,6 @@
 "use client";
 
-import type { LucideIcon } from "lucide-react";
+import { RemixiconComponentType } from "@remixicon/react";
 
 import { Sparkline } from "@/components/charts/sparkline";
 import type { ValueKind } from "@/components/charts/theme";
@@ -28,7 +28,7 @@ export function StatCard({
   label: string;
   value: string;
   hint?: string;
-  icon?: LucideIcon;
+  icon?: RemixiconComponentType;
   sparkline?: StatCardSparkline;
 }) {
   const hasSparkline = (sparkline?.values.length ?? 0) >= 2;

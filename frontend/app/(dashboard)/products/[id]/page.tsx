@@ -3,16 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import {
-  Banknote,
-  Boxes,
-  CalendarDays,
-  Package,
-  Percent,
-  RefreshCw,
-  Tag,
-  Wallet,
-} from "lucide-react";
+import { RiMoneyDollarCircleLine, RiStackLine, RiCalendarLine, RiInboxLine, RiPercentLine, RiRefreshLine, RiPriceTagLine, RiWalletLine } from "@remixicon/react";
 
 import { ApiError } from "@/lib/api/client";
 import { getProduct } from "@/lib/api/products";
@@ -233,7 +224,7 @@ export default function ProductDetailPage() {
               onClick={() => setReloadKey((value) => value + 1)}
               disabled={loading}
             >
-              <RefreshCw
+              <RiRefreshLine
                 className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"}
               />
               รีเฟรช
@@ -294,7 +285,7 @@ export default function ProductDetailPage() {
                   ? `ราคาปกติ ${formatTHB(product.regular_price_satang)}`
                   : "ราคาขายปัจจุบัน"
               }
-              icon={Tag}
+              icon={RiPriceTagLine}
             />
             <StatCard
               label="ต้นทุน"
@@ -310,7 +301,7 @@ export default function ProductDetailPage() {
                     ? "ยังไม่มีใครกรอกต้นทุนของรุ่นนี้"
                     : "ต้นทุนต่อหน่วย"
               }
-              icon={Banknote}
+              icon={RiMoneyDollarCircleLine}
             />
             <StatCard
               label="Margin"
@@ -324,7 +315,7 @@ export default function ProductDetailPage() {
                   ? "คำนวณไม่ได้จนกว่าจะมีต้นทุน"
                   : `กำไรต่อหน่วย ${formatTHB(product.price_satang - product.cost_satang)}`
               }
-              icon={Percent}
+              icon={RiPercentLine}
             />
             <StatCard
               label="สต็อก"
@@ -338,19 +329,19 @@ export default function ProductDetailPage() {
                     ? `เกณฑ์แจ้งเตือน ${formatCount(product.low_stock_threshold)}`
                     : "ยังไม่ได้ตั้งเกณฑ์สต็อกต่ำ"
               }
-              icon={Boxes}
+              icon={RiStackLine}
             />
             <StatCard
               label="ขายแล้ว"
               value={`${formatCount(product.units_sold)} ชิ้น`}
               hint="จำนวนหน่วยที่ขายได้ทั้งหมด"
-              icon={Package}
+              icon={RiInboxLine}
             />
             <StatCard
               label="รายได้รวม"
               value={formatTHB(product.revenue_satang)}
               hint="ยอดขายตลอดชีพของสินค้านี้"
-              icon={Wallet}
+              icon={RiWalletLine}
             />
             <StatCard
               label="ขายล่าสุด"
@@ -360,7 +351,7 @@ export default function ProductDetailPage() {
                   : "-"
               }
               hint="วันที่ขายครั้งล่าสุด"
-              icon={CalendarDays}
+              icon={RiCalendarLine}
             />
           </div>
 

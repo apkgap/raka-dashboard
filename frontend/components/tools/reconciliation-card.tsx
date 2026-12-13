@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, FileCheck2 } from "lucide-react";
+import { RiArrowRightLine, RiFileCheckLine } from "@remixicon/react";
 
 import {
   Alert,
@@ -41,7 +41,7 @@ export function ReconciliationCard() {
         </div>
 
         <Alert>
-          <FileCheck2 className="h-4 w-4" />
+          <RiFileCheckLine className="h-4 w-4" />
           <AlertTitle>กระทบยอดกับคอลัมน์ legacy</AlertTitle>
           <AlertDescription>
             15 จาก 217 แถวในไฟล์มีกำไรที่ไม่ตรงกับสูตรใด ๆ จึงกระทบยอดกับ{" "}
@@ -55,7 +55,7 @@ export function ReconciliationCard() {
         <Button asChild variant="outline" size="sm" className="w-fit">
           <Link href="/workbook">
             เปิดแผงกระทบยอดในหน้าข้อมูลย้อนหลัง
-            <ArrowRight className="h-4 w-4" />
+            <RiArrowRightLine className="h-4 w-4" />
           </Link>
         </Button>
       </CardContent>

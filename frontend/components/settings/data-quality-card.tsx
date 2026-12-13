@@ -2,12 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  AlertTriangle,
-  ArrowRight,
-  CheckCircle2,
-  RefreshCw,
-} from "lucide-react";
+import { RiAlertLine, RiArrowRightLine, RiCheckboxCircleLine, RiRefreshLine } from "@remixicon/react";
 
 import { getDataQuality } from "@/lib/api/quality";
 import { formatCount } from "@/lib/format";
@@ -106,7 +101,7 @@ export function DataQualityCard() {
             onClick={() => setReloadKey((value) => value + 1)}
             disabled={loading}
           >
-            <RefreshCw className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"} />
+            <RiRefreshLine className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"} />
             รีเฟรช
           </Button>
         </div>
@@ -130,7 +125,7 @@ export function DataQualityCard() {
 
         {data && totalIssues === 0 && (
           <Alert>
-            <CheckCircle2 className="h-4 w-4" />
+            <RiCheckboxCircleLine className="h-4 w-4" />
             <AlertTitle>ไม่พบปัญหาในข้อมูล</AlertTitle>
             <AlertDescription>
               ทุกออเดอร์ แชท ลูกค้า และสินค้าเชื่อมโยงกันครบถ้วน
@@ -146,7 +141,7 @@ export function DataQualityCard() {
                 label={dataQualityIssueLabel(issue)}
                 value={formatCount(count)}
                 hint={dataQualityIssueDescription(issue)}
-                icon={count > 0 ? AlertTriangle : CheckCircle2}
+                icon={count > 0 ? RiAlertLine : RiCheckboxCircleLine}
               />
             ))}
           </div>
@@ -162,7 +157,7 @@ export function DataQualityCard() {
             <Button asChild variant="outline" size="sm" className="w-fit">
               <Link href="/quality">
                 ดูรายละเอียดที่หน้าคุณภาพข้อมูล
-                <ArrowRight className="h-4 w-4" />
+                <RiArrowRightLine className="h-4 w-4" />
               </Link>
             </Button>
           </div>

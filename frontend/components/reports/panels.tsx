@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { CalendarClock, CalendarDays, Grid3x3 } from "lucide-react";
+import { RiCalendarScheduleLine, RiCalendarLine, RiGridLine } from "@remixicon/react";
 
 import { AreaTrend } from "@/components/charts/area-trend";
 import { BarsChart } from "@/components/charts/bars";
@@ -420,7 +420,7 @@ function matrixHeatmap({
         <HeatmapCard
           title={title}
           description={description}
-          icon={<Grid3x3 className="h-4 w-4" />}
+          icon={<RiGridLine className="h-4 w-4" />}
           layout="matrix"
           matrix={matrixGrid(report)}
           grainOptions={MATRIX_GRAIN}
@@ -615,7 +615,7 @@ function SalesTimeSection({ heatmap }: { heatmap: SalesHeatmapForPanels }) {
           <HeatmapCard
             title={SALES_TIME_QUESTION.title}
             description="จุดต่อวัน = จำนวนออเดอร์หรือรายได้ ยิ่งเข้มยิ่งมาก"
-            icon={<CalendarDays className="h-4 w-4" />}
+            icon={<RiCalendarLine className="h-4 w-4" />}
             layout={
               grain === "day" ? "day" : grain === "year" ? "year" : "month"
             }
@@ -1638,7 +1638,7 @@ function TimePanel({ extras, states }: ReportsPanelProps) {
                   <HeatmapCard
                     title={CALENDAR_QUESTION.title}
                     description={CALENDAR_QUESTION.description}
-                    icon={<CalendarDays className="h-4 w-4" />}
+                    icon={<RiCalendarLine className="h-4 w-4" />}
                     periods={days}
                     periodGrain="day"
                     grainOptions={CALENDAR_GRAINS}
@@ -1665,7 +1665,7 @@ function TimePanel({ extras, states }: ReportsPanelProps) {
                     <HeatmapCard
                       title={WEEKDAY_HOUR_QUESTION.title}
                       description={WEEKDAY_HOUR_QUESTION.description}
-                      icon={<CalendarClock className="h-4 w-4" />}
+                      icon={<RiCalendarScheduleLine className="h-4 w-4" />}
                       layout="matrix"
                       matrix={weekdayHourMatrix(activity.by_weekday_hour)}
                       grainOptions={[

@@ -2,13 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  AlertTriangle,
-  ArrowRight,
-  ImageDown,
-  Images,
-  RefreshCw,
-} from "lucide-react";
+import { RiAlertLine, RiArrowRightLine, RiImageDownloadLine, RiGalleryLine, RiRefreshLine } from "@remixicon/react";
 
 import { getProducts } from "@/lib/api/products";
 import { formatCount } from "@/lib/format";
@@ -138,7 +132,7 @@ export function ProductImagesCard() {
             onClick={() => setReloadKey((value) => value + 1)}
             disabled={loading}
           >
-            <RefreshCw className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"} />
+            <RiRefreshLine className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"} />
             รีเฟรช
           </Button>
         </div>
@@ -166,7 +160,7 @@ export function ProductImagesCard() {
               label="สินค้าทั้งหมด"
               value={formatCount(coverage.total)}
               hint="จาก GET /api/v1/products (total)"
-              icon={Images}
+              icon={RiGalleryLine}
             />
             <StatCard
               label="มีรูปแล้ว"
@@ -176,7 +170,7 @@ export function ProductImagesCard() {
                   ? "image_path ไม่เป็น NULL"
                   : "API ที่รันอยู่ไม่ส่งฟิลด์นี้"
               }
-              icon={ImageDown}
+              icon={RiImageDownloadLine}
             />
             <StatCard
               label="ยังไม่มีรูป"
@@ -186,14 +180,14 @@ export function ProductImagesCard() {
                   ? "ในรายการที่สแกนแล้ว"
                   : "API ที่รันอยู่ไม่ส่งฟิลด์นี้"
               }
-              icon={Images}
+              icon={RiGalleryLine}
             />
           </div>
         )}
 
         {coverage && !coverage.fieldSeen && (
           <Alert variant="warning">
-            <AlertTriangle className="h-4 w-4" />
+            <RiAlertLine className="h-4 w-4" />
             <AlertTitle>ยังนับรูปจาก API ไม่ได้</AlertTitle>
             <AlertDescription>
               Go API ที่ตอบอยู่ในตอนนี้ไม่ได้ส่งฟิลด์{" "}
@@ -208,7 +202,7 @@ export function ProductImagesCard() {
 
         {partial && coverage && coverage.fieldSeen && (
           <Alert variant="warning">
-            <AlertTriangle className="h-4 w-4" />
+            <RiAlertLine className="h-4 w-4" />
             <AlertTitle>นับได้บางส่วน</AlertTitle>
             <AlertDescription>
               สแกนแล้ว {formatCount(coverage.scanned)} จาก{" "}
@@ -242,7 +236,7 @@ export function ProductImagesCard() {
         <Button asChild variant="outline" size="sm" className="w-fit">
           <Link href="/products">
             ไปที่หน้าสินค้า
-            <ArrowRight className="h-4 w-4" />
+            <RiArrowRightLine className="h-4 w-4" />
           </Link>
         </Button>
       </CardContent>

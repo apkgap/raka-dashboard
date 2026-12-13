@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, CreditCard } from "lucide-react";
+import { RiCheckLine, RiBankCardLine } from "@remixicon/react";
 
 import { ApiError } from "@/lib/api/client";
 import {
@@ -178,7 +178,7 @@ export function PaymentSettingsCard() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <CreditCard className="h-4 w-4" />
+          <RiBankCardLine className="h-4 w-4" />
           การรับเงิน
         </CardTitle>
         <CardDescription>
@@ -252,7 +252,7 @@ export function PaymentSettingsCard() {
 
             {message && (
               <Alert>
-                <Check className="h-4 w-4" />
+                <RiCheckLine className="h-4 w-4" />
                 <AlertTitle>บันทึกแล้ว</AlertTitle>
                 <AlertDescription>{message}</AlertDescription>
               </Alert>

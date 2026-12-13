@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDownLeft, ArrowUpRight, Scale } from "lucide-react";
+import { RiArrowLeftDownLine, RiArrowRightUpLine, RiScalesLine } from "@remixicon/react";
 
 import { formatCount, formatTHB } from "@/lib/format";
 import type { PaymentsSummary } from "@/types/api";
@@ -45,19 +45,19 @@ export function PaymentsSummaryCards({
         label="รับเข้า"
         value={summary ? formatTHB(summary.in_satang) : "-"}
         hint="ยอดรับชำระทั้งหมดในช่วงที่เลือก"
-        icon={ArrowDownLeft}
+        icon={RiArrowLeftDownLine}
       />
       <StatCard
         label="จ่ายออก"
         value={summary ? formatTHB(summary.out_satang) : "-"}
         hint="เงินคืนลูกค้าและการจ่ายออกอื่น ๆ"
-        icon={ArrowUpRight}
+        icon={RiArrowRightUpLine}
       />
       <StatCard
         label="สุทธิ"
         value={summary ? formatTHB(summary.net_satang) : "-"}
         hint="รับเข้า ลบ จ่ายออก"
-        icon={Scale}
+        icon={RiScalesLine}
       />
     </div>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { RiArrowLeftSLine, RiArrowRightSLine } from "@remixicon/react";
 
 import { formatCount } from "@/lib/format";
 import type {
@@ -175,7 +175,7 @@ export function WorkbookTable({
               onClick={() => onPageChange(detail.page - 1)}
               disabled={detail.page <= 1}
             >
-              <ChevronLeft className="h-4 w-4" />
+              <RiArrowLeftSLine className="h-4 w-4" />
               ก่อนหน้า
             </Button>
             <Button
@@ -185,7 +185,7 @@ export function WorkbookTable({
               disabled={detail.page >= totalPages}
             >
               ถัดไป
-              <ChevronRight className="h-4 w-4" />
+              <RiArrowRightSLine className="h-4 w-4" />
             </Button>
           </div>
         </div>

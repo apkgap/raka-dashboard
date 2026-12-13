@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, LockKeyhole } from "lucide-react";
+import { RiLoader4Line, RiLockLine } from "@remixicon/react";
 
 import { useAuthStore } from "@/stores/auth";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -71,7 +71,7 @@ export default function LoginPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-xl">
-              <LockKeyhole className="h-5 w-5" />
+              <RiLockLine className="h-5 w-5" />
               เข้าสู่ระบบ
             </CardTitle>
             <CardDescription>
@@ -122,7 +122,7 @@ export default function LoginPage() {
               </div>
 
               <Button className="w-full" type="submit" disabled={submitting}>
-                {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+                {submitting && <RiLoader4Line className="h-4 w-4 animate-spin" />}
                 เข้าสู่ระบบ
               </Button>
             </form>

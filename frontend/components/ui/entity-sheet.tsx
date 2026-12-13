@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Loader2, TriangleAlert, X } from "lucide-react";
+import { RiLoader4Line, RiAlertLine, RiCloseLine } from "@remixicon/react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -90,7 +90,7 @@ export function EntitySheet({
               aria-hidden="true"
               className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-destructive/10 text-destructive"
             >
-              <TriangleAlert className="h-4 w-4" />
+              <RiAlertLine className="h-4 w-4" />
             </span>
           )}
           <div className="min-w-0 flex-1 space-y-1">
@@ -109,7 +109,7 @@ export function EntitySheet({
               className="-mr-2 -mt-1 shrink-0"
               aria-label="ปิด"
             >
-              <X className="h-4 w-4" />
+              <RiCloseLine className="h-4 w-4" />
             </Button>
           </SheetClose>
         </SheetHeader>
@@ -140,7 +140,7 @@ export function EntitySheet({
                 onClick={footer.primary.onClick}
                 className="w-full sm:w-auto"
               >
-                {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+                {busy && <RiLoader4Line className="h-4 w-4 animate-spin" />}
                 {busy
                   ? (footer.primary.busyLabel ?? footer.primary.label)
                   : footer.primary.label}

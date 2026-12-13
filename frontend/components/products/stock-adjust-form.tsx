@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, SlidersHorizontal } from "lucide-react";
+import { RiCheckLine, RiEqualizerLine } from "@remixicon/react";
 
 import { adjustProductStock } from "@/lib/api/products";
 import { formatCount } from "@/lib/format";
@@ -76,7 +76,7 @@ export function StockAdjustForm({
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <SlidersHorizontal className="h-4 w-4" />
+          <RiEqualizerLine className="h-4 w-4" />
           ปรับสต็อก
         </CardTitle>
         <CardDescription>
@@ -137,7 +137,7 @@ export function StockAdjustForm({
 
         {message && (
           <Alert>
-            <Check className="h-4 w-4" />
+            <RiCheckLine className="h-4 w-4" />
             <AlertTitle>ปรับสต็อกแล้ว</AlertTitle>
             <AlertDescription>{message}</AlertDescription>
           </Alert>
