@@ -287,19 +287,19 @@ export default function PaymentsPage() {
         }
       />
 
-      <Card>
-        <CardHeader className="pb-4">
+      <Card data-testid="payments-Card-1" id="payments-Card-1" className="payments-Card-1">
+        <CardHeader data-testid="payments-CardHeader-1" id="payments-CardHeader-1" className="pb-4">
           <div id="payments-div-3" data-testid="payments-div-3" className="flex flex-wrap items-center gap-2">
-            <CardTitle>ตัวกรอง</CardTitle>
+            <CardTitle data-testid="payments-CardTitle-1" id="payments-CardTitle-1" className="payments-CardTitle-1">ตัวกรอง</CardTitle>
             {data && (
               <Badge data-testid="payments-Badge-1" id="payments-Badge-1" className="payments-Badge-1" variant="outline">{formatCount(total)} รายการ</Badge>
             )}
           </div>
-          <CardDescription>
+          <CardDescription data-testid="payments-CardDescription-1" id="payments-CardDescription-1" className="payments-CardDescription-1">
             กรองตามวันที่ชำระ ทิศทาง และวิธีชำระ ยอดสรุปด้านล่างใช้เฉพาะช่วงวันที่
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-3">
+        <CardContent data-testid="payments-CardContent-1" id="payments-CardContent-1" className="space-y-3">
           <DateRangeFilter
             preset={preset}
             onPresetChange={(value) => {
@@ -353,10 +353,10 @@ export default function PaymentsPage() {
       </Card>
 
       {customInvalid && (
-        <Alert variant="warning">
-          <RiErrorWarningLine className="h-4 w-4" />
-          <AlertTitle>ช่วงวันที่ไม่ถูกต้อง</AlertTitle>
-          <AlertDescription>
+        <Alert data-testid="payments-Alert-1" id="payments-Alert-1" className="payments-Alert-1" variant="warning">
+          <RiErrorWarningLine data-testid="payments-RiErrorWarningLine-1" id="payments-RiErrorWarningLine-1" className="h-4 w-4" />
+          <AlertTitle data-testid="payments-AlertTitle-1" id="payments-AlertTitle-1" className="payments-AlertTitle-1">ช่วงวันที่ไม่ถูกต้อง</AlertTitle>
+          <AlertDescription data-testid="payments-AlertDescription-1" id="payments-AlertDescription-1" className="payments-AlertDescription-1">
             กรุณาเลือกวันที่เริ่มต้นและสิ้นสุดให้ถูกต้อง
           </AlertDescription>
         </Alert>
@@ -394,14 +394,14 @@ export default function PaymentsPage() {
         />
       )}
 
-      <Card>
-        <CardHeader>
-          <CardTitle>รายการชำระเงิน</CardTitle>
-          <CardDescription>
+      <Card data-testid="payments-Card-2" id="payments-Card-2" className="payments-Card-2">
+        <CardHeader data-testid="payments-CardHeader-2" id="payments-CardHeader-2" className="payments-CardHeader-2">
+          <CardTitle data-testid="payments-CardTitle-2" id="payments-CardTitle-2" className="payments-CardTitle-2">รายการชำระเงิน</CardTitle>
+          <CardDescription data-testid="payments-CardDescription-2" id="payments-CardDescription-2" className="payments-CardDescription-2">
             ใหม่สุดก่อน ลิงก์เลขออเดอร์และชื่อลูกค้าเปิดไปยังหน้าที่เกี่ยวข้อง
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent data-testid="payments-CardContent-2" id="payments-CardContent-2" className="space-y-4">
           <Table data-testid="payments-Table-1" id="payments-Table-1" className="payments-Table-1">
             <TableHeader data-testid="payments-TableHeader-1" id="payments-TableHeader-1" className="payments-TableHeader-1">
               <TableRow data-testid="payments-TableRow-1" id="payments-TableRow-1" className="payments-TableRow-1">
@@ -420,7 +420,7 @@ export default function PaymentsPage() {
                 Array.from({ length: 6 }).map((_, index) => (
                   <TableRow data-testid="payments-TableRow-2" id={`payments-TableRow-2-${`skeleton-${index}`}`} className="payments-TableRow-2" key={`skeleton-${index}`}>
                     <TableCell data-testid="payments-TableCell-1" id={`payments-TableCell-1-${`skeleton-${index}`}`} className="payments-TableCell-1" colSpan={7}>
-                      <Skeleton className="h-6 w-full" />
+                      <Skeleton data-testid="payments-Skeleton-1" id={`payments-Skeleton-1-${`skeleton-${index}`}`} className="h-6 w-full" />
                     </TableCell>
                   </TableRow>
                 ))}

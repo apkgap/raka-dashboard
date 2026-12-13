@@ -112,32 +112,32 @@ export function ProductImagesCard() {
   const partial = coverage !== null && coverage.scanned < coverage.total;
 
   return (
-    <Card>
-      <CardHeader>
+    <Card data-testid="tools-product-images-card-Card-1" id="tools-product-images-card-Card-1" className="tools-product-images-card-Card-1">
+      <CardHeader data-testid="tools-product-images-card-CardHeader-1" id="tools-product-images-card-CardHeader-1" className="tools-product-images-card-CardHeader-1">
         <div id="tools-product-images-card-div-1" data-testid="tools-product-images-card-div-1" className="flex flex-wrap items-start justify-between gap-2">
           <div id="tools-product-images-card-div-2" data-testid="tools-product-images-card-div-2" className="space-y-1">
             <div id="tools-product-images-card-div-3" data-testid="tools-product-images-card-div-3" className="flex flex-wrap items-center gap-2">
-              <CardTitle>รูปสินค้า</CardTitle>
+              <CardTitle data-testid="tools-product-images-card-CardTitle-1" id="tools-product-images-card-CardTitle-1" className="tools-product-images-card-CardTitle-1">รูปสินค้า</CardTitle>
               <Badge data-testid="tools-product-images-card-Badge-1" id="tools-product-images-card-Badge-1" className="tools-product-images-card-Badge-1" variant="outline">backend/assets/product-images</Badge>
             </div>
-            <CardDescription>
+            <CardDescription data-testid="tools-product-images-card-CardDescription-1" id="tools-product-images-card-CardDescription-1" className="tools-product-images-card-CardDescription-1">
               รูปถูกเก็บเป็นไฟล์ใน <code id="tools-product-images-card-code-1" data-testid="tools-product-images-card-code-1" className="font-mono">backend/assets/product-images/</code>{" "}
               และเสิร์ฟจาก API ที่ <code id="tools-product-images-card-code-2" data-testid="tools-product-images-card-code-2" className="font-mono">/media/products/&lt;file&gt;</code>{" "}
               (นอก /api/v1 ไม่ต้องล็อกอิน)
             </CardDescription>
           </div>
-          <Button
+          <Button data-testid="tools-product-images-card-Button-1" id="tools-product-images-card-Button-1" className="tools-product-images-card-Button-1"
             variant="outline"
             size="sm"
             onClick={() => setReloadKey((value) => value + 1)}
             disabled={loading}
           >
-            <RiRefreshLine className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"} />
+            <RiRefreshLine data-testid="tools-product-images-card-RiRefreshLine-1" id="tools-product-images-card-RiRefreshLine-1" className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"} />
             รีเฟรช
           </Button>
         </div>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent data-testid="tools-product-images-card-CardContent-1" id="tools-product-images-card-CardContent-1" className="space-y-4">
         {error && (
           <LoadError
             error={error}
@@ -149,7 +149,7 @@ export function ProductImagesCard() {
         {loading && !coverage && (
           <div id="tools-product-images-card-div-4" data-testid="tools-product-images-card-div-4" className="grid gap-4 sm:grid-cols-3">
             {Array.from({ length: 3 }).map((_, index) => (
-              <Skeleton key={index} className="h-24 w-full" />
+              <Skeleton data-testid="tools-product-images-card-Skeleton-1" id={`tools-product-images-card-Skeleton-1-${index}`} key={index} className="h-24 w-full" />
             ))}
           </div>
         )}
@@ -186,10 +186,10 @@ export function ProductImagesCard() {
         )}
 
         {coverage && !coverage.fieldSeen && (
-          <Alert variant="warning">
-            <RiAlertLine className="h-4 w-4" />
-            <AlertTitle>ยังนับรูปจาก API ไม่ได้</AlertTitle>
-            <AlertDescription>
+          <Alert data-testid="tools-product-images-card-Alert-1" id="tools-product-images-card-Alert-1" className="tools-product-images-card-Alert-1" variant="warning">
+            <RiAlertLine data-testid="tools-product-images-card-RiAlertLine-1" id="tools-product-images-card-RiAlertLine-1" className="h-4 w-4" />
+            <AlertTitle data-testid="tools-product-images-card-AlertTitle-1" id="tools-product-images-card-AlertTitle-1" className="tools-product-images-card-AlertTitle-1">ยังนับรูปจาก API ไม่ได้</AlertTitle>
+            <AlertDescription data-testid="tools-product-images-card-AlertDescription-1" id="tools-product-images-card-AlertDescription-1" className="tools-product-images-card-AlertDescription-1">
               Go API ที่ตอบอยู่ในตอนนี้ไม่ได้ส่งฟิลด์{" "}
               <code id="tools-product-images-card-code-7" data-testid="tools-product-images-card-code-7" className="font-mono">image_path</code> กลับมาในรายการสินค้า
               (น่าจะเป็น build ก่อนหน้าฟิลด์นี้) ตัวเลข &quot;มีรูปแล้ว&quot;
@@ -201,10 +201,10 @@ export function ProductImagesCard() {
         )}
 
         {partial && coverage && coverage.fieldSeen && (
-          <Alert variant="warning">
-            <RiAlertLine className="h-4 w-4" />
-            <AlertTitle>นับได้บางส่วน</AlertTitle>
-            <AlertDescription>
+          <Alert data-testid="tools-product-images-card-Alert-2" id="tools-product-images-card-Alert-2" className="tools-product-images-card-Alert-2" variant="warning">
+            <RiAlertLine data-testid="tools-product-images-card-RiAlertLine-2" id="tools-product-images-card-RiAlertLine-2" className="h-4 w-4" />
+            <AlertTitle data-testid="tools-product-images-card-AlertTitle-2" id="tools-product-images-card-AlertTitle-2" className="tools-product-images-card-AlertTitle-2">นับได้บางส่วน</AlertTitle>
+            <AlertDescription data-testid="tools-product-images-card-AlertDescription-2" id="tools-product-images-card-AlertDescription-2" className="tools-product-images-card-AlertDescription-2">
               สแกนแล้ว {formatCount(coverage.scanned)} จาก{" "}
               {formatCount(coverage.total)} รายการ (หยุดที่ {MAX_PAGES} หน้า)
               — ตัวเลข &quot;มีรูปแล้ว&quot; จึงเป็นอย่างน้อย{" "}
@@ -233,10 +233,10 @@ export function ProductImagesCard() {
           note="รันจาก backend/ — แปลง jpg/png เป็น webp แล้วลบต้นฉบับ; ใช้ --keep-originals --max-edge 1600 ถ้าต้องการเก็บไฟล์เดิม"
         />
 
-        <Button asChild variant="outline" size="sm" className="w-fit">
+        <Button data-testid="tools-product-images-card-Button-2" id="tools-product-images-card-Button-2" asChild variant="outline" size="sm" className="w-fit">
           <Link data-testid="tools-product-images-card-Link-1" id="tools-product-images-card-Link-1" className="tools-product-images-card-Link-1" href="/products">
             ไปที่หน้าสินค้า
-            <RiArrowRightLine className="h-4 w-4" />
+            <RiArrowRightLine data-testid="tools-product-images-card-RiArrowRightLine-1" id="tools-product-images-card-RiArrowRightLine-1" className="h-4 w-4" />
           </Link>
         </Button>
       </CardContent>

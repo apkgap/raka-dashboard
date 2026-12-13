@@ -495,7 +495,7 @@ function histogramOption(
     label: "Histogram",
     render: () => {
       if (state.status === "loading") {
-        return <Skeleton className="h-72 w-full" />;
+        return <Skeleton data-testid="reports-panels-Skeleton-1" id="reports-panels-Skeleton-1" className="h-72 w-full" />;
       }
       if (state.status === "error") {
         return (
@@ -758,14 +758,14 @@ function SummaryCards({
 
 function SummaryFallback() {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>การ์ดสรุปยังโหลดไม่ได้</CardTitle>
-        <CardDescription>
+    <Card data-testid="reports-panels-Card-1" id="reports-panels-Card-1" className="reports-panels-Card-1">
+      <CardHeader data-testid="reports-panels-CardHeader-1" id="reports-panels-CardHeader-1" className="reports-panels-CardHeader-1">
+        <CardTitle data-testid="reports-panels-CardTitle-1" id="reports-panels-CardTitle-1" className="reports-panels-CardTitle-1">การ์ดสรุปยังโหลดไม่ได้</CardTitle>
+        <CardDescription data-testid="reports-panels-CardDescription-1" id="reports-panels-CardDescription-1" className="reports-panels-CardDescription-1">
           กราฟด้านล่างยังใช้ได้ กดปุ่มรีเฟรชด้านบนเพื่อลองใหม่
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent data-testid="reports-panels-CardContent-1" id="reports-panels-CardContent-1" className="reports-panels-CardContent-1">
         <p id="reports-panels-p-1" data-testid="reports-panels-p-1" className="text-xs text-muted-foreground">
           /reports/summary ไม่ตอบกลับในช่วงนี้
         </p>
@@ -1685,15 +1685,15 @@ function TimePanel({ extras, states }: ReportsPanelProps) {
               ]}
             />
           ) : (
-            <Card>
-              <CardHeader>
-                <CardTitle>ช่วงเวลาที่ปิดการขาย</CardTitle>
-                <CardDescription>
+            <Card data-testid="reports-panels-Card-2" id="reports-panels-Card-2" className="reports-panels-Card-2">
+              <CardHeader data-testid="reports-panels-CardHeader-2" id="reports-panels-CardHeader-2" className="reports-panels-CardHeader-2">
+                <CardTitle data-testid="reports-panels-CardTitle-2" id="reports-panels-CardTitle-2" className="reports-panels-CardTitle-2">ช่วงเวลาที่ปิดการขาย</CardTitle>
+                <CardDescription data-testid="reports-panels-CardDescription-2" id="reports-panels-CardDescription-2" className="reports-panels-CardDescription-2">
                   ยังวาด heatmap รายชั่วโมงไม่ได้ เพราะออเดอร์ที่นำเข้าจาก
                   Excel ไม่มีเวลาขาย บันทึกเป็นวันเท่านั้น
                 </CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent data-testid="reports-panels-CardContent-2" id="reports-panels-CardContent-2" className="reports-panels-CardContent-2">
                 <p id="reports-panels-p-2" data-testid="reports-panels-p-2" className="text-sm text-muted-foreground">
                   heatmap รายชั่วโมงจะเริ่มแสดงเมื่อมีออเดอร์ที่บันทึกผ่าน POS
                   ซึ่งเก็บเวลาไว้

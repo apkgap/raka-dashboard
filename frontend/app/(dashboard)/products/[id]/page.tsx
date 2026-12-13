@@ -98,14 +98,14 @@ function deltaLabel(delta: number): string {
 function ProductSkeleton() {
   return (
     <div id="products-id-div-1" data-testid="products-id-div-1" className="space-y-4">
-      <Skeleton className="h-8 w-64" />
+      <Skeleton data-testid="products-id-Skeleton-1" id="products-id-Skeleton-1" className="h-8 w-64" />
       <div id="products-id-div-2" data-testid="products-id-div-2" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {Array.from({ length: 4 }).map((_, index) => (
-          <Skeleton key={index} className="h-24 w-full" />
+          <Skeleton data-testid="products-id-Skeleton-2" id={`products-id-Skeleton-2-${index}`} key={index} className="h-24 w-full" />
         ))}
       </div>
-      <Skeleton className="h-64 w-full" />
-      <Skeleton className="h-40 w-full" />
+      <Skeleton data-testid="products-id-Skeleton-3" id="products-id-Skeleton-3" className="h-64 w-full" />
+      <Skeleton data-testid="products-id-Skeleton-4" id="products-id-Skeleton-4" className="h-40 w-full" />
     </div>
   );
 }
@@ -191,7 +191,7 @@ export default function ProductDetailPage() {
       <div id="products-id-div-4" data-testid="products-id-div-4" className="space-y-4">
         <PageHeader title="รายละเอียดสินค้า" description="ข้อมูลสินค้าและสต็อก" />
         <LoadError error={new Error("รหัสสินค้าไม่ถูกต้อง")} />
-        <Button asChild variant="outline">
+        <Button data-testid="products-id-Button-1" id="products-id-Button-1" className="products-id-Button-1" asChild variant="outline">
           <Link data-testid="products-id-Link-1" id="products-id-Link-1" className="products-id-Link-1" href="/products">กลับไปรายการสินค้า</Link>
         </Button>
       </div>
@@ -242,7 +242,7 @@ export default function ProductDetailPage() {
       )}
 
       {error instanceof ApiError && error.status === 404 && (
-        <Button asChild variant="outline">
+        <Button data-testid="products-id-Button-2" id="products-id-Button-2" className="products-id-Button-2" asChild variant="outline">
           <Link data-testid="products-id-Link-2" id="products-id-Link-2" className="products-id-Link-2" href="/products">กลับไปรายการสินค้า</Link>
         </Button>
       )}
@@ -367,10 +367,10 @@ export default function ProductDetailPage() {
             onAdjusted={handleAdjusted}
           />
 
-          <Card>
-            <CardHeader>
+          <Card data-testid="products-id-Card-1" id="products-id-Card-1" className="products-id-Card-1">
+            <CardHeader data-testid="products-id-CardHeader-1" id="products-id-CardHeader-1" className="products-id-CardHeader-1">
               <div id="products-id-div-7" data-testid="products-id-div-7" className="flex flex-wrap items-center gap-2">
-                <CardTitle>การเคลื่อนไหวสต็อก</CardTitle>
+                <CardTitle data-testid="products-id-CardTitle-1" id="products-id-CardTitle-1" className="products-id-CardTitle-1">การเคลื่อนไหวสต็อก</CardTitle>
                 <Badge data-testid="products-id-Badge-1" id="products-id-Badge-1" className="products-id-Badge-1" variant="outline">
                   {formatCount(movements.length)} รายการ
                 </Badge>
@@ -379,12 +379,12 @@ export default function ProductDetailPage() {
                   lowStockThreshold={product.low_stock_threshold}
                 />
               </div>
-              <CardDescription>
+              <CardDescription data-testid="products-id-CardDescription-1" id="products-id-CardDescription-1" className="products-id-CardDescription-1">
                 รายการล่าสุดก่อน (สูงสุด 50 รายการ) ระบบบันทึกส่วนต่างและยอดคงเหลือ
                 หลังปรับทุกครั้ง
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent data-testid="products-id-CardContent-1" id="products-id-CardContent-1" className="products-id-CardContent-1">
               <Table data-testid="products-id-Table-1" id="products-id-Table-1" className="products-id-Table-1">
                 <TableHeader data-testid="products-id-TableHeader-1" id="products-id-TableHeader-1" className="products-id-TableHeader-1">
                   <TableRow data-testid="products-id-TableRow-1" id="products-id-TableRow-1" className="products-id-TableRow-1">
@@ -449,20 +449,20 @@ export default function ProductDetailPage() {
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader>
+          <Card data-testid="products-id-Card-2" id="products-id-Card-2" className="products-id-Card-2">
+            <CardHeader data-testid="products-id-CardHeader-2" id="products-id-CardHeader-2" className="products-id-CardHeader-2">
               <div id="products-id-div-8" data-testid="products-id-div-8" className="flex flex-wrap items-center gap-2">
-                <CardTitle>ออเดอร์ที่ขายสินค้านี้</CardTitle>
+                <CardTitle data-testid="products-id-CardTitle-2" id="products-id-CardTitle-2" className="products-id-CardTitle-2">ออเดอร์ที่ขายสินค้านี้</CardTitle>
                 <Badge data-testid="products-id-Badge-3" id="products-id-Badge-3" className="products-id-Badge-3" variant="outline">
                   {formatCount(orderLines.length)} รายการ
                 </Badge>
               </div>
-              <CardDescription>
+              <CardDescription data-testid="products-id-CardDescription-2" id="products-id-CardDescription-2" className="products-id-CardDescription-2">
                 รายการล่าสุดก่อน (สูงสุด 20 รายการ) ราคาและต้นทุนเป็นค่าที่บันทึกไว้
                 ณ วันขาย
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent data-testid="products-id-CardContent-2" id="products-id-CardContent-2" className="products-id-CardContent-2">
               <Table data-testid="products-id-Table-2" id="products-id-Table-2" className="products-id-Table-2">
                 <TableHeader data-testid="products-id-TableHeader-2" id="products-id-TableHeader-2" className="products-id-TableHeader-2">
                   <TableRow data-testid="products-id-TableRow-4" id="products-id-TableRow-4" className="products-id-TableRow-4">

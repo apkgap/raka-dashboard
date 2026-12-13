@@ -19,15 +19,15 @@ import {
 
 export function ReconciliationCard() {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>กระทบยอดกับ Excel</CardTitle>
-        <CardDescription>
+    <Card data-testid="tools-reconciliation-card-Card-1" id="tools-reconciliation-card-Card-1" className="tools-reconciliation-card-Card-1">
+      <CardHeader data-testid="tools-reconciliation-card-CardHeader-1" id="tools-reconciliation-card-CardHeader-1" className="tools-reconciliation-card-CardHeader-1">
+        <CardTitle data-testid="tools-reconciliation-card-CardTitle-1" id="tools-reconciliation-card-CardTitle-1" className="tools-reconciliation-card-CardTitle-1">กระทบยอดกับ Excel</CardTitle>
+        <CardDescription data-testid="tools-reconciliation-card-CardDescription-1" id="tools-reconciliation-card-CardDescription-1" className="tools-reconciliation-card-CardDescription-1">
           ผลตรวจสอบตัวเลขระหว่างสมุดงานเดิมกับฐานข้อมูล อยู่ในแผง
           &quot;ตรวจสอบความตรงกับสมุดงาน&quot; ของหน้าข้อมูลย้อนหลัง
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent data-testid="tools-reconciliation-card-CardContent-1" id="tools-reconciliation-card-CardContent-1" className="space-y-4">
         <div id="tools-reconciliation-card-div-1" data-testid="tools-reconciliation-card-div-1" className="space-y-2 text-sm text-muted-foreground">
           <p id="tools-reconciliation-card-p-1" className="tools-reconciliation-card-p-1" data-testid="tools-reconciliation-card-p-1">
             <code id="tools-reconciliation-card-code-1" data-testid="tools-reconciliation-card-code-1" className="font-mono">legacy_profit_satang</code>{" "}
@@ -40,10 +40,10 @@ export function ReconciliationCard() {
           </p>
         </div>
 
-        <Alert>
-          <RiFileCheckLine className="h-4 w-4" />
-          <AlertTitle>กระทบยอดกับคอลัมน์ legacy</AlertTitle>
-          <AlertDescription>
+        <Alert data-testid="tools-reconciliation-card-Alert-1" id="tools-reconciliation-card-Alert-1" className="tools-reconciliation-card-Alert-1">
+          <RiFileCheckLine data-testid="tools-reconciliation-card-RiFileCheckLine-1" id="tools-reconciliation-card-RiFileCheckLine-1" className="h-4 w-4" />
+          <AlertTitle data-testid="tools-reconciliation-card-AlertTitle-1" id="tools-reconciliation-card-AlertTitle-1" className="tools-reconciliation-card-AlertTitle-1">กระทบยอดกับคอลัมน์ legacy</AlertTitle>
+          <AlertDescription data-testid="tools-reconciliation-card-AlertDescription-1" id="tools-reconciliation-card-AlertDescription-1" className="tools-reconciliation-card-AlertDescription-1">
             15 จาก 217 แถวในไฟล์มีกำไรที่ไม่ตรงกับสูตรใด ๆ จึงกระทบยอดกับ{" "}
             <code id="tools-reconciliation-card-code-3" data-testid="tools-reconciliation-card-code-3" className="font-mono">legacy_profit_satang</code>{" "}
             ไม่ใช่ <code id="tools-reconciliation-card-code-4" data-testid="tools-reconciliation-card-code-4" className="font-mono">profit_satang</code> —
@@ -52,10 +52,10 @@ export function ReconciliationCard() {
           </AlertDescription>
         </Alert>
 
-        <Button asChild variant="outline" size="sm" className="w-fit">
+        <Button data-testid="tools-reconciliation-card-Button-1" id="tools-reconciliation-card-Button-1" asChild variant="outline" size="sm" className="w-fit">
           <Link data-testid="tools-reconciliation-card-Link-1" id="tools-reconciliation-card-Link-1" className="tools-reconciliation-card-Link-1" href="/workbook">
             เปิดแผงกระทบยอดในหน้าข้อมูลย้อนหลัง
-            <RiArrowRightLine className="h-4 w-4" />
+            <RiArrowRightLine data-testid="tools-reconciliation-card-RiArrowRightLine-1" id="tools-reconciliation-card-RiArrowRightLine-1" className="h-4 w-4" />
           </Link>
         </Button>
       </CardContent>

@@ -115,10 +115,10 @@ export function ReconciliationPanel({ reloadKey }: { reloadKey: number }) {
   const hasImport = (data?.items.length ?? 0) > 0;
 
   return (
-    <Card>
-      <CardHeader>
+    <Card data-testid="workbook-reconciliation-panel-Card-1" id="workbook-reconciliation-panel-Card-1" className="workbook-reconciliation-panel-Card-1">
+      <CardHeader data-testid="workbook-reconciliation-panel-CardHeader-1" id="workbook-reconciliation-panel-CardHeader-1" className="workbook-reconciliation-panel-CardHeader-1">
         <div id="workbook-reconciliation-panel-div-1" data-testid="workbook-reconciliation-panel-div-1" className="flex flex-wrap items-center gap-2">
-          <CardTitle>ตรวจสอบความตรงกับสมุดงาน</CardTitle>
+          <CardTitle data-testid="workbook-reconciliation-panel-CardTitle-1" id="workbook-reconciliation-panel-CardTitle-1" className="workbook-reconciliation-panel-CardTitle-1">ตรวจสอบความตรงกับสมุดงาน</CardTitle>
           {hasImport && data && (
             <Badge data-testid="workbook-reconciliation-panel-Badge-1" id="workbook-reconciliation-panel-Badge-1"
               variant={data.all_match ? "success" : "destructive"}
@@ -128,17 +128,17 @@ export function ReconciliationPanel({ reloadKey }: { reloadKey: number }) {
             </Badge>
           )}
         </div>
-        <CardDescription>
+        <CardDescription data-testid="workbook-reconciliation-panel-CardDescription-1" id="workbook-reconciliation-panel-CardDescription-1" className="workbook-reconciliation-panel-CardDescription-1">
           {hasImport && data
             ? `นำเข้าล่าสุด ${data.source_name} · ${data.created_at ? formatDateTime(data.created_at) : "-"}`
             : "ผลตรวจสอบตัวเลขระหว่างไฟล์ Excel กับฐานข้อมูล"}
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent data-testid="workbook-reconciliation-panel-CardContent-1" id="workbook-reconciliation-panel-CardContent-1" className="space-y-4">
         {loading && !data && (
           <div id="workbook-reconciliation-panel-div-2" data-testid="workbook-reconciliation-panel-div-2" className="space-y-2">
             {Array.from({ length: 4 }).map((_, index) => (
-              <Skeleton key={index} className="h-8 w-full" />
+              <Skeleton data-testid="workbook-reconciliation-panel-Skeleton-1" id={`workbook-reconciliation-panel-Skeleton-1-${index}`} key={index} className="h-8 w-full" />
             ))}
           </div>
         )}
@@ -153,18 +153,18 @@ export function ReconciliationPanel({ reloadKey }: { reloadKey: number }) {
         {hasImport && (
           <>
             {data?.all_match ? (
-              <Alert>
-                <RiCheckboxCircleLine className="h-4 w-4" />
-                <AlertTitle>ตัวเลขตรงกับสมุดงานทุกช่อง</AlertTitle>
-                <AlertDescription>
+              <Alert data-testid="workbook-reconciliation-panel-Alert-1" id="workbook-reconciliation-panel-Alert-1" className="workbook-reconciliation-panel-Alert-1">
+                <RiCheckboxCircleLine data-testid="workbook-reconciliation-panel-RiCheckboxCircleLine-1" id="workbook-reconciliation-panel-RiCheckboxCircleLine-1" className="h-4 w-4" />
+                <AlertTitle data-testid="workbook-reconciliation-panel-AlertTitle-1" id="workbook-reconciliation-panel-AlertTitle-1" className="workbook-reconciliation-panel-AlertTitle-1">ตัวเลขตรงกับสมุดงานทุกช่อง</AlertTitle>
+                <AlertDescription data-testid="workbook-reconciliation-panel-AlertDescription-1" id="workbook-reconciliation-panel-AlertDescription-1" className="workbook-reconciliation-panel-AlertDescription-1">
                   ทุกตัวชี้วัดที่ตรวจสอบตรงกับไฟล์ Excel ต้นทาง
                 </AlertDescription>
               </Alert>
             ) : (
-              <Alert variant="destructive">
-                <RiShieldCrossLine className="h-4 w-4" />
-                <AlertTitle>พบตัวเลขไม่ตรงกับสมุดงาน</AlertTitle>
-                <AlertDescription>
+              <Alert data-testid="workbook-reconciliation-panel-Alert-2" id="workbook-reconciliation-panel-Alert-2" className="workbook-reconciliation-panel-Alert-2" variant="destructive">
+                <RiShieldCrossLine data-testid="workbook-reconciliation-panel-RiShieldCrossLine-1" id="workbook-reconciliation-panel-RiShieldCrossLine-1" className="h-4 w-4" />
+                <AlertTitle data-testid="workbook-reconciliation-panel-AlertTitle-2" id="workbook-reconciliation-panel-AlertTitle-2" className="workbook-reconciliation-panel-AlertTitle-2">พบตัวเลขไม่ตรงกับสมุดงาน</AlertTitle>
+                <AlertDescription data-testid="workbook-reconciliation-panel-AlertDescription-2" id="workbook-reconciliation-panel-AlertDescription-2" className="workbook-reconciliation-panel-AlertDescription-2">
                   ตรวจสอบแถวที่ทำเครื่องหมาย DIFF ก่อนใช้งานรายงานชุดนี้
                 </AlertDescription>
               </Alert>

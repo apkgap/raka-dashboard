@@ -36,18 +36,18 @@ import {
 
 function NoAccess() {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>ไม่มีสิทธิ์ดูภาพรวม</CardTitle>
-        <CardDescription>
+    <Card data-testid="home-Card-1" id="home-Card-1" className="home-Card-1">
+      <CardHeader data-testid="home-CardHeader-1" id="home-CardHeader-1" className="home-CardHeader-1">
+        <CardTitle data-testid="home-CardTitle-1" id="home-CardTitle-1" className="home-CardTitle-1">ไม่มีสิทธิ์ดูภาพรวม</CardTitle>
+        <CardDescription data-testid="home-CardDescription-1" id="home-CardDescription-1" className="home-CardDescription-1">
           บัญชี staff ใช้สร้างออเดอร์ได้ แต่ไม่สามารถดูรายงานยอดขายได้
         </CardDescription>
       </CardHeader>
-      <CardContent>
-        <Button asChild>
+      <CardContent data-testid="home-CardContent-1" id="home-CardContent-1" className="home-CardContent-1">
+        <Button data-testid="home-Button-1" id="home-Button-1" className="home-Button-1" asChild>
           <Link data-testid="home-Link-1" id="home-Link-1" className="home-Link-1" href="/orders/new">
             ไปที่สร้างออเดอร์ (POS)
-            <RiArrowRightLine className="h-4 w-4" />
+            <RiArrowRightLine data-testid="home-RiArrowRightLine-1" id="home-RiArrowRightLine-1" className="h-4 w-4" />
           </Link>
         </Button>
       </CardContent>
@@ -176,22 +176,22 @@ export default function OverviewPage() {
       </div>
 
       {customInvalid && (
-        <Alert variant="warning">
-          <RiErrorWarningLine className="h-4 w-4" />
-          <AlertTitle>ช่วงวันที่ไม่ถูกต้อง</AlertTitle>
-          <AlertDescription>
+        <Alert data-testid="home-Alert-1" id="home-Alert-1" className="home-Alert-1" variant="warning">
+          <RiErrorWarningLine data-testid="home-RiErrorWarningLine-1" id="home-RiErrorWarningLine-1" className="h-4 w-4" />
+          <AlertTitle data-testid="home-AlertTitle-1" id="home-AlertTitle-1" className="home-AlertTitle-1">ช่วงวันที่ไม่ถูกต้อง</AlertTitle>
+          <AlertDescription data-testid="home-AlertDescription-1" id="home-AlertDescription-1" className="home-AlertDescription-1">
             กรุณาเลือกวันที่เริ่มต้นและสิ้นสุดให้ถูกต้อง
           </AlertDescription>
         </Alert>
       )}
 
       {range && error && (
-        <Alert variant={notReady ? "warning" : "destructive"}>
-          <RiErrorWarningLine className="h-4 w-4" />
-          <AlertTitle>
+        <Alert data-testid="home-Alert-2" id="home-Alert-2" className="home-Alert-2" variant={notReady ? "warning" : "destructive"}>
+          <RiErrorWarningLine data-testid="home-RiErrorWarningLine-2" id="home-RiErrorWarningLine-2" className="h-4 w-4" />
+          <AlertTitle data-testid="home-AlertTitle-2" id="home-AlertTitle-2" className="home-AlertTitle-2">
             {notReady ? "Endpoint ยังไม่พร้อม" : "โหลดข้อมูลไม่สำเร็จ"}
           </AlertTitle>
-          <AlertDescription>
+          <AlertDescription data-testid="home-AlertDescription-2" id="home-AlertDescription-2" className="home-AlertDescription-2">
             {notReady
               ? "UI ภาพรวมพร้อมใช้งานแล้ว แต่ Go API ยังไม่เปิด /api/v1/reports/overview"
               : error.message}
@@ -205,14 +205,14 @@ export default function OverviewPage() {
         <>
           <SectionCards overview={currentOverview} summary={summary} />
 
-          <Card>
-            <CardHeader>
-              <CardTitle>ยอดขายตามวัน</CardTitle>
-              <CardDescription>
+          <Card data-testid="home-Card-2" id="home-Card-2" className="home-Card-2">
+            <CardHeader data-testid="home-CardHeader-2" id="home-CardHeader-2" className="home-CardHeader-2">
+              <CardTitle data-testid="home-CardTitle-2" id="home-CardTitle-2" className="home-CardTitle-2">ยอดขายตามวัน</CardTitle>
+              <CardDescription data-testid="home-CardDescription-2" id="home-CardDescription-2" className="home-CardDescription-2">
                 ยอดขายรับรู้ (paid/shipped ที่ชำระครบ) หน่วยบาท
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent data-testid="home-CardContent-2" id="home-CardContent-2" className="home-CardContent-2">
               <SalesChart data={currentOverview.sales_series} loading={loading} />
             </CardContent>
           </Card>
@@ -223,7 +223,7 @@ export default function OverviewPage() {
           />
 
           <p id="home-p-2" data-testid="home-p-2" className="flex items-center gap-2 text-xs text-muted-foreground">
-            <RiInformationLine className="h-3.5 w-3.5" />
+            <RiInformationLine data-testid="home-RiInformationLine-1" id="home-RiInformationLine-1" className="h-3.5 w-3.5" />
             ตัวเลขคำนวณจาก Go API ตามสูตรที่กำหนดใน README และไม่นับออเดอร์
             pending เป็นยอดขาย
           </p>

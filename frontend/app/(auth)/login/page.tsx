@@ -68,28 +68,28 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-xl">
-              <RiLockLine className="h-5 w-5" />
+        <Card data-testid="login-Card-1" id="login-Card-1" className="login-Card-1">
+          <CardHeader data-testid="login-CardHeader-1" id="login-CardHeader-1" className="login-CardHeader-1">
+            <CardTitle data-testid="login-CardTitle-1" id="login-CardTitle-1" className="flex items-center gap-2 text-xl">
+              <RiLockLine data-testid="login-RiLockLine-1" id="login-RiLockLine-1" className="h-5 w-5" />
               เข้าสู่ระบบ
             </CardTitle>
-            <CardDescription>
+            <CardDescription data-testid="login-CardDescription-1" id="login-CardDescription-1" className="login-CardDescription-1">
               ใช้บัญชีผู้ใช้หลังบ้านที่สร้างจาก Go API
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent data-testid="login-CardContent-1" id="login-CardContent-1" className="login-CardContent-1">
             {error && (
-              <Alert variant="destructive" className="mb-4">
-                <AlertTitle>เข้าสู่ระบบไม่สำเร็จ</AlertTitle>
-                <AlertDescription>{error}</AlertDescription>
+              <Alert data-testid="login-Alert-1" id="login-Alert-1" variant="destructive" className="mb-4">
+                <AlertTitle data-testid="login-AlertTitle-1" id="login-AlertTitle-1" className="login-AlertTitle-1">เข้าสู่ระบบไม่สำเร็จ</AlertTitle>
+                <AlertDescription data-testid="login-AlertDescription-1" id="login-AlertDescription-1" className="login-AlertDescription-1">{error}</AlertDescription>
               </Alert>
             )}
 
             <form id="login-form-1" data-testid="login-form-1" className="space-y-4" onSubmit={handleSubmit}>
               <div id="login-div-4" data-testid="login-div-4" className="space-y-2">
-                <Label htmlFor="email">อีเมล</Label>
-                <Input
+                <Label data-testid="login-Label-1" id="login-Label-1" className="login-Label-1" htmlFor="email">อีเมล</Label>
+                <Input data-testid="login-Input-1" className="login-Input-1"
                   id="email"
                   name="email"
                   type="email"
@@ -105,8 +105,8 @@ export default function LoginPage() {
               </div>
 
               <div id="login-div-5" data-testid="login-div-5" className="space-y-2">
-                <Label htmlFor="password">รหัสผ่าน</Label>
-                <Input
+                <Label data-testid="login-Label-2" id="login-Label-2" className="login-Label-2" htmlFor="password">รหัสผ่าน</Label>
+                <Input data-testid="login-Input-2" className="login-Input-2"
                   id="password"
                   name="password"
                   type="password"
@@ -121,8 +121,8 @@ export default function LoginPage() {
                 />
               </div>
 
-              <Button className="w-full" type="submit" disabled={submitting}>
-                {submitting && <RiLoader4Line className="h-4 w-4 animate-spin" />}
+              <Button data-testid="login-Button-1" id="login-Button-1" className="w-full" type="submit" disabled={submitting}>
+                {submitting && <RiLoader4Line data-testid="login-RiLoader4Line-1" id="login-RiLoader4Line-1" className="h-4 w-4 animate-spin" />}
                 เข้าสู่ระบบ
               </Button>
             </form>

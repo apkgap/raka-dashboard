@@ -71,14 +71,14 @@ function contactLine(customer: Customer): string {
 function CustomerSkeleton() {
   return (
     <div id="customers-id-div-1" data-testid="customers-id-div-1" className="space-y-4">
-      <Skeleton className="h-8 w-64" />
-      <Skeleton className="h-20 w-full" />
+      <Skeleton data-testid="customers-id-Skeleton-1" id="customers-id-Skeleton-1" className="h-8 w-64" />
+      <Skeleton data-testid="customers-id-Skeleton-2" id="customers-id-Skeleton-2" className="h-20 w-full" />
       <div id="customers-id-div-2" data-testid="customers-id-div-2" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {Array.from({ length: 4 }).map((_, index) => (
-          <Skeleton key={index} className="h-24 w-full" />
+          <Skeleton data-testid="customers-id-Skeleton-3" id={`customers-id-Skeleton-3-${index}`} key={index} className="h-24 w-full" />
         ))}
       </div>
-      <Skeleton className="h-64 w-full" />
+      <Skeleton data-testid="customers-id-Skeleton-4" id="customers-id-Skeleton-4" className="h-64 w-full" />
     </div>
   );
 }
@@ -190,7 +190,7 @@ export default function CustomerDetailPage() {
       <div id="customers-id-div-4" data-testid="customers-id-div-4" className="space-y-4">
         <PageHeader title="ข้อมูลลูกค้า" description="ลูกค้า 360 องศา" />
         <LoadError error={new Error("รหัสลูกค้าไม่ถูกต้อง")} />
-        <Button asChild variant="outline">
+        <Button data-testid="customers-id-Button-1" id="customers-id-Button-1" className="customers-id-Button-1" asChild variant="outline">
           <Link data-testid="customers-id-Link-1" id="customers-id-Link-1" className="customers-id-Link-1" href="/customers">กลับไปรายชื่อลูกค้า</Link>
         </Button>
       </div>
@@ -296,7 +296,7 @@ export default function CustomerDetailPage() {
       )}
 
       {error instanceof ApiError && error.status === 404 && (
-        <Button asChild variant="outline">
+        <Button data-testid="customers-id-Button-2" id="customers-id-Button-2" className="customers-id-Button-2" asChild variant="outline">
           <Link data-testid="customers-id-Link-2" id="customers-id-Link-2" className="customers-id-Link-2" href="/customers">กลับไปรายชื่อลูกค้า</Link>
         </Button>
       )}
@@ -321,10 +321,10 @@ export default function CustomerDetailPage() {
             onSaved={handleCustomerSaved}
           />
 
-          <Card>
-            <CardHeader>
+          <Card data-testid="customers-id-Card-1" id="customers-id-Card-1" className="customers-id-Card-1">
+            <CardHeader data-testid="customers-id-CardHeader-1" id="customers-id-CardHeader-1" className="customers-id-CardHeader-1">
               <div id="customers-id-div-6" data-testid="customers-id-div-6" className="flex flex-wrap items-center gap-2">
-                <CardTitle>เงื่อนไขลูกค้า 7 ด้าน</CardTitle>
+                <CardTitle data-testid="customers-id-CardTitle-1" id="customers-id-CardTitle-1" className="customers-id-CardTitle-1">เงื่อนไขลูกค้า 7 ด้าน</CardTitle>
                 <Badge data-testid="customers-id-Badge-1" id="customers-id-Badge-1" className="customers-id-Badge-1" variant="secondary">
                   ที่มา: {customer.traits_source ?? "ไม่มีข้อมูล"}
                 </Badge>
@@ -334,13 +334,13 @@ export default function CustomerDetailPage() {
                   </span>
                 )}
               </div>
-              <CardDescription>
+              <CardDescription data-testid="customers-id-CardDescription-1" id="customers-id-CardDescription-1" className="customers-id-CardDescription-1">
                 แสดงชื่อเงื่อนไขพร้อมรหัสที่บันทึกไว้ในฐานข้อมูล
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent data-testid="customers-id-CardContent-1" id="customers-id-CardContent-1" className="space-y-3">
               <ConditionChips conditions={conditionItems} />
-              <Separator />
+              <Separator data-testid="customers-id-Separator-1" id="customers-id-Separator-1" className="customers-id-Separator-1" />
               <div id="customers-id-div-7" data-testid="customers-id-div-7" className="grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
                 <p id="customers-id-p-1" className="customers-id-p-1" data-testid="customers-id-p-1">
                   แชทที่เชื่อมไว้: {formatCount(customer.chat_threads_count)}{" "}
@@ -440,17 +440,17 @@ export default function CustomerDetailPage() {
             onSaved={handleTraitsSaved}
           />
 
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <RiChat3Line className="h-4 w-4" />
+          <Card data-testid="customers-id-Card-2" id="customers-id-Card-2" className="customers-id-Card-2">
+            <CardHeader data-testid="customers-id-CardHeader-2" id="customers-id-CardHeader-2" className="customers-id-CardHeader-2">
+              <CardTitle data-testid="customers-id-CardTitle-2" id="customers-id-CardTitle-2" className="flex items-center gap-2">
+                <RiChat3Line data-testid="customers-id-RiChat3Line-1" id="customers-id-RiChat3Line-1" className="h-4 w-4" />
                 แชทที่เชื่อมกับลูกค้า
               </CardTitle>
-              <CardDescription>
+              <CardDescription data-testid="customers-id-CardDescription-2" id="customers-id-CardDescription-2" className="customers-id-CardDescription-2">
                 ชื่อแชทที่ใช้คุย และช่วงเวลาที่เห็นแชทครั้งแรก-ล่าสุด
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent data-testid="customers-id-CardContent-2" id="customers-id-CardContent-2" className="customers-id-CardContent-2">
               {chatThreads.length === 0 ? (
                 <p id="customers-id-p-7" data-testid="customers-id-p-7" className="text-sm text-muted-foreground">
                   ยังไม่มีแชทที่เชื่อมกับลูกค้ารายนี้
@@ -490,14 +490,14 @@ export default function CustomerDetailPage() {
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>ประวัติออเดอร์</CardTitle>
-              <CardDescription>
+          <Card data-testid="customers-id-Card-3" id="customers-id-Card-3" className="customers-id-Card-3">
+            <CardHeader data-testid="customers-id-CardHeader-3" id="customers-id-CardHeader-3" className="customers-id-CardHeader-3">
+              <CardTitle data-testid="customers-id-CardTitle-3" id="customers-id-CardTitle-3" className="customers-id-CardTitle-3">ประวัติออเดอร์</CardTitle>
+              <CardDescription data-testid="customers-id-CardDescription-3" id="customers-id-CardDescription-3" className="customers-id-CardDescription-3">
                 ออเดอร์ล่าสุดของลูกค้ารายนี้ (สูงสุด 100 รายการ)
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent data-testid="customers-id-CardContent-3" id="customers-id-CardContent-3" className="customers-id-CardContent-3">
               <Table data-testid="customers-id-Table-1" id="customers-id-Table-1" className="customers-id-Table-1">
                 <TableHeader data-testid="customers-id-TableHeader-1" id="customers-id-TableHeader-1" className="customers-id-TableHeader-1">
                   <TableRow data-testid="customers-id-TableRow-1" id="customers-id-TableRow-1" className="customers-id-TableRow-1">
@@ -560,17 +560,17 @@ export default function CustomerDetailPage() {
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <RiUser3Line className="h-4 w-4" />
+          <Card data-testid="customers-id-Card-4" id="customers-id-Card-4" className="customers-id-Card-4">
+            <CardHeader data-testid="customers-id-CardHeader-4" id="customers-id-CardHeader-4" className="customers-id-CardHeader-4">
+              <CardTitle data-testid="customers-id-CardTitle-4" id="customers-id-CardTitle-4" className="flex items-center gap-2">
+                <RiUser3Line data-testid="customers-id-RiUser3Line-1" id="customers-id-RiUser3Line-1" className="h-4 w-4" />
                 รายการปิดการขายที่ไม่สำเร็จ
               </CardTitle>
-              <CardDescription>
+              <CardDescription data-testid="customers-id-CardDescription-4" id="customers-id-CardDescription-4" className="customers-id-CardDescription-4">
                 แชทที่คุยแล้วไม่ปิดการขาย และถูกบันทึกไว้กับลูกค้ารายนี้
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent data-testid="customers-id-CardContent-4" id="customers-id-CardContent-4" className="customers-id-CardContent-4">
               {dispositionList.length === 0 ? (
                 <p id="customers-id-p-11" data-testid="customers-id-p-11" className="text-sm text-muted-foreground">
                   ไม่มีรายการปิดการขายที่ไม่สำเร็จ

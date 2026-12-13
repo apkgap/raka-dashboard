@@ -35,13 +35,13 @@ export function CommandBlock({
     <div id="tools-command-block-div-1" data-testid="tools-command-block-div-1" className="space-y-1">
       <div id="tools-command-block-div-2" data-testid="tools-command-block-div-2" className="flex flex-wrap items-center justify-between gap-2">
         <p id="tools-command-block-p-1" data-testid="tools-command-block-p-1" className="text-sm font-medium">{label}</p>
-        <Button variant="ghost" size="sm" onClick={handleCopy}>
+        <Button data-testid="tools-command-block-Button-1" id="tools-command-block-Button-1" className="tools-command-block-Button-1" variant="ghost" size="sm" onClick={handleCopy}>
           {status === "copied" ? (
-            <RiCheckLine className="h-4 w-4" />
+            <RiCheckLine data-testid="tools-command-block-RiCheckLine-1" id="tools-command-block-RiCheckLine-1" className="h-4 w-4" />
           ) : status === "failed" ? (
-            <RiAlertLine className="h-4 w-4" />
+            <RiAlertLine data-testid="tools-command-block-RiAlertLine-1" id="tools-command-block-RiAlertLine-1" className="h-4 w-4" />
           ) : (
-            <RiFileCopyLine className="h-4 w-4" />
+            <RiFileCopyLine data-testid="tools-command-block-RiFileCopyLine-1" id="tools-command-block-RiFileCopyLine-1" className="h-4 w-4" />
           )}
           {status === "copied"
             ? "คัดลอกแล้ว"

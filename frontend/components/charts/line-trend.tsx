@@ -139,7 +139,7 @@ export function LineChartTrend({
       table={isEmpty ? undefined : table}
     >
       {!isEmpty ? (
-        <ChartContainer
+        <ChartContainer data-testid="charts-line-trend-ChartContainer-1" id="charts-line-trend-ChartContainer-1"
           config={chartConfig}
           className={`${CHART_HEIGHTS[height]} w-full`}
           {...a11yProps(ariaLabel)}
@@ -166,7 +166,7 @@ export function LineChartTrend({
                 />
               }
             />
-            {compare ? <ChartLegend content={<ChartLegendContent />} /> : null}
+            {compare ? <ChartLegend data-testid="charts-line-trend-ChartLegend-1" id="charts-line-trend-ChartLegend-1" className="charts-line-trend-ChartLegend-1" content={<ChartLegendContent />} /> : null}
             <Line
               type="monotone"
               dataKey="y"

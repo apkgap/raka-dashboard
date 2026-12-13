@@ -19,7 +19,7 @@ export function PosField({
 }) {
   return (
     <div id="pos-pos-field-div-1" data-testid="pos-pos-field-div-1" className={className ?? "space-y-1.5"}>
-      <Label htmlFor={htmlFor}>{label}</Label>
+      <Label data-testid="pos-pos-field-Label-1" id="pos-pos-field-Label-1" className="pos-pos-field-Label-1" htmlFor={htmlFor}>{label}</Label>
       {children}
       {hint && !error && (
         <p id="pos-pos-field-p-1" data-testid="pos-pos-field-p-1" className="text-xs text-muted-foreground">{hint}</p>

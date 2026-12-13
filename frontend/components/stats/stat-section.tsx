@@ -86,7 +86,7 @@ export function StatSection({
       </div>
 
       {state === "loading" ? (
-        <Skeleton className="h-[248px] w-full rounded-lg" />
+        <Skeleton data-testid="stats-stat-section-Skeleton-1" id="stats-stat-section-Skeleton-1" className="h-[248px] w-full rounded-lg" />
       ) : null}
 
       {state === "error" ? (
@@ -95,12 +95,12 @@ export function StatSection({
           className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-dashed px-3 py-2 text-sm text-muted-foreground"
         >
           <span id="stats-stat-section-span-1" data-testid="stats-stat-section-span-1" className="flex items-center gap-2">
-            <RiErrorWarningLine className="h-4 w-4 shrink-0 text-destructive" />
+            <RiErrorWarningLine data-testid="stats-stat-section-RiErrorWarningLine-1" id="stats-stat-section-RiErrorWarningLine-1" className="h-4 w-4 shrink-0 text-destructive" />
             {active?.error ?? "โหลดข้อมูลไม่สำเร็จ"}
           </span>
           {onRetry ? (
-            <Button variant="outline" size="sm" onClick={onRetry}>
-              <RiRefreshLine className="h-3.5 w-3.5" />
+            <Button data-testid="stats-stat-section-Button-1" id="stats-stat-section-Button-1" className="stats-stat-section-Button-1" variant="outline" size="sm" onClick={onRetry}>
+              <RiRefreshLine data-testid="stats-stat-section-RiRefreshLine-1" id="stats-stat-section-RiRefreshLine-1" className="h-3.5 w-3.5" />
               ลองใหม่
             </Button>
           ) : null}

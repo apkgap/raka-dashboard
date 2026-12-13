@@ -39,7 +39,7 @@ export function CustomerFlagBadge({
         variant="destructive"
         className={className ? `gap-1 ${className}` : "gap-1"}
       >
-        <RiFlagLine className="h-3 w-3" />
+        <RiFlagLine data-testid="customers-customer-flag-RiFlagLine-1" id="customers-customer-flag-RiFlagLine-1" className="h-3 w-3" />
         {customerFlagLabel(flag)}
       </Badge>
     );

@@ -56,18 +56,18 @@ function LoadError({
   const notReady = isNotReady(error);
 
   return (
-    <Alert variant={notReady ? "warning" : "destructive"}>
-      <RiErrorWarningLine className="h-4 w-4" />
-      <AlertTitle>
+    <Alert data-testid="workbook-Alert-1" id="workbook-Alert-1" className="workbook-Alert-1" variant={notReady ? "warning" : "destructive"}>
+      <RiErrorWarningLine data-testid="workbook-RiErrorWarningLine-1" id="workbook-RiErrorWarningLine-1" className="h-4 w-4" />
+      <AlertTitle data-testid="workbook-AlertTitle-1" id="workbook-AlertTitle-1" className="workbook-AlertTitle-1">
         {notReady ? "Endpoint ยังไม่พร้อม" : "โหลดข้อมูลไม่สำเร็จ"}
       </AlertTitle>
-      <AlertDescription className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <AlertDescription data-testid="workbook-AlertDescription-1" id="workbook-AlertDescription-1" className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <span id="workbook-span-1" className="workbook-span-1" data-testid="workbook-span-1">
           {notReady
             ? "หน้า UI พร้อมแล้ว แต่ Go API ยังไม่เปิด /api/v1/workbook/sheets"
             : error.message}
         </span>
-        <Button
+        <Button data-testid="workbook-Button-1" id="workbook-Button-1"
           variant="outline"
           size="sm"
           className="w-fit"
@@ -82,18 +82,18 @@ function LoadError({
 
 function NoAccess() {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>ไม่มีสิทธิ์ดูข้อมูลย้อนหลัง</CardTitle>
-        <CardDescription>
+    <Card data-testid="workbook-Card-1" id="workbook-Card-1" className="workbook-Card-1">
+      <CardHeader data-testid="workbook-CardHeader-1" id="workbook-CardHeader-1" className="workbook-CardHeader-1">
+        <CardTitle data-testid="workbook-CardTitle-1" id="workbook-CardTitle-1" className="workbook-CardTitle-1">ไม่มีสิทธิ์ดูข้อมูลย้อนหลัง</CardTitle>
+        <CardDescription data-testid="workbook-CardDescription-1" id="workbook-CardDescription-1" className="workbook-CardDescription-1">
           ข้อมูลย้อนหลังเปิดให้ owner, admin, manager และ viewer เท่านั้น
         </CardDescription>
       </CardHeader>
-      <CardContent>
-        <Button asChild>
+      <CardContent data-testid="workbook-CardContent-1" id="workbook-CardContent-1" className="workbook-CardContent-1">
+        <Button data-testid="workbook-Button-2" id="workbook-Button-2" className="workbook-Button-2" asChild>
           <Link data-testid="workbook-Link-1" id="workbook-Link-1" className="workbook-Link-1" href="/orders/new">
             ไปที่สร้างออเดอร์ (POS)
-            <RiArrowRightLine className="h-4 w-4" />
+            <RiArrowRightLine data-testid="workbook-RiArrowRightLine-1" id="workbook-RiArrowRightLine-1" className="h-4 w-4" />
           </Link>
         </Button>
       </CardContent>
@@ -268,10 +268,10 @@ export default function WorkbookPage() {
         }
       />
 
-      <Alert>
-        <RiArchiveLine className="h-4 w-4" />
-        <AlertTitle>ข้อมูลย้อนหลัง (RiArchiveLine snapshot)</AlertTitle>
-        <AlertDescription>
+      <Alert data-testid="workbook-Alert-2" id="workbook-Alert-2" className="workbook-Alert-2">
+        <RiArchiveLine data-testid="workbook-RiArchiveLine-1" id="workbook-RiArchiveLine-1" className="h-4 w-4" />
+        <AlertTitle data-testid="workbook-AlertTitle-2" id="workbook-AlertTitle-2" className="workbook-AlertTitle-2">ข้อมูลย้อนหลัง (RiArchiveLine snapshot)</AlertTitle>
+        <AlertDescription data-testid="workbook-AlertDescription-2" id="workbook-AlertDescription-2" className="workbook-AlertDescription-2">
           ข้อมูลชุดนี้เป็นสำเนาของสมุดงานเดิมเพื่อการอ้างอิง ไม่ใช่ข้อมูลจริงที่
           แก้ไขได้ และแท็บที่เป็นแดชบอร์ดภาพจะแสดงเป็นแถวข้อมูลตามที่บันทึกไว้
         </AlertDescription>
@@ -279,10 +279,10 @@ export default function WorkbookPage() {
 
       <ReconciliationPanel reloadKey={sheetsReloadKey} />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>แท็บทั้งหมดในสมุดงาน</CardTitle>
-          <CardDescription>
+      <Card data-testid="workbook-Card-2" id="workbook-Card-2" className="workbook-Card-2">
+        <CardHeader data-testid="workbook-CardHeader-2" id="workbook-CardHeader-2" className="workbook-CardHeader-2">
+          <CardTitle data-testid="workbook-CardTitle-2" id="workbook-CardTitle-2" className="workbook-CardTitle-2">แท็บทั้งหมดในสมุดงาน</CardTitle>
+          <CardDescription data-testid="workbook-CardDescription-2" id="workbook-CardDescription-2" className="workbook-CardDescription-2">
             {sheetsLoading
               ? "กำลังโหลดรายการแท็บ..."
               : sheets?.source_name
@@ -290,7 +290,7 @@ export default function WorkbookPage() {
                 : "รายการแท็บจากสมุดงานเดิม"}
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-3">
+        <CardContent data-testid="workbook-CardContent-2" id="workbook-CardContent-2" className="space-y-3">
           {sheetsError && (
             <LoadError
               error={sheetsError}
@@ -315,10 +315,10 @@ export default function WorkbookPage() {
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
+      <Card data-testid="workbook-Card-3" id="workbook-Card-3" className="workbook-Card-3">
+        <CardHeader data-testid="workbook-CardHeader-3" id="workbook-CardHeader-3" className="workbook-CardHeader-3">
           <div id="workbook-div-3" data-testid="workbook-div-3" className="flex flex-wrap items-center gap-2">
-            <CardTitle>{selectedSheet?.label ?? "ข้อมูลในแท็บ"}</CardTitle>
+            <CardTitle data-testid="workbook-CardTitle-3" id="workbook-CardTitle-3" className="workbook-CardTitle-3">{selectedSheet?.label ?? "ข้อมูลในแท็บ"}</CardTitle>
             {selectedSheet && (
               <Badge data-testid="workbook-Badge-1" id="workbook-Badge-1" className="workbook-Badge-1" variant="outline">
                 {formatCount(selectedSheet.rows_count)} แถว
@@ -326,11 +326,11 @@ export default function WorkbookPage() {
             )}
             <Badge data-testid="workbook-Badge-2" id="workbook-Badge-2" className="workbook-Badge-2" variant="secondary">ข้อมูลย้อนหลัง</Badge>
           </div>
-          <CardDescription>
+          <CardDescription data-testid="workbook-CardDescription-3" id="workbook-CardDescription-3" className="workbook-CardDescription-3">
             ข้อมูลจากแท็บที่เลือก เป็นสำเนาอ่านอย่างเดียวจากสมุดงานเดิม
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-3">
+        <CardContent data-testid="workbook-CardContent-3" id="workbook-CardContent-3" className="space-y-3">
           {detailError && (
             <LoadError
               error={detailError}

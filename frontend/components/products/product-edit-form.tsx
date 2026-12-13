@@ -183,22 +183,22 @@ export function ProductEditForm({
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>แก้ไขข้อมูลสินค้า</CardTitle>
-        <CardDescription>
+    <Card data-testid="products-product-edit-form-Card-1" id="products-product-edit-form-Card-1" className="products-product-edit-form-Card-1">
+      <CardHeader data-testid="products-product-edit-form-CardHeader-1" id="products-product-edit-form-CardHeader-1" className="products-product-edit-form-CardHeader-1">
+        <CardTitle data-testid="products-product-edit-form-CardTitle-1" id="products-product-edit-form-CardTitle-1" className="products-product-edit-form-CardTitle-1">แก้ไขข้อมูลสินค้า</CardTitle>
+        <CardDescription data-testid="products-product-edit-form-CardDescription-1" id="products-product-edit-form-CardDescription-1" className="products-product-edit-form-CardDescription-1">
           กรอกราคาและต้นทุนเป็นบาท ระบบจะแปลงเป็นสตางค์ให้เอง
           การแก้ไขถูกบันทึกใน audit log
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent data-testid="products-product-edit-form-CardContent-1" id="products-product-edit-form-CardContent-1" className="space-y-4">
         <div id="products-product-edit-form-div-1" data-testid="products-product-edit-form-div-1" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           <ProductField
             label="ชื่อสินค้า"
             htmlFor="edit-product-name"
             error={fields.name}
           >
-            <Input
+            <Input data-testid="products-product-edit-form-Input-1" className="products-product-edit-form-Input-1"
               id="edit-product-name"
               value={draft.name}
               onChange={(event) => change("name", event.target.value)}
@@ -213,7 +213,7 @@ export function ProductEditForm({
             hint="เว้นว่างเพื่อลบ SKU ออก"
             error={fields.sku}
           >
-            <Input
+            <Input data-testid="products-product-edit-form-Input-2" className="products-product-edit-form-Input-2"
               id="edit-product-sku"
               value={draft.sku}
               onChange={(event) => change("sku", event.target.value)}
@@ -228,7 +228,7 @@ export function ProductEditForm({
             hint="เว้นว่างเพื่อล้างค่า"
             error={fields.brand}
           >
-            <Input
+            <Input data-testid="products-product-edit-form-Input-3" className="products-product-edit-form-Input-3"
               id="edit-product-brand"
               value={draft.brand}
               onChange={(event) => change("brand", event.target.value)}
@@ -243,7 +243,7 @@ export function ProductEditForm({
             hint="เว้นว่างเพื่อล้างค่า"
             error={fields.model}
           >
-            <Input
+            <Input data-testid="products-product-edit-form-Input-4" className="products-product-edit-form-Input-4"
               id="edit-product-model"
               value={draft.model}
               onChange={(event) => change("model", event.target.value)}
@@ -258,7 +258,7 @@ export function ProductEditForm({
             hint="เว้นว่างเพื่อล้างค่า"
             error={fields.category}
           >
-            <Input
+            <Input data-testid="products-product-edit-form-Input-5" className="products-product-edit-form-Input-5"
               id="edit-product-category"
               value={draft.category}
               onChange={(event) => change("category", event.target.value)}
@@ -292,7 +292,7 @@ export function ProductEditForm({
             hint="ทศนิยมไม่เกิน 2 ตำแหน่ง"
             error={fields.price_satang}
           >
-            <Input
+            <Input data-testid="products-product-edit-form-Input-6" className="products-product-edit-form-Input-6"
               id="edit-product-price"
               type="number"
               min={0}
@@ -311,7 +311,7 @@ export function ProductEditForm({
             hint="ต้นทุนต่อหน่วย ใช้คำนวณ margin"
             error={fields.cost_satang}
           >
-            <Input
+            <Input data-testid="products-product-edit-form-Input-7" className="products-product-edit-form-Input-7"
               id="edit-product-cost"
               type="number"
               min={0}
@@ -330,7 +330,7 @@ export function ProductEditForm({
             hint="จำนวนเต็มไม่ติดลบ"
             error={fields.low_stock_threshold}
           >
-            <Input
+            <Input data-testid="products-product-edit-form-Input-8" className="products-product-edit-form-Input-8"
               id="edit-product-threshold"
               type="number"
               min={0}
@@ -354,7 +354,7 @@ export function ProductEditForm({
             className="mt-0.5 h-4 w-4 rounded border-input accent-primary"
           />
           <div id="products-product-edit-form-div-3" data-testid="products-product-edit-form-div-3" className="space-y-1">
-            <Label htmlFor="edit-product-oversell">เปิดให้ขายเกินสต็อก</Label>
+            <Label data-testid="products-product-edit-form-Label-1" id="products-product-edit-form-Label-1" className="products-product-edit-form-Label-1" htmlFor="edit-product-oversell">เปิดให้ขายเกินสต็อก</Label>
             <p id="products-product-edit-form-p-1" data-testid="products-product-edit-form-p-1" className="text-xs text-muted-foreground">
               ถ้าไม่เปิด ระบบจะปฏิเสธการตัดสต็อกที่ทำให้จำนวนติดลบ
             </p>
@@ -362,27 +362,27 @@ export function ProductEditForm({
         </div>
 
         {error && (
-          <Alert variant="destructive">
-            <AlertTitle>บันทึกไม่สำเร็จ</AlertTitle>
-            <AlertDescription>{error}</AlertDescription>
+          <Alert data-testid="products-product-edit-form-Alert-1" id="products-product-edit-form-Alert-1" className="products-product-edit-form-Alert-1" variant="destructive">
+            <AlertTitle data-testid="products-product-edit-form-AlertTitle-1" id="products-product-edit-form-AlertTitle-1" className="products-product-edit-form-AlertTitle-1">บันทึกไม่สำเร็จ</AlertTitle>
+            <AlertDescription data-testid="products-product-edit-form-AlertDescription-1" id="products-product-edit-form-AlertDescription-1" className="products-product-edit-form-AlertDescription-1">{error}</AlertDescription>
           </Alert>
         )}
 
         {saved && (
-          <Alert>
-            <RiCheckLine className="h-4 w-4" />
-            <AlertTitle>บันทึกแล้ว</AlertTitle>
-            <AlertDescription>ข้อมูลสินค้าถูกอัปเดตเรียบร้อย</AlertDescription>
+          <Alert data-testid="products-product-edit-form-Alert-2" id="products-product-edit-form-Alert-2" className="products-product-edit-form-Alert-2">
+            <RiCheckLine data-testid="products-product-edit-form-RiCheckLine-1" id="products-product-edit-form-RiCheckLine-1" className="h-4 w-4" />
+            <AlertTitle data-testid="products-product-edit-form-AlertTitle-2" id="products-product-edit-form-AlertTitle-2" className="products-product-edit-form-AlertTitle-2">บันทึกแล้ว</AlertTitle>
+            <AlertDescription data-testid="products-product-edit-form-AlertDescription-2" id="products-product-edit-form-AlertDescription-2" className="products-product-edit-form-AlertDescription-2">ข้อมูลสินค้าถูกอัปเดตเรียบร้อย</AlertDescription>
           </Alert>
         )}
 
         <div id="products-product-edit-form-div-4" data-testid="products-product-edit-form-div-4" className="flex flex-wrap items-center gap-2">
-          <Button
+          <Button data-testid="products-product-edit-form-Button-1" id="products-product-edit-form-Button-1" className="products-product-edit-form-Button-1"
             size="sm"
             onClick={handleSave}
             disabled={!canEdit || !dirty || !valid || saving}
           >
-            <RiSaveLine className={saving ? "h-4 w-4 animate-pulse" : "h-4 w-4"} />
+            <RiSaveLine data-testid="products-product-edit-form-RiSaveLine-1" id="products-product-edit-form-RiSaveLine-1" className={saving ? "h-4 w-4 animate-pulse" : "h-4 w-4"} />
             บันทึกข้อมูล
           </Button>
           {!canEdit && (

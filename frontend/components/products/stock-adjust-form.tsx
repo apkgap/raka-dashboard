@@ -73,20 +73,20 @@ export function StockAdjustForm({
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <RiEqualizerLine className="h-4 w-4" />
+    <Card data-testid="products-stock-adjust-form-Card-1" id="products-stock-adjust-form-Card-1" className="products-stock-adjust-form-Card-1">
+      <CardHeader data-testid="products-stock-adjust-form-CardHeader-1" id="products-stock-adjust-form-CardHeader-1" className="products-stock-adjust-form-CardHeader-1">
+        <CardTitle data-testid="products-stock-adjust-form-CardTitle-1" id="products-stock-adjust-form-CardTitle-1" className="flex items-center gap-2">
+          <RiEqualizerLine data-testid="products-stock-adjust-form-RiEqualizerLine-1" id="products-stock-adjust-form-RiEqualizerLine-1" className="h-4 w-4" />
           ปรับสต็อก
         </CardTitle>
-        <CardDescription>
+        <CardDescription data-testid="products-stock-adjust-form-CardDescription-1" id="products-stock-adjust-form-CardDescription-1" className="products-stock-adjust-form-CardDescription-1">
           สต็อกปัจจุบัน {formatCount(product.stock_qty)} ชิ้น ·{" "}
           {product.allow_oversell
             ? "สินค้านี้เปิดให้ขายเกินสต็อก"
             : "สินค้านี้ไม่ให้ขายเกินสต็อก"}
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent data-testid="products-stock-adjust-form-CardContent-1" id="products-stock-adjust-form-CardContent-1" className="space-y-4">
         <div id="products-stock-adjust-form-div-1" data-testid="products-stock-adjust-form-div-1" className="grid gap-4 sm:grid-cols-2">
           <ProductField
             label="จำนวนที่ปรับ"
@@ -94,7 +94,7 @@ export function StockAdjustForm({
             hint="ใส่ค่าลบเพื่อตัดออก เช่น -2"
             error={fields.qty_delta}
           >
-            <Input
+            <Input data-testid="products-stock-adjust-form-Input-1" className="products-stock-adjust-form-Input-1"
               id="stock-qty"
               type="number"
               step="1"
@@ -117,7 +117,7 @@ export function StockAdjustForm({
             hint="ใช้เป็นบันทึกในประวัติสต็อก"
             error={fields.reason}
           >
-            <Input
+            <Input data-testid="products-stock-adjust-form-Input-2" className="products-stock-adjust-form-Input-2"
               id="stock-reason"
               value={reason}
               onChange={(event) => setReason(event.target.value)}
@@ -129,22 +129,22 @@ export function StockAdjustForm({
         </div>
 
         {error && (
-          <Alert variant="destructive">
-            <AlertTitle>ปรับสต็อกไม่สำเร็จ</AlertTitle>
-            <AlertDescription>{error}</AlertDescription>
+          <Alert data-testid="products-stock-adjust-form-Alert-1" id="products-stock-adjust-form-Alert-1" className="products-stock-adjust-form-Alert-1" variant="destructive">
+            <AlertTitle data-testid="products-stock-adjust-form-AlertTitle-1" id="products-stock-adjust-form-AlertTitle-1" className="products-stock-adjust-form-AlertTitle-1">ปรับสต็อกไม่สำเร็จ</AlertTitle>
+            <AlertDescription data-testid="products-stock-adjust-form-AlertDescription-1" id="products-stock-adjust-form-AlertDescription-1" className="products-stock-adjust-form-AlertDescription-1">{error}</AlertDescription>
           </Alert>
         )}
 
         {message && (
-          <Alert>
-            <RiCheckLine className="h-4 w-4" />
-            <AlertTitle>ปรับสต็อกแล้ว</AlertTitle>
-            <AlertDescription>{message}</AlertDescription>
+          <Alert data-testid="products-stock-adjust-form-Alert-2" id="products-stock-adjust-form-Alert-2" className="products-stock-adjust-form-Alert-2">
+            <RiCheckLine data-testid="products-stock-adjust-form-RiCheckLine-1" id="products-stock-adjust-form-RiCheckLine-1" className="h-4 w-4" />
+            <AlertTitle data-testid="products-stock-adjust-form-AlertTitle-2" id="products-stock-adjust-form-AlertTitle-2" className="products-stock-adjust-form-AlertTitle-2">ปรับสต็อกแล้ว</AlertTitle>
+            <AlertDescription data-testid="products-stock-adjust-form-AlertDescription-2" id="products-stock-adjust-form-AlertDescription-2" className="products-stock-adjust-form-AlertDescription-2">{message}</AlertDescription>
           </Alert>
         )}
 
         <div id="products-stock-adjust-form-div-2" data-testid="products-stock-adjust-form-div-2" className="flex flex-wrap items-center gap-2">
-          <Button
+          <Button data-testid="products-stock-adjust-form-Button-1" id="products-stock-adjust-form-Button-1" className="products-stock-adjust-form-Button-1"
             size="sm"
             onClick={handleSubmit}
             disabled={!canWrite || !qtyValid || saving}

@@ -70,7 +70,7 @@ export function PosPaymentBlock({
         error={amountError}
       >
         <div id="pos-payment-block-div-2" data-testid="pos-payment-block-div-2" className="flex items-center gap-2">
-          <Input
+          <Input data-testid="pos-payment-block-Input-1"
             id="pos-payment-amount"
             type="number"
             min={0}
@@ -83,7 +83,7 @@ export function PosPaymentBlock({
             onChange={(event) => onAmountChange(event.target.value)}
           />
           {amountTouched && (
-            <Button
+            <Button data-testid="pos-payment-block-Button-1" id="pos-payment-block-Button-1" className="pos-payment-block-Button-1"
               type="button"
               variant="outline"
               size="sm"
@@ -102,7 +102,7 @@ export function PosPaymentBlock({
         hint="เช่น เลขที่สลิป หรือรหัสอ้างอิงจากธนาคาร"
         error={fieldErrors["payment.reference"]}
       >
-        <Input
+        <Input data-testid="pos-payment-block-Input-2" className="pos-payment-block-Input-2"
           id="pos-payment-reference"
           value={reference}
           disabled={disabled}

@@ -113,19 +113,19 @@ export function ChartCard({
   const isEmpty = typeof empty === "string" && empty.length > 0;
 
   return (
-    <Card className={cn("flex flex-col", className)}>
-      <CardHeader>
+    <Card data-testid="charts-chart-card-Card-1" id="charts-chart-card-Card-1" className={cn("flex flex-col", className)}>
+      <CardHeader data-testid="charts-chart-card-CardHeader-1" id="charts-chart-card-CardHeader-1" className="charts-chart-card-CardHeader-1">
         <div id="charts-chart-card-div-3" data-testid="charts-chart-card-div-3" className="flex flex-wrap items-start justify-between gap-2">
           <div id="charts-chart-card-div-4" data-testid="charts-chart-card-div-4" className="min-w-0 space-y-1">
-            <CardTitle className="text-base font-semibold">{title}</CardTitle>
+            <CardTitle data-testid="charts-chart-card-CardTitle-1" id="charts-chart-card-CardTitle-1" className="text-base font-semibold">{title}</CardTitle>
             {description ? (
-              <CardDescription>{description}</CardDescription>
+              <CardDescription data-testid="charts-chart-card-CardDescription-1" id="charts-chart-card-CardDescription-1" className="charts-chart-card-CardDescription-1">{description}</CardDescription>
             ) : null}
           </div>
           {headerExtra}
         </div>
       </CardHeader>
-      <CardContent className="flex-1">
+      <CardContent data-testid="charts-chart-card-CardContent-1" id="charts-chart-card-CardContent-1" className="flex-1">
         {isEmpty ? <ChartEmpty message={empty} /> : children}
         {caveat ? <ChartCaveat>{caveat}</ChartCaveat> : null}
         {table ? <ChartDataTable table={table} /> : null}

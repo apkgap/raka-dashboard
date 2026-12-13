@@ -79,7 +79,7 @@ export function MergeCustomerSheet({
 
   return (
     <>
-      <Button
+      <Button data-testid="customers-merge-sheet-Button-1" id="customers-merge-sheet-Button-1" className="customers-merge-sheet-Button-1"
         variant="outline"
         size="sm"
         disabled={disabled}
@@ -87,7 +87,7 @@ export function MergeCustomerSheet({
         aria-expanded={open}
         onClick={() => setOpen(true)}
       >
-        <RiGitMergeLine className="h-4 w-4" />
+        <RiGitMergeLine data-testid="customers-merge-sheet-RiGitMergeLine-1" id="customers-merge-sheet-RiGitMergeLine-1" className="h-4 w-4" />
         รวมลูกค้า
       </Button>
       <EntitySheet
@@ -113,10 +113,10 @@ export function MergeCustomerSheet({
           {!result && (
             <>
               <div id="customers-merge-sheet-div-2" data-testid="customers-merge-sheet-div-2" className="space-y-1.5">
-                <Label htmlFor="merge-target-id">
+                <Label data-testid="customers-merge-sheet-Label-1" id="customers-merge-sheet-Label-1" className="customers-merge-sheet-Label-1" htmlFor="merge-target-id">
                   รหัสลูกค้าปลายทาง (id)
                 </Label>
-                <Input
+                <Input data-testid="customers-merge-sheet-Input-1" className="customers-merge-sheet-Input-1"
                   id="merge-target-id"
                   type="number"
                   min={1}
@@ -132,26 +132,26 @@ export function MergeCustomerSheet({
               </div>
 
               {error && (
-                <Alert variant="destructive">
-                  <AlertTitle>รวมลูกค้าไม่สำเร็จ</AlertTitle>
-                  <AlertDescription>{error}</AlertDescription>
+                <Alert data-testid="customers-merge-sheet-Alert-1" id="customers-merge-sheet-Alert-1" className="customers-merge-sheet-Alert-1" variant="destructive">
+                  <AlertTitle data-testid="customers-merge-sheet-AlertTitle-1" id="customers-merge-sheet-AlertTitle-1" className="customers-merge-sheet-AlertTitle-1">รวมลูกค้าไม่สำเร็จ</AlertTitle>
+                  <AlertDescription data-testid="customers-merge-sheet-AlertDescription-1" id="customers-merge-sheet-AlertDescription-1" className="customers-merge-sheet-AlertDescription-1">{error}</AlertDescription>
                 </Alert>
               )}
             </>
           )}
 
           {result && (
-            <Alert>
-              <AlertTitle>รวมลูกค้าสำเร็จ</AlertTitle>
-              <AlertDescription className="space-y-2">
+            <Alert data-testid="customers-merge-sheet-Alert-2" id="customers-merge-sheet-Alert-2" className="customers-merge-sheet-Alert-2">
+              <AlertTitle data-testid="customers-merge-sheet-AlertTitle-2" id="customers-merge-sheet-AlertTitle-2" className="customers-merge-sheet-AlertTitle-2">รวมลูกค้าสำเร็จ</AlertTitle>
+              <AlertDescription data-testid="customers-merge-sheet-AlertDescription-2" id="customers-merge-sheet-AlertDescription-2" className="space-y-2">
                 <p id="customers-merge-sheet-p-2" className="customers-merge-sheet-p-2" data-testid="customers-merge-sheet-p-2">
                   ย้ายแชท {result.moved_threads} รายการ และรายการปิดการขาย{" "}
                   {result.moved_dispositions} รายการ
                 </p>
-                <Button asChild variant="outline" size="sm">
+                <Button data-testid="customers-merge-sheet-Button-2" id="customers-merge-sheet-Button-2" className="customers-merge-sheet-Button-2" asChild variant="outline" size="sm">
                   <Link data-testid="customers-merge-sheet-Link-1" id="customers-merge-sheet-Link-1" className="customers-merge-sheet-Link-1" href={`/customers/${parsedTarget}`}>
                     ไปที่ลูกค้าปลายทาง
-                    <RiArrowRightLine className="h-4 w-4" />
+                    <RiArrowRightLine data-testid="customers-merge-sheet-RiArrowRightLine-1" id="customers-merge-sheet-RiArrowRightLine-1" className="h-4 w-4" />
                   </Link>
                 </Button>
               </AlertDescription>

@@ -170,7 +170,7 @@ export function CustomerCreateSheet({
 
   return (
     <>
-      <Button
+      <Button data-testid="customers-customer-create-sheet-Button-1" id="customers-customer-create-sheet-Button-1" className="customers-customer-create-sheet-Button-1"
         size="sm"
         disabled={disabled}
         aria-haspopup="dialog"
@@ -182,7 +182,7 @@ export function CustomerCreateSheet({
             : undefined
         }
       >
-        <RiAddLine className="h-4 w-4" />
+        <RiAddLine data-testid="customers-customer-create-sheet-RiAddLine-1" id="customers-customer-create-sheet-RiAddLine-1" className="h-4 w-4" />
         เพิ่มลูกค้า
       </Button>
       <EntitySheet
@@ -207,7 +207,7 @@ export function CustomerCreateSheet({
             htmlFor="create-customer-name"
             error={fields.name}
           >
-            <Input
+            <Input data-testid="customers-customer-create-sheet-Input-1" className="customers-customer-create-sheet-Input-1"
               id="create-customer-name"
               value={draft.name}
               onChange={(event) => change("name", event.target.value)}
@@ -223,7 +223,7 @@ export function CustomerCreateSheet({
               hint="เก็บเฉพาะตัวเลข + - และช่องว่าง"
               error={fields.phone}
             >
-              <Input
+              <Input data-testid="customers-customer-create-sheet-Input-2" className="customers-customer-create-sheet-Input-2"
                 id="create-customer-phone"
                 type="tel"
                 inputMode="tel"
@@ -238,7 +238,7 @@ export function CustomerCreateSheet({
               htmlFor="create-customer-email"
               error={fields.email}
             >
-              <Input
+              <Input data-testid="customers-customer-create-sheet-Input-3" className="customers-customer-create-sheet-Input-3"
                 id="create-customer-email"
                 type="email"
                 inputMode="email"
@@ -253,7 +253,7 @@ export function CustomerCreateSheet({
               htmlFor="create-customer-social-name"
               error={fields.social_name}
             >
-              <Input
+              <Input data-testid="customers-customer-create-sheet-Input-4" className="customers-customer-create-sheet-Input-4"
                 id="create-customer-social-name"
                 value={draft.socialName}
                 onChange={(event) => change("socialName", event.target.value)}
@@ -266,7 +266,7 @@ export function CustomerCreateSheet({
               htmlFor="create-customer-social-url"
               error={fields.social_url}
             >
-              <Input
+              <Input data-testid="customers-customer-create-sheet-Input-5" className="customers-customer-create-sheet-Input-5"
                 id="create-customer-social-url"
                 type="url"
                 value={draft.socialUrl}
@@ -281,7 +281,7 @@ export function CustomerCreateSheet({
               hint="ช่องทางที่คุยหรือปิดการขาย เช่น facebook, line"
               error={fields.sales_channel}
             >
-              <Input
+              <Input data-testid="customers-customer-create-sheet-Input-6" className="customers-customer-create-sheet-Input-6"
                 id="create-customer-sales-channel"
                 value={draft.salesChannel}
                 onChange={(event) =>
@@ -313,7 +313,7 @@ export function CustomerCreateSheet({
             hint="รายละเอียดที่ต้องจำ เช่น กลุ่มที่คุย หรือข้อตกลงพิเศษ"
             error={fields.notes}
           >
-            <Textarea
+            <Textarea data-testid="customers-customer-create-sheet-Textarea-1" className="customers-customer-create-sheet-Textarea-1"
               id="create-customer-notes"
               rows={3}
               value={draft.notes}
@@ -338,9 +338,9 @@ export function CustomerCreateSheet({
           )}
 
           {metaFields.error && !metaFields.loading && (
-            <Alert variant="warning">
-              <AlertTitle>ยังโหลดฟิลด์ข้อมูลเพิ่มเติมไม่ได้</AlertTitle>
-              <AlertDescription>
+            <Alert data-testid="customers-customer-create-sheet-Alert-1" id="customers-customer-create-sheet-Alert-1" className="customers-customer-create-sheet-Alert-1" variant="warning">
+              <AlertTitle data-testid="customers-customer-create-sheet-AlertTitle-1" id="customers-customer-create-sheet-AlertTitle-1" className="customers-customer-create-sheet-AlertTitle-1">ยังโหลดฟิลด์ข้อมูลเพิ่มเติมไม่ได้</AlertTitle>
+              <AlertDescription data-testid="customers-customer-create-sheet-AlertDescription-1" id="customers-customer-create-sheet-AlertDescription-1" className="customers-customer-create-sheet-AlertDescription-1">
                 ฟิลด์มาจาก GET /api/v1/customers/meta-fields
                 ซึ่งยังไม่ตอบสนอง บันทึกลูกค้าได้ตามปกติแล้วมาเติมภายหลัง
               </AlertDescription>
@@ -348,9 +348,9 @@ export function CustomerCreateSheet({
           )}
 
           {error && (
-            <Alert variant="destructive">
-              <AlertTitle>เพิ่มลูกค้าไม่สำเร็จ</AlertTitle>
-              <AlertDescription>{error}</AlertDescription>
+            <Alert data-testid="customers-customer-create-sheet-Alert-2" id="customers-customer-create-sheet-Alert-2" className="customers-customer-create-sheet-Alert-2" variant="destructive">
+              <AlertTitle data-testid="customers-customer-create-sheet-AlertTitle-2" id="customers-customer-create-sheet-AlertTitle-2" className="customers-customer-create-sheet-AlertTitle-2">เพิ่มลูกค้าไม่สำเร็จ</AlertTitle>
+              <AlertDescription data-testid="customers-customer-create-sheet-AlertDescription-2" id="customers-customer-create-sheet-AlertDescription-2" className="customers-customer-create-sheet-AlertDescription-2">{error}</AlertDescription>
             </Alert>
           )}
       </EntitySheet>

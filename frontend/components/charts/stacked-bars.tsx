@@ -195,7 +195,7 @@ export function StackedBars({
       table={isEmpty ? undefined : table}
     >
       {!isEmpty ? (
-        <ChartContainer
+        <ChartContainer data-testid="charts-stacked-bars-ChartContainer-1" id="charts-stacked-bars-ChartContainer-1"
           config={config}
           className={`${CHART_HEIGHTS[height]} w-full`}
           {...a11yProps(ariaLabel)}
@@ -227,7 +227,7 @@ export function StackedBars({
                 />
               }
             />
-            <ChartLegend content={<ChartLegendContent />} />
+            <ChartLegend data-testid="charts-stacked-bars-ChartLegend-1" id="charts-stacked-bars-ChartLegend-1" className="charts-stacked-bars-ChartLegend-1" content={<ChartLegendContent />} />
             {effectiveSeries.map((entry, index) => (
               <Bar
                 key={entry.label}

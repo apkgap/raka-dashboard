@@ -121,7 +121,7 @@ export function ComboChart({
       table={isEmpty ? undefined : table}
     >
       {!isEmpty ? (
-        <ChartContainer
+        <ChartContainer data-testid="charts-combo-ChartContainer-1" id="charts-combo-ChartContainer-1"
           config={config}
           className={`${CHART_HEIGHTS[height]} w-full`}
           {...a11yProps(ariaLabel)}
@@ -174,7 +174,7 @@ export function ComboChart({
                 />
               }
             />
-            <ChartLegend content={<ChartLegendContent />} />
+            <ChartLegend data-testid="charts-combo-ChartLegend-1" id="charts-combo-ChartLegend-1" className="charts-combo-ChartLegend-1" content={<ChartLegendContent />} />
             <Bar
               yAxisId="left"
               dataKey="bar"

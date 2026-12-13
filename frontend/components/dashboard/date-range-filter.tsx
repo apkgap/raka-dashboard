@@ -39,20 +39,20 @@ export function DateRangeFilter({
   return (
     <div id="dashboard-date-range-filter-div-1" data-testid="dashboard-date-range-filter-div-1" className="flex min-w-0 flex-col gap-2">
       <div id="dashboard-date-range-filter-div-2" data-testid="dashboard-date-range-filter-div-2" className="flex flex-wrap items-center gap-2">
-        <RiCalendarLine className="h-4 w-4 text-muted-foreground" />
-        <Label htmlFor="range-preset" className="sr-only">
+        <RiCalendarLine data-testid="dashboard-date-range-filter-RiCalendarLine-1" id="dashboard-date-range-filter-RiCalendarLine-1" className="h-4 w-4 text-muted-foreground" />
+        <Label data-testid="dashboard-date-range-filter-Label-1" id="dashboard-date-range-filter-Label-1" htmlFor="range-preset" className="sr-only">
           ช่วงวันที่
         </Label>
         <Select
           value={preset}
           onValueChange={(value) => onPresetChange(value as RangePreset)}
         >
-          <SelectTrigger id="range-preset" className="h-9 w-full sm:w-[150px]">
-            <SelectValue placeholder="เลือกช่วงวันที่" />
+          <SelectTrigger data-testid="dashboard-date-range-filter-SelectTrigger-1" id="range-preset" className="h-9 w-full sm:w-[150px]">
+            <SelectValue data-testid="dashboard-date-range-filter-SelectValue-1" id="dashboard-date-range-filter-SelectValue-1" className="dashboard-date-range-filter-SelectValue-1" placeholder="เลือกช่วงวันที่" />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent data-testid="dashboard-date-range-filter-SelectContent-1" id="dashboard-date-range-filter-SelectContent-1" className="dashboard-date-range-filter-SelectContent-1">
             {(Object.keys(rangePresetLabels) as RangePreset[]).map((value) => (
-              <SelectItem key={value} value={value}>
+              <SelectItem data-testid="dashboard-date-range-filter-SelectItem-1" id={`dashboard-date-range-filter-SelectItem-1-${value}`} className="dashboard-date-range-filter-SelectItem-1" key={value} value={value}>
                 {rangePresetLabels[value]}
               </SelectItem>
             ))}
@@ -61,7 +61,7 @@ export function DateRangeFilter({
 
         {preset === "custom" && (
           <div id="dashboard-date-range-filter-div-3" data-testid="dashboard-date-range-filter-div-3" className="flex flex-wrap items-center gap-2">
-            <Input
+            <Input data-testid="dashboard-date-range-filter-Input-1" id="dashboard-date-range-filter-Input-1"
               type="date"
               aria-label="วันที่เริ่มต้น"
               className="h-9 w-full min-w-0 sm:w-[150px]"
@@ -69,7 +69,7 @@ export function DateRangeFilter({
               onChange={(event) => onCustomFromChange(event.target.value)}
             />
             <span id="dashboard-date-range-filter-span-1" data-testid="dashboard-date-range-filter-span-1" className="text-xs text-muted-foreground">ถึง</span>
-            <Input
+            <Input data-testid="dashboard-date-range-filter-Input-2" id="dashboard-date-range-filter-Input-2"
               type="date"
               aria-label="วันที่สิ้นสุด"
               className="h-9 w-full min-w-0 sm:w-[150px]"

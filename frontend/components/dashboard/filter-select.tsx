@@ -42,18 +42,18 @@ export function FilterSelect({
       }
       disabled={disabled}
     >
-      <SelectTrigger
+      <SelectTrigger data-testid="dashboard-filter-select-SelectTrigger-1"
         id={id}
         className={className ?? "h-9 w-full sm:w-[170px]"}
       >
-        <SelectValue placeholder={placeholder} />
+        <SelectValue data-testid="dashboard-filter-select-SelectValue-1" id="dashboard-filter-select-SelectValue-1" className="dashboard-filter-select-SelectValue-1" placeholder={placeholder} />
       </SelectTrigger>
-      <SelectContent>
+      <SelectContent data-testid="dashboard-filter-select-SelectContent-1" id="dashboard-filter-select-SelectContent-1" className="dashboard-filter-select-SelectContent-1">
         {allowEmpty && (
-          <SelectItem value={ALL_VALUE}>{placeholder}</SelectItem>
+          <SelectItem data-testid="dashboard-filter-select-SelectItem-1" id="dashboard-filter-select-SelectItem-1" className="dashboard-filter-select-SelectItem-1" value={ALL_VALUE}>{placeholder}</SelectItem>
         )}
         {options.map((option) => (
-          <SelectItem key={option.value} value={option.value}>
+          <SelectItem data-testid="dashboard-filter-select-SelectItem-2" id={`dashboard-filter-select-SelectItem-2-${option.value}`} className="dashboard-filter-select-SelectItem-2" key={option.value} value={option.value}>
             {option.label}
           </SelectItem>
         ))}

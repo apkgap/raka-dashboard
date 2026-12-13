@@ -47,12 +47,12 @@ export function Pagination({
           value={String(limit)}
           onValueChange={(value) => onLimitChange(Number(value))}
         >
-          <SelectTrigger className="h-8 w-[110px]" aria-label="จำนวนต่อหน้า">
-            <SelectValue />
+          <SelectTrigger data-testid="dashboard-pagination-SelectTrigger-1" id="dashboard-pagination-SelectTrigger-1" className="h-8 w-[110px]" aria-label="จำนวนต่อหน้า">
+            <SelectValue data-testid="dashboard-pagination-SelectValue-1" id="dashboard-pagination-SelectValue-1" className="dashboard-pagination-SelectValue-1" />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent data-testid="dashboard-pagination-SelectContent-1" id="dashboard-pagination-SelectContent-1" className="dashboard-pagination-SelectContent-1">
             {limitOptions.map((option) => (
-              <SelectItem key={option} value={String(option)}>
+              <SelectItem data-testid="dashboard-pagination-SelectItem-1" id={`dashboard-pagination-SelectItem-1-${option}`} className="dashboard-pagination-SelectItem-1" key={option} value={String(option)}>
                 {option} / หน้า
               </SelectItem>
             ))}
@@ -60,20 +60,20 @@ export function Pagination({
         </Select>
 
         <div id="dashboard-pagination-div-3" data-testid="dashboard-pagination-div-3" className="flex flex-wrap items-center gap-1">
-          <Button
+          <Button data-testid="dashboard-pagination-Button-1" id="dashboard-pagination-Button-1" className="dashboard-pagination-Button-1"
             variant="outline"
             size="sm"
             onClick={() => onPageChange(page - 1)}
             disabled={page <= 1}
             aria-label="หน้าก่อนหน้า"
           >
-            <RiArrowLeftSLine className="h-4 w-4" />
+            <RiArrowLeftSLine data-testid="dashboard-pagination-RiArrowLeftSLine-1" id="dashboard-pagination-RiArrowLeftSLine-1" className="h-4 w-4" />
             ก่อนหน้า
           </Button>
           <span id="dashboard-pagination-span-1" data-testid="dashboard-pagination-span-1" className="px-2 text-xs text-muted-foreground">
             หน้า {formatCount(page)} / {formatCount(lastPage)}
           </span>
-          <Button
+          <Button data-testid="dashboard-pagination-Button-2" id="dashboard-pagination-Button-2" className="dashboard-pagination-Button-2"
             variant="outline"
             size="sm"
             onClick={() => onPageChange(page + 1)}
@@ -81,7 +81,7 @@ export function Pagination({
             aria-label="หน้าถัดไป"
           >
             ถัดไป
-            <RiArrowRightSLine className="h-4 w-4" />
+            <RiArrowRightSLine data-testid="dashboard-pagination-RiArrowRightSLine-1" id="dashboard-pagination-RiArrowRightSLine-1" className="h-4 w-4" />
           </Button>
         </div>
       </div>

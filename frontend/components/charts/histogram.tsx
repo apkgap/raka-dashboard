@@ -169,7 +169,7 @@ export function Histogram({
       table={isEmpty ? undefined : table}
     >
       {!isEmpty ? (
-        <ChartContainer
+        <ChartContainer data-testid="charts-histogram-ChartContainer-1" id="charts-histogram-ChartContainer-1"
           config={{ count: { label: "จำนวน", color: seriesColor(0) } }}
           className={`${CHART_HEIGHTS[height]} w-full`}
           {...a11yProps(ariaLabel)}

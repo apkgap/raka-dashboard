@@ -346,7 +346,7 @@ export function PosPaymentSheet({
                 <p id="pos-payment-sheet-p-2" data-testid="pos-payment-sheet-p-2" className="mt-1 text-3xl font-bold tabular-nums">
                   {formatTHB(totalSatang)}
                 </p>
-                <Button
+                <Button data-testid="pos-payment-dialog-Button-1" id="pos-payment-dialog-Button-1"
                   type="button"
                   variant="ghost"
                   size="sm"
@@ -354,9 +354,9 @@ export function PosPaymentSheet({
                   onClick={handleCopy}
                 >
                   {copied ? (
-                    <RiCheckLine className="h-4 w-4" />
+                    <RiCheckLine data-testid="pos-payment-dialog-RiCheckLine-1" id="pos-payment-dialog-RiCheckLine-1" className="h-4 w-4" />
                   ) : (
-                    <RiFileCopyLine className="h-4 w-4" />
+                    <RiFileCopyLine data-testid="pos-payment-dialog-RiFileCopyLine-1" id="pos-payment-dialog-RiFileCopyLine-1" className="h-4 w-4" />
                   )}
                   {copied ? "คัดลอกแล้ว" : "คัดลอกยอด"}
                 </Button>
@@ -369,18 +369,18 @@ export function PosPaymentSheet({
 
               <div id="pos-payment-sheet-div-5" data-testid="pos-payment-sheet-div-5" className="rounded-xl border p-4">
                 <div id="pos-payment-sheet-div-6" data-testid="pos-payment-sheet-div-6" className="mb-3 flex items-center gap-2">
-                  <RiQrCodeLine className="h-4 w-4 text-muted-foreground" />
+                  <RiQrCodeLine data-testid="pos-payment-dialog-RiQrCodeLine-1" id="pos-payment-dialog-RiQrCodeLine-1" className="h-4 w-4 text-muted-foreground" />
                   <p id="pos-payment-sheet-p-4" data-testid="pos-payment-sheet-p-4" className="text-sm font-medium">
                     PromptPay QR
                   </p>
-                  {qrLoading && <RiLoader4Line className="h-4 w-4 animate-spin text-muted-foreground" />}
+                  {qrLoading && <RiLoader4Line data-testid="pos-payment-dialog-RiLoader4Line-1" id="pos-payment-dialog-RiLoader4Line-1" className="h-4 w-4 animate-spin text-muted-foreground" />}
                 </div>
 
                 {settingsUnavailable || qrError ? (
-                  <Alert variant="warning">
-                    <RiErrorWarningLine className="h-4 w-4" />
-                    <AlertTitle>ยังไม่ตั้งค่าการรับเงิน</AlertTitle>
-                    <AlertDescription>
+                  <Alert data-testid="pos-payment-dialog-Alert-1" id="pos-payment-dialog-Alert-1" className="pos-payment-dialog-Alert-1" variant="warning">
+                    <RiErrorWarningLine data-testid="pos-payment-dialog-RiErrorWarningLine-1" id="pos-payment-dialog-RiErrorWarningLine-1" className="h-4 w-4" />
+                    <AlertTitle data-testid="pos-payment-dialog-AlertTitle-1" id="pos-payment-dialog-AlertTitle-1" className="pos-payment-dialog-AlertTitle-1">ยังไม่ตั้งค่าการรับเงิน</AlertTitle>
+                    <AlertDescription data-testid="pos-payment-dialog-AlertDescription-1" id="pos-payment-dialog-AlertDescription-1" className="pos-payment-dialog-AlertDescription-1">
                       ยังโหลดข้อมูลบัญชีหรือ PromptPay ไม่ได้ในขณะนี้
                       บันทึกออเดอร์ได้ตามปกติ แล้วรับชำระภายหลัง
                     </AlertDescription>
@@ -465,30 +465,30 @@ export function PosPaymentSheet({
               />
 
               {slipError && (
-                <Alert variant="destructive">
-                  <RiErrorWarningLine className="h-4 w-4" />
-                  <AlertTitle>บันทึกรูปภาพไม่สำเร็จ</AlertTitle>
-                  <AlertDescription>{slipError}</AlertDescription>
+                <Alert data-testid="pos-payment-dialog-Alert-2" id="pos-payment-dialog-Alert-2" className="pos-payment-dialog-Alert-2" variant="destructive">
+                  <RiErrorWarningLine data-testid="pos-payment-dialog-RiErrorWarningLine-2" id="pos-payment-dialog-RiErrorWarningLine-2" className="h-4 w-4" />
+                  <AlertTitle data-testid="pos-payment-dialog-AlertTitle-2" id="pos-payment-dialog-AlertTitle-2" className="pos-payment-dialog-AlertTitle-2">บันทึกรูปภาพไม่สำเร็จ</AlertTitle>
+                  <AlertDescription data-testid="pos-payment-dialog-AlertDescription-2" id="pos-payment-dialog-AlertDescription-2" className="pos-payment-dialog-AlertDescription-2">{slipError}</AlertDescription>
                 </Alert>
               )}
 
               {submitError && (
-                <Alert
+                <Alert data-testid="pos-payment-dialog-Alert-3" id="pos-payment-dialog-Alert-3" className="pos-payment-dialog-Alert-3"
                   variant={
                     isMissingReference(submitError) || isOrderEndpointMissing(submitError)
                       ? "warning"
                       : "destructive"
                   }
                 >
-                  <RiErrorWarningLine className="h-4 w-4" />
-                  <AlertTitle>
+                  <RiErrorWarningLine data-testid="pos-payment-dialog-RiErrorWarningLine-3" id="pos-payment-dialog-RiErrorWarningLine-3" className="h-4 w-4" />
+                  <AlertTitle data-testid="pos-payment-dialog-AlertTitle-3" id="pos-payment-dialog-AlertTitle-3" className="pos-payment-dialog-AlertTitle-3">
                     {isMissingReference(submitError)
                       ? "ข้อมูลอ้างอิงไม่พบ"
                       : isOrderEndpointMissing(submitError)
                         ? "Endpoint ยังไม่พร้อม"
                         : "บันทึกออเดอร์ไม่สำเร็จ"}
                   </AlertTitle>
-                  <AlertDescription>
+                  <AlertDescription data-testid="pos-payment-dialog-AlertDescription-3" id="pos-payment-dialog-AlertDescription-3" className="pos-payment-dialog-AlertDescription-3">
                     {orderErrorMessage(submitError, "บันทึกออเดอร์ไม่สำเร็จ")}
                   </AlertDescription>
                 </Alert>

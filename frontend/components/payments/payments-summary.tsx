@@ -32,9 +32,9 @@ export function PaymentsSummaryCards({
   if (loading && !summary) {
     return (
       <div id="payments-payments-summary-div-1" data-testid="payments-payments-summary-div-1" className="grid gap-3 sm:grid-cols-3">
-        <Skeleton className="h-24 w-full" />
-        <Skeleton className="h-24 w-full" />
-        <Skeleton className="h-24 w-full" />
+        <Skeleton data-testid="payments-payments-summary-Skeleton-1" id="payments-payments-summary-Skeleton-1" className="h-24 w-full" />
+        <Skeleton data-testid="payments-payments-summary-Skeleton-2" id="payments-payments-summary-Skeleton-2" className="h-24 w-full" />
+        <Skeleton data-testid="payments-payments-summary-Skeleton-3" id="payments-payments-summary-Skeleton-3" className="h-24 w-full" />
       </div>
     );
   }
@@ -77,23 +77,23 @@ export function PaymentsMethodBreakdown({
   );
 
   return (
-    <Card>
-      <CardHeader>
+    <Card data-testid="payments-payments-summary-Card-1" id="payments-payments-summary-Card-1" className="payments-payments-summary-Card-1">
+      <CardHeader data-testid="payments-payments-summary-CardHeader-1" id="payments-payments-summary-CardHeader-1" className="payments-payments-summary-CardHeader-1">
         <div id="payments-payments-summary-div-3" data-testid="payments-payments-summary-div-3" className="flex flex-wrap items-center gap-2">
-          <CardTitle>ยอดตามวิธีชำระ</CardTitle>
+          <CardTitle data-testid="payments-payments-summary-CardTitle-1" id="payments-payments-summary-CardTitle-1" className="payments-payments-summary-CardTitle-1">ยอดตามวิธีชำระ</CardTitle>
           {summary && (
             <span id="payments-payments-summary-span-1" data-testid="payments-payments-summary-span-1" className="text-xs text-muted-foreground">
               {formatCount(methods.length)} วิธี
             </span>
           )}
         </div>
-        <CardDescription>
+        <CardDescription data-testid="payments-payments-summary-CardDescription-1" id="payments-payments-summary-CardDescription-1" className="payments-payments-summary-CardDescription-1">
           สรุปตามช่วงวันที่เท่านั้น ไม่ขึ้นกับตัวกรองทิศทางหรือวิธีชำระ
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent data-testid="payments-payments-summary-CardContent-1" id="payments-payments-summary-CardContent-1" className="payments-payments-summary-CardContent-1">
         {loading && !summary ? (
-          <Skeleton className="h-24 w-full" />
+          <Skeleton data-testid="payments-payments-summary-Skeleton-4" id="payments-payments-summary-Skeleton-4" className="h-24 w-full" />
         ) : methods.length === 0 ? (
           <p id="payments-payments-summary-p-1" data-testid="payments-payments-summary-p-1" className="py-6 text-center text-sm text-muted-foreground">
             ยังไม่มีการชำระเงินในช่วงนี้

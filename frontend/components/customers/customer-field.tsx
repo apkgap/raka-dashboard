@@ -19,7 +19,7 @@ export function CustomerField({
 }) {
   return (
     <div id="customers-customer-field-div-1" data-testid="customers-customer-field-div-1" className={className ?? "space-y-1.5"}>
-      <Label htmlFor={htmlFor}>{label}</Label>
+      <Label data-testid="customers-customer-field-Label-1" id="customers-customer-field-Label-1" className="customers-customer-field-Label-1" htmlFor={htmlFor}>{label}</Label>
       {children}
       {hint && !error && (
         <p id="customers-customer-field-p-1" data-testid="customers-customer-field-p-1" className="text-xs text-muted-foreground">{hint}</p>

@@ -230,17 +230,17 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
         }
       />
 
-      <Card>
-        <CardHeader className="pb-4">
+      <Card data-testid="orders-orders-screen-Card-1" id="orders-orders-screen-Card-1" className="orders-orders-screen-Card-1">
+        <CardHeader data-testid="orders-orders-screen-CardHeader-1" id="orders-orders-screen-CardHeader-1" className="pb-4">
           <div id="orders-div-3" data-testid="orders-div-3" className="flex flex-wrap items-center gap-2">
-            <CardTitle>ตัวกรอง</CardTitle>
+            <CardTitle data-testid="orders-orders-screen-CardTitle-1" id="orders-orders-screen-CardTitle-1" className="orders-orders-screen-CardTitle-1">ตัวกรอง</CardTitle>
             {data && <Badge data-testid="orders-orders-screen-Badge-1" id="orders-orders-screen-Badge-1" className="orders-orders-screen-Badge-1" variant="outline">{formatCount(total)} ออเดอร์</Badge>}
           </div>
-          <CardDescription>
+          <CardDescription data-testid="orders-orders-screen-CardDescription-1" id="orders-orders-screen-CardDescription-1" className="orders-orders-screen-CardDescription-1">
             วันที่อ้างอิงจากวันขาย และยอดขายเป็นยอดหลังต่อรองแล้ว
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-3">
+        <CardContent data-testid="orders-orders-screen-CardContent-1" id="orders-orders-screen-CardContent-1" className="space-y-3">
 
           <div id="orders-div-4" data-testid="orders-div-4" className="grid gap-2 lg:grid-cols-[minmax(0,1fr)_auto]">
             <SearchInput
@@ -362,10 +362,10 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
       </Card>
 
       {customInvalid && (
-        <Alert variant="warning">
-          <RiErrorWarningLine className="h-4 w-4" />
-          <AlertTitle>ช่วงวันที่ไม่ถูกต้อง</AlertTitle>
-          <AlertDescription>
+        <Alert data-testid="orders-orders-screen-Alert-1" id="orders-orders-screen-Alert-1" className="orders-orders-screen-Alert-1" variant="warning">
+          <RiErrorWarningLine data-testid="orders-orders-screen-RiErrorWarningLine-1" id="orders-orders-screen-RiErrorWarningLine-1" className="h-4 w-4" />
+          <AlertTitle data-testid="orders-orders-screen-AlertTitle-1" id="orders-orders-screen-AlertTitle-1" className="orders-orders-screen-AlertTitle-1">ช่วงวันที่ไม่ถูกต้อง</AlertTitle>
+          <AlertDescription data-testid="orders-orders-screen-AlertDescription-1" id="orders-orders-screen-AlertDescription-1" className="orders-orders-screen-AlertDescription-1">
             กรุณาเลือกวันที่เริ่มต้นและสิ้นสุดให้ถูกต้อง
           </AlertDescription>
         </Alert>
@@ -386,14 +386,14 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
         <OrderStatsPanel range={scope === "all" ? {} : (range ?? {})} />
       </StatsPanel>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>รายการออเดอร์</CardTitle>
-          <CardDescription>
+      <Card data-testid="orders-orders-screen-Card-2" id="orders-orders-screen-Card-2" className="orders-orders-screen-Card-2">
+        <CardHeader data-testid="orders-orders-screen-CardHeader-2" id="orders-orders-screen-CardHeader-2" className="orders-orders-screen-CardHeader-2">
+          <CardTitle data-testid="orders-orders-screen-CardTitle-2" id="orders-orders-screen-CardTitle-2" className="orders-orders-screen-CardTitle-2">รายการออเดอร์</CardTitle>
+          <CardDescription data-testid="orders-orders-screen-CardDescription-2" id="orders-orders-screen-CardDescription-2" className="orders-orders-screen-CardDescription-2">
             แสดงชื่อลูกค้าและชื่อแชทแยกกัน เพื่อให้ตรงกับสมุดงานเดิม
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent data-testid="orders-orders-screen-CardContent-2" id="orders-orders-screen-CardContent-2" className="space-y-4">
           <Table data-testid="orders-orders-screen-Table-1" id="orders-orders-screen-Table-1" className="min-w-[880px]">
             <TableHeader data-testid="orders-orders-screen-TableHeader-1" id="orders-orders-screen-TableHeader-1" className="orders-orders-screen-TableHeader-1">
               <TableRow data-testid="orders-orders-screen-TableRow-1" id="orders-orders-screen-TableRow-1" className="orders-orders-screen-TableRow-1">
@@ -416,7 +416,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
                 Array.from({ length: 6 }).map((_, index) => (
                   <TableRow data-testid="orders-orders-screen-TableRow-2" id={`orders-orders-screen-TableRow-2-${`skeleton-${index}`}`} className="orders-orders-screen-TableRow-2" key={`skeleton-${index}`}>
                     <TableCell data-testid="orders-orders-screen-TableCell-1" id={`orders-orders-screen-TableCell-1-${`skeleton-${index}`}`} className="orders-orders-screen-TableCell-1" colSpan={11}>
-                      <Skeleton className="h-6 w-full" />
+                      <Skeleton data-testid="orders-orders-screen-Skeleton-1" id={`orders-orders-screen-Skeleton-1-${`skeleton-${index}`}`} className="h-6 w-full" />
                     </TableCell>
                   </TableRow>
                 ))}

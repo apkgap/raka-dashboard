@@ -471,10 +471,10 @@ export default function NewOrderPage() {
       )}
 
       {!canWrite && (
-        <Alert variant="warning">
-          <RiErrorWarningLine className="h-4 w-4" />
-          <AlertTitle>บัญชีนี้ดูข้อมูลได้แต่บันทึกออเดอร์ไม่ได้</AlertTitle>
-          <AlertDescription>
+        <Alert data-testid="orders-new-Alert-1" id="orders-new-Alert-1" className="orders-new-Alert-1" variant="warning">
+          <RiErrorWarningLine data-testid="orders-new-RiErrorWarningLine-1" id="orders-new-RiErrorWarningLine-1" className="h-4 w-4" />
+          <AlertTitle data-testid="orders-new-AlertTitle-1" id="orders-new-AlertTitle-1" className="orders-new-AlertTitle-1">บัญชีนี้ดูข้อมูลได้แต่บันทึกออเดอร์ไม่ได้</AlertTitle>
+          <AlertDescription data-testid="orders-new-AlertDescription-1" id="orders-new-AlertDescription-1" className="orders-new-AlertDescription-1">
             การสร้างออเดอร์เปิดให้ owner, admin และ manager เท่านั้น
             คุณยังค้นหาลูกค้าและสินค้าเพื่อดูข้อมูลได้ตามปกติ
           </AlertDescription>
@@ -482,22 +482,22 @@ export default function NewOrderPage() {
       )}
 
       {submitError && !paymentOpen && (
-        <Alert
+        <Alert data-testid="orders-new-Alert-2" id="orders-new-Alert-2" className="orders-new-Alert-2"
           variant={
             isMissingReference(submitError) || isOrderEndpointMissing(submitError)
               ? "warning"
               : "destructive"
           }
         >
-          <RiErrorWarningLine className="h-4 w-4" />
-          <AlertTitle>
+          <RiErrorWarningLine data-testid="orders-new-RiErrorWarningLine-2" id="orders-new-RiErrorWarningLine-2" className="h-4 w-4" />
+          <AlertTitle data-testid="orders-new-AlertTitle-2" id="orders-new-AlertTitle-2" className="orders-new-AlertTitle-2">
             {isMissingReference(submitError)
               ? "ข้อมูลอ้างอิงไม่พบ"
               : isOrderEndpointMissing(submitError)
                 ? "Endpoint ยังไม่พร้อม"
                 : "บันทึกออเดอร์ไม่สำเร็จ"}
           </AlertTitle>
-          <AlertDescription className="space-y-2">
+          <AlertDescription data-testid="orders-new-AlertDescription-2" id="orders-new-AlertDescription-2" className="space-y-2">
             <p id="orders-new-p-1" className="orders-new-p-1" data-testid="orders-new-p-1">{orderErrorMessage(submitError, "บันทึกออเดอร์ไม่สำเร็จ")}</p>
             {restErrors.length > 0 && (
               <ul id="orders-new-ul-1" data-testid="orders-new-ul-1" className="list-inside list-disc space-y-1 text-xs">
@@ -514,17 +514,17 @@ export default function NewOrderPage() {
 
       <div id="orders-new-div-4" data-testid="orders-new-div-4" className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div id="orders-new-div-5" data-testid="orders-new-div-5" className="space-y-4">
-          <Card>
-            <CardHeader>
+          <Card data-testid="orders-new-Card-1" id="orders-new-Card-1" className="orders-new-Card-1">
+            <CardHeader data-testid="orders-new-CardHeader-1" id="orders-new-CardHeader-1" className="orders-new-CardHeader-1">
               <div id="orders-new-div-6" data-testid="orders-new-div-6" className="flex flex-wrap items-center gap-2">
-                <CardTitle>ลูกค้า</CardTitle>
+                <CardTitle data-testid="orders-new-CardTitle-1" id="orders-new-CardTitle-1" className="orders-new-CardTitle-1">ลูกค้า</CardTitle>
                 <Badge data-testid="orders-new-Badge-1" id="orders-new-Badge-1" className="orders-new-Badge-1" variant="secondary">จำเป็น</Badge>
               </div>
-              <CardDescription>
+              <CardDescription data-testid="orders-new-CardDescription-1" id="orders-new-CardDescription-1" className="orders-new-CardDescription-1">
                 ออเดอร์ทุกใบต้องมีเจ้าของ เพราะประวัติการขายต้องอ้างอิงลูกค้าได้
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent data-testid="orders-new-CardContent-1" id="orders-new-CardContent-1" className="orders-new-CardContent-1">
               <PosCustomerPicker
                 value={customer}
                 onChange={(next) => {
@@ -545,14 +545,14 @@ export default function NewOrderPage() {
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>รายละเอียดออเดอร์</CardTitle>
-              <CardDescription>
+          <Card data-testid="orders-new-Card-2" id="orders-new-Card-2" className="orders-new-Card-2">
+            <CardHeader data-testid="orders-new-CardHeader-2" id="orders-new-CardHeader-2" className="orders-new-CardHeader-2">
+              <CardTitle data-testid="orders-new-CardTitle-2" id="orders-new-CardTitle-2" className="orders-new-CardTitle-2">รายละเอียดออเดอร์</CardTitle>
+              <CardDescription data-testid="orders-new-CardDescription-2" id="orders-new-CardDescription-2" className="orders-new-CardDescription-2">
                 วันที่ขายใช้กำหนดรอบเลขออเดอร์ของวันนั้น
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent data-testid="orders-new-CardContent-2" id="orders-new-CardContent-2" className="space-y-3">
               <div id="orders-new-div-7" data-testid="orders-new-div-7" className="grid gap-3 sm:grid-cols-2">
                 <PosField
                   label="วันที่ขาย"
@@ -560,7 +560,7 @@ export default function NewOrderPage() {
                   hint="รูปแบบ YYYY-MM-DD"
                   error={fieldErrors.rest.sale_date}
                 >
-                  <Input
+                  <Input data-testid="orders-new-Input-1" className="orders-new-Input-1"
                     id="pos-sale-date"
                     type="date"
                     value={saleDate}
@@ -598,7 +598,7 @@ export default function NewOrderPage() {
                 hint="ไม่บังคับ เช่น เงื่อนไขพิเศษที่ตกลงกับลูกค้า"
                 error={fieldErrors.rest.notes}
               >
-                <Input
+                <Input data-testid="orders-new-Input-2" className="orders-new-Input-2"
                   id="pos-notes"
                   value={notes}
                   disabled={saving}
@@ -609,10 +609,10 @@ export default function NewOrderPage() {
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader>
+          <Card data-testid="orders-new-Card-3" id="orders-new-Card-3" className="orders-new-Card-3">
+            <CardHeader data-testid="orders-new-CardHeader-3" id="orders-new-CardHeader-3" className="orders-new-CardHeader-3">
               <div id="orders-new-div-8" data-testid="orders-new-div-8" className="flex flex-wrap items-center gap-2">
-                <CardTitle>รายการสินค้า</CardTitle>
+                <CardTitle data-testid="orders-new-CardTitle-3" id="orders-new-CardTitle-3" className="orders-new-CardTitle-3">รายการสินค้า</CardTitle>
                 {lines.length > 0 && (
                   <Badge data-testid="orders-new-Badge-2" id="orders-new-Badge-2" className="orders-new-Badge-2" variant="outline">
                     {formatCount(lines.length)} รายการ ·{" "}
@@ -620,12 +620,12 @@ export default function NewOrderPage() {
                   </Badge>
                 )}
               </div>
-              <CardDescription>
+              <CardDescription data-testid="orders-new-CardDescription-3" id="orders-new-CardDescription-3" className="orders-new-CardDescription-3">
                 ค้นหาสินค้าที่เปิดขาย ปรับจำนวน ราคา และต้นทุนต่อหน่วยได้
                 ต้นทุนที่กรอกจะถูกส่งเป็น unit_cost_satang เพื่อให้กำไรตรงกับที่เห็น
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent data-testid="orders-new-CardContent-3" id="orders-new-CardContent-3" className="space-y-4">
               <PosProductPicker
                 onAdd={handleAddProduct}
                 disabled={saving}
@@ -648,14 +648,14 @@ export default function NewOrderPage() {
         </div>
 
         <div id="orders-new-div-9" data-testid="orders-new-div-9" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>สรุปยอด</CardTitle>
-              <CardDescription>
+          <Card data-testid="orders-new-Card-4" id="orders-new-Card-4" className="orders-new-Card-4">
+            <CardHeader data-testid="orders-new-CardHeader-4" id="orders-new-CardHeader-4" className="orders-new-CardHeader-4">
+              <CardTitle data-testid="orders-new-CardTitle-4" id="orders-new-CardTitle-4" className="orders-new-CardTitle-4">สรุปยอด</CardTitle>
+              <CardDescription data-testid="orders-new-CardDescription-4" id="orders-new-CardDescription-4" className="orders-new-CardDescription-4">
                 กรอกส่วนลดและค่าส่งเป็นบาท ระบบจะแปลงเป็นสตางค์ตอนบันทึก
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent data-testid="orders-new-CardContent-4" id="orders-new-CardContent-4" className="orders-new-CardContent-4">
               <PosOrderSummary
                 itemsSubtotalSatang={itemsSubtotalSatang}
                 costSatang={costSummary.costSatang}
@@ -679,20 +679,20 @@ export default function NewOrderPage() {
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader>
+          <Card data-testid="orders-new-Card-5" id="orders-new-Card-5" className="orders-new-Card-5">
+            <CardHeader data-testid="orders-new-CardHeader-5" id="orders-new-CardHeader-5" className="orders-new-CardHeader-5">
               <div id="orders-new-div-10" data-testid="orders-new-div-10" className="flex flex-wrap items-center gap-2">
-                <CardTitle>ชำระเงิน</CardTitle>
+                <CardTitle data-testid="orders-new-CardTitle-5" id="orders-new-CardTitle-5" className="orders-new-CardTitle-5">ชำระเงิน</CardTitle>
                 <Badge data-testid="orders-new-Badge-3" id="orders-new-Badge-3" className="orders-new-Badge-3" variant="outline">
                   {customer && lines.length > 0 ? "พร้อมชำระ" : "รอข้อมูล"}
                 </Badge>
               </div>
-              <CardDescription>
+              <CardDescription data-testid="orders-new-CardDescription-5" id="orders-new-CardDescription-5" className="orders-new-CardDescription-5">
                 เปิดหน้าต่างชำระเงินเพื่อสแกน PromptPay บันทึกรูปสลิป
                 และบันทึกออเดอร์ในครั้งเดียว
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent data-testid="orders-new-CardContent-5" id="orders-new-CardContent-5" className="space-y-3">
               <div id="orders-new-div-11" data-testid="orders-new-div-11" className="space-y-1 rounded-lg border bg-muted/30 p-3 text-sm">
                 <div id="orders-new-div-12" data-testid="orders-new-div-12" className="flex items-center justify-between gap-3">
                   <span id="orders-new-span-1" data-testid="orders-new-span-1" className="text-muted-foreground">ยอดที่ต้องชำระ</span>
@@ -706,7 +706,7 @@ export default function NewOrderPage() {
                 </p>
               </div>
 
-              <Button
+              <Button data-testid="orders-new-Button-1" id="orders-new-Button-1"
                 className="w-full"
                 onClick={openPayment}
                 disabled={!canOpenPayment}
@@ -720,7 +720,7 @@ export default function NewOrderPage() {
                         : undefined
                 }
               >
-                <RiBankCardLine className="h-4 w-4" />
+                <RiBankCardLine data-testid="orders-new-RiBankCardLine-1" id="orders-new-RiBankCardLine-1" className="h-4 w-4" />
                 ชำระเงิน
               </Button>
 

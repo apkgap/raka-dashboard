@@ -145,7 +145,7 @@ export function PosProductPicker({
                     tracked={product.stock_tracked}
                   />
                   <Badge data-testid="pos-product-picker-Badge-2" id={`pos-product-picker-Badge-2-${product.id}`} variant="secondary" className="gap-1">
-                    <RiAddLine className="h-3 w-3" />
+                    <RiAddLine data-testid="pos-product-picker-RiAddLine-1" id={`pos-product-picker-RiAddLine-1-${product.id}`} className="h-3 w-3" />
                     เพิ่ม
                   </Badge>
                 </span>

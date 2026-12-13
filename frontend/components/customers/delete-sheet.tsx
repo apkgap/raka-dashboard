@@ -51,7 +51,7 @@ export function DeleteCustomerSheet({
 
   return (
     <>
-      <Button
+      <Button data-testid="customers-delete-sheet-Button-1" id="customers-delete-sheet-Button-1" className="customers-delete-sheet-Button-1"
         variant="destructive"
         size="sm"
         disabled={disabled}
@@ -64,7 +64,7 @@ export function DeleteCustomerSheet({
             : undefined
         }
       >
-        <RiDeleteBinLine className="h-4 w-4" />
+        <RiDeleteBinLine data-testid="customers-delete-sheet-RiDeleteBinLine-1" id="customers-delete-sheet-RiDeleteBinLine-1" className="h-4 w-4" />
         ลบลูกค้า
       </Button>
       <EntitySheet
@@ -84,9 +84,9 @@ export function DeleteCustomerSheet({
           },
         }}
       >
-          <Alert variant="warning">
-            <AlertTitle>ลบแล้วกู้คืนจากหน้าเว็บไม่ได้</AlertTitle>
-            <AlertDescription>
+          <Alert data-testid="customers-delete-sheet-Alert-1" id="customers-delete-sheet-Alert-1" className="customers-delete-sheet-Alert-1" variant="warning">
+            <AlertTitle data-testid="customers-delete-sheet-AlertTitle-1" id="customers-delete-sheet-AlertTitle-1" className="customers-delete-sheet-AlertTitle-1">ลบแล้วกู้คืนจากหน้าเว็บไม่ได้</AlertTitle>
+            <AlertDescription data-testid="customers-delete-sheet-AlertDescription-1" id="customers-delete-sheet-AlertDescription-1" className="customers-delete-sheet-AlertDescription-1">
               ระบบเก็บประวัติการลบไว้ใน audit log
               ถ้าต้องการเพียงรวมรายการซ้ำ ให้ใช้ &quot;รวมลูกค้า&quot; แทน
             </AlertDescription>
@@ -100,9 +100,9 @@ export function DeleteCustomerSheet({
           )}
 
           {error && (
-            <Alert variant="destructive">
-              <AlertTitle>ลบลูกค้าไม่สำเร็จ</AlertTitle>
-              <AlertDescription>{error}</AlertDescription>
+            <Alert data-testid="customers-delete-sheet-Alert-2" id="customers-delete-sheet-Alert-2" className="customers-delete-sheet-Alert-2" variant="destructive">
+              <AlertTitle data-testid="customers-delete-sheet-AlertTitle-2" id="customers-delete-sheet-AlertTitle-2" className="customers-delete-sheet-AlertTitle-2">ลบลูกค้าไม่สำเร็จ</AlertTitle>
+              <AlertDescription data-testid="customers-delete-sheet-AlertDescription-2" id="customers-delete-sheet-AlertDescription-2" className="customers-delete-sheet-AlertDescription-2">{error}</AlertDescription>
             </Alert>
           )}
       </EntitySheet>

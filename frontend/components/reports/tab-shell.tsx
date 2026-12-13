@@ -143,15 +143,15 @@ export function DatasetBoundary({
     // the card stays where the chart will be and says it is not deployed.
     if (state.notReady) {
       return (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">ยังไม่มีข้อมูล{label}</CardTitle>
-            <CardDescription>
+        <Card data-testid="reports-tab-shell-Card-1" id="reports-tab-shell-Card-1" className="reports-tab-shell-Card-1">
+          <CardHeader data-testid="reports-tab-shell-CardHeader-1" id="reports-tab-shell-CardHeader-1" className="reports-tab-shell-CardHeader-1">
+            <CardTitle data-testid="reports-tab-shell-CardTitle-1" id="reports-tab-shell-CardTitle-1" className="text-base">ยังไม่มีข้อมูล{label}</CardTitle>
+            <CardDescription data-testid="reports-tab-shell-CardDescription-1" id="reports-tab-shell-CardDescription-1" className="reports-tab-shell-CardDescription-1">
               endpoint นี้ยังไม่พร้อมใน backend — การ์ดนี้จะแสดงกราฟทันทีเมื่อ
               endpoint พร้อม
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent data-testid="reports-tab-shell-CardContent-1" id="reports-tab-shell-CardContent-1" className="reports-tab-shell-CardContent-1">
             <p id="reports-tab-shell-p-1" data-testid="reports-tab-shell-p-1" className="text-xs text-muted-foreground">
               {state.error ?? "endpoint ยังไม่พร้อม"}
             </p>
@@ -161,17 +161,17 @@ export function DatasetBoundary({
     }
 
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <RiErrorWarningLine className="h-4 w-4 text-destructive" />
+      <Card data-testid="reports-tab-shell-Card-2" id="reports-tab-shell-Card-2" className="reports-tab-shell-Card-2">
+        <CardHeader data-testid="reports-tab-shell-CardHeader-2" id="reports-tab-shell-CardHeader-2" className="reports-tab-shell-CardHeader-2">
+          <CardTitle data-testid="reports-tab-shell-CardTitle-2" id="reports-tab-shell-CardTitle-2" className="flex items-center gap-2 text-base">
+            <RiErrorWarningLine data-testid="reports-tab-shell-RiErrorWarningLine-1" id="reports-tab-shell-RiErrorWarningLine-1" className="h-4 w-4 text-destructive" />
             โหลด{label}ไม่สำเร็จ
           </CardTitle>
-          <CardDescription>
+          <CardDescription data-testid="reports-tab-shell-CardDescription-2" id="reports-tab-shell-CardDescription-2" className="reports-tab-shell-CardDescription-2">
             ส่วนอื่นยังใช้งานได้ปกติ กดปุ่มรีเฟรชด้านบนเพื่อลองอีกครั้ง
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent data-testid="reports-tab-shell-CardContent-2" id="reports-tab-shell-CardContent-2" className="reports-tab-shell-CardContent-2">
           <p id="reports-tab-shell-p-2" data-testid="reports-tab-shell-p-2" className="text-xs text-muted-foreground">
             {state.error ?? "ไม่ได้รับข้อมูลจากเซิร์ฟเวอร์"}
           </p>
@@ -181,7 +181,7 @@ export function DatasetBoundary({
   }
 
   if (state.status === "loading") {
-    return <Skeleton className="h-64 w-full" />;
+    return <Skeleton data-testid="reports-tab-shell-Skeleton-1" id="reports-tab-shell-Skeleton-1" className="h-64 w-full" />;
   }
 
   return <>{children}</>;

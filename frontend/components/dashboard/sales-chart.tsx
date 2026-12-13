@@ -115,7 +115,7 @@ export function SalesChart({
   return (
     <div id="dashboard-sales-chart-div-1" data-testid="dashboard-sales-chart-div-1" className="relative h-[280px] w-full overflow-hidden">
       {loading && !hasRevenue && (
-        <Skeleton className="absolute inset-0 z-10 h-full w-full" />
+        <Skeleton data-testid="dashboard-sales-chart-Skeleton-1" id="dashboard-sales-chart-Skeleton-1" className="absolute inset-0 z-10 h-full w-full" />
       )}
       <div id="dashboard-sales-chart-div-2" data-testid="dashboard-sales-chart-div-2"
         ref={containerRef}

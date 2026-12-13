@@ -184,19 +184,19 @@ export function TraitsEditor({
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>แก้ไขเงื่อนไขลูกค้า</CardTitle>
-        <CardDescription>
+    <Card data-testid="customers-traits-editor-Card-1" id="customers-traits-editor-Card-1" className="customers-traits-editor-Card-1">
+      <CardHeader data-testid="customers-traits-editor-CardHeader-1" id="customers-traits-editor-CardHeader-1" className="customers-traits-editor-CardHeader-1">
+        <CardTitle data-testid="customers-traits-editor-CardTitle-1" id="customers-traits-editor-CardTitle-1" className="customers-traits-editor-CardTitle-1">แก้ไขเงื่อนไขลูกค้า</CardTitle>
+        <CardDescription data-testid="customers-traits-editor-CardDescription-1" id="customers-traits-editor-CardDescription-1" className="customers-traits-editor-CardDescription-1">
           เลือกเงื่อนไขทีละรายการแล้วกดบันทึก ระบบจะเปลี่ยนแหล่งที่มาเป็น manual
           และบันทึกประวัติการแก้ไข
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent data-testid="customers-traits-editor-CardContent-1" id="customers-traits-editor-CardContent-1" className="space-y-4">
         {!dimensions && (
-          <Alert variant="warning">
-            <AlertTitle>ยังโหลดตัวเลือกไม่ได้</AlertTitle>
-            <AlertDescription>
+          <Alert data-testid="customers-traits-editor-Alert-1" id="customers-traits-editor-Alert-1" className="customers-traits-editor-Alert-1" variant="warning">
+            <AlertTitle data-testid="customers-traits-editor-AlertTitle-1" id="customers-traits-editor-AlertTitle-1" className="customers-traits-editor-AlertTitle-1">ยังโหลดตัวเลือกไม่ได้</AlertTitle>
+            <AlertDescription data-testid="customers-traits-editor-AlertDescription-1" id="customers-traits-editor-AlertDescription-1" className="customers-traits-editor-AlertDescription-1">
               ตัวเลือกเงื่อนไขมาจาก GET /api/v1/dimensions
               จึงยังแก้ไขไม่ได้ในขณะนี้
             </AlertDescription>
@@ -207,7 +207,7 @@ export function TraitsEditor({
           <div id="customers-traits-editor-div-1" data-testid="customers-traits-editor-div-1" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {fields.map((field) => (
               <div id={`customers-traits-editor-div-2-${field.key}`} data-testid="customers-traits-editor-div-2" key={field.key} className="space-y-1.5">
-                <Label htmlFor={`trait-${field.key}`}>{field.label}</Label>
+                <Label data-testid="customers-traits-editor-Label-1" id={`customers-traits-editor-Label-1-${field.key}`} className="customers-traits-editor-Label-1" htmlFor={`trait-${field.key}`}>{field.label}</Label>
                 <FilterSelect
                   id={`trait-${field.key}`}
                   value={draft[field.key]}
@@ -223,27 +223,27 @@ export function TraitsEditor({
         )}
 
         {error && (
-          <Alert variant="destructive">
-            <AlertTitle>บันทึกเงื่อนไขไม่สำเร็จ</AlertTitle>
-            <AlertDescription>{error}</AlertDescription>
+          <Alert data-testid="customers-traits-editor-Alert-2" id="customers-traits-editor-Alert-2" className="customers-traits-editor-Alert-2" variant="destructive">
+            <AlertTitle data-testid="customers-traits-editor-AlertTitle-2" id="customers-traits-editor-AlertTitle-2" className="customers-traits-editor-AlertTitle-2">บันทึกเงื่อนไขไม่สำเร็จ</AlertTitle>
+            <AlertDescription data-testid="customers-traits-editor-AlertDescription-2" id="customers-traits-editor-AlertDescription-2" className="customers-traits-editor-AlertDescription-2">{error}</AlertDescription>
           </Alert>
         )}
 
         {saved && (
-          <Alert>
-            <RiCheckLine className="h-4 w-4" />
-            <AlertTitle>บันทึกแล้ว</AlertTitle>
-            <AlertDescription>เงื่อนไขลูกค้าถูกอัปเดตเรียบร้อย</AlertDescription>
+          <Alert data-testid="customers-traits-editor-Alert-3" id="customers-traits-editor-Alert-3" className="customers-traits-editor-Alert-3">
+            <RiCheckLine data-testid="customers-traits-editor-RiCheckLine-1" id="customers-traits-editor-RiCheckLine-1" className="h-4 w-4" />
+            <AlertTitle data-testid="customers-traits-editor-AlertTitle-3" id="customers-traits-editor-AlertTitle-3" className="customers-traits-editor-AlertTitle-3">บันทึกแล้ว</AlertTitle>
+            <AlertDescription data-testid="customers-traits-editor-AlertDescription-3" id="customers-traits-editor-AlertDescription-3" className="customers-traits-editor-AlertDescription-3">เงื่อนไขลูกค้าถูกอัปเดตเรียบร้อย</AlertDescription>
           </Alert>
         )}
 
         <div id="customers-traits-editor-div-3" data-testid="customers-traits-editor-div-3" className="flex flex-wrap items-center gap-2">
-          <Button
+          <Button data-testid="customers-traits-editor-Button-1" id="customers-traits-editor-Button-1" className="customers-traits-editor-Button-1"
             size="sm"
             onClick={handleSave}
             disabled={!canEdit || !dimensions || !dirty || saving}
           >
-            <RiSaveLine className={saving ? "h-4 w-4 animate-pulse" : "h-4 w-4"} />
+            <RiSaveLine data-testid="customers-traits-editor-RiSaveLine-1" id="customers-traits-editor-RiSaveLine-1" className={saving ? "h-4 w-4 animate-pulse" : "h-4 w-4"} />
             บันทึกเงื่อนไข
           </Button>
           {!canEdit && (

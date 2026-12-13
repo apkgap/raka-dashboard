@@ -21,7 +21,7 @@ export function WorkbookSheetList({
     return (
       <div id="workbook-workbook-sheet-list-div-1" data-testid="workbook-workbook-sheet-list-div-1" className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
         {Array.from({ length: 6 }).map((_, index) => (
-          <Skeleton key={index} className="h-14 w-full" />
+          <Skeleton data-testid="workbook-workbook-sheet-list-Skeleton-1" id={`workbook-workbook-sheet-list-Skeleton-1-${index}`} key={index} className="h-14 w-full" />
         ))}
       </div>
     );

@@ -118,7 +118,7 @@ export function CreateProductSheet({
 
   return (
     <>
-      <Button
+      <Button data-testid="products-product-create-sheet-Button-1" id="products-product-create-sheet-Button-1" className="products-product-create-sheet-Button-1"
         size="sm"
         disabled={disabled}
         aria-haspopup="dialog"
@@ -130,7 +130,7 @@ export function CreateProductSheet({
             : undefined
         }
       >
-        <RiAddLine className="h-4 w-4" />
+        <RiAddLine data-testid="products-product-create-sheet-RiAddLine-1" id="products-product-create-sheet-RiAddLine-1" className="h-4 w-4" />
         เพิ่มสินค้า
       </Button>
       <EntitySheet
@@ -155,7 +155,7 @@ export function CreateProductSheet({
             htmlFor="create-product-name"
             error={fields.name}
           >
-            <Input
+            <Input data-testid="products-product-create-sheet-Input-1" className="products-product-create-sheet-Input-1"
               id="create-product-name"
               value={draft.name}
               onChange={(event) => change("name", event.target.value)}
@@ -171,7 +171,7 @@ export function CreateProductSheet({
               hint="ไม่บังคับ แต่ถ้ากรอกต้องไม่ซ้ำกับสินค้าอื่น"
               error={fields.sku}
             >
-              <Input
+              <Input data-testid="products-product-create-sheet-Input-2" className="products-product-create-sheet-Input-2"
                 id="create-product-sku"
                 value={draft.sku}
                 onChange={(event) => change("sku", event.target.value)}
@@ -184,7 +184,7 @@ export function CreateProductSheet({
               htmlFor="create-product-brand"
               error={fields.brand}
             >
-              <Input
+              <Input data-testid="products-product-create-sheet-Input-3" className="products-product-create-sheet-Input-3"
                 id="create-product-brand"
                 value={draft.brand}
                 onChange={(event) => change("brand", event.target.value)}
@@ -197,7 +197,7 @@ export function CreateProductSheet({
               htmlFor="create-product-model"
               error={fields.model}
             >
-              <Input
+              <Input data-testid="products-product-create-sheet-Input-4" className="products-product-create-sheet-Input-4"
                 id="create-product-model"
                 value={draft.model}
                 onChange={(event) => change("model", event.target.value)}
@@ -210,7 +210,7 @@ export function CreateProductSheet({
               htmlFor="create-product-category"
               error={fields.category}
             >
-              <Input
+              <Input data-testid="products-product-create-sheet-Input-5" className="products-product-create-sheet-Input-5"
                 id="create-product-category"
                 value={draft.category}
                 onChange={(event) => change("category", event.target.value)}
@@ -224,7 +224,7 @@ export function CreateProductSheet({
               hint="ทศนิยมไม่เกิน 2 ตำแหน่ง"
               error={fields.price_satang}
             >
-              <Input
+              <Input data-testid="products-product-create-sheet-Input-6" className="products-product-create-sheet-Input-6"
                 id="create-product-price"
                 type="number"
                 min={0}
@@ -242,7 +242,7 @@ export function CreateProductSheet({
               hint="ต้นทุนต่อหน่วย ใช้คำนวณ margin"
               error={fields.cost_satang}
             >
-              <Input
+              <Input data-testid="products-product-create-sheet-Input-7" className="products-product-create-sheet-Input-7"
                 id="create-product-cost"
                 type="number"
                 min={0}
@@ -262,7 +262,7 @@ export function CreateProductSheet({
             hint="จำนวนเต็มไม่ติดลบ ระบบจะเตือนเมื่อสต็อกเหลือไม่เกินค่านี้"
             error={fields.low_stock_threshold}
           >
-            <Input
+            <Input data-testid="products-product-create-sheet-Input-8" className="products-product-create-sheet-Input-8"
               id="create-product-threshold"
               type="number"
               min={0}
@@ -277,9 +277,9 @@ export function CreateProductSheet({
           </ProductField>
 
           {error && (
-            <Alert variant="destructive">
-              <AlertTitle>เพิ่มสินค้าไม่สำเร็จ</AlertTitle>
-              <AlertDescription>{error}</AlertDescription>
+            <Alert data-testid="products-product-create-sheet-Alert-1" id="products-product-create-sheet-Alert-1" className="products-product-create-sheet-Alert-1" variant="destructive">
+              <AlertTitle data-testid="products-product-create-sheet-AlertTitle-1" id="products-product-create-sheet-AlertTitle-1" className="products-product-create-sheet-AlertTitle-1">เพิ่มสินค้าไม่สำเร็จ</AlertTitle>
+              <AlertDescription data-testid="products-product-create-sheet-AlertDescription-1" id="products-product-create-sheet-AlertDescription-1" className="products-product-create-sheet-AlertDescription-1">{error}</AlertDescription>
             </Alert>
           )}
       </EntitySheet>

@@ -139,7 +139,7 @@ function NavList({
                 aria-label={`${open ? "ย่อ" : "ขยาย"}เมนู ${item.title}`}
                 className="mr-1 flex h-7 w-7 items-center justify-center rounded text-sidebar-foreground/60 hover:bg-sidebar-accent/60"
               >
-                <RiArrowDownSLine
+                <RiArrowDownSLine data-testid="layout-app-sidebar-RiArrowDownSLine-1" id={`layout-app-sidebar-RiArrowDownSLine-1-${item.href}`}
                   className={cn("h-3.5 w-3.5 transition-transform", open && "rotate-180")}
                 />
               </button>
@@ -211,13 +211,13 @@ export function AppSidebar() {
               ระบบหลังบ้านแบบ Standalone
             </p>
           )}
-          <Button
+          <Button data-testid="layout-app-sidebar-Button-1" id="layout-app-sidebar-Button-1"
             asChild
             size={collapsed ? "icon" : "sm"}
             className={cn("w-full", collapsed && "w-9")}
           >
             <Link data-testid="layout-app-sidebar-Link-5" id="layout-app-sidebar-Link-5" className="layout-app-sidebar-Link-5" href="/orders/new" title="สร้างออเดอร์">
-              <RiAddCircleLine className="h-4 w-4" />
+              <RiAddCircleLine data-testid="layout-app-sidebar-RiAddCircleLine-1" id="layout-app-sidebar-RiAddCircleLine-1" className="h-4 w-4" />
               {!collapsed && <span id="layout-app-sidebar-span-6" className="layout-app-sidebar-span-6" data-testid="layout-app-sidebar-span-6">สร้างออเดอร์</span>}
             </Link>
           </Button>
@@ -225,7 +225,7 @@ export function AppSidebar() {
       </aside>
 
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-        <SheetContent side="left" className="w-72 overflow-y-auto p-0">
+        <SheetContent data-testid="layout-app-sidebar-SheetContent-1" id="layout-app-sidebar-SheetContent-1" side="left" className="w-72 overflow-y-auto p-0">
           <SidebarBrand collapsed={false} />
           <div id="layout-app-sidebar-div-3" data-testid="layout-app-sidebar-div-3" className="py-3">
             <NavList collapsed={false} onNavigate={() => setMobileOpen(false)} />

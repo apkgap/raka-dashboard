@@ -87,7 +87,7 @@ export function WorkbookTable({
             Array.from({ length: 8 }).map((_, index) => (
               <TableRow data-testid="workbook-workbook-table-TableRow-2" id={`workbook-workbook-table-TableRow-2-${`skeleton-${index}`}`} className="workbook-workbook-table-TableRow-2" key={`skeleton-${index}`}>
                 <TableCell data-testid="workbook-workbook-table-TableCell-1" id={`workbook-workbook-table-TableCell-1-${`skeleton-${index}`}`} className="workbook-workbook-table-TableCell-1" colSpan={Math.max(colSpan, 1)}>
-                  <Skeleton className="h-6 w-full" />
+                  <Skeleton data-testid="workbook-workbook-table-Skeleton-1" id={`workbook-workbook-table-Skeleton-1-${`skeleton-${index}`}`} className="h-6 w-full" />
                 </TableCell>
               </TableRow>
             ))}
@@ -157,35 +157,35 @@ export function WorkbookTable({
               value={String(limit)}
               onValueChange={(value) => onLimitChange(Number(value))}
             >
-              <SelectTrigger className="h-8 w-[130px]" aria-label="จำนวนแถวต่อหน้า">
-                <SelectValue />
+              <SelectTrigger data-testid="workbook-workbook-table-SelectTrigger-1" id="workbook-workbook-table-SelectTrigger-1" className="h-8 w-[130px]" aria-label="จำนวนแถวต่อหน้า">
+                <SelectValue data-testid="workbook-workbook-table-SelectValue-1" id="workbook-workbook-table-SelectValue-1" className="workbook-workbook-table-SelectValue-1" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent data-testid="workbook-workbook-table-SelectContent-1" id="workbook-workbook-table-SelectContent-1" className="workbook-workbook-table-SelectContent-1">
                 {PAGE_SIZES.map((size) => (
-                  <SelectItem key={size} value={size}>
+                  <SelectItem data-testid="workbook-workbook-table-SelectItem-1" id={`workbook-workbook-table-SelectItem-1-${size}`} className="workbook-workbook-table-SelectItem-1" key={size} value={size}>
                     {size} แถว/หน้า
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
 
-            <Button
+            <Button data-testid="workbook-workbook-table-Button-1" id="workbook-workbook-table-Button-1" className="workbook-workbook-table-Button-1"
               variant="outline"
               size="sm"
               onClick={() => onPageChange(detail.page - 1)}
               disabled={detail.page <= 1}
             >
-              <RiArrowLeftSLine className="h-4 w-4" />
+              <RiArrowLeftSLine data-testid="workbook-workbook-table-RiArrowLeftSLine-1" id="workbook-workbook-table-RiArrowLeftSLine-1" className="h-4 w-4" />
               ก่อนหน้า
             </Button>
-            <Button
+            <Button data-testid="workbook-workbook-table-Button-2" id="workbook-workbook-table-Button-2" className="workbook-workbook-table-Button-2"
               variant="outline"
               size="sm"
               onClick={() => onPageChange(detail.page + 1)}
               disabled={detail.page >= totalPages}
             >
               ถัดไป
-              <RiArrowRightSLine className="h-4 w-4" />
+              <RiArrowRightSLine data-testid="workbook-workbook-table-RiArrowRightSLine-1" id="workbook-workbook-table-RiArrowRightSLine-1" className="h-4 w-4" />
             </Button>
           </div>
         </div>

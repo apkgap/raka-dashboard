@@ -74,25 +74,25 @@ export default function SettingsPage() {
       />
 
       <Tabs value={tab} onValueChange={selectTab}>
-        <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">
+        <TabsList data-testid="settings-TabsList-1" id="settings-TabsList-1" className="flex h-auto w-full flex-wrap justify-start gap-1">
           {SETTINGS_TABS.map((entry) => (
-            <TabsTrigger key={entry.id} value={entry.id} className="text-xs">
+            <TabsTrigger data-testid="settings-TabsTrigger-1" id={`settings-TabsTrigger-1-${entry.id}`} key={entry.id} value={entry.id} className="text-xs">
               {entry.label}
             </TabsTrigger>
           ))}
         </TabsList>
 
-        <TabsContent value="payment" className="space-y-4">
+        <TabsContent data-testid="settings-TabsContent-1" id="settings-TabsContent-1" value="payment" className="space-y-4">
           <PaymentSettingsCard />
         </TabsContent>
-        <TabsContent value="account" className="space-y-4">
+        <TabsContent data-testid="settings-TabsContent-2" id="settings-TabsContent-2" value="account" className="space-y-4">
           <AccountCard />
           <RolePermissionsCard />
         </TabsContent>
-        <TabsContent value="conditions" className="space-y-4">
+        <TabsContent data-testid="settings-TabsContent-3" id="settings-TabsContent-3" value="conditions" className="space-y-4">
           <ConditionDimensionsCard />
         </TabsContent>
-        <TabsContent value="quality" className="space-y-4">
+        <TabsContent data-testid="settings-TabsContent-4" id="settings-TabsContent-4" value="quality" className="space-y-4">
           <DataQualityCard />
         </TabsContent>
       </Tabs>

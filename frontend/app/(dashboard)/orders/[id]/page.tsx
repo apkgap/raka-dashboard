@@ -148,7 +148,7 @@ export default function OrderDetailPage() {
       <div id="orders-id-div-2" data-testid="orders-id-div-2" className="space-y-4">
         <PageHeader title="รายละเอียดออเดอร์" description="ออเดอร์ 360 องศา" />
         <LoadError error={new Error("รหัสออเดอร์ไม่ถูกต้อง")} />
-        <Button asChild variant="outline">
+        <Button data-testid="orders-id-Button-1" id="orders-id-Button-1" className="orders-id-Button-1" asChild variant="outline">
           <Link data-testid="orders-id-Link-1" id="orders-id-Link-1" className="orders-id-Link-1" href="/orders">กลับไปรายการออเดอร์</Link>
         </Button>
       </div>
@@ -241,25 +241,25 @@ export default function OrderDetailPage() {
 
       {loading && !detail && (
         <div id="orders-id-div-4" data-testid="orders-id-div-4" className="space-y-3">
-          <Skeleton className="h-24 w-full" />
-          <Skeleton className="h-56 w-full" />
-          <Skeleton className="h-40 w-full" />
+          <Skeleton data-testid="orders-id-Skeleton-1" id="orders-id-Skeleton-1" className="h-24 w-full" />
+          <Skeleton data-testid="orders-id-Skeleton-2" id="orders-id-Skeleton-2" className="h-56 w-full" />
+          <Skeleton data-testid="orders-id-Skeleton-3" id="orders-id-Skeleton-3" className="h-40 w-full" />
         </div>
       )}
 
       {order && detail && (
         <>
-          <Card>
-            <CardHeader>
+          <Card data-testid="orders-id-Card-1" id="orders-id-Card-1" className="orders-id-Card-1">
+            <CardHeader data-testid="orders-id-CardHeader-1" id="orders-id-CardHeader-1" className="orders-id-CardHeader-1">
               <div id="orders-id-div-5" data-testid="orders-id-div-5" className="flex flex-wrap items-center gap-2">
-                <CardTitle>{order.order_no}</CardTitle>
+                <CardTitle data-testid="orders-id-CardTitle-1" id="orders-id-CardTitle-1" className="orders-id-CardTitle-1">{order.order_no}</CardTitle>
                 <OrderStatusBadge status={order.status} />
                 <PaymentStatusBadge status={order.payment_status} />
                 {order.external_ref && (
                   <Badge data-testid="orders-id-Badge-1" id="orders-id-Badge-1" className="orders-id-Badge-1" variant="outline">อ้างอิง: {order.external_ref}</Badge>
                 )}
               </div>
-              <CardDescription>
+              <CardDescription data-testid="orders-id-CardDescription-1" id="orders-id-CardDescription-1" className="orders-id-CardDescription-1">
                 วันที่ขาย {formatShortDate(order.sale_day)} ·{" "}
                 <Link data-testid="orders-id-Link-2" id="orders-id-Link-2"
                   href={`/customers/${order.customer_id}`}
@@ -270,7 +270,7 @@ export default function OrderDetailPage() {
                 {order.chat_name ? ` · แชท ${order.chat_name}` : ""}
               </CardDescription>
             </CardHeader>
-            <CardContent className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <CardContent data-testid="orders-id-CardContent-1" id="orders-id-CardContent-1" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               <div id="orders-id-div-6" data-testid="orders-id-div-6" className="space-y-1">
                 <p id="orders-id-p-1" data-testid="orders-id-p-1" className="text-xs text-muted-foreground">ช่องทางส่ง</p>
                 <p id="orders-id-p-2" data-testid="orders-id-p-2" className="text-sm font-medium">
@@ -320,14 +320,14 @@ export default function OrderDetailPage() {
           </Card>
 
           <div id="orders-id-div-12" data-testid="orders-id-div-12" className="grid gap-4 lg:grid-cols-2">
-            <Card>
-              <CardHeader>
-                <CardTitle>สรุปตัวเลขการเงิน</CardTitle>
-                <CardDescription>
+            <Card data-testid="orders-id-Card-2" id="orders-id-Card-2" className="orders-id-Card-2">
+              <CardHeader data-testid="orders-id-CardHeader-2" id="orders-id-CardHeader-2" className="orders-id-CardHeader-2">
+                <CardTitle data-testid="orders-id-CardTitle-2" id="orders-id-CardTitle-2" className="orders-id-CardTitle-2">สรุปตัวเลขการเงิน</CardTitle>
+                <CardDescription data-testid="orders-id-CardDescription-2" id="orders-id-CardDescription-2" className="orders-id-CardDescription-2">
                   ตัวเลขเป็นหน่วยบาท ตาม snapshot ของออเดอร์
                 </CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent data-testid="orders-id-CardContent-2" id="orders-id-CardContent-2" className="orders-id-CardContent-2">
                 <Table data-testid="orders-id-Table-1" id="orders-id-Table-1" className="orders-id-Table-1">
                   <TableHeader data-testid="orders-id-TableHeader-1" id="orders-id-TableHeader-1" className="orders-id-TableHeader-1">
                     <TableRow data-testid="orders-id-TableRow-1" id="orders-id-TableRow-1" className="orders-id-TableRow-1">
@@ -351,14 +351,14 @@ export default function OrderDetailPage() {
               </CardContent>
             </Card>
 
-            <Card>
-              <CardHeader>
-                <CardTitle>เงื่อนไข ณ วันขาย</CardTitle>
-                <CardDescription>
+            <Card data-testid="orders-id-Card-3" id="orders-id-Card-3" className="orders-id-Card-3">
+              <CardHeader data-testid="orders-id-CardHeader-3" id="orders-id-CardHeader-3" className="orders-id-CardHeader-3">
+                <CardTitle data-testid="orders-id-CardTitle-3" id="orders-id-CardTitle-3" className="orders-id-CardTitle-3">เงื่อนไข ณ วันขาย</CardTitle>
+                <CardDescription data-testid="orders-id-CardDescription-3" id="orders-id-CardDescription-3" className="orders-id-CardDescription-3">
                   เกรดที่บันทึกไว้กับออเดอร์ตอนสร้างรายการ
                 </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-3">
+              <CardContent data-testid="orders-id-CardContent-3" id="orders-id-CardContent-3" className="space-y-3">
                 {gradeRows.map((grade) => (
                   <div id={`orders-id-div-13-${grade.label}`} data-testid="orders-id-div-13"
                     key={grade.label}
@@ -381,19 +381,19 @@ export default function OrderDetailPage() {
             </Card>
           </div>
 
-          <Card>
-            <CardHeader>
+          <Card data-testid="orders-id-Card-4" id="orders-id-Card-4" className="orders-id-Card-4">
+            <CardHeader data-testid="orders-id-CardHeader-4" id="orders-id-CardHeader-4" className="orders-id-CardHeader-4">
               <div id="orders-id-div-14" data-testid="orders-id-div-14" className="flex flex-wrap items-center gap-2">
-                <CardTitle>รายการสินค้า</CardTitle>
+                <CardTitle data-testid="orders-id-CardTitle-4" id="orders-id-CardTitle-4" className="orders-id-CardTitle-4">รายการสินค้า</CardTitle>
                 <Badge data-testid="orders-id-Badge-3" id="orders-id-Badge-3" className="orders-id-Badge-3" variant="outline">
                   {formatCount(detail.items.length)} รายการ
                 </Badge>
               </div>
-              <CardDescription>
+              <CardDescription data-testid="orders-id-CardDescription-4" id="orders-id-CardDescription-4" className="orders-id-CardDescription-4">
                 ราคาต่อหน่วยและต้นทุนถูกบันทึกไว้ ณ วันที่ขาย
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent data-testid="orders-id-CardContent-4" id="orders-id-CardContent-4" className="orders-id-CardContent-4">
               <Table data-testid="orders-id-Table-2" id="orders-id-Table-2" className="orders-id-Table-2">
                 <TableHeader data-testid="orders-id-TableHeader-2" id="orders-id-TableHeader-2" className="orders-id-TableHeader-2">
                   <TableRow data-testid="orders-id-TableRow-3" id="orders-id-TableRow-3" className="orders-id-TableRow-3">
@@ -448,17 +448,17 @@ export default function OrderDetailPage() {
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader>
+          <Card data-testid="orders-id-Card-5" id="orders-id-Card-5" className="orders-id-Card-5">
+            <CardHeader data-testid="orders-id-CardHeader-5" id="orders-id-CardHeader-5" className="orders-id-CardHeader-5">
               <div id="orders-id-div-15" data-testid="orders-id-div-15" className="flex flex-wrap items-center gap-2">
-                <CardTitle>การชำระเงิน</CardTitle>
+                <CardTitle data-testid="orders-id-CardTitle-5" id="orders-id-CardTitle-5" className="orders-id-CardTitle-5">การชำระเงิน</CardTitle>
                 <Badge data-testid="orders-id-Badge-4" id="orders-id-Badge-4" className="orders-id-Badge-4" variant="outline">
                   {formatCount(detail.payments.length)} รายการ
                 </Badge>
               </div>
-              <CardDescription>ประวัติรับชำระและคืนเงินของออเดอร์นี้</CardDescription>
+              <CardDescription data-testid="orders-id-CardDescription-5" id="orders-id-CardDescription-5" className="orders-id-CardDescription-5">ประวัติรับชำระและคืนเงินของออเดอร์นี้</CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent data-testid="orders-id-CardContent-5" id="orders-id-CardContent-5" className="orders-id-CardContent-5">
               <Table data-testid="orders-id-Table-3" id="orders-id-Table-3" className="orders-id-Table-3">
                 <TableHeader data-testid="orders-id-TableHeader-3" id="orders-id-TableHeader-3" className="orders-id-TableHeader-3">
                   <TableRow data-testid="orders-id-TableRow-6" id="orders-id-TableRow-6" className="orders-id-TableRow-6">

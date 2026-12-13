@@ -34,11 +34,11 @@ export function StatCard({
   const hasSparkline = (sparkline?.values.length ?? 0) >= 2;
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-start justify-between space-y-0 pb-2">
+    <Card data-testid="dashboard-stat-card-Card-1" id="dashboard-stat-card-Card-1" className="dashboard-stat-card-Card-1">
+      <CardHeader data-testid="dashboard-stat-card-CardHeader-1" id="dashboard-stat-card-CardHeader-1" className="flex flex-row items-start justify-between space-y-0 pb-2">
         <div id="dashboard-stat-card-div-1" data-testid="dashboard-stat-card-div-1" className="space-y-1">
-          <CardDescription>{label}</CardDescription>
-          <CardTitle className="text-2xl font-normal tabular-nums">
+          <CardDescription data-testid="dashboard-stat-card-CardDescription-1" id="dashboard-stat-card-CardDescription-1" className="dashboard-stat-card-CardDescription-1">{label}</CardDescription>
+          <CardTitle data-testid="dashboard-stat-card-CardTitle-1" id="dashboard-stat-card-CardTitle-1" className="text-2xl font-normal tabular-nums">
             {value}
           </CardTitle>
         </div>
@@ -49,7 +49,7 @@ export function StatCard({
         )}
       </CardHeader>
       {hasSparkline || hint ? (
-        <CardContent className="space-y-1">
+        <CardContent data-testid="dashboard-stat-card-CardContent-1" id="dashboard-stat-card-CardContent-1" className="space-y-1">
           {sparkline && hasSparkline ? (
             <Sparkline
               values={sparkline.values}

@@ -82,15 +82,15 @@ export function RolePermissionsCard() {
   const rows = ROLE_ORDER.map((role) => PERMISSIONS[role]);
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>สิทธิ์การใช้งาน</CardTitle>
-        <CardDescription>
+    <Card data-testid="settings-role-permissions-card-Card-1" id="settings-role-permissions-card-Card-1" className="settings-role-permissions-card-Card-1">
+      <CardHeader data-testid="settings-role-permissions-card-CardHeader-1" id="settings-role-permissions-card-CardHeader-1" className="settings-role-permissions-card-CardHeader-1">
+        <CardTitle data-testid="settings-role-permissions-card-CardTitle-1" id="settings-role-permissions-card-CardTitle-1" className="settings-role-permissions-card-CardTitle-1">สิทธิ์การใช้งาน</CardTitle>
+        <CardDescription data-testid="settings-role-permissions-card-CardDescription-1" id="settings-role-permissions-card-CardDescription-1" className="settings-role-permissions-card-CardDescription-1">
           ห้าบทบาทในระบบและสิ่งที่แต่ละบทบาททำได้ — แยกตาม route group ของ API
           ไม่ใช่การตั้งค่าที่แก้ได้จากหน้าจอ
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-3">
+      <CardContent data-testid="settings-role-permissions-card-CardContent-1" id="settings-role-permissions-card-CardContent-1" className="space-y-3">
         <Table data-testid="settings-role-permissions-card-Table-1" id="settings-role-permissions-card-Table-1" className="settings-role-permissions-card-Table-1">
           <TableHeader data-testid="settings-role-permissions-card-TableHeader-1" id="settings-role-permissions-card-TableHeader-1" className="settings-role-permissions-card-TableHeader-1">
             <TableRow data-testid="settings-role-permissions-card-TableRow-1" id="settings-role-permissions-card-TableRow-1" className="settings-role-permissions-card-TableRow-1">

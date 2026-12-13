@@ -59,24 +59,24 @@ export function SiteHeader() {
 
   return (
     <header id="layout-site-header-header-1" data-testid="layout-site-header-header-1" className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b bg-background/95 px-4 backdrop-blur md:px-6">
-      <Button
+      <Button data-testid="layout-site-header-Button-1" id="layout-site-header-Button-1"
         variant="ghost"
         size="icon"
         className="md:hidden"
         onClick={() => setMobileOpen(true)}
         aria-label="เปิดเมนู"
       >
-        <RiMenuLine className="h-4 w-4" />
+        <RiMenuLine data-testid="layout-site-header-RiMenuLine-1" id="layout-site-header-RiMenuLine-1" className="h-4 w-4" />
       </Button>
 
-      <Button
+      <Button data-testid="layout-site-header-Button-2" id="layout-site-header-Button-2"
         variant="ghost"
         size="icon"
         className="hidden md:inline-flex"
         onClick={toggleCollapsed}
         aria-label={collapsed ? "ขยายเมนู" : "ย่อเมนู"}
       >
-        <RiSideBarLine
+        <RiSideBarLine data-testid="layout-site-header-RiSideBarLine-1" id="layout-site-header-RiSideBarLine-1"
           className={cn("h-4 w-4 transition-transform", collapsed && "rotate-180")}
         />
       </Button>
@@ -95,14 +95,14 @@ export function SiteHeader() {
           </>
         )}
         <ThemeToggle />
-        <Button
+        <Button data-testid="layout-site-header-Button-3" id="layout-site-header-Button-3" className="layout-site-header-Button-3"
           variant="ghost"
           size="icon"
           onClick={handleLogout}
           aria-label="ออกจากระบบ"
           title="ออกจากระบบ"
         >
-          <RiLogoutBoxRLine className="h-4 w-4" />
+          <RiLogoutBoxRLine data-testid="layout-site-header-RiLogoutBoxRLine-1" id="layout-site-header-RiLogoutBoxRLine-1" className="h-4 w-4" />
         </Button>
       </div>
     </header>

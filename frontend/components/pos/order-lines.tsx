@@ -93,7 +93,7 @@ export function PosOrderLines({
                   )}
                   {belowCost && (
                     <Badge data-testid="pos-order-lines-Badge-2" id={`pos-order-lines-Badge-2-${line.key}`} variant="destructive" className="gap-1">
-                      <RiAlertLine className="h-3 w-3" />
+                      <RiAlertLine data-testid="pos-order-lines-RiAlertLine-1" id={`pos-order-lines-RiAlertLine-1-${line.key}`} className="h-3 w-3" />
                       ต่ำกว่าต้นทุน
                     </Badge>
                   )}
@@ -103,7 +103,7 @@ export function PosOrderLines({
                 </div>
               </TableCell>
               <TableCell data-testid="pos-order-lines-TableCell-3" id={`pos-order-lines-TableCell-3-${line.key}`} className="text-right">
-                <Input
+                <Input data-testid="pos-order-lines-Input-1" id={`pos-order-lines-Input-1-${line.key}`}
                   type="number"
                   min={1}
                   step={1}
@@ -124,7 +124,7 @@ export function PosOrderLines({
                 )}
               </TableCell>
               <TableCell data-testid="pos-order-lines-TableCell-4" id={`pos-order-lines-TableCell-4-${line.key}`} className="text-right">
-                <Input
+                <Input data-testid="pos-order-lines-Input-2" id={`pos-order-lines-Input-2-${line.key}`}
                   type="number"
                   min={0}
                   step="0.01"
@@ -144,7 +144,7 @@ export function PosOrderLines({
                 )}
               </TableCell>
               <TableCell data-testid="pos-order-lines-TableCell-5" id={`pos-order-lines-TableCell-5-${line.key}`} className="text-right">
-                <Input
+                <Input data-testid="pos-order-lines-Input-3" id={`pos-order-lines-Input-3-${line.key}`}
                   type="number"
                   min={0}
                   step="0.01"
@@ -202,14 +202,14 @@ export function PosOrderLines({
                 )}
               </TableCell>
               <TableCell data-testid="pos-order-lines-TableCell-8" id={`pos-order-lines-TableCell-8-${line.key}`} className="text-right">
-                <Button
+                <Button data-testid="pos-order-lines-Button-1" id={`pos-order-lines-Button-1-${line.key}`} className="pos-order-lines-Button-1"
                   type="button"
                   variant="ghost"
                   size="sm"
                   aria-label={`ลบ ${line.product.name}`}
                   onClick={() => onRemove(line.key)}
                 >
-                  <RiDeleteBinLine className="h-4 w-4" />
+                  <RiDeleteBinLine data-testid="pos-order-lines-RiDeleteBinLine-1" id={`pos-order-lines-RiDeleteBinLine-1-${line.key}`} className="h-4 w-4" />
                 </Button>
               </TableCell>
             </TableRow>

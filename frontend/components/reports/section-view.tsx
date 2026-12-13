@@ -163,11 +163,11 @@ function SectionSkeleton() {
     <div id="reports-section-view-div-1" data-testid="reports-section-view-div-1" className="space-y-4">
       <div id="reports-section-view-div-2" data-testid="reports-section-view-div-2" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {Array.from({ length: 8 }).map((_, index) => (
-          <Skeleton key={index} className="h-24 w-full" />
+          <Skeleton data-testid="reports-section-view-Skeleton-1" id={`reports-section-view-Skeleton-1-${index}`} key={index} className="h-24 w-full" />
         ))}
       </div>
-      <Skeleton className="h-64 w-full" />
-      <Skeleton className="h-64 w-full" />
+      <Skeleton data-testid="reports-section-view-Skeleton-2" id="reports-section-view-Skeleton-2" className="h-64 w-full" />
+      <Skeleton data-testid="reports-section-view-Skeleton-3" id="reports-section-view-Skeleton-3" className="h-64 w-full" />
     </div>
   );
 }
@@ -513,20 +513,20 @@ export function ReportsSectionView({
       </div>
 
       {customInvalid && (
-        <Alert variant="warning">
-          <RiErrorWarningLine className="h-4 w-4" />
-          <AlertTitle>ช่วงวันที่ไม่ถูกต้อง</AlertTitle>
-          <AlertDescription>
+        <Alert data-testid="reports-section-view-Alert-1" id="reports-section-view-Alert-1" className="reports-section-view-Alert-1" variant="warning">
+          <RiErrorWarningLine data-testid="reports-section-view-RiErrorWarningLine-1" id="reports-section-view-RiErrorWarningLine-1" className="h-4 w-4" />
+          <AlertTitle data-testid="reports-section-view-AlertTitle-1" id="reports-section-view-AlertTitle-1" className="reports-section-view-AlertTitle-1">ช่วงวันที่ไม่ถูกต้อง</AlertTitle>
+          <AlertDescription data-testid="reports-section-view-AlertDescription-1" id="reports-section-view-AlertDescription-1" className="reports-section-view-AlertDescription-1">
             กรุณาเลือกวันที่เริ่มต้นและสิ้นสุดให้ถูกต้อง
           </AlertDescription>
         </Alert>
       )}
 
       {partial && (
-        <Alert variant="warning">
-          <RiErrorWarningLine className="h-4 w-4" />
-          <AlertTitle>รายงานบางส่วนโหลดไม่สำเร็จ</AlertTitle>
-          <AlertDescription>
+        <Alert data-testid="reports-section-view-Alert-2" id="reports-section-view-Alert-2" className="reports-section-view-Alert-2" variant="warning">
+          <RiErrorWarningLine data-testid="reports-section-view-RiErrorWarningLine-2" id="reports-section-view-RiErrorWarningLine-2" className="h-4 w-4" />
+          <AlertTitle data-testid="reports-section-view-AlertTitle-2" id="reports-section-view-AlertTitle-2" className="reports-section-view-AlertTitle-2">รายงานบางส่วนโหลดไม่สำเร็จ</AlertTitle>
+          <AlertDescription data-testid="reports-section-view-AlertDescription-2" id="reports-section-view-AlertDescription-2" className="reports-section-view-AlertDescription-2">
             บาง endpoint ของรายงานยังไม่ตอบกลับ ตัวเลขที่แสดงอาจไม่ครบทุกส่วน
           </AlertDescription>
         </Alert>

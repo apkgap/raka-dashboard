@@ -132,7 +132,7 @@ export function AreaTrend({
       table={isEmpty ? undefined : table}
     >
       {!isEmpty ? (
-        <ChartContainer
+        <ChartContainer data-testid="charts-area-trend-ChartContainer-1" id="charts-area-trend-ChartContainer-1"
           config={chartConfig}
           className={`${CHART_HEIGHTS[height]} w-full`}
           {...a11yProps(ariaLabel)}
@@ -159,7 +159,7 @@ export function AreaTrend({
                 />
               }
             />
-            {compare ? <ChartLegend content={<ChartLegendContent />} /> : null}
+            {compare ? <ChartLegend data-testid="charts-area-trend-ChartLegend-1" id="charts-area-trend-ChartLegend-1" className="charts-area-trend-ChartLegend-1" content={<ChartLegendContent />} /> : null}
             <Area
               type="monotone"
               dataKey="y"

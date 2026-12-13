@@ -21,23 +21,23 @@ import {
 
 export function ExcelImportCard() {
   return (
-    <Card>
-      <CardHeader>
+    <Card data-testid="tools-excel-import-card-Card-1" id="tools-excel-import-card-Card-1" className="tools-excel-import-card-Card-1">
+      <CardHeader data-testid="tools-excel-import-card-CardHeader-1" id="tools-excel-import-card-CardHeader-1" className="tools-excel-import-card-CardHeader-1">
         <div id="tools-excel-import-card-div-1" data-testid="tools-excel-import-card-div-1" className="flex flex-wrap items-center gap-2">
-          <CardTitle>นำเข้าข้อมูลจาก Excel</CardTitle>
+          <CardTitle data-testid="tools-excel-import-card-CardTitle-1" id="tools-excel-import-card-CardTitle-1" className="tools-excel-import-card-CardTitle-1">นำเข้าข้อมูลจาก Excel</CardTitle>
           <Badge data-testid="tools-excel-import-card-Badge-1" id="tools-excel-import-card-Badge-1" className="tools-excel-import-card-Badge-1" variant="outline">รันบนเครื่อง server</Badge>
         </div>
-        <CardDescription>
+        <CardDescription data-testid="tools-excel-import-card-CardDescription-1" id="tools-excel-import-card-CardDescription-1" className="tools-excel-import-card-CardDescription-1">
           นำเข้า sales_report_fb_chats.xlsx เข้าฐานข้อมูล — ขั้นตอนตาม README
           §18.3 พร้อม argument ที่สคริปต์กำหนด รันจากโฟลเดอร์ <code id="tools-excel-import-card-code-1" data-testid="tools-excel-import-card-code-1" className="font-mono">backend/</code>{" "}
           และใช้ DATABASE_URL ชุดเดียวกับ API
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
-        <Alert>
-          <RiTerminalBoxLine className="h-4 w-4" />
-          <AlertTitle>ไม่มีปุ่มนำเข้าในหน้านี้</AlertTitle>
-          <AlertDescription>
+      <CardContent data-testid="tools-excel-import-card-CardContent-1" id="tools-excel-import-card-CardContent-1" className="space-y-4">
+        <Alert data-testid="tools-excel-import-card-Alert-1" id="tools-excel-import-card-Alert-1" className="tools-excel-import-card-Alert-1">
+          <RiTerminalBoxLine data-testid="tools-excel-import-card-RiTerminalBoxLine-1" id="tools-excel-import-card-RiTerminalBoxLine-1" className="h-4 w-4" />
+          <AlertTitle data-testid="tools-excel-import-card-AlertTitle-1" id="tools-excel-import-card-AlertTitle-1" className="tools-excel-import-card-AlertTitle-1">ไม่มีปุ่มนำเข้าในหน้านี้</AlertTitle>
+          <AlertDescription data-testid="tools-excel-import-card-AlertDescription-1" id="tools-excel-import-card-AlertDescription-1" className="tools-excel-import-card-AlertDescription-1">
             การนำเข้าเขียนข้อมูลทั้งชุดและต้องอ่าน log เต็ม ๆ ก่อนสรุปผล
             หน้าจอนี้จึงแสดงคำสั่งให้รันใน terminal แทนปุ่มที่กดแล้วไม่รู้ว่าเกิดอะไรขึ้น
             ตัวสคริปต์อ่านไฟล์ Excel อย่างเดียว ไม่แก้ไฟล์ต้นฉบับ
@@ -92,11 +92,11 @@ export function ExcelImportCard() {
           </p>
         </div>
 
-        <Button asChild variant="outline" size="sm" className="w-fit">
+        <Button data-testid="tools-excel-import-card-Button-1" id="tools-excel-import-card-Button-1" asChild variant="outline" size="sm" className="w-fit">
           <Link data-testid="tools-excel-import-card-Link-1" id="tools-excel-import-card-Link-1" className="tools-excel-import-card-Link-1" href="/workbook">
-            <RiHistoryLine className="h-4 w-4" />
+            <RiHistoryLine data-testid="tools-excel-import-card-RiHistoryLine-1" id="tools-excel-import-card-RiHistoryLine-1" className="h-4 w-4" />
             เปิดหน้าข้อมูลย้อนหลัง (/workbook)
-            <RiArrowRightLine className="h-4 w-4" />
+            <RiArrowRightLine data-testid="tools-excel-import-card-RiArrowRightLine-1" id="tools-excel-import-card-RiArrowRightLine-1" className="h-4 w-4" />
           </Link>
         </Button>
       </CardContent>

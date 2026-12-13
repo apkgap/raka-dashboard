@@ -228,19 +228,19 @@ export default function CustomersPage() {
         }
       />
 
-      <Card>
-        <CardHeader className="pb-4">
+      <Card data-testid="customers-Card-1" id="customers-Card-1" className="customers-Card-1">
+        <CardHeader data-testid="customers-CardHeader-1" id="customers-CardHeader-1" className="pb-4">
           <div id="customers-div-3" data-testid="customers-div-3" className="flex flex-wrap items-center gap-2">
-            <CardTitle>ตัวกรอง</CardTitle>
+            <CardTitle data-testid="customers-CardTitle-1" id="customers-CardTitle-1" className="customers-CardTitle-1">ตัวกรอง</CardTitle>
             {data && (
               <Badge data-testid="customers-Badge-1" id="customers-Badge-1" className="customers-Badge-1" variant="outline">{formatCount(total)} ราย</Badge>
             )}
           </div>
-          <CardDescription>
+          <CardDescription data-testid="customers-CardDescription-1" id="customers-CardDescription-1" className="customers-CardDescription-1">
             กรองตามเงื่อนไขที่บันทึกไว้ในฐานข้อมูล เกรดเป็นรหัสจากสมุดงานเดิม
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-3">
+        <CardContent data-testid="customers-CardContent-1" id="customers-CardContent-1" className="space-y-3">
           <SearchInput
             value={query}
             onChange={(value) => {
@@ -353,16 +353,16 @@ export default function CustomersPage() {
         <CustomerStatsPanel />
       </StatsPanel>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>รายชื่อลูกค้า</CardTitle>
-          <CardDescription>
+      <Card data-testid="customers-Card-2" id="customers-Card-2" className="customers-Card-2">
+        <CardHeader data-testid="customers-CardHeader-2" id="customers-CardHeader-2" className="customers-CardHeader-2">
+          <CardTitle data-testid="customers-CardTitle-2" id="customers-CardTitle-2" className="customers-CardTitle-2">รายชื่อลูกค้า</CardTitle>
+          <CardDescription data-testid="customers-CardDescription-2" id="customers-CardDescription-2" className="customers-CardDescription-2">
             {notReady
               ? "ตารางพร้อมใช้งานเมื่อ API เปิดให้บริการ"
               : "คลิกรายชื่อเพื่อเปิดหน้าข้อมูลลูกค้าแบบครบทุกมิติ"}
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent data-testid="customers-CardContent-2" id="customers-CardContent-2" className="space-y-4">
           <Table data-testid="customers-Table-1" id="customers-Table-1" className="min-w-[760px]">
             <TableHeader data-testid="customers-TableHeader-1" id="customers-TableHeader-1" className="customers-TableHeader-1">
               <TableRow data-testid="customers-TableRow-1" id="customers-TableRow-1" className="customers-TableRow-1">
@@ -384,7 +384,7 @@ export default function CustomersPage() {
                 Array.from({ length: 6 }).map((_, index) => (
                   <TableRow data-testid="customers-TableRow-2" id={`customers-TableRow-2-${`skeleton-${index}`}`} className="customers-TableRow-2" key={`skeleton-${index}`}>
                     <TableCell data-testid="customers-TableCell-1" id={`customers-TableCell-1-${`skeleton-${index}`}`} className="customers-TableCell-1" colSpan={8}>
-                      <Skeleton className="h-6 w-full" />
+                      <Skeleton data-testid="customers-Skeleton-1" id={`customers-Skeleton-1-${`skeleton-${index}`}`} className="h-6 w-full" />
                     </TableCell>
                   </TableRow>
                 ))}
@@ -466,7 +466,7 @@ export default function CustomersPage() {
                       : "-"}
                   </TableCell>
                   <TableCell data-testid="customers-TableCell-10" id={`customers-TableCell-10-${customer.id}`} className="text-right">
-                    <Button asChild variant="ghost" size="sm">
+                    <Button data-testid="customers-Button-1" id={`customers-Button-1-${customer.id}`} className="customers-Button-1" asChild variant="ghost" size="sm">
                       <Link data-testid="customers-Link-2" id={`customers-Link-2-${customer.id}`} className="customers-Link-2" href={`/customers/${customer.id}`}>เปิด</Link>
                     </Button>
                   </TableCell>

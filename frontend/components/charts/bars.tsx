@@ -149,7 +149,7 @@ export function BarsChart({
       table={isEmpty ? undefined : table}
     >
       {!isEmpty ? (
-        <ChartContainer
+        <ChartContainer data-testid="charts-bars-ChartContainer-1" id="charts-bars-ChartContainer-1"
           config={config}
           className={`${CHART_HEIGHTS[height]} w-full`}
           {...a11yProps(ariaLabel)}
@@ -189,7 +189,7 @@ export function BarsChart({
                 }
               />
               {series.length > 1 ? (
-                <ChartLegend content={<ChartLegendContent />} />
+                <ChartLegend data-testid="charts-bars-ChartLegend-1" id="charts-bars-ChartLegend-1" className="charts-bars-ChartLegend-1" content={<ChartLegendContent />} />
               ) : null}
               {series.map((entry, index) => (
                 <Bar
@@ -230,7 +230,7 @@ export function BarsChart({
                 }
               />
               {series.length > 1 ? (
-                <ChartLegend content={<ChartLegendContent />} />
+                <ChartLegend data-testid="charts-bars-ChartLegend-2" id="charts-bars-ChartLegend-2" className="charts-bars-ChartLegend-2" content={<ChartLegendContent />} />
               ) : null}
               {series.map((entry, index) => (
                 <Bar

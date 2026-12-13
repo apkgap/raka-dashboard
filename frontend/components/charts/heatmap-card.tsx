@@ -545,16 +545,16 @@ export function HeatmapCard({
   const hasGrid = grid.rows.length > 0 && grid.cols.length > 0;
 
   return (
-    <Card className="flex flex-col">
-      <CardHeader>
+    <Card data-testid="charts-heatmap-card-Card-1" id="charts-heatmap-card-Card-1" className="flex flex-col">
+      <CardHeader data-testid="charts-heatmap-card-CardHeader-1" id="charts-heatmap-card-CardHeader-1" className="charts-heatmap-card-CardHeader-1">
         <div id="charts-heatmap-card-div-2" data-testid="charts-heatmap-card-div-2" className="flex flex-wrap items-start justify-between gap-3">
           <div id="charts-heatmap-card-div-3" data-testid="charts-heatmap-card-div-3" className="flex min-w-0 gap-2">
             <span id="charts-heatmap-card-span-1" data-testid="charts-heatmap-card-span-1" className="mt-0.5 rounded-md border bg-muted/40 p-1.5 text-muted-foreground">
-              {icon ?? <RiCalendarLine className="h-4 w-4" />}
+              {icon ?? <RiCalendarLine data-testid="charts-heatmap-card-RiCalendarLine-1" id="charts-heatmap-card-RiCalendarLine-1" className="h-4 w-4" />}
             </span>
             <div id="charts-heatmap-card-div-4" data-testid="charts-heatmap-card-div-4" className="min-w-0 space-y-1">
-              <CardTitle className="text-base font-semibold">{title}</CardTitle>
-              <CardDescription>{description}</CardDescription>
+              <CardTitle data-testid="charts-heatmap-card-CardTitle-1" id="charts-heatmap-card-CardTitle-1" className="text-base font-semibold">{title}</CardTitle>
+              <CardDescription data-testid="charts-heatmap-card-CardDescription-1" id="charts-heatmap-card-CardDescription-1" className="charts-heatmap-card-CardDescription-1">{description}</CardDescription>
             </div>
           </div>
           <div id="charts-heatmap-card-div-5" data-testid="charts-heatmap-card-div-5" className="flex flex-col items-end gap-1.5">
@@ -575,7 +575,7 @@ export function HeatmapCard({
           </div>
         </div>
       </CardHeader>
-      <CardContent className="space-y-3">
+      <CardContent data-testid="charts-heatmap-card-CardContent-1" id="charts-heatmap-card-CardContent-1" className="space-y-3">
         <div id="charts-heatmap-card-div-6" data-testid="charts-heatmap-card-div-6" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           <KpiCard label="ยอดรวม" value={formatMetric(metric, stats.total)} />
           <KpiCard

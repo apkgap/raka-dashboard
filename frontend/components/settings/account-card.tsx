@@ -26,17 +26,17 @@ export function AccountCard() {
   const user = useAuthStore((state) => state.user);
 
   return (
-    <Card>
-      <CardHeader>
+    <Card data-testid="settings-account-card-Card-1" id="settings-account-card-Card-1" className="settings-account-card-Card-1">
+      <CardHeader data-testid="settings-account-card-CardHeader-1" id="settings-account-card-CardHeader-1" className="settings-account-card-CardHeader-1">
         <div id="settings-account-card-div-1" data-testid="settings-account-card-div-1" className="flex flex-wrap items-center gap-2">
-          <CardTitle>บัญชีที่ใช้อยู่</CardTitle>
+          <CardTitle data-testid="settings-account-card-CardTitle-1" id="settings-account-card-CardTitle-1" className="settings-account-card-CardTitle-1">บัญชีที่ใช้อยู่</CardTitle>
           <Badge data-testid="settings-account-card-Badge-1" id="settings-account-card-Badge-1" className="settings-account-card-Badge-1" variant="outline">อ่านอย่างเดียว</Badge>
         </div>
-        <CardDescription>
+        <CardDescription data-testid="settings-account-card-CardDescription-1" id="settings-account-card-CardDescription-1" className="settings-account-card-CardDescription-1">
           ข้อมูลจาก session ปัจจุบัน (GET /api/v1/auth/me)
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent data-testid="settings-account-card-CardContent-1" id="settings-account-card-CardContent-1" className="space-y-4">
         <div id="settings-account-card-div-2" data-testid="settings-account-card-div-2" className="grid gap-4 sm:grid-cols-2">
           <div id="settings-account-card-div-3" data-testid="settings-account-card-div-3" className="space-y-1">
             <p id="settings-account-card-p-1" data-testid="settings-account-card-p-1" className="text-xs text-muted-foreground">อีเมล</p>
@@ -55,7 +55,7 @@ export function AccountCard() {
           </div>
         </div>
 
-        <Separator />
+        <Separator data-testid="settings-account-card-Separator-1" id="settings-account-card-Separator-1" className="settings-account-card-Separator-1" />
 
         <div id="settings-account-card-div-5" data-testid="settings-account-card-div-5" className="space-y-2 text-sm text-muted-foreground">
           <p id="settings-account-card-p-5" className="settings-account-card-p-5" data-testid="settings-account-card-p-5">
@@ -73,10 +73,10 @@ export function AccountCard() {
           </div>
         </div>
 
-        <Alert>
-          <RiInformationLine className="h-4 w-4" />
-          <AlertTitle>ยังไม่มีหน้าจัดการผู้ใช้</AlertTitle>
-          <AlertDescription className="space-y-2">
+        <Alert data-testid="settings-account-card-Alert-1" id="settings-account-card-Alert-1" className="settings-account-card-Alert-1">
+          <RiInformationLine data-testid="settings-account-card-RiInformationLine-1" id="settings-account-card-RiInformationLine-1" className="h-4 w-4" />
+          <AlertTitle data-testid="settings-account-card-AlertTitle-1" id="settings-account-card-AlertTitle-1" className="settings-account-card-AlertTitle-1">ยังไม่มีหน้าจัดการผู้ใช้</AlertTitle>
+          <AlertDescription data-testid="settings-account-card-AlertDescription-1" id="settings-account-card-AlertDescription-1" className="space-y-2">
             <p id="settings-account-card-p-7" className="settings-account-card-p-7" data-testid="settings-account-card-p-7">
               Go API ยังไม่มี endpoint สำหรับสร้างผู้ใช้ เปลี่ยน role
               หรือรีเซ็ตรหัสผ่าน หน้านี้จึงไม่แสดงฟอร์มที่กดแล้วไม่เกิดอะไรขึ้น

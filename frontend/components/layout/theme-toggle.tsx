@@ -10,14 +10,14 @@ export function ThemeToggle() {
   const label = resolved === "dark" ? "สลับเป็นโหมดสว่าง" : "สลับเป็นโหมดมืด";
 
   return (
-    <Button
+    <Button data-testid="layout-theme-toggle-Button-1" id="layout-theme-toggle-Button-1" className="layout-theme-toggle-Button-1"
       variant="ghost"
       size="icon"
       onClick={toggle}
       title={label}
       aria-label={label}
     >
-      {resolved === "dark" ? <RiSunLine className="h-4 w-4" /> : <RiMoonLine className="h-4 w-4" />}
+      {resolved === "dark" ? <RiSunLine data-testid="layout-theme-toggle-RiSunLine-1" id="layout-theme-toggle-RiSunLine-1" className="h-4 w-4" /> : <RiMoonLine data-testid="layout-theme-toggle-RiMoonLine-1" id="layout-theme-toggle-RiMoonLine-1" className="h-4 w-4" />}
     </Button>
   );
 }

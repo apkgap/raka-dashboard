@@ -194,27 +194,27 @@ function MetaForm({
       />
 
       {error && (
-        <Alert variant="destructive">
-          <AlertTitle>บันทึกไม่สำเร็จ</AlertTitle>
-          <AlertDescription>{error}</AlertDescription>
+        <Alert data-testid="customers-customer-meta-editor-Alert-1" id="customers-customer-meta-editor-Alert-1" className="customers-customer-meta-editor-Alert-1" variant="destructive">
+          <AlertTitle data-testid="customers-customer-meta-editor-AlertTitle-1" id="customers-customer-meta-editor-AlertTitle-1" className="customers-customer-meta-editor-AlertTitle-1">บันทึกไม่สำเร็จ</AlertTitle>
+          <AlertDescription data-testid="customers-customer-meta-editor-AlertDescription-1" id="customers-customer-meta-editor-AlertDescription-1" className="customers-customer-meta-editor-AlertDescription-1">{error}</AlertDescription>
         </Alert>
       )}
 
       {saved && (
-        <Alert>
-          <RiCheckLine className="h-4 w-4" />
-          <AlertTitle>บันทึกแล้ว</AlertTitle>
-          <AlertDescription>ข้อมูลเพิ่มเติมถูกอัปเดตเรียบร้อย</AlertDescription>
+        <Alert data-testid="customers-customer-meta-editor-Alert-2" id="customers-customer-meta-editor-Alert-2" className="customers-customer-meta-editor-Alert-2">
+          <RiCheckLine data-testid="customers-customer-meta-editor-RiCheckLine-1" id="customers-customer-meta-editor-RiCheckLine-1" className="h-4 w-4" />
+          <AlertTitle data-testid="customers-customer-meta-editor-AlertTitle-2" id="customers-customer-meta-editor-AlertTitle-2" className="customers-customer-meta-editor-AlertTitle-2">บันทึกแล้ว</AlertTitle>
+          <AlertDescription data-testid="customers-customer-meta-editor-AlertDescription-2" id="customers-customer-meta-editor-AlertDescription-2" className="customers-customer-meta-editor-AlertDescription-2">ข้อมูลเพิ่มเติมถูกอัปเดตเรียบร้อย</AlertDescription>
         </Alert>
       )}
 
       <div id="customers-customer-meta-editor-div-3" data-testid="customers-customer-meta-editor-div-3" className="flex flex-wrap items-center gap-2">
-        <Button
+        <Button data-testid="customers-customer-meta-editor-Button-1" id="customers-customer-meta-editor-Button-1" className="customers-customer-meta-editor-Button-1"
           size="sm"
           onClick={handleSave}
           disabled={!canEdit || !dirty || saving}
         >
-          <RiSaveLine className={saving ? "h-4 w-4 animate-pulse" : "h-4 w-4"} />
+          <RiSaveLine data-testid="customers-customer-meta-editor-RiSaveLine-1" id="customers-customer-meta-editor-RiSaveLine-1" className={saving ? "h-4 w-4 animate-pulse" : "h-4 w-4"} />
           บันทึกข้อมูลเพิ่มเติม
         </Button>
         {!canEdit && (
@@ -250,22 +250,22 @@ export function CustomerMetaEditor({
   const answered = customer.meta ?? [];
 
   return (
-    <Card>
-      <CardHeader>
+    <Card data-testid="customers-customer-meta-editor-Card-1" id="customers-customer-meta-editor-Card-1" className="customers-customer-meta-editor-Card-1">
+      <CardHeader data-testid="customers-customer-meta-editor-CardHeader-1" id="customers-customer-meta-editor-CardHeader-1" className="customers-customer-meta-editor-CardHeader-1">
         <div id="customers-customer-meta-editor-div-4" data-testid="customers-customer-meta-editor-div-4" className="flex flex-wrap items-center gap-2">
-          <CardTitle>ข้อมูลเพิ่มเติม (meta)</CardTitle>
+          <CardTitle data-testid="customers-customer-meta-editor-CardTitle-1" id="customers-customer-meta-editor-CardTitle-1" className="customers-customer-meta-editor-CardTitle-1">ข้อมูลเพิ่มเติม (meta)</CardTitle>
           {fields.length > 0 && (
             <Badge data-testid="customers-customer-meta-editor-Badge-1" id="customers-customer-meta-editor-Badge-1" className="customers-customer-meta-editor-Badge-1" variant="outline">
               กรอกแล้ว {answered.length} จาก {fields.length} ฟิลด์
             </Badge>
           )}
         </div>
-        <CardDescription>
+        <CardDescription data-testid="customers-customer-meta-editor-CardDescription-1" id="customers-customer-meta-editor-CardDescription-1" className="customers-customer-meta-editor-CardDescription-1">
           ฟิลด์ข้อมูลเพิ่มเติมมาจากการตั้งค่าในระบบ ใช้บันทึกสิ่งที่ร้านต้องรู้
           เช่น LINE ID จังหวัด หรือวันเกิด
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent data-testid="customers-customer-meta-editor-CardContent-1" id="customers-customer-meta-editor-CardContent-1" className="space-y-4">
         {error && (
           <LoadError
             error={error}

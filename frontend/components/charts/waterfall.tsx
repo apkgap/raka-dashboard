@@ -169,7 +169,7 @@ export function WaterfallChart({
       table={isEmpty ? undefined : table}
     >
       {!isEmpty ? (
-        <ChartContainer
+        <ChartContainer data-testid="charts-waterfall-ChartContainer-1" id="charts-waterfall-ChartContainer-1"
           config={{}}
           className={`${CHART_HEIGHTS[height]} w-full`}
           {...a11yProps(ariaLabel)}

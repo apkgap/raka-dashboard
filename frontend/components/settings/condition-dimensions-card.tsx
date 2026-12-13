@@ -326,29 +326,29 @@ export function ConditionDimensionsCard() {
   const groups = data ? buildGroups(data) : [];
 
   return (
-    <Card>
-      <CardHeader>
+    <Card data-testid="settings-condition-dimensions-card-Card-1" id="settings-condition-dimensions-card-Card-1" className="settings-condition-dimensions-card-Card-1">
+      <CardHeader data-testid="settings-condition-dimensions-card-CardHeader-1" id="settings-condition-dimensions-card-CardHeader-1" className="settings-condition-dimensions-card-CardHeader-1">
         <div id="settings-condition-dimensions-card-div-2" data-testid="settings-condition-dimensions-card-div-2" className="flex flex-wrap items-start justify-between gap-2">
           <div id="settings-condition-dimensions-card-div-3" data-testid="settings-condition-dimensions-card-div-3" className="space-y-1">
-            <CardTitle>เงื่อนไขลูกค้า (dimensions)</CardTitle>
-            <CardDescription>
+            <CardTitle data-testid="settings-condition-dimensions-card-CardTitle-1" id="settings-condition-dimensions-card-CardTitle-1" className="settings-condition-dimensions-card-CardTitle-1">เงื่อนไขลูกค้า (dimensions)</CardTitle>
+            <CardDescription data-testid="settings-condition-dimensions-card-CardDescription-1" id="settings-condition-dimensions-card-CardDescription-1" className="settings-condition-dimensions-card-CardDescription-1">
               รหัสและป้ายชื่อที่ทุกฟิลเตอร์และป้ายเกรดใช้ (GET
               /api/v1/dimensions) — ค่าชุดนี้มาจากฐานข้อมูล ไม่ใช่รายการที่ hardcode
               ในหน้าจอ
             </CardDescription>
           </div>
-          <Button
+          <Button data-testid="settings-condition-dimensions-card-Button-1" id="settings-condition-dimensions-card-Button-1" className="settings-condition-dimensions-card-Button-1"
             variant="outline"
             size="sm"
             onClick={() => setReloadKey((value) => value + 1)}
             disabled={loading}
           >
-            <RiRefreshLine className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"} />
+            <RiRefreshLine data-testid="settings-condition-dimensions-card-RiRefreshLine-1" id="settings-condition-dimensions-card-RiRefreshLine-1" className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"} />
             รีเฟรช
           </Button>
         </div>
       </CardHeader>
-      <CardContent className="space-y-6">
+      <CardContent data-testid="settings-condition-dimensions-card-CardContent-1" id="settings-condition-dimensions-card-CardContent-1" className="space-y-6">
         {error && (
           <LoadError
             error={error}
@@ -360,7 +360,7 @@ export function ConditionDimensionsCard() {
         {loading && !data && (
           <div id="settings-condition-dimensions-card-div-4" data-testid="settings-condition-dimensions-card-div-4" className="space-y-2">
             {Array.from({ length: 4 }).map((_, index) => (
-              <Skeleton key={index} className="h-28 w-full" />
+              <Skeleton data-testid="settings-condition-dimensions-card-Skeleton-1" id={`settings-condition-dimensions-card-Skeleton-1-${index}`} key={index} className="h-28 w-full" />
             ))}
           </div>
         )}

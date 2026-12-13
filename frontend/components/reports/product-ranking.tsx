@@ -38,15 +38,15 @@ export function ProductRankingTable({
   );
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>อันดับสินค้าตามรายได้</CardTitle>
-        <CardDescription>
+    <Card data-testid="reports-product-ranking-Card-1" id="reports-product-ranking-Card-1" className="reports-product-ranking-Card-1">
+      <CardHeader data-testid="reports-product-ranking-CardHeader-1" id="reports-product-ranking-CardHeader-1" className="reports-product-ranking-CardHeader-1">
+        <CardTitle data-testid="reports-product-ranking-CardTitle-1" id="reports-product-ranking-CardTitle-1" className="reports-product-ranking-CardTitle-1">อันดับสินค้าตามรายได้</CardTitle>
+        <CardDescription data-testid="reports-product-ranking-CardDescription-1" id="reports-product-ranking-CardDescription-1" className="reports-product-ranking-CardDescription-1">
           {formatCount(items.length)} รายการแรกจากทั้งหมด {formatCount(rows.length)} ·
           ต้นทุนและกำไรมาจาก order_items ไม่ใช่ products.cost_satang
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent data-testid="reports-product-ranking-CardContent-1" id="reports-product-ranking-CardContent-1" className="reports-product-ranking-CardContent-1">
         <Table data-testid="reports-product-ranking-Table-1" id="reports-product-ranking-Table-1" className="reports-product-ranking-Table-1">
           <TableHeader data-testid="reports-product-ranking-TableHeader-1" id="reports-product-ranking-TableHeader-1" className="reports-product-ranking-TableHeader-1">
             <TableRow data-testid="reports-product-ranking-TableRow-1" id="reports-product-ranking-TableRow-1" className="reports-product-ranking-TableRow-1">

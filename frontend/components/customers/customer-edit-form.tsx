@@ -148,22 +148,22 @@ export function CustomerEditForm({
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>ข้อมูลลูกค้า</CardTitle>
-        <CardDescription>
+    <Card data-testid="customers-customer-edit-form-Card-1" id="customers-customer-edit-form-Card-1" className="customers-customer-edit-form-Card-1">
+      <CardHeader data-testid="customers-customer-edit-form-CardHeader-1" id="customers-customer-edit-form-CardHeader-1" className="customers-customer-edit-form-CardHeader-1">
+        <CardTitle data-testid="customers-customer-edit-form-CardTitle-1" id="customers-customer-edit-form-CardTitle-1" className="customers-customer-edit-form-CardTitle-1">ข้อมูลลูกค้า</CardTitle>
+        <CardDescription data-testid="customers-customer-edit-form-CardDescription-1" id="customers-customer-edit-form-CardDescription-1" className="customers-customer-edit-form-CardDescription-1">
           แก้ข้อมูลติดต่อและสถานะธงของลูกค้า ระบบส่งเฉพาะช่องที่เปลี่ยน
           และเว้นว่างเพื่อล้างค่า การแก้ไขถูกบันทึกใน audit log
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent data-testid="customers-customer-edit-form-CardContent-1" id="customers-customer-edit-form-CardContent-1" className="space-y-4">
         <div id="customers-customer-edit-form-div-1" data-testid="customers-customer-edit-form-div-1" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           <CustomerField
             label="ชื่อลูกค้า"
             htmlFor="edit-customer-name"
             error={fields.name}
           >
-            <Input
+            <Input data-testid="customers-customer-edit-form-Input-1" className="customers-customer-edit-form-Input-1"
               id="edit-customer-name"
               value={draft.name}
               onChange={(event) => change("name", event.target.value)}
@@ -178,7 +178,7 @@ export function CustomerEditForm({
             hint="เว้นว่างเพื่อล้างค่า"
             error={fields.phone}
           >
-            <Input
+            <Input data-testid="customers-customer-edit-form-Input-2" className="customers-customer-edit-form-Input-2"
               id="edit-customer-phone"
               type="tel"
               inputMode="tel"
@@ -195,7 +195,7 @@ export function CustomerEditForm({
             hint="เว้นว่างเพื่อล้างค่า"
             error={fields.email}
           >
-            <Input
+            <Input data-testid="customers-customer-edit-form-Input-3" className="customers-customer-edit-form-Input-3"
               id="edit-customer-email"
               type="email"
               inputMode="email"
@@ -211,7 +211,7 @@ export function CustomerEditForm({
             htmlFor="edit-customer-social-name"
             error={fields.social_name}
           >
-            <Input
+            <Input data-testid="customers-customer-edit-form-Input-4" className="customers-customer-edit-form-Input-4"
               id="edit-customer-social-name"
               value={draft.socialName}
               onChange={(event) => change("socialName", event.target.value)}
@@ -225,7 +225,7 @@ export function CustomerEditForm({
             htmlFor="edit-customer-social-url"
             error={fields.social_url}
           >
-            <Input
+            <Input data-testid="customers-customer-edit-form-Input-5" className="customers-customer-edit-form-Input-5"
               id="edit-customer-social-url"
               type="url"
               value={draft.socialUrl}
@@ -241,7 +241,7 @@ export function CustomerEditForm({
             hint="เช่น facebook, line — ระบบบันทึกค่านี้แต่ยังไม่ส่งกลับมาแสดง"
             error={fields.sales_channel}
           >
-            <Input
+            <Input data-testid="customers-customer-edit-form-Input-6" className="customers-customer-edit-form-Input-6"
               id="edit-customer-sales-channel"
               value={draft.salesChannel}
               onChange={(event) => change("salesChannel", event.target.value)}
@@ -273,7 +273,7 @@ export function CustomerEditForm({
             className="space-y-1.5 sm:col-span-2"
             error={fields.notes}
           >
-            <Textarea
+            <Textarea data-testid="customers-customer-edit-form-Textarea-1" className="customers-customer-edit-form-Textarea-1"
               id="edit-customer-notes"
               rows={2}
               value={draft.notes}
@@ -285,27 +285,27 @@ export function CustomerEditForm({
         </div>
 
         {error && (
-          <Alert variant="destructive">
-            <AlertTitle>บันทึกไม่สำเร็จ</AlertTitle>
-            <AlertDescription>{error}</AlertDescription>
+          <Alert data-testid="customers-customer-edit-form-Alert-1" id="customers-customer-edit-form-Alert-1" className="customers-customer-edit-form-Alert-1" variant="destructive">
+            <AlertTitle data-testid="customers-customer-edit-form-AlertTitle-1" id="customers-customer-edit-form-AlertTitle-1" className="customers-customer-edit-form-AlertTitle-1">บันทึกไม่สำเร็จ</AlertTitle>
+            <AlertDescription data-testid="customers-customer-edit-form-AlertDescription-1" id="customers-customer-edit-form-AlertDescription-1" className="customers-customer-edit-form-AlertDescription-1">{error}</AlertDescription>
           </Alert>
         )}
 
         {saved && (
-          <Alert>
-            <RiCheckLine className="h-4 w-4" />
-            <AlertTitle>บันทึกแล้ว</AlertTitle>
-            <AlertDescription>ข้อมูลลูกค้าถูกอัปเดตเรียบร้อย</AlertDescription>
+          <Alert data-testid="customers-customer-edit-form-Alert-2" id="customers-customer-edit-form-Alert-2" className="customers-customer-edit-form-Alert-2">
+            <RiCheckLine data-testid="customers-customer-edit-form-RiCheckLine-1" id="customers-customer-edit-form-RiCheckLine-1" className="h-4 w-4" />
+            <AlertTitle data-testid="customers-customer-edit-form-AlertTitle-2" id="customers-customer-edit-form-AlertTitle-2" className="customers-customer-edit-form-AlertTitle-2">บันทึกแล้ว</AlertTitle>
+            <AlertDescription data-testid="customers-customer-edit-form-AlertDescription-2" id="customers-customer-edit-form-AlertDescription-2" className="customers-customer-edit-form-AlertDescription-2">ข้อมูลลูกค้าถูกอัปเดตเรียบร้อย</AlertDescription>
           </Alert>
         )}
 
         <div id="customers-customer-edit-form-div-2" data-testid="customers-customer-edit-form-div-2" className="flex flex-wrap items-center gap-2">
-          <Button
+          <Button data-testid="customers-customer-edit-form-Button-1" id="customers-customer-edit-form-Button-1" className="customers-customer-edit-form-Button-1"
             size="sm"
             onClick={handleSave}
             disabled={!canEdit || !dirty || !valid || saving}
           >
-            <RiSaveLine className={saving ? "h-4 w-4 animate-pulse" : "h-4 w-4"} />
+            <RiSaveLine data-testid="customers-customer-edit-form-RiSaveLine-1" id="customers-customer-edit-form-RiSaveLine-1" className={saving ? "h-4 w-4 animate-pulse" : "h-4 w-4"} />
             บันทึกข้อมูล
           </Button>
           {!canEdit && (

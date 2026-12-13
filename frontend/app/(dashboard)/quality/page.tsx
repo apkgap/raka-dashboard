@@ -220,16 +220,16 @@ export default function QualityPage() {
       {loading && !data && (
         <div id="quality-div-3" data-testid="quality-div-3" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 6 }).map((_, index) => (
-            <Skeleton key={index} className="h-24 w-full" />
+            <Skeleton data-testid="quality-Skeleton-1" id={`quality-Skeleton-1-${index}`} key={index} className="h-24 w-full" />
           ))}
         </div>
       )}
 
       {data && totalIssues === 0 && (
-        <Alert>
-          <RiCheckboxCircleLine className="h-4 w-4" />
-          <AlertTitle>ไม่พบปัญหาในข้อมูล</AlertTitle>
-          <AlertDescription>
+        <Alert data-testid="quality-Alert-1" id="quality-Alert-1" className="quality-Alert-1">
+          <RiCheckboxCircleLine data-testid="quality-RiCheckboxCircleLine-1" id="quality-RiCheckboxCircleLine-1" className="h-4 w-4" />
+          <AlertTitle data-testid="quality-AlertTitle-1" id="quality-AlertTitle-1" className="quality-AlertTitle-1">ไม่พบปัญหาในข้อมูล</AlertTitle>
+          <AlertDescription data-testid="quality-AlertDescription-1" id="quality-AlertDescription-1" className="quality-AlertDescription-1">
             ทุกออเดอร์ แชท ลูกค้า และสินค้าเชื่อมโยงกันครบถ้วน
           </AlertDescription>
         </Alert>
@@ -250,10 +250,10 @@ export default function QualityPage() {
       )}
 
       {groups.map((group) => (
-        <Card key={group.issue}>
-          <CardHeader>
+        <Card data-testid="quality-Card-1" id={`quality-Card-1-${group.issue}`} className="quality-Card-1" key={group.issue}>
+          <CardHeader data-testid="quality-CardHeader-1" id={`quality-CardHeader-1-${group.issue}`} className="quality-CardHeader-1">
             <div id={`quality-div-5-${group.issue}`} data-testid="quality-div-5" className="flex flex-wrap items-center gap-2">
-              <CardTitle>{issueLabel(group.issue)}</CardTitle>
+              <CardTitle data-testid="quality-CardTitle-1" id={`quality-CardTitle-1-${group.issue}`} className="quality-CardTitle-1">{issueLabel(group.issue)}</CardTitle>
               <Badge data-testid="quality-Badge-1" id={`quality-Badge-1-${group.issue}`} className="quality-Badge-1" variant="destructive">
                 {formatCount(group.rows.length)} รายการ
               </Badge>
@@ -261,9 +261,9 @@ export default function QualityPage() {
                 {group.issue}
               </Badge>
             </div>
-            <CardDescription>{issueDescription(group.issue)}</CardDescription>
+            <CardDescription data-testid="quality-CardDescription-1" id={`quality-CardDescription-1-${group.issue}`} className="quality-CardDescription-1">{issueDescription(group.issue)}</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent data-testid="quality-CardContent-1" id={`quality-CardContent-1-${group.issue}`} className="quality-CardContent-1">
             <Table data-testid="quality-Table-1" id={`quality-Table-1-${group.issue}`} className="quality-Table-1">
               <TableHeader data-testid="quality-TableHeader-1" id={`quality-TableHeader-1-${group.issue}`} className="quality-TableHeader-1">
                 <TableRow data-testid="quality-TableRow-1" id={`quality-TableRow-1-${group.issue}`} className="quality-TableRow-1">

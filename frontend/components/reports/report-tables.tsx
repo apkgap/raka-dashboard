@@ -50,14 +50,14 @@ function EmptyRow({ colSpan, message }: { colSpan: number; message: string }) {
 
 export function MonthlyReportTable({ rows }: { rows: MonthlyReportRow[] }) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>รายงานรายเดือน</CardTitle>
-        <CardDescription>
+    <Card data-testid="reports-report-tables-Card-1" id="reports-report-tables-Card-1" className="reports-report-tables-Card-1">
+      <CardHeader data-testid="reports-report-tables-CardHeader-1" id="reports-report-tables-CardHeader-1" className="reports-report-tables-CardHeader-1">
+        <CardTitle data-testid="reports-report-tables-CardTitle-1" id="reports-report-tables-CardTitle-1" className="reports-report-tables-CardTitle-1">รายงานรายเดือน</CardTitle>
+        <CardDescription data-testid="reports-report-tables-CardDescription-1" id="reports-report-tables-CardDescription-1" className="reports-report-tables-CardDescription-1">
           ยอดขาย ต้นทุน กำไร และ margin ของแต่ละเดือน
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent data-testid="reports-report-tables-CardContent-1" id="reports-report-tables-CardContent-1" className="reports-report-tables-CardContent-1">
         <Table data-testid="reports-report-tables-Table-1" id="reports-report-tables-Table-1" className="reports-report-tables-Table-1">
           <TableHeader data-testid="reports-report-tables-TableHeader-1" id="reports-report-tables-TableHeader-1" className="reports-report-tables-TableHeader-1">
             <TableRow data-testid="reports-report-tables-TableRow-2" id="reports-report-tables-TableRow-2" className="reports-report-tables-TableRow-2">
@@ -112,14 +112,14 @@ export function MonthlyReportTable({ rows }: { rows: MonthlyReportRow[] }) {
 
 export function ProductsReportTable({ rows }: { rows: ProductReportRow[] }) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>สินค้าตามหมวดหมู่</CardTitle>
-        <CardDescription>
+    <Card data-testid="reports-report-tables-Card-2" id="reports-report-tables-Card-2" className="reports-report-tables-Card-2">
+      <CardHeader data-testid="reports-report-tables-CardHeader-2" id="reports-report-tables-CardHeader-2" className="reports-report-tables-CardHeader-2">
+        <CardTitle data-testid="reports-report-tables-CardTitle-2" id="reports-report-tables-CardTitle-2" className="reports-report-tables-CardTitle-2">สินค้าตามหมวดหมู่</CardTitle>
+        <CardDescription data-testid="reports-report-tables-CardDescription-2" id="reports-report-tables-CardDescription-2" className="reports-report-tables-CardDescription-2">
           ยอดขายและกำไรแยกตามหมวดหมู่และแบรนด์
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent data-testid="reports-report-tables-CardContent-2" id="reports-report-tables-CardContent-2" className="reports-report-tables-CardContent-2">
         <Table data-testid="reports-report-tables-Table-2" id="reports-report-tables-Table-2" className="reports-report-tables-Table-2">
           <TableHeader data-testid="reports-report-tables-TableHeader-2" id="reports-report-tables-TableHeader-2" className="reports-report-tables-TableHeader-2">
             <TableRow data-testid="reports-report-tables-TableRow-4" id="reports-report-tables-TableRow-4" className="reports-report-tables-TableRow-4">
@@ -172,12 +172,12 @@ export function ProductsReportTable({ rows }: { rows: ProductReportRow[] }) {
 
 export function ChannelsReportTable({ rows }: { rows: ChannelReportRow[] }) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>ช่องทางจัดส่ง</CardTitle>
-        <CardDescription>จำนวนออเดอร์และรายได้แยกตามช่องทางที่ลูกค้าเลือก</CardDescription>
+    <Card data-testid="reports-report-tables-Card-3" id="reports-report-tables-Card-3" className="reports-report-tables-Card-3">
+      <CardHeader data-testid="reports-report-tables-CardHeader-3" id="reports-report-tables-CardHeader-3" className="reports-report-tables-CardHeader-3">
+        <CardTitle data-testid="reports-report-tables-CardTitle-3" id="reports-report-tables-CardTitle-3" className="reports-report-tables-CardTitle-3">ช่องทางจัดส่ง</CardTitle>
+        <CardDescription data-testid="reports-report-tables-CardDescription-3" id="reports-report-tables-CardDescription-3" className="reports-report-tables-CardDescription-3">จำนวนออเดอร์และรายได้แยกตามช่องทางที่ลูกค้าเลือก</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent data-testid="reports-report-tables-CardContent-3" id="reports-report-tables-CardContent-3" className="reports-report-tables-CardContent-3">
         <Table data-testid="reports-report-tables-Table-3" id="reports-report-tables-Table-3" className="reports-report-tables-Table-3">
           <TableHeader data-testid="reports-report-tables-TableHeader-3" id="reports-report-tables-TableHeader-3" className="reports-report-tables-TableHeader-3">
             <TableRow data-testid="reports-report-tables-TableRow-6" id="reports-report-tables-TableRow-6" className="reports-report-tables-TableRow-6">
@@ -227,14 +227,14 @@ export function GradesReportTables({ rows }: { rows: GradeReportRow[] }) {
         );
 
         return (
-          <Card key={dimension}>
-            <CardHeader>
-              <CardTitle>{gradeDimensionLabels[dimension]}</CardTitle>
-              <CardDescription>
+          <Card data-testid="reports-report-tables-Card-4" id={`reports-report-tables-Card-4-${dimension}`} className="reports-report-tables-Card-4" key={dimension}>
+            <CardHeader data-testid="reports-report-tables-CardHeader-4" id={`reports-report-tables-CardHeader-4-${dimension}`} className="reports-report-tables-CardHeader-4">
+              <CardTitle data-testid="reports-report-tables-CardTitle-4" id={`reports-report-tables-CardTitle-4-${dimension}`} className="reports-report-tables-CardTitle-4">{gradeDimensionLabels[dimension]}</CardTitle>
+              <CardDescription data-testid="reports-report-tables-CardDescription-4" id={`reports-report-tables-CardDescription-4-${dimension}`} className="reports-report-tables-CardDescription-4">
                 จำนวนลูกค้าและรายได้ตลอดชีพต่อเกรด
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent data-testid="reports-report-tables-CardContent-4" id={`reports-report-tables-CardContent-4-${dimension}`} className="reports-report-tables-CardContent-4">
               <Table data-testid="reports-report-tables-Table-4" id={`reports-report-tables-Table-4-${dimension}`} className="reports-report-tables-Table-4">
                 <TableHeader data-testid="reports-report-tables-TableHeader-4" id={`reports-report-tables-TableHeader-4-${dimension}`} className="reports-report-tables-TableHeader-4">
                   <TableRow data-testid="reports-report-tables-TableRow-8" id={`reports-report-tables-TableRow-8-${dimension}`} className="reports-report-tables-TableRow-8">
@@ -283,12 +283,12 @@ export function TopCustomersTable({
   rows: TopCustomerReportRow[];
 }) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>ลูกค้ายอดสูงสุด 10 ราย</CardTitle>
-        <CardDescription>เรียงตามรายได้ตลอดชีพ</CardDescription>
+    <Card data-testid="reports-report-tables-Card-5" id="reports-report-tables-Card-5" className="reports-report-tables-Card-5">
+      <CardHeader data-testid="reports-report-tables-CardHeader-5" id="reports-report-tables-CardHeader-5" className="reports-report-tables-CardHeader-5">
+        <CardTitle data-testid="reports-report-tables-CardTitle-5" id="reports-report-tables-CardTitle-5" className="reports-report-tables-CardTitle-5">ลูกค้ายอดสูงสุด 10 ราย</CardTitle>
+        <CardDescription data-testid="reports-report-tables-CardDescription-5" id="reports-report-tables-CardDescription-5" className="reports-report-tables-CardDescription-5">เรียงตามรายได้ตลอดชีพ</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent data-testid="reports-report-tables-CardContent-5" id="reports-report-tables-CardContent-5" className="reports-report-tables-CardContent-5">
         <Table data-testid="reports-report-tables-Table-5" id="reports-report-tables-Table-5" className="reports-report-tables-Table-5">
           <TableHeader data-testid="reports-report-tables-TableHeader-5" id="reports-report-tables-TableHeader-5" className="reports-report-tables-TableHeader-5">
             <TableRow data-testid="reports-report-tables-TableRow-10" id="reports-report-tables-TableRow-10" className="reports-report-tables-TableRow-10">

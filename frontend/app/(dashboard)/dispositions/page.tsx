@@ -197,17 +197,17 @@ export default function DispositionsPage() {
         }
       />
 
-      <Card>
-        <CardHeader className="pb-4">
+      <Card data-testid="dispositions-Card-1" id="dispositions-Card-1" className="dispositions-Card-1">
+        <CardHeader data-testid="dispositions-CardHeader-1" id="dispositions-CardHeader-1" className="pb-4">
           <div id="dispositions-div-3" data-testid="dispositions-div-3" className="flex flex-wrap items-center gap-2">
-            <CardTitle>ตัวกรอง</CardTitle>
+            <CardTitle data-testid="dispositions-CardTitle-1" id="dispositions-CardTitle-1" className="dispositions-CardTitle-1">ตัวกรอง</CardTitle>
             {data && <Badge data-testid="dispositions-Badge-1" id="dispositions-Badge-1" className="dispositions-Badge-1" variant="outline">{formatCount(total)} รายการ</Badge>}
           </div>
-          <CardDescription>
+          <CardDescription data-testid="dispositions-CardDescription-1" id="dispositions-CardDescription-1" className="dispositions-CardDescription-1">
             บางรายการเป็นช่วงเวลา (เช่น &quot;ต.ค. 2026&quot;) แทนวันที่เจาะจง
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-3">
+        <CardContent data-testid="dispositions-CardContent-1" id="dispositions-CardContent-1" className="space-y-3">
           <div id="dispositions-div-4" data-testid="dispositions-div-4" className="flex flex-wrap items-center gap-2">
             <FilterSelect
               value={type}
@@ -251,10 +251,10 @@ export default function DispositionsPage() {
       </Card>
 
       {customInvalid && (
-        <Alert variant="warning">
-          <RiErrorWarningLine className="h-4 w-4" />
-          <AlertTitle>ช่วงวันที่ไม่ถูกต้อง</AlertTitle>
-          <AlertDescription>
+        <Alert data-testid="dispositions-Alert-1" id="dispositions-Alert-1" className="dispositions-Alert-1" variant="warning">
+          <RiErrorWarningLine data-testid="dispositions-RiErrorWarningLine-1" id="dispositions-RiErrorWarningLine-1" className="h-4 w-4" />
+          <AlertTitle data-testid="dispositions-AlertTitle-1" id="dispositions-AlertTitle-1" className="dispositions-AlertTitle-1">ช่วงวันที่ไม่ถูกต้อง</AlertTitle>
+          <AlertDescription data-testid="dispositions-AlertDescription-1" id="dispositions-AlertDescription-1" className="dispositions-AlertDescription-1">
             กรุณาเลือกวันที่เริ่มต้นและสิ้นสุดให้ถูกต้อง
           </AlertDescription>
         </Alert>
@@ -268,14 +268,14 @@ export default function DispositionsPage() {
         />
       )}
 
-      <Card>
-        <CardHeader>
-          <CardTitle>รายการแชทที่ไม่ปิดการขาย</CardTitle>
-          <CardDescription>
+      <Card data-testid="dispositions-Card-2" id="dispositions-Card-2" className="dispositions-Card-2">
+        <CardHeader data-testid="dispositions-CardHeader-2" id="dispositions-CardHeader-2" className="dispositions-CardHeader-2">
+          <CardTitle data-testid="dispositions-CardTitle-2" id="dispositions-CardTitle-2" className="dispositions-CardTitle-2">รายการแชทที่ไม่ปิดการขาย</CardTitle>
+          <CardDescription data-testid="dispositions-CardDescription-2" id="dispositions-CardDescription-2" className="dispositions-CardDescription-2">
             ใช้ชื่อแชทตามที่ปรากฏในสมุดงานเดิม เพื่อให้ตามหาบทสนทนาได้
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent data-testid="dispositions-CardContent-2" id="dispositions-CardContent-2" className="space-y-4">
           <Table data-testid="dispositions-Table-1" id="dispositions-Table-1" className="dispositions-Table-1">
             <TableHeader data-testid="dispositions-TableHeader-1" id="dispositions-TableHeader-1" className="dispositions-TableHeader-1">
               <TableRow data-testid="dispositions-TableRow-1" id="dispositions-TableRow-1" className="dispositions-TableRow-1">
@@ -293,7 +293,7 @@ export default function DispositionsPage() {
                 Array.from({ length: 6 }).map((_, index) => (
                   <TableRow data-testid="dispositions-TableRow-2" id={`dispositions-TableRow-2-${`skeleton-${index}`}`} className="dispositions-TableRow-2" key={`skeleton-${index}`}>
                     <TableCell data-testid="dispositions-TableCell-1" id={`dispositions-TableCell-1-${`skeleton-${index}`}`} className="dispositions-TableCell-1" colSpan={6}>
-                      <Skeleton className="h-6 w-full" />
+                      <Skeleton data-testid="dispositions-Skeleton-1" id={`dispositions-Skeleton-1-${`skeleton-${index}`}`} className="h-6 w-full" />
                     </TableCell>
                   </TableRow>
                 ))}

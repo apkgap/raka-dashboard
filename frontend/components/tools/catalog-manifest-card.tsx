@@ -19,24 +19,24 @@ import {
 
 export function CatalogManifestCard() {
   return (
-    <Card>
-      <CardHeader>
+    <Card data-testid="tools-catalog-manifest-card-Card-1" id="tools-catalog-manifest-card-Card-1" className="tools-catalog-manifest-card-Card-1">
+      <CardHeader data-testid="tools-catalog-manifest-card-CardHeader-1" id="tools-catalog-manifest-card-CardHeader-1" className="tools-catalog-manifest-card-CardHeader-1">
         <div id="tools-catalog-manifest-card-div-1" data-testid="tools-catalog-manifest-card-div-1" className="flex flex-wrap items-center gap-2">
-          <CardTitle>อัปเดตแคตตาล็อกจาก manifest</CardTitle>
+          <CardTitle data-testid="tools-catalog-manifest-card-CardTitle-1" id="tools-catalog-manifest-card-CardTitle-1" className="tools-catalog-manifest-card-CardTitle-1">อัปเดตแคตตาล็อกจาก manifest</CardTitle>
           <Badge data-testid="tools-catalog-manifest-card-Badge-1" id="tools-catalog-manifest-card-Badge-1" className="tools-catalog-manifest-card-Badge-1" variant="outline">รันบนเครื่อง server</Badge>
         </div>
-        <CardDescription>
+        <CardDescription data-testid="tools-catalog-manifest-card-CardDescription-1" id="tools-catalog-manifest-card-CardDescription-1" className="tools-catalog-manifest-card-CardDescription-1">
           ซิงก์ข้อมูลสินค้าจาก{" "}
           <code id="tools-catalog-manifest-card-code-1" data-testid="tools-catalog-manifest-card-code-1" className="font-mono">data/products/enrichment-merged.json</code>{" "}
           เข้าตาราง products — รันจากโฟลเดอร์{" "}
           <code id="tools-catalog-manifest-card-code-2" data-testid="tools-catalog-manifest-card-code-2" className="font-mono">backend/</code>
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
-        <Alert>
-          <RiSearchEyeLine className="h-4 w-4" />
-          <AlertTitle>สินค้าที่ไม่มีในแคตตาล็อกต้องใส่ -create</AlertTitle>
-          <AlertDescription>
+      <CardContent data-testid="tools-catalog-manifest-card-CardContent-1" id="tools-catalog-manifest-card-CardContent-1" className="space-y-4">
+        <Alert data-testid="tools-catalog-manifest-card-Alert-1" id="tools-catalog-manifest-card-Alert-1" className="tools-catalog-manifest-card-Alert-1">
+          <RiSearchEyeLine data-testid="tools-catalog-manifest-card-RiSearchEyeLine-1" id="tools-catalog-manifest-card-RiSearchEyeLine-1" className="h-4 w-4" />
+          <AlertTitle data-testid="tools-catalog-manifest-card-AlertTitle-1" id="tools-catalog-manifest-card-AlertTitle-1" className="tools-catalog-manifest-card-AlertTitle-1">สินค้าที่ไม่มีในแคตตาล็อกต้องใส่ -create</AlertTitle>
+          <AlertDescription data-testid="tools-catalog-manifest-card-AlertDescription-1" id="tools-catalog-manifest-card-AlertDescription-1" className="tools-catalog-manifest-card-AlertDescription-1">
             ถ้าไม่ใส่ <code id="tools-catalog-manifest-card-code-3" data-testid="tools-catalog-manifest-card-code-3" className="font-mono">-create</code>{" "}
             ตัว import จะบล็อกสินค้าที่ไม่มี catalog match และจบด้วย exit code 1
             โดยไม่เขียนข้อมูล — ใช้ <code id="tools-catalog-manifest-card-code-4" data-testid="tools-catalog-manifest-card-code-4" className="font-mono">-apply -create</code>{" "}

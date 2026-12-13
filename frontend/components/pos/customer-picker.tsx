@@ -103,7 +103,7 @@ export function PosCustomerPicker({
         <div id="pos-customer-picker-div-2" data-testid="pos-customer-picker-div-2" className="flex flex-wrap items-start justify-between gap-2 rounded-lg border bg-muted/30 p-3">
           <div id="pos-customer-picker-div-3" data-testid="pos-customer-picker-div-3" className="min-w-0 space-y-1">
             <div id="pos-customer-picker-div-4" data-testid="pos-customer-picker-div-4" className="flex flex-wrap items-center gap-2">
-              <RiUserFollowLine className="h-4 w-4 text-muted-foreground" />
+              <RiUserFollowLine data-testid="pos-customer-picker-RiUserFollowLine-1" id="pos-customer-picker-RiUserFollowLine-1" className="h-4 w-4 text-muted-foreground" />
               <span id="pos-customer-picker-span-1" data-testid="pos-customer-picker-span-1" className="font-medium">{value.name}</span>
               <CustomerFlagBadge flag={value.flag} />
             </div>
@@ -117,7 +117,7 @@ export function PosCustomerPicker({
           </div>
           <div id="pos-customer-picker-div-6" data-testid="pos-customer-picker-div-6" className="flex flex-wrap items-center gap-2">
             {action}
-            <Button
+            <Button data-testid="pos-customer-picker-Button-1" id="pos-customer-picker-Button-1" className="pos-customer-picker-Button-1"
               type="button"
               variant="outline"
               size="sm"

@@ -30,14 +30,14 @@ export function RecentOrdersTable({
   loading: boolean;
 }) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>ออเดอร์ล่าสุด</CardTitle>
-        <CardDescription>
+    <Card data-testid="dashboard-recent-orders-Card-1" id="dashboard-recent-orders-Card-1" className="dashboard-recent-orders-Card-1">
+      <CardHeader data-testid="dashboard-recent-orders-CardHeader-1" id="dashboard-recent-orders-CardHeader-1" className="dashboard-recent-orders-CardHeader-1">
+        <CardTitle data-testid="dashboard-recent-orders-CardTitle-1" id="dashboard-recent-orders-CardTitle-1" className="dashboard-recent-orders-CardTitle-1">ออเดอร์ล่าสุด</CardTitle>
+        <CardDescription data-testid="dashboard-recent-orders-CardDescription-1" id="dashboard-recent-orders-CardDescription-1" className="dashboard-recent-orders-CardDescription-1">
           ตามวันที่ขาย ล่าสุด 10 รายการ (รวมทุกสถานะ)
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent data-testid="dashboard-recent-orders-CardContent-1" id="dashboard-recent-orders-CardContent-1" className="dashboard-recent-orders-CardContent-1">
         <Table data-testid="dashboard-recent-orders-Table-1" id="dashboard-recent-orders-Table-1" className="dashboard-recent-orders-Table-1">
           <TableHeader data-testid="dashboard-recent-orders-TableHeader-1" id="dashboard-recent-orders-TableHeader-1" className="dashboard-recent-orders-TableHeader-1">
             <TableRow data-testid="dashboard-recent-orders-TableRow-1" id="dashboard-recent-orders-TableRow-1" className="dashboard-recent-orders-TableRow-1">
@@ -54,7 +54,7 @@ export function RecentOrdersTable({
               Array.from({ length: 4 }).map((_, index) => (
                 <TableRow data-testid="dashboard-recent-orders-TableRow-2" id={`dashboard-recent-orders-TableRow-2-${`skeleton-${index}`}`} className="dashboard-recent-orders-TableRow-2" key={`skeleton-${index}`}>
                   <TableCell data-testid="dashboard-recent-orders-TableCell-1" id={`dashboard-recent-orders-TableCell-1-${`skeleton-${index}`}`} className="dashboard-recent-orders-TableCell-1" colSpan={6}>
-                    <Skeleton className="h-6 w-full" />
+                    <Skeleton data-testid="dashboard-recent-orders-Skeleton-1" id={`dashboard-recent-orders-Skeleton-1-${`skeleton-${index}`}`} className="h-6 w-full" />
                   </TableCell>
                 </TableRow>
               ))}

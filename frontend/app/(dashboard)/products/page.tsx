@@ -240,18 +240,18 @@ export default function ProductsPage() {
         }
       />
 
-      <Card>
-        <CardHeader className="pb-4">
+      <Card data-testid="products-Card-1" id="products-Card-1" className="products-Card-1">
+        <CardHeader data-testid="products-CardHeader-1" id="products-CardHeader-1" className="pb-4">
           <div id="products-div-3" data-testid="products-div-3" className="flex flex-wrap items-center gap-2">
-            <CardTitle>ตัวกรอง</CardTitle>
+            <CardTitle data-testid="products-CardTitle-1" id="products-CardTitle-1" className="products-CardTitle-1">ตัวกรอง</CardTitle>
             {data && <Badge data-testid="products-Badge-1" id="products-Badge-1" className="products-Badge-1" variant="outline">{formatCount(total)} รายการ</Badge>}
           </div>
-          <CardDescription>
+          <CardDescription data-testid="products-CardDescription-1" id="products-CardDescription-1" className="products-CardDescription-1">
             หมวดหมู่และแบรนด์ดึงจากข้อมูลจริงในฐานข้อมูล
             ตัวเลขในวงเล็บคือจำนวนสินค้าในตัวเลือกนั้น
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-3">
+        <CardContent data-testid="products-CardContent-1" id="products-CardContent-1" className="space-y-3">
           <SearchInput
             value={query}
             onChange={(value) => {
@@ -347,16 +347,16 @@ export default function ProductsPage() {
         <ProductStatsPanel />
       </StatsPanel>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>รายการสินค้า</CardTitle>
-          <CardDescription>
+      <Card data-testid="products-Card-2" id="products-Card-2" className="products-Card-2">
+        <CardHeader data-testid="products-CardHeader-2" id="products-CardHeader-2" className="products-CardHeader-2">
+          <CardTitle data-testid="products-CardTitle-2" id="products-CardTitle-2" className="products-CardTitle-2">รายการสินค้า</CardTitle>
+          <CardDescription data-testid="products-CardDescription-2" id="products-CardDescription-2" className="products-CardDescription-2">
             {notReady
               ? "ตารางพร้อมใช้งานเมื่อ API เปิดให้บริการ"
               : "คลิกชื่อสินค้าเพื่อดูต้นทุน สต็อก และประวัติการเคลื่อนไหว ป้าย ต้องเติมข้อมูล คือสินค้าที่นำเข้าจากไฟล์งานเดิมและยังไม่มี SKU กับต้นทุน"}
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent data-testid="products-CardContent-2" id="products-CardContent-2" className="space-y-4">
           <Table data-testid="products-Table-1" id="products-Table-1" className="products-Table-1">
             <TableHeader data-testid="products-TableHeader-1" id="products-TableHeader-1" className="products-TableHeader-1">
               <TableRow data-testid="products-TableRow-1" id="products-TableRow-1" className="products-TableRow-1">
@@ -379,7 +379,7 @@ export default function ProductsPage() {
                 Array.from({ length: 6 }).map((_, index) => (
                   <TableRow data-testid="products-TableRow-2" id={`products-TableRow-2-${`skeleton-${index}`}`} className="products-TableRow-2" key={`skeleton-${index}`}>
                     <TableCell data-testid="products-TableCell-1" id={`products-TableCell-1-${`skeleton-${index}`}`} className="products-TableCell-1" colSpan={9}>
-                      <Skeleton className="h-6 w-full" />
+                      <Skeleton data-testid="products-Skeleton-1" id={`products-Skeleton-1-${`skeleton-${index}`}`} className="h-6 w-full" />
                     </TableCell>
                   </TableRow>
                 ))}
@@ -454,7 +454,7 @@ export default function ProductsPage() {
                     <ProductStatusBadge status={product.status} />
                   </TableCell>
                   <TableCell data-testid="products-TableCell-11" id={`products-TableCell-11-${product.id}`} className="text-right">
-                    <Button asChild variant="ghost" size="sm">
+                    <Button data-testid="products-Button-1" id={`products-Button-1-${product.id}`} className="products-Button-1" asChild variant="ghost" size="sm">
                       <Link data-testid="products-Link-2" id={`products-Link-2-${product.id}`} className="products-Link-2" href={`/products/${product.slug}`}>เปิด</Link>
                     </Button>
                   </TableCell>

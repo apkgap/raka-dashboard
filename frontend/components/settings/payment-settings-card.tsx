@@ -175,34 +175,34 @@ export function PaymentSettingsCard() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <RiBankCardLine className="h-4 w-4" />
+    <Card data-testid="settings-payment-settings-card-Card-1" id="settings-payment-settings-card-Card-1" className="settings-payment-settings-card-Card-1">
+      <CardHeader data-testid="settings-payment-settings-card-CardHeader-1" id="settings-payment-settings-card-CardHeader-1" className="settings-payment-settings-card-CardHeader-1">
+        <CardTitle data-testid="settings-payment-settings-card-CardTitle-1" id="settings-payment-settings-card-CardTitle-1" className="flex items-center gap-2">
+          <RiBankCardLine data-testid="settings-payment-settings-card-RiBankCardLine-1" id="settings-payment-settings-card-RiBankCardLine-1" className="h-4 w-4" />
           การรับเงิน
         </CardTitle>
-        <CardDescription>
+        <CardDescription data-testid="settings-payment-settings-card-CardDescription-1" id="settings-payment-settings-card-CardDescription-1" className="settings-payment-settings-card-CardDescription-1">
           ตั้งค่า PromptPay และบัญชีธนาคารที่ใช้แสดงในหน้าชำระเงินของร้าน
           ช่องที่ว่างจะใช้ค่าจาก environment ของเซิร์ฟเวอร์ถ้ามี
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent data-testid="settings-payment-settings-card-CardContent-1" id="settings-payment-settings-card-CardContent-1" className="space-y-4">
         {loading ? (
           <p id="settings-payment-settings-card-p-1" data-testid="settings-payment-settings-card-p-1" className="text-sm text-muted-foreground">กำลังโหลดการตั้งค่า...</p>
         ) : (
           <>
             {loadError && (
-              <Alert variant="destructive">
-                <AlertTitle>โหลดการตั้งค่าไม่สำเร็จ</AlertTitle>
-                <AlertDescription>{loadError}</AlertDescription>
+              <Alert data-testid="settings-payment-settings-card-Alert-1" id="settings-payment-settings-card-Alert-1" className="settings-payment-settings-card-Alert-1" variant="destructive">
+                <AlertTitle data-testid="settings-payment-settings-card-AlertTitle-1" id="settings-payment-settings-card-AlertTitle-1" className="settings-payment-settings-card-AlertTitle-1">โหลดการตั้งค่าไม่สำเร็จ</AlertTitle>
+                <AlertDescription data-testid="settings-payment-settings-card-AlertDescription-1" id="settings-payment-settings-card-AlertDescription-1" className="settings-payment-settings-card-AlertDescription-1">{loadError}</AlertDescription>
               </Alert>
             )}
 
             <div id="settings-payment-settings-card-div-1" data-testid="settings-payment-settings-card-div-1" className="grid gap-4 sm:grid-cols-2">
               {TEXT_FIELDS.map((field) => (
                 <div id={`settings-payment-settings-card-div-2-${field.key}`} data-testid="settings-payment-settings-card-div-2" key={field.key} className="space-y-1.5">
-                  <Label htmlFor={`payment-${field.key}`}>{field.label}</Label>
-                  <Input
+                  <Label data-testid="settings-payment-settings-card-Label-1" id={`settings-payment-settings-card-Label-1-${field.key}`} className="settings-payment-settings-card-Label-1" htmlFor={`payment-${field.key}`}>{field.label}</Label>
+                  <Input data-testid="settings-payment-settings-card-Input-1" className="settings-payment-settings-card-Input-1"
                     id={`payment-${field.key}`}
                     value={values[field.key]}
                     onChange={(event) => setField(field.key, event.target.value)}
@@ -224,8 +224,8 @@ export function PaymentSettingsCard() {
               ))}
 
               <div id="settings-payment-settings-card-div-3" data-testid="settings-payment-settings-card-div-3" className="space-y-1.5 sm:col-span-2">
-                <Label htmlFor="payment-note">หมายเหตุ</Label>
-                <Textarea
+                <Label data-testid="settings-payment-settings-card-Label-2" id="settings-payment-settings-card-Label-2" className="settings-payment-settings-card-Label-2" htmlFor="payment-note">หมายเหตุ</Label>
+                <Textarea data-testid="settings-payment-settings-card-Textarea-1" className="settings-payment-settings-card-Textarea-1"
                   id="payment-note"
                   value={values.note}
                   onChange={(event) => setField("note", event.target.value)}
@@ -244,22 +244,22 @@ export function PaymentSettingsCard() {
             </div>
 
             {error && (
-              <Alert variant="destructive">
-                <AlertTitle>บันทึกการตั้งค่าไม่สำเร็จ</AlertTitle>
-                <AlertDescription>{error}</AlertDescription>
+              <Alert data-testid="settings-payment-settings-card-Alert-2" id="settings-payment-settings-card-Alert-2" className="settings-payment-settings-card-Alert-2" variant="destructive">
+                <AlertTitle data-testid="settings-payment-settings-card-AlertTitle-2" id="settings-payment-settings-card-AlertTitle-2" className="settings-payment-settings-card-AlertTitle-2">บันทึกการตั้งค่าไม่สำเร็จ</AlertTitle>
+                <AlertDescription data-testid="settings-payment-settings-card-AlertDescription-2" id="settings-payment-settings-card-AlertDescription-2" className="settings-payment-settings-card-AlertDescription-2">{error}</AlertDescription>
               </Alert>
             )}
 
             {message && (
-              <Alert>
-                <RiCheckLine className="h-4 w-4" />
-                <AlertTitle>บันทึกแล้ว</AlertTitle>
-                <AlertDescription>{message}</AlertDescription>
+              <Alert data-testid="settings-payment-settings-card-Alert-3" id="settings-payment-settings-card-Alert-3" className="settings-payment-settings-card-Alert-3">
+                <RiCheckLine data-testid="settings-payment-settings-card-RiCheckLine-1" id="settings-payment-settings-card-RiCheckLine-1" className="h-4 w-4" />
+                <AlertTitle data-testid="settings-payment-settings-card-AlertTitle-3" id="settings-payment-settings-card-AlertTitle-3" className="settings-payment-settings-card-AlertTitle-3">บันทึกแล้ว</AlertTitle>
+                <AlertDescription data-testid="settings-payment-settings-card-AlertDescription-3" id="settings-payment-settings-card-AlertDescription-3" className="settings-payment-settings-card-AlertDescription-3">{message}</AlertDescription>
               </Alert>
             )}
 
             <div id="settings-payment-settings-card-div-4" data-testid="settings-payment-settings-card-div-4" className="flex flex-wrap items-center gap-2">
-              <Button size="sm" onClick={handleSubmit} disabled={saving || loading}>
+              <Button data-testid="settings-payment-settings-card-Button-1" id="settings-payment-settings-card-Button-1" className="settings-payment-settings-card-Button-1" size="sm" onClick={handleSubmit} disabled={saving || loading}>
                 {saving ? "กำลังบันทึก..." : "บันทึกการตั้งค่าการรับเงิน"}
               </Button>
               <span id="settings-payment-settings-card-span-1" data-testid="settings-payment-settings-card-span-1" className="text-xs text-muted-foreground">

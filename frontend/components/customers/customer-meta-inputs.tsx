@@ -54,7 +54,7 @@ export function CustomerMetaInputs({
             className={className}
           >
             {field.data_type === "long_text" ? (
-              <Textarea
+              <Textarea data-testid="customers-customer-meta-inputs-Textarea-1" className="customers-customer-meta-inputs-Textarea-1"
                 id={id}
                 rows={3}
                 value={value}
@@ -86,7 +86,7 @@ export function CustomerMetaInputs({
                 className="h-9 w-full"
               />
             ) : (
-              <Input
+              <Input data-testid="customers-customer-meta-inputs-Input-1" className="customers-customer-meta-inputs-Input-1"
                 id={id}
                 type={
                   field.data_type === "number"

@@ -35,15 +35,55 @@ const HTML_TAG = /^[a-z][a-z0-9]*$/;
 // Components that render one DOM element and pass `id`/`className` straight
 // through: they count as elements here so the rendered tag is addressable too.
 const PASS_THROUGH = new Set([
+  // Our own wrappers that render one DOM element and spread the props through.
+  "Alert",
+  "AlertDescription",
+  "AlertTitle",
+  "Badge",
+  "Button",
+  "Card",
+  "CardContent",
+  "CardDescription",
+  "CardFooter",
+  "CardHeader",
+  "CardTitle",
+  "ChartContainer",
+  "ChartLegend",
+  "ChartLegendContent",
+  "ChartTooltipContent",
+  "Input",
+  "Label",
   "Link",
+  "SelectContent",
+  "SelectGroup",
+  "SelectItem",
+  "SelectLabel",
+  "SelectSeparator",
+  "SelectTrigger",
+  "SelectValue",
+  "Separator",
+  "SheetClose",
+  "SheetContent",
+  "SheetDescription",
+  "SheetFooter",
+  "SheetHeader",
+  "SheetTitle",
+  "SheetTrigger",
+  "Skeleton",
   "Table",
   "TableBody",
   "TableCell",
   "TableHead",
   "TableHeader",
   "TableRow",
-  "Badge",
+  "TabsContent",
+  "TabsList",
+  "TabsTrigger",
+  "Textarea",
 ]);
+
+/** Remix icons render a single <svg>, so they take the attributes as well. */
+const ICON_TAG = /^Ri[A-Z][A-Za-z0-9]*(Line|Fill)$/;
 
 function walk(dir, out = []) {
   for (const entry of readdirSync(dir)) {
@@ -100,7 +140,7 @@ function collect(source, surface) {
 
   function decorate(opening) {
     const tag = opening.tagName.getText(file);
-    if (!HTML_TAG.test(tag) && !PASS_THROUGH.has(tag)) return;
+    if (!HTML_TAG.test(tag) && !PASS_THROUGH.has(tag) && !ICON_TAG.test(tag)) return;
 
     const testIdAttribute = attribute(opening, "data-testid");
     const idAttribute = attribute(opening, "id");

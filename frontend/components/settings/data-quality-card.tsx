@@ -78,35 +78,35 @@ export function DataQualityCard() {
   const issueTypesFound = counts.filter(([, count]) => count > 0).length;
 
   return (
-    <Card>
-      <CardHeader>
+    <Card data-testid="settings-data-quality-card-Card-1" id="settings-data-quality-card-Card-1" className="settings-data-quality-card-Card-1">
+      <CardHeader data-testid="settings-data-quality-card-CardHeader-1" id="settings-data-quality-card-CardHeader-1" className="settings-data-quality-card-CardHeader-1">
         <div id="settings-data-quality-card-div-1" data-testid="settings-data-quality-card-div-1" className="flex flex-wrap items-start justify-between gap-2">
           <div id="settings-data-quality-card-div-2" data-testid="settings-data-quality-card-div-2" className="space-y-1">
             <div id="settings-data-quality-card-div-3" data-testid="settings-data-quality-card-div-3" className="flex flex-wrap items-center gap-2">
-              <CardTitle>คุณภาพข้อมูล</CardTitle>
+              <CardTitle data-testid="settings-data-quality-card-CardTitle-1" id="settings-data-quality-card-CardTitle-1" className="settings-data-quality-card-CardTitle-1">คุณภาพข้อมูล</CardTitle>
               {data && (
                 <Badge data-testid="settings-data-quality-card-Badge-1" id="settings-data-quality-card-Badge-1" className="settings-data-quality-card-Badge-1" variant={totalIssues === 0 ? "success" : "destructive"}>
                   {formatCount(totalIssues)} รายการ
                 </Badge>
               )}
             </div>
-            <CardDescription>
+            <CardDescription data-testid="settings-data-quality-card-CardDescription-1" id="settings-data-quality-card-CardDescription-1" className="settings-data-quality-card-CardDescription-1">
               จำนวนแถวต่อรหัสปัญหาจาก GET /api/v1/data-quality (v_data_quality)
               — ตัวเลขคือจำนวนรายการที่ต้องแก้ ไม่ใช่เปอร์เซ็นต์
             </CardDescription>
           </div>
-          <Button
+          <Button data-testid="settings-data-quality-card-Button-1" id="settings-data-quality-card-Button-1" className="settings-data-quality-card-Button-1"
             variant="outline"
             size="sm"
             onClick={() => setReloadKey((value) => value + 1)}
             disabled={loading}
           >
-            <RiRefreshLine className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"} />
+            <RiRefreshLine data-testid="settings-data-quality-card-RiRefreshLine-1" id="settings-data-quality-card-RiRefreshLine-1" className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"} />
             รีเฟรช
           </Button>
         </div>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent data-testid="settings-data-quality-card-CardContent-1" id="settings-data-quality-card-CardContent-1" className="space-y-4">
         {error && (
           <LoadError
             error={error}
@@ -118,16 +118,16 @@ export function DataQualityCard() {
         {loading && !data && (
           <div id="settings-data-quality-card-div-4" data-testid="settings-data-quality-card-div-4" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {Array.from({ length: 6 }).map((_, index) => (
-              <Skeleton key={index} className="h-24 w-full" />
+              <Skeleton data-testid="settings-data-quality-card-Skeleton-1" id={`settings-data-quality-card-Skeleton-1-${index}`} key={index} className="h-24 w-full" />
             ))}
           </div>
         )}
 
         {data && totalIssues === 0 && (
-          <Alert>
-            <RiCheckboxCircleLine className="h-4 w-4" />
-            <AlertTitle>ไม่พบปัญหาในข้อมูล</AlertTitle>
-            <AlertDescription>
+          <Alert data-testid="settings-data-quality-card-Alert-1" id="settings-data-quality-card-Alert-1" className="settings-data-quality-card-Alert-1">
+            <RiCheckboxCircleLine data-testid="settings-data-quality-card-RiCheckboxCircleLine-1" id="settings-data-quality-card-RiCheckboxCircleLine-1" className="h-4 w-4" />
+            <AlertTitle data-testid="settings-data-quality-card-AlertTitle-1" id="settings-data-quality-card-AlertTitle-1" className="settings-data-quality-card-AlertTitle-1">ไม่พบปัญหาในข้อมูล</AlertTitle>
+            <AlertDescription data-testid="settings-data-quality-card-AlertDescription-1" id="settings-data-quality-card-AlertDescription-1" className="settings-data-quality-card-AlertDescription-1">
               ทุกออเดอร์ แชท ลูกค้า และสินค้าเชื่อมโยงกันครบถ้วน
             </AlertDescription>
           </Alert>
@@ -154,10 +154,10 @@ export function DataQualityCard() {
               {formatCount(issueTypesFound)} ประเภทปัญหา — รายละเอียดราย entity
               อยู่ที่หน้าคุณภาพข้อมูล
             </p>
-            <Button asChild variant="outline" size="sm" className="w-fit">
+            <Button data-testid="settings-data-quality-card-Button-2" id="settings-data-quality-card-Button-2" asChild variant="outline" size="sm" className="w-fit">
               <Link data-testid="settings-data-quality-card-Link-1" id="settings-data-quality-card-Link-1" className="settings-data-quality-card-Link-1" href="/quality">
                 ดูรายละเอียดที่หน้าคุณภาพข้อมูล
-                <RiArrowRightLine className="h-4 w-4" />
+                <RiArrowRightLine data-testid="settings-data-quality-card-RiArrowRightLine-1" id="settings-data-quality-card-RiArrowRightLine-1" className="h-4 w-4" />
               </Link>
             </Button>
           </div>

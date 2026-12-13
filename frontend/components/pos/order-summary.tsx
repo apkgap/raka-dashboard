@@ -96,11 +96,11 @@ export function PosOrderSummary({
   ) {
     return (
       <div id="pos-order-summary-div-1" data-testid="pos-order-summary-div-1" className="flex items-center justify-between gap-3 border-b py-2 last:border-b-0">
-        <Label htmlFor={id} className="text-sm font-normal text-muted-foreground">
+        <Label data-testid="pos-order-summary-Label-1" id="pos-order-summary-Label-1" htmlFor={id} className="text-sm font-normal text-muted-foreground">
           {label}
         </Label>
         <div id="pos-order-summary-div-2" data-testid="pos-order-summary-div-2" className="w-full max-w-[8rem] min-w-0 sm:w-[130px]">
-          <Input
+          <Input data-testid="pos-order-summary-Input-1"
             id={id}
             type="number"
             min={0}
@@ -178,10 +178,10 @@ export function PosOrderSummary({
       </p>
 
       {unknownCostLines > 0 && (
-        <Alert variant="warning">
-          <RiAlertLine className="h-4 w-4" />
-          <AlertTitle>กำไรยังไม่ครบทุกบรรทัด</AlertTitle>
-          <AlertDescription>
+        <Alert data-testid="pos-order-summary-Alert-1" id="pos-order-summary-Alert-1" className="pos-order-summary-Alert-1" variant="warning">
+          <RiAlertLine data-testid="pos-order-summary-RiAlertLine-1" id="pos-order-summary-RiAlertLine-1" className="h-4 w-4" />
+          <AlertTitle data-testid="pos-order-summary-AlertTitle-1" id="pos-order-summary-AlertTitle-1" className="pos-order-summary-AlertTitle-1">กำไรยังไม่ครบทุกบรรทัด</AlertTitle>
+          <AlertDescription data-testid="pos-order-summary-AlertDescription-1" id="pos-order-summary-AlertDescription-1" className="pos-order-summary-AlertDescription-1">
             มี {formatCount(unknownCostLines)} รายการที่ยังไม่ทราบต้นทุน
             กำไรด้านบนจึงนับเฉพาะรายการที่กรอกหรือมีต้นทุนจากสินค้าแล้ว
             กรอกช่องต้นทุนต่อหน่วยในตารางเพื่อให้ตัวเลขครบ
@@ -189,20 +189,20 @@ export function PosOrderSummary({
         </Alert>
       )}
 
-      <Alert>
-        <RiInformationLine className="h-4 w-4" />
-        <AlertTitle>ยอดนี้เป็นเพียงการคำนวณเบื้องต้น</AlertTitle>
-        <AlertDescription>
+      <Alert data-testid="pos-order-summary-Alert-2" id="pos-order-summary-Alert-2" className="pos-order-summary-Alert-2">
+        <RiInformationLine data-testid="pos-order-summary-RiInformationLine-1" id="pos-order-summary-RiInformationLine-1" className="h-4 w-4" />
+        <AlertTitle data-testid="pos-order-summary-AlertTitle-2" id="pos-order-summary-AlertTitle-2" className="pos-order-summary-AlertTitle-2">ยอดนี้เป็นเพียงการคำนวณเบื้องต้น</AlertTitle>
+        <AlertDescription data-testid="pos-order-summary-AlertDescription-2" id="pos-order-summary-AlertDescription-2" className="pos-order-summary-AlertDescription-2">
           ระบบหลังบ้านเป็นผู้คำนวณยอดขายจริง ต้นทุน ณ วันขาย และเลขที่ออเดอร์
           หน้าจอนี้ไม่ได้ส่งยอดรวมไปให้เซิร์ฟเวอร์
         </AlertDescription>
       </Alert>
 
       {belowCost.length > 0 && (
-        <Alert variant="warning">
-          <RiAlertLine className="h-4 w-4" />
-          <AlertTitle>มีรายการที่ตั้งราคาต่ำกว่าต้นทุน</AlertTitle>
-          <AlertDescription>
+        <Alert data-testid="pos-order-summary-Alert-3" id="pos-order-summary-Alert-3" className="pos-order-summary-Alert-3" variant="warning">
+          <RiAlertLine data-testid="pos-order-summary-RiAlertLine-2" id="pos-order-summary-RiAlertLine-2" className="h-4 w-4" />
+          <AlertTitle data-testid="pos-order-summary-AlertTitle-3" id="pos-order-summary-AlertTitle-3" className="pos-order-summary-AlertTitle-3">มีรายการที่ตั้งราคาต่ำกว่าต้นทุน</AlertTitle>
+          <AlertDescription data-testid="pos-order-summary-AlertDescription-3" id="pos-order-summary-AlertDescription-3" className="pos-order-summary-AlertDescription-3">
             <ul id="pos-order-summary-ul-1" data-testid="pos-order-summary-ul-1" className="list-inside list-disc space-y-1">
               {belowCost.map((line) => (
                 <li id={`pos-order-summary-li-1-${line.key}`} className="pos-order-summary-li-1" data-testid="pos-order-summary-li-1" key={line.key}>

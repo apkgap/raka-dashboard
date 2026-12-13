@@ -119,7 +119,7 @@ export function DonutShare({
     >
       {!isEmpty ? (
         <div id="charts-donut-div-1" data-testid="charts-donut-div-1" className="flex flex-col items-center gap-4 sm:flex-row">
-          <ChartContainer
+          <ChartContainer data-testid="charts-donut-ChartContainer-1" id="charts-donut-ChartContainer-1"
             config={{}}
             className={`${DONUT_HEIGHTS[height]} shrink-0`}
             {...a11yProps(ariaLabel)}

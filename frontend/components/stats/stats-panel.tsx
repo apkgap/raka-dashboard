@@ -32,7 +32,7 @@ export function StatsPanel({
       <div id="stats-stats-panel-div-1" data-testid="stats-stats-panel-div-1" className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
         <div id="stats-stats-panel-div-2" data-testid="stats-stats-panel-div-2" className="min-w-0 space-y-0.5">
           <h2 id="stats-stats-panel-h2-1" data-testid="stats-stats-panel-h2-1" className="flex items-center gap-2 text-base font-semibold">
-            <RiBarChart2Line className="h-4 w-4 text-muted-foreground" />
+            <RiBarChart2Line data-testid="stats-stats-panel-RiBarChart2Line-1" id="stats-stats-panel-RiBarChart2Line-1" className="h-4 w-4 text-muted-foreground" />
             {title}
           </h2>
           {description ? (
@@ -41,7 +41,7 @@ export function StatsPanel({
             </p>
           ) : null}
         </div>
-        <Button
+        <Button data-testid="stats-stats-panel-Button-1" id="stats-stats-panel-Button-1" className="stats-stats-panel-Button-1"
           variant="outline"
           size="sm"
           aria-expanded={open}
@@ -49,9 +49,9 @@ export function StatsPanel({
           onClick={() => setOpen((value) => !value)}
         >
           {open ? (
-            <RiArrowUpSLine className="h-4 w-4" />
+            <RiArrowUpSLine data-testid="stats-stats-panel-RiArrowUpSLine-1" id="stats-stats-panel-RiArrowUpSLine-1" className="h-4 w-4" />
           ) : (
-            <RiArrowDownSLine className="h-4 w-4" />
+            <RiArrowDownSLine data-testid="stats-stats-panel-RiArrowDownSLine-1" id="stats-stats-panel-RiArrowDownSLine-1" className="h-4 w-4" />
           )}
           {open ? closeLabel : openLabel}
         </Button>
