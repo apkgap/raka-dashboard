@@ -58,7 +58,10 @@ func Load() (Config, error) {
 		cfg.CookieSecure = parsed
 	}
 
-	ttl := getenv("SESSION_TTL", "12h")
+	// A working day used to expire the cookie mid-task. The shop is one office
+	// on one network, so a month-long session is the useful default; set
+	// SESSION_TTL to shorten it.
+	ttl := getenv("SESSION_TTL", "720h")
 	parsedTTL, err := time.ParseDuration(ttl)
 	if err != nil {
 		return Config{}, fmt.Errorf("invalid SESSION_TTL: %w", err)

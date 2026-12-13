@@ -99,6 +99,10 @@ func (s *Service) CreateSession(ctx context.Context, userID int64, userAgent str
 		return nil, fmt.Errorf("create session: %w", err)
 	}
 
+	// Old rows are dead weight and made the table look like 100 live logins:
+	// sweeping them here costs one indexed delete per login.
+	_ = s.queries.DeleteExpiredSessions(ctx)
+
 	return &Session{
 		ID:        rawID,
 		CSRF:      csrf,
