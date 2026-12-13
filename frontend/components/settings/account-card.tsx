@@ -63,13 +63,12 @@ export function AccountCard() {
             ไปจนถึง endpoint ฝั่ง API
           </p>
           <div id="settings-account-card-div-7" className="settings-account-card-div-7" data-testid="settings-account-card-div-7">
-            บัญชี{" "}
-            <Badge data-testid="settings-account-card-Badge-3" id="settings-account-card-Badge-3" variant="secondary" className="font-mono text-xs">
-              staff
-            </Badge>{" "}
-            ไม่อยู่ในกลุ่มอ่านหรือเขียนของ API ชุดนี้ จึงไม่เห็นต้นทุน
-            (cost) และกำไร (profit) — ตัวเลขทั้งสองอยู่ใน payload ของ API
-            ชุดนั้นทุก endpoint
+            <p id="settings-account-card-p-6" className="settings-account-card-p-6" data-testid="settings-account-card-p-6">
+              <strong data-testid="settings-account-card-strong-1" id="settings-account-card-strong-1" className="settings-account-card-strong-1">ต้นทุนและกำไรเห็นได้เฉพาะ owner</strong> — API ตัดฟิลด์
+              ต้นทุน/กำไร/มาร์จินออกจากทุก response ให้บทบาทอื่น (พร้อม header
+              <code id="settings-account-card-code-3" className="settings-account-card-code-3" data-testid="settings-account-card-code-3"> X-Margin-Redacted</code>)
+              หน้าจอจึงซ่อนคอลัมน์และการ์ดที่เกี่ยวข้อง ไม่ใช่แค่ซ่อนด้วย CSS
+            </p>
           </div>
         </div>
 

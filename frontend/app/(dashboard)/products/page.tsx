@@ -10,6 +10,7 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { formatCount, formatMargin, formatTHB } from "@/lib/format";
 import { productCategoryLabel } from "@/lib/product-categories";
 import { useAuthStore } from "@/stores/auth";
+import { useCanSeeMargin } from "@/hooks/use-can-see-margin";
 import type {
   ProductFacets,
   ProductListResponse,
@@ -79,6 +80,7 @@ function statusLabel(value: string): string {
 }
 
 export default function ProductsPage() {
+  const canSeeMargin = useCanSeeMargin();
   const role = useAuthStore((state) => state.user?.role);
   const allowed = !!role && READ_ROLES.includes(role);
   const canWrite = !!role && WRITE_ROLES.includes(role);
@@ -363,10 +365,14 @@ export default function ProductsPage() {
                 <TableHead data-testid="products-TableHead-1" id="products-TableHead-1" className="products-TableHead-1">สินค้า</TableHead>
                 <TableHead data-testid="products-TableHead-2" id="products-TableHead-2" className="hidden md:table-cell">แบรนด์</TableHead>
                 <TableHead data-testid="products-TableHead-3" id="products-TableHead-3" className="text-right">ราคา</TableHead>
-                <TableHead data-testid="products-TableHead-4" id="products-TableHead-4" className="text-right">ต้นทุน</TableHead>
-                <TableHead data-testid="products-TableHead-5" id="products-TableHead-5" className="hidden text-right lg:table-cell">
-                  Margin
-                </TableHead>
+                {canSeeMargin ? (
+                  <>
+                    <TableHead data-testid="products-TableHead-4" id="products-TableHead-4" className="text-right">ต้นทุน</TableHead>
+                    <TableHead data-testid="products-TableHead-5" id="products-TableHead-5" className="hidden text-right lg:table-cell">
+                      Margin
+                    </TableHead>
+                  </>
+                ) : null}
                 <TableHead data-testid="products-TableHead-6" id="products-TableHead-6" className="text-right">สต็อก</TableHead>
                 <TableHead data-testid="products-TableHead-7" id="products-TableHead-7" className="text-right">ขายแล้ว</TableHead>
                 <TableHead data-testid="products-TableHead-8" id="products-TableHead-8" className="products-TableHead-8">สถานะ</TableHead>
@@ -423,20 +429,24 @@ export default function ProductsPage() {
                   <TableCell data-testid="products-TableCell-5" id={`products-TableCell-5-${product.id}`} className="whitespace-nowrap text-right tabular-nums">
                     {formatTHB(product.price_satang)}
                   </TableCell>
-                  <TableCell data-testid="products-TableCell-6" id={`products-TableCell-6-${product.id}`} className="whitespace-nowrap text-right tabular-nums">
-                    {product.cost_source === "unknown" ? (
-                      <span id={`products-span-1-${product.id}`} data-testid="products-span-1" className="text-xs text-muted-foreground">ไม่ทราบ</span>
-                    ) : (
-                      formatTHB(product.cost_satang)
-                    )}
-                  </TableCell>
-                  <TableCell data-testid="products-TableCell-7" id={`products-TableCell-7-${product.id}`} className="hidden whitespace-nowrap text-right tabular-nums lg:table-cell">
-                    {product.cost_source === "unknown" ? (
-                      <span id={`products-span-2-${product.id}`} data-testid="products-span-2" className="text-muted-foreground">—</span>
-                    ) : (
-                      formatMargin(product.margin_bp)
-                    )}
-                  </TableCell>
+                  {canSeeMargin ? (
+                    <>
+                      <TableCell data-testid="products-TableCell-6" id={`products-TableCell-6-${product.id}`} className="whitespace-nowrap text-right tabular-nums">
+                        {product.cost_source === "unknown" ? (
+                          <span id={`products-span-1-${product.id}`} data-testid="products-span-1" className="text-xs text-muted-foreground">ไม่ทราบ</span>
+                        ) : (
+                          formatTHB(product.cost_satang)
+                        )}
+                      </TableCell>
+                      <TableCell data-testid="products-TableCell-7" id={`products-TableCell-7-${product.id}`} className="hidden whitespace-nowrap text-right tabular-nums lg:table-cell">
+                        {product.cost_source === "unknown" ? (
+                          <span id={`products-span-2-${product.id}`} data-testid="products-span-2" className="text-muted-foreground">—</span>
+                        ) : (
+                          formatMargin(product.margin_bp)
+                        )}
+                      </TableCell>
+                    </>
+                  ) : null}
                   <TableCell data-testid="products-TableCell-8" id={`products-TableCell-8-${product.id}`} className="text-right">
                     <StockBadge
                       stockQty={product.stock_qty}

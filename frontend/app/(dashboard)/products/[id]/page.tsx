@@ -15,6 +15,7 @@ import {
   formatTHB,
 } from "@/lib/format";
 import { useAuthStore } from "@/stores/auth";
+import { useCanSeeMargin } from "@/hooks/use-can-see-margin";
 import type {
   Product,
   ProductDetailResponse,
@@ -111,6 +112,7 @@ function ProductSkeleton() {
 }
 
 export default function ProductDetailPage() {
+  const canSeeMargin = useCanSeeMargin();
   const params = useParams<{ id: string }>();
   // The list links by slug (readable, not enumerable); the API accepts either,
   // so both /products/atk-a9 and /products/52 work.
@@ -287,36 +289,40 @@ export default function ProductDetailPage() {
               }
               icon={RiPriceTagLine}
             />
-            <StatCard
-              label="ต้นทุน"
-              value={
-                product.cost_source === "unknown"
-                  ? "ไม่ทราบ"
-                  : formatTHB(product.cost_satang)
-              }
-              hint={
-                product.cost_source === "sale_lines"
-                  ? "คำนวณจากราคาทุนในออเดอร์ที่ขายไปแล้ว"
-                  : product.cost_source === "unknown"
-                    ? "ยังไม่มีใครกรอกต้นทุนของรุ่นนี้"
-                    : "ต้นทุนต่อหน่วย"
-              }
-              icon={RiMoneyDollarCircleLine}
-            />
-            <StatCard
-              label="Margin"
-              value={
-                product.cost_source === "unknown"
-                  ? "—"
-                  : formatMargin(product.margin_bp)
-              }
-              hint={
-                product.cost_source === "unknown"
-                  ? "คำนวณไม่ได้จนกว่าจะมีต้นทุน"
-                  : `กำไรต่อหน่วย ${formatTHB(product.price_satang - product.cost_satang)}`
-              }
-              icon={RiPercentLine}
-            />
+            {canSeeMargin ? (
+              <StatCard
+                label="ต้นทุน"
+                value={
+                  product.cost_source === "unknown"
+                    ? "ไม่ทราบ"
+                    : formatTHB(product.cost_satang)
+                }
+                hint={
+                  product.cost_source === "sale_lines"
+                    ? "คำนวณจากราคาทุนในออเดอร์ที่ขายไปแล้ว"
+                    : product.cost_source === "unknown"
+                      ? "ยังไม่มีใครกรอกต้นทุนของรุ่นนี้"
+                      : "ต้นทุนต่อหน่วย"
+                }
+                icon={RiMoneyDollarCircleLine}
+              />
+            ) : null}
+            {canSeeMargin ? (
+              <StatCard
+                label="Margin"
+                value={
+                  product.cost_source === "unknown"
+                    ? "—"
+                    : formatMargin(product.margin_bp)
+                }
+                hint={
+                  product.cost_source === "unknown"
+                    ? "คำนวณไม่ได้จนกว่าจะมีต้นทุน"
+                    : `กำไรต่อหน่วย ${formatTHB(product.price_satang - product.cost_satang)}`
+                }
+                icon={RiPercentLine}
+              />
+            ) : null}
             <StatCard
               label="สต็อก"
               value={
@@ -470,7 +476,9 @@ export default function ProductDetailPage() {
                     <TableHead data-testid="products-id-TableHead-8" id="products-id-TableHead-8" className="products-id-TableHead-8">วันที่ขาย</TableHead>
                     <TableHead data-testid="products-id-TableHead-9" id="products-id-TableHead-9" className="text-right">จำนวน</TableHead>
                     <TableHead data-testid="products-id-TableHead-10" id="products-id-TableHead-10" className="text-right">ราคาขาย</TableHead>
+                    {canSeeMargin ? (
                     <TableHead data-testid="products-id-TableHead-11" id="products-id-TableHead-11" className="text-right">ต้นทุน</TableHead>
+                  ) : null}
                   </TableRow>
                 </TableHeader>
                 <TableBody data-testid="products-id-TableBody-2" id="products-id-TableBody-2" className="products-id-TableBody-2">
@@ -503,9 +511,11 @@ export default function ProductDetailPage() {
                       <TableCell data-testid="products-id-TableCell-12" id={`products-id-TableCell-12-${`${line.order_id}-${line.order_no}`}`} className="whitespace-nowrap text-right tabular-nums">
                         {formatTHB(line.line_price_satang)}
                       </TableCell>
-                      <TableCell data-testid="products-id-TableCell-13" id={`products-id-TableCell-13-${`${line.order_id}-${line.order_no}`}`} className="whitespace-nowrap text-right tabular-nums">
-                        {formatTHB(line.line_cost_satang)}
-                      </TableCell>
+                      {canSeeMargin ? (
+                        <TableCell data-testid="products-id-TableCell-13" id={`products-id-TableCell-13-${`${line.order_id}-${line.order_no}`}`} className="whitespace-nowrap text-right tabular-nums">
+                          {formatTHB(line.line_cost_satang)}
+                        </TableCell>
+                      ) : null}
                     </TableRow>
                   ))}
                 </TableBody>

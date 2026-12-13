@@ -14,6 +14,7 @@ import {
   formatTHB,
 } from "@/lib/format";
 import { useAuthStore } from "@/stores/auth";
+import { useCanSeeMargin } from "@/hooks/use-can-see-margin";
 import type { Dimensions, OrderDetailResponse } from "@/types/api";
 import { LoadError } from "@/components/dashboard/load-error";
 import { NoAccess } from "@/components/dashboard/no-access";
@@ -74,6 +75,7 @@ export default function OrderDetailPage() {
 
   const role = useAuthStore((state) => state.user?.role);
   const allowed = !!role && READ_ROLES.includes(role);
+  const canSeeMargin = useCanSeeMargin();
 
   const [dimensions, setDimensions] = useState<Dimensions | null>(null);
   const [detail, setDetail] = useState<OrderDetailResponse | null>(null);
@@ -137,7 +139,7 @@ export default function OrderDetailPage() {
         <PageHeader title="รายละเอียดออเดอร์" description="ออเดอร์ 360 องศา" />
         <NoAccess
           title="ไม่มีสิทธิ์ดูรายละเอียดออเดอร์"
-          description="ต้นทุนและกำไรในหน้านี้เปิดให้ owner, admin, manager และ viewer"
+          description="ต้นทุนและกำไรในหน้านี้เปิดให้เฉพาะ owner"
         />
       </div>
     );
@@ -193,11 +195,17 @@ export default function OrderDetailPage() {
           { label: "ค่าส่งที่เก็บลูกค้า", value: order.shipping_paid_satang },
           { label: "ค่าส่งจริง", value: order.shipping_actual_satang },
           { label: "ค่าธรรมเนียม", value: order.fees_satang },
-          { label: "ต้นทุนสินค้า", value: order.cost_satang },
+          ...(canSeeMargin
+            ? [{ label: "ต้นทุนสินค้า", value: order.cost_satang }]
+            : []),
           { label: "ชำระแล้ว", value: order.paid_satang },
           { label: "คงค้าง", value: order.due_total_satang },
-          { label: "กำไร", value: order.profit_satang },
-          { label: "กำไรเดิมจากสมุดงาน", value: order.legacy_profit_satang },
+          ...(canSeeMargin
+            ? [
+                { label: "กำไร", value: order.profit_satang },
+                { label: "กำไรเดิมจากสมุดงาน", value: order.legacy_profit_satang },
+              ]
+            : []),
           { label: "ราคาป้ายรวม", value: order.list_price_total_satang },
         ]
       : [];
@@ -401,10 +409,14 @@ export default function OrderDetailPage() {
                     <TableHead data-testid="orders-id-TableHead-4" id="orders-id-TableHead-4" className="text-right">จำนวน</TableHead>
                     <TableHead data-testid="orders-id-TableHead-5" id="orders-id-TableHead-5" className="text-right">ราคาต่อหน่วย</TableHead>
                     <TableHead data-testid="orders-id-TableHead-6" id="orders-id-TableHead-6" className="text-right">ยอดรวม</TableHead>
-                    <TableHead data-testid="orders-id-TableHead-7" id="orders-id-TableHead-7" className="text-right">ต้นทุน</TableHead>
-                    <TableHead data-testid="orders-id-TableHead-8" id="orders-id-TableHead-8" className="hidden md:table-cell">
-                      แหล่งต้นทุน
-                    </TableHead>
+                    {canSeeMargin ? (
+                      <>
+                        <TableHead data-testid="orders-id-TableHead-7" id="orders-id-TableHead-7" className="text-right">ต้นทุน</TableHead>
+                        <TableHead data-testid="orders-id-TableHead-8" id="orders-id-TableHead-8" className="hidden md:table-cell">
+                          แหล่งต้นทุน
+                        </TableHead>
+                      </>
+                    ) : null}
                   </TableRow>
                 </TableHeader>
                 <TableBody data-testid="orders-id-TableBody-2" id="orders-id-TableBody-2" className="orders-id-TableBody-2">
@@ -435,12 +447,16 @@ export default function OrderDetailPage() {
                       <TableCell data-testid="orders-id-TableCell-7" id={`orders-id-TableCell-7-${item.id}`} className="whitespace-nowrap text-right tabular-nums">
                         {formatTHB(item.line_price_satang)}
                       </TableCell>
-                      <TableCell data-testid="orders-id-TableCell-8" id={`orders-id-TableCell-8-${item.id}`} className="whitespace-nowrap text-right tabular-nums">
-                        {formatTHB(item.line_cost_satang)}
-                      </TableCell>
-                      <TableCell data-testid="orders-id-TableCell-9" id={`orders-id-TableCell-9-${item.id}`} className="hidden text-muted-foreground md:table-cell">
-                        {costSourceLabels[item.cost_source] ?? item.cost_source}
-                      </TableCell>
+                      {canSeeMargin ? (
+                        <TableCell data-testid="orders-id-TableCell-8" id={`orders-id-TableCell-8-${item.id}`} className="whitespace-nowrap text-right tabular-nums">
+                          {formatTHB(item.line_cost_satang)}
+                        </TableCell>
+                      ) : null}
+                      {canSeeMargin ? (
+                        <TableCell data-testid="orders-id-TableCell-9" id={`orders-id-TableCell-9-${item.id}`} className="hidden text-muted-foreground md:table-cell">
+                          {costSourceLabels[item.cost_source] ?? item.cost_source}
+                        </TableCell>
+                      ) : null}
                     </TableRow>
                   ))}
                 </TableBody>

@@ -6,6 +6,7 @@ import { BarsChart } from "@/components/charts/bars";
 import { DonutShare } from "@/components/charts/donut";
 import type { HeatKey } from "@/components/charts/heatmap";
 import { StatCard } from "@/components/dashboard/stat-card";
+import { useCanSeeMargin } from "@/hooks/use-can-see-margin";
 import { BucketBars } from "@/components/stats/bucket-bars";
 import { isMatrixDimensionPending, pendingMessage, reasonText } from "@/components/stats/errors";
 import { MatrixMonthHeatmap, matrixRowTotals } from "@/components/stats/matrix-heatmap";
@@ -46,6 +47,7 @@ function categoryRow(row: HeatKey): string {
  * catalog snapshot, the monthly series and the category matrix all load lazily.
  */
 export function ProductStatsPanel() {
+  const canSeeMargin = useCanSeeMargin();
   const [stats, setStats] = useState<ProductStats>(EMPTY_STATS);
   const [loading, setLoading] = useState(true);
   const [reloadKey, setReloadKey] = useState(0);
@@ -112,12 +114,14 @@ export function ProductStatsPanel() {
                 hint={`รวม ${formatCount(rows.length)} เดือน`}
                 sparkline={{ values: revenueSeries, valueKind: "baht" }}
               />
-              <StatCard
-                label="กำไรต่อเดือน"
-                value={formatTHB(profitTotal)}
-                hint="หลังหักต้นทุน ค่าส่ง และค่าธรรมเนียม"
-                sparkline={{ values: profitSeries, valueKind: "baht" }}
-              />
+              {canSeeMargin ? (
+                <StatCard
+                  label="กำไรต่อเดือน"
+                  value={formatTHB(profitTotal)}
+                  hint="หลังหักต้นทุน ค่าส่ง และค่าธรรมเนียม"
+                  sparkline={{ values: profitSeries, valueKind: "baht" }}
+                />
+              ) : null}
               <StatCard
                 label="ออเดอร์ต่อเดือน"
                 value={formatCount(orderSeries.reduce((sum, value) => sum + value, 0))}
@@ -132,7 +136,7 @@ export function ProductStatsPanel() {
           ),
       },
     ];
-  }, [loading, stats.monthly, stats.monthlyError]);
+  }, [canSeeMargin, loading, stats.monthly, stats.monthlyError]);
 
   const statusOptions = useMemo<StatOption[]>(() => {
     const mix = stats.mix;

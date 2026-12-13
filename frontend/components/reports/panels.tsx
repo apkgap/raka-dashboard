@@ -15,6 +15,7 @@ import {
 import { LineChartTrend } from "@/components/charts/line-trend";
 import { StackedBars } from "@/components/charts/stacked-bars";
 import { StatCard } from "@/components/dashboard/stat-card";
+import { useCanSeeMargin } from "@/hooks/use-can-see-margin";
 import {
   CategoryProfitChart,
   ChannelRevenueDonut,
@@ -682,6 +683,7 @@ function SummaryCards({
   summary: ReportSummary;
   monthly: MonthlyReportRow[];
 }) {
+  const canSeeMargin = useCanSeeMargin();
   const spark = (pick: (row: MonthlyReportRow) => number) => monthly.map(pick);
 
   return (
@@ -716,37 +718,41 @@ function SummaryCards({
           valueKind: "baht",
         }}
       />
-      <StatCard
-        label="ต้นทุน"
-        value={formatTHB(summary.cost_satang)}
-        hint="ต้นทุนสินค้าตาม snapshot"
-        sparkline={{
-          values: spark((row) => row.cost_satang),
-          valueKind: "baht",
-        }}
-      />
-      <StatCard
-        label="กำไร"
-        value={formatTHB(summary.profit_satang)}
-        hint={
-          summary.legacy_profit_satang === null
-            ? undefined
-            : `กำไรเดิมจากสมุดงาน ${formatTHB(summary.legacy_profit_satang)}`
-        }
-        sparkline={{
-          values: spark((row) => row.profit_satang),
-          valueKind: "baht",
-        }}
-      />
-      <StatCard
-        label="Margin"
-        value={formatMargin(summary.margin_bp)}
-        hint={`หลังหักค่าส่ง/ค่ากลางแล้ว · ตามไฟล์ ${formatMargin(summary.legacy_margin_bp)}`}
-        sparkline={{
-          values: spark((row) => row.margin_bp),
-          valueKind: "bp",
-        }}
-      />
+      {canSeeMargin ? (
+        <>
+          <StatCard
+            label="ต้นทุน"
+            value={formatTHB(summary.cost_satang)}
+            hint="ต้นทุนสินค้าตาม snapshot"
+            sparkline={{
+              values: spark((row) => row.cost_satang),
+              valueKind: "baht",
+            }}
+          />
+          <StatCard
+            label="กำไร"
+            value={formatTHB(summary.profit_satang)}
+            hint={
+              summary.legacy_profit_satang === null
+                ? undefined
+                : `กำไรเดิมจากสมุดงาน ${formatTHB(summary.legacy_profit_satang)}`
+            }
+            sparkline={{
+              values: spark((row) => row.profit_satang),
+              valueKind: "baht",
+            }}
+          />
+          <StatCard
+            label="Margin"
+            value={formatMargin(summary.margin_bp)}
+            hint={`หลังหักค่าส่ง/ค่ากลางแล้ว · ตามไฟล์ ${formatMargin(summary.legacy_margin_bp)}`}
+            sparkline={{
+              values: spark((row) => row.margin_bp),
+              valueKind: "bp",
+            }}
+          />
+        </>
+      ) : null}
       <StatCard
         label="จำนวนลูกค้า"
         value={formatCount(summary.customers_count)}
@@ -779,6 +785,7 @@ function SummaryFallback() {
 // ---------------------------------------------------------------------------
 
 function OverviewPanel({ base, extras, states, view }: ReportsPanelProps) {
+  const canSeeMargin = useCanSeeMargin();
   const monthlyOptions: ChartSectionOption[] = [
     {
       id: "area",
@@ -915,7 +922,7 @@ function OverviewPanel({ base, extras, states, view }: ReportsPanelProps) {
         defaultId="heatmap"
       />
 
-      {base.summary ? (
+      {base.summary && canSeeMargin ? (
         <ChartSection
           title={PROFIT_BRIDGE_QUESTION.title}
           description={PROFIT_BRIDGE_QUESTION.description}
@@ -942,6 +949,7 @@ function OverviewPanel({ base, extras, states, view }: ReportsPanelProps) {
 // ---------------------------------------------------------------------------
 
 function SalesPanel({ base, extras, states, view, salesHeatmap }: ReportsPanelProps) {
+  const canSeeMargin = useCanSeeMargin();
   const days = extras.activity?.by_day ?? [];
   const cumulative = cumulativePoints(days);
 
@@ -1060,12 +1068,14 @@ function SalesPanel({ base, extras, states, view, salesHeatmap }: ReportsPanelPr
         defaultId="area"
       />
 
-      <ChartSection
-        title={REVENUE_MARGIN_QUESTION.title}
-        description={REVENUE_MARGIN_QUESTION.description}
-        options={revenueMarginOptions}
-        defaultId="combo"
-      />
+      {canSeeMargin ? (
+        <ChartSection
+          title={REVENUE_MARGIN_QUESTION.title}
+          description={REVENUE_MARGIN_QUESTION.description}
+          options={revenueMarginOptions}
+          defaultId="combo"
+        />
+      ) : null}
 
       <SalesTimeSection heatmap={salesHeatmap} />
     </>
@@ -1476,6 +1486,7 @@ function categoryStack(rows: ProductReportRow[]): {
 }
 
 function ProductsPanel({ extras, states, view }: ReportsPanelProps) {
+  const canSeeMargin = useCanSeeMargin();
   const stack = categoryStack(extras.products);
 
   const topByRevenue = [...extras.scatter]
@@ -1506,6 +1517,7 @@ function ProductsPanel({ extras, states, view }: ReportsPanelProps) {
         order_items.line_cost_satang ซึ่งถูกต้อง
       </CaveatNote>
 
+      {canSeeMargin ? (
       <DatasetBoundary state={states.products} label="หมวดหมู่สินค้า">
         <ChartSection
           title={CATEGORY_PROFIT_QUESTION.title}
@@ -1534,7 +1546,9 @@ function ProductsPanel({ extras, states, view }: ReportsPanelProps) {
           defaultId="bar"
         />
       </DatasetBoundary>
+      ) : null}
 
+      {canSeeMargin ? (
       <DatasetBoundary state={states.scatter} label="สินค้า">
         <ChartSection
           title={COST_REVENUE_QUESTION.title}
@@ -1565,6 +1579,7 @@ function ProductsPanel({ extras, states, view }: ReportsPanelProps) {
           ]}
         />
       </DatasetBoundary>
+      ) : null}
 
       <ChartSection
         title={MONTH_CATEGORY_QUESTION.title}

@@ -21,6 +21,7 @@ import {
 } from "@/components/dashboard/date-range-filter";
 import { FilterSelect } from "@/components/dashboard/filter-select";
 import { GradeBadge } from "@/components/dashboard/grade-badges";
+import { useCanSeeMargin } from "@/hooks/use-can-see-margin";
 import { LoadError } from "@/components/dashboard/load-error";
 import { NoAccess } from "@/components/dashboard/no-access";
 import { orderStatusLabels, OrderStatusBadge } from "@/components/dashboard/order-status";
@@ -63,6 +64,7 @@ function toError(error: unknown, fallback: string): Error {
 export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
   const role = useAuthStore((state) => state.user?.role);
   const allowed = !!role && READ_ROLES.includes(role);
+  const canSeeMargin = useCanSeeMargin();
 
   const [dimensions, setDimensions] = useState<Dimensions | null>(null);
 
@@ -204,6 +206,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
   }
 
   const items = data?.items ?? [];
+  const columnCount = canSeeMargin ? 11 : 10;
   const total = data?.total ?? 0;
 
   function resetPage() {
@@ -406,7 +409,9 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
                 <TableHead data-testid="orders-orders-screen-TableHead-7" id="orders-orders-screen-TableHead-7" className="hidden lg:table-cell">ช่องทางส่ง</TableHead>
                 <TableHead data-testid="orders-orders-screen-TableHead-8" id="orders-orders-screen-TableHead-8" className="text-right">จำนวน</TableHead>
                 <TableHead data-testid="orders-orders-screen-TableHead-9" id="orders-orders-screen-TableHead-9" className="text-right">รายได้</TableHead>
-                <TableHead data-testid="orders-orders-screen-TableHead-10" id="orders-orders-screen-TableHead-10" className="text-right">กำไร</TableHead>
+                {canSeeMargin ? (
+                  <TableHead data-testid="orders-orders-screen-TableHead-10" id="orders-orders-screen-TableHead-10" className="text-right">กำไร</TableHead>
+                ) : null}
                 <TableHead data-testid="orders-orders-screen-TableHead-11" id="orders-orders-screen-TableHead-11" className="orders-orders-screen-TableHead-11">สถานะ</TableHead>
               </TableRow>
             </TableHeader>
@@ -415,7 +420,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
                 !data &&
                 Array.from({ length: 6 }).map((_, index) => (
                   <TableRow data-testid="orders-orders-screen-TableRow-2" id={`orders-orders-screen-TableRow-2-${`skeleton-${index}`}`} className="orders-orders-screen-TableRow-2" key={`skeleton-${index}`}>
-                    <TableCell data-testid="orders-orders-screen-TableCell-1" id={`orders-orders-screen-TableCell-1-${`skeleton-${index}`}`} className="orders-orders-screen-TableCell-1" colSpan={11}>
+                    <TableCell data-testid="orders-orders-screen-TableCell-1" id={`orders-orders-screen-TableCell-1-${`skeleton-${index}`}`} className="orders-orders-screen-TableCell-1" colSpan={columnCount}>
                       <Skeleton data-testid="orders-orders-screen-Skeleton-1" id={`orders-orders-screen-Skeleton-1-${`skeleton-${index}`}`} className="h-6 w-full" />
                     </TableCell>
                   </TableRow>
@@ -424,7 +429,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
               {!loading && !error && items.length === 0 && (
                 <TableRow data-testid="orders-orders-screen-TableRow-3" id="orders-orders-screen-TableRow-3" className="orders-orders-screen-TableRow-3">
                   <TableCell data-testid="orders-orders-screen-TableCell-2" id="orders-orders-screen-TableCell-2"
-                    colSpan={11}
+                    colSpan={columnCount}
                     className="h-24 text-center text-sm text-muted-foreground"
                   >
                     ไม่พบออเดอร์ที่ตรงกับเงื่อนไข
@@ -486,9 +491,11 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
                   <TableCell data-testid="orders-orders-screen-TableCell-11" id={`orders-orders-screen-TableCell-11-${order.id}`} className="whitespace-nowrap text-right tabular-nums">
                     {formatTHB(order.revenue_satang)}
                   </TableCell>
-                  <TableCell data-testid="orders-orders-screen-TableCell-12" id={`orders-orders-screen-TableCell-12-${order.id}`} className="whitespace-nowrap text-right tabular-nums">
-                    {formatTHB(order.profit_satang)}
-                  </TableCell>
+                  {canSeeMargin ? (
+                    <TableCell data-testid="orders-orders-screen-TableCell-12" id={`orders-orders-screen-TableCell-12-${order.id}`} className="whitespace-nowrap text-right tabular-nums">
+                      {formatTHB(order.profit_satang)}
+                    </TableCell>
+                  ) : null}
                   <TableCell data-testid="orders-orders-screen-TableCell-13" id={`orders-orders-screen-TableCell-13-${order.id}`} className="orders-orders-screen-TableCell-13">
                     <OrderStatusBadge status={order.status} />
                   </TableCell>

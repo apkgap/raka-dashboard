@@ -16,6 +16,7 @@ import {
   formatTHB,
 } from "@/lib/format";
 import { useAuthStore } from "@/stores/auth";
+import { useCanSeeMargin } from "@/hooks/use-can-see-margin";
 import type {
   Customer,
   CustomerDetailResponse,
@@ -84,6 +85,7 @@ function CustomerSkeleton() {
 }
 
 export default function CustomerDetailPage() {
+  const canSeeMargin = useCanSeeMargin();
   const params = useParams<{ id: string }>();
   const customerId = Number(params.id);
   const validId = Number.isInteger(customerId) && customerId > 0;
@@ -405,12 +407,14 @@ export default function CustomerDetailPage() {
               hint="ยอดรับชำระจริง"
               icon={RiMoneyDollarCircleLine}
             />
-            <StatCard
-              label="กำไร"
-              value={formatTHB(customer.profit_satang)}
-              hint={`ต้นทุน ${formatTHB(customer.cost_satang)}`}
-              icon={RiLineChartLine}
-            />
+            {canSeeMargin ? (
+              <StatCard
+                label="กำไร"
+                value={formatTHB(customer.profit_satang)}
+                hint={`ต้นทุน ${formatTHB(customer.cost_satang)}`}
+                icon={RiLineChartLine}
+              />
+            ) : null}
             <StatCard
               label="ยอดเฉลี่ยต่อออเดอร์"
               value={formatTHB(customer.average_order_satang)}
@@ -510,7 +514,9 @@ export default function CustomerDetailPage() {
                     </TableHead>
                     <TableHead data-testid="customers-id-TableHead-4" id="customers-id-TableHead-4" className="text-right">จำนวน</TableHead>
                     <TableHead data-testid="customers-id-TableHead-5" id="customers-id-TableHead-5" className="text-right">รายได้</TableHead>
+                    {canSeeMargin ? (
                     <TableHead data-testid="customers-id-TableHead-6" id="customers-id-TableHead-6" className="text-right">กำไร</TableHead>
+                  ) : null}
                     <TableHead data-testid="customers-id-TableHead-7" id="customers-id-TableHead-7" className="customers-id-TableHead-7">สถานะ</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -547,9 +553,11 @@ export default function CustomerDetailPage() {
                       <TableCell data-testid="customers-id-TableCell-6" id={`customers-id-TableCell-6-${order.id}`} className="whitespace-nowrap text-right tabular-nums">
                         {formatTHB(order.revenue_satang)}
                       </TableCell>
-                      <TableCell data-testid="customers-id-TableCell-7" id={`customers-id-TableCell-7-${order.id}`} className="whitespace-nowrap text-right tabular-nums">
-                        {formatTHB(order.profit_satang)}
-                      </TableCell>
+                      {canSeeMargin ? (
+                        <TableCell data-testid="customers-id-TableCell-7" id={`customers-id-TableCell-7-${order.id}`} className="whitespace-nowrap text-right tabular-nums">
+                          {formatTHB(order.profit_satang)}
+                        </TableCell>
+                      ) : null}
                       <TableCell data-testid="customers-id-TableCell-8" id={`customers-id-TableCell-8-${order.id}`} className="customers-id-TableCell-8">
                         <OrderStatusBadge status={order.status} />
                       </TableCell>

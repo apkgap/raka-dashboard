@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 
 import { formatCount, formatMargin, formatTHB } from "@/lib/format";
+import { useCanSeeMargin } from "@/hooks/use-can-see-margin";
 import type { ProductScatterPoint } from "@/types/analytics";
 import {
   Card,
@@ -29,6 +30,7 @@ export function ProductRankingTable({
   rows: ProductScatterPoint[];
   limit?: number;
 }) {
+  const canSeeMargin = useCanSeeMargin();
   const items = useMemo(
     () =>
       [...rows]
@@ -56,16 +58,20 @@ export function ProductRankingTable({
               <TableHead data-testid="reports-product-ranking-TableHead-4" id="reports-product-ranking-TableHead-4" className="text-right">ชิ้น</TableHead>
               <TableHead data-testid="reports-product-ranking-TableHead-5" id="reports-product-ranking-TableHead-5" className="text-right">ออเดอร์</TableHead>
               <TableHead data-testid="reports-product-ranking-TableHead-6" id="reports-product-ranking-TableHead-6" className="text-right">รายได้</TableHead>
-              <TableHead data-testid="reports-product-ranking-TableHead-7" id="reports-product-ranking-TableHead-7" className="text-right">ต้นทุน</TableHead>
-              <TableHead data-testid="reports-product-ranking-TableHead-8" id="reports-product-ranking-TableHead-8" className="text-right">กำไร</TableHead>
-              <TableHead data-testid="reports-product-ranking-TableHead-9" id="reports-product-ranking-TableHead-9" className="text-right">Margin</TableHead>
+              {canSeeMargin ? (
+                <>
+                  <TableHead data-testid="reports-product-ranking-TableHead-7" id="reports-product-ranking-TableHead-7" className="text-right">ต้นทุน</TableHead>
+                  <TableHead data-testid="reports-product-ranking-TableHead-8" id="reports-product-ranking-TableHead-8" className="text-right">กำไร</TableHead>
+                  <TableHead data-testid="reports-product-ranking-TableHead-9" id="reports-product-ranking-TableHead-9" className="text-right">Margin</TableHead>
+                </>
+              ) : null}
             </TableRow>
           </TableHeader>
           <TableBody data-testid="reports-product-ranking-TableBody-1" id="reports-product-ranking-TableBody-1" className="reports-product-ranking-TableBody-1">
             {items.length === 0 && (
               <TableRow data-testid="reports-product-ranking-TableRow-2" id="reports-product-ranking-TableRow-2" className="reports-product-ranking-TableRow-2">
                 <TableCell data-testid="reports-product-ranking-TableCell-1" id="reports-product-ranking-TableCell-1"
-                  colSpan={9}
+                  colSpan={canSeeMargin ? 9 : 6}
                   className="h-20 text-center text-sm text-muted-foreground"
                 >
                   ยังไม่มีข้อมูลสินค้าในช่วงนี้
@@ -92,15 +98,19 @@ export function ProductRankingTable({
                 <TableCell data-testid="reports-product-ranking-TableCell-7" id={`reports-product-ranking-TableCell-7-${`${row.product_id ?? "unknown"}-${row.name}`}`} className="whitespace-nowrap text-right tabular-nums">
                   {formatTHB(row.revenue_satang)}
                 </TableCell>
-                <TableCell data-testid="reports-product-ranking-TableCell-8" id={`reports-product-ranking-TableCell-8-${`${row.product_id ?? "unknown"}-${row.name}`}`} className="whitespace-nowrap text-right tabular-nums">
-                  {formatTHB(row.cost_satang)}
-                </TableCell>
-                <TableCell data-testid="reports-product-ranking-TableCell-9" id={`reports-product-ranking-TableCell-9-${`${row.product_id ?? "unknown"}-${row.name}`}`} className="whitespace-nowrap text-right tabular-nums">
-                  {formatTHB(row.profit_satang)}
-                </TableCell>
-                <TableCell data-testid="reports-product-ranking-TableCell-10" id={`reports-product-ranking-TableCell-10-${`${row.product_id ?? "unknown"}-${row.name}`}`} className="text-right tabular-nums">
-                  {formatMargin(row.margin_bp)}
-                </TableCell>
+                {canSeeMargin ? (
+                  <>
+                    <TableCell data-testid="reports-product-ranking-TableCell-8" id={`reports-product-ranking-TableCell-8-${`${row.product_id ?? "unknown"}-${row.name}`}`} className="whitespace-nowrap text-right tabular-nums">
+                      {formatTHB(row.cost_satang)}
+                    </TableCell>
+                    <TableCell data-testid="reports-product-ranking-TableCell-9" id={`reports-product-ranking-TableCell-9-${`${row.product_id ?? "unknown"}-${row.name}`}`} className="whitespace-nowrap text-right tabular-nums">
+                      {formatTHB(row.profit_satang)}
+                    </TableCell>
+                    <TableCell data-testid="reports-product-ranking-TableCell-10" id={`reports-product-ranking-TableCell-10-${`${row.product_id ?? "unknown"}-${row.name}`}`} className="text-right tabular-nums">
+                      {formatMargin(row.margin_bp)}
+                    </TableCell>
+                  </>
+                ) : null}
               </TableRow>
             ))}
           </TableBody>

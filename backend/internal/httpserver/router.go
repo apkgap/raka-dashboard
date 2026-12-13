@@ -53,6 +53,9 @@ func (s *Server) routes() http.Handler {
 		r.Group(func(r chi.Router) {
 			r.Use(s.requireAuth)
 			r.Use(s.requireRole("owner", "admin", "manager", "viewer"))
+			// Cost and profit leave the API for the owner only: hiding the
+			// column in the browser would still ship the number.
+			r.Use(s.redactMargin)
 			r.Get("/reports/overview", s.handleOverview)
 			r.Get("/workbook/sheets", s.handleWorkbookSheets)
 			r.Get("/workbook/sheets/{id}", s.handleWorkbookSheet)
@@ -107,6 +110,9 @@ func (s *Server) routes() http.Handler {
 		r.Group(func(r chi.Router) {
 			r.Use(s.requireAuth)
 			r.Use(s.requireRole("owner", "admin", "manager"))
+			// Cost and profit leave the API for the owner only: hiding the
+			// column in the browser would still ship the number.
+			r.Use(s.redactMargin)
 			r.Patch("/settings/payment", s.handlePaymentSettingsUpdate)
 			r.Patch("/customers/{id}/traits", s.handleCustomerTraits)
 			r.Post("/customers/merge", s.handleCustomerMerge)
@@ -122,6 +128,9 @@ func (s *Server) routes() http.Handler {
 		r.Group(func(r chi.Router) {
 			r.Use(s.requireAuth)
 			r.Use(s.requireRole("owner", "admin"))
+			// Cost and profit leave the API for the owner only: hiding the
+			// column in the browser would still ship the number.
+			r.Use(s.redactMargin)
 			r.Post("/notifications/telegram/test", s.handleTelegramTest)
 		})
 	})

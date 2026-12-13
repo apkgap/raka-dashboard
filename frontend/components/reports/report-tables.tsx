@@ -10,6 +10,7 @@ import {
   formatTHB,
 } from "@/lib/format";
 import { productCategoryLabel } from "@/lib/product-categories";
+import { useCanSeeMargin } from "@/hooks/use-can-see-margin";
 import type {
   ChannelReportRow,
   GradeDimension,
@@ -49,6 +50,7 @@ function EmptyRow({ colSpan, message }: { colSpan: number; message: string }) {
 }
 
 export function MonthlyReportTable({ rows }: { rows: MonthlyReportRow[] }) {
+  const canSeeMargin = useCanSeeMargin();
   return (
     <Card data-testid="reports-report-tables-Card-1" id="reports-report-tables-Card-1" className="reports-report-tables-Card-1">
       <CardHeader data-testid="reports-report-tables-CardHeader-1" id="reports-report-tables-CardHeader-1" className="reports-report-tables-CardHeader-1">
@@ -66,14 +68,18 @@ export function MonthlyReportTable({ rows }: { rows: MonthlyReportRow[] }) {
               <TableHead data-testid="reports-report-tables-TableHead-3" id="reports-report-tables-TableHead-3" className="text-right">ชิ้น</TableHead>
               <TableHead data-testid="reports-report-tables-TableHead-4" id="reports-report-tables-TableHead-4" className="text-right">รายได้</TableHead>
               <TableHead data-testid="reports-report-tables-TableHead-5" id="reports-report-tables-TableHead-5" className="text-right">ชำระแล้ว</TableHead>
-              <TableHead data-testid="reports-report-tables-TableHead-6" id="reports-report-tables-TableHead-6" className="text-right">ต้นทุน</TableHead>
-              <TableHead data-testid="reports-report-tables-TableHead-7" id="reports-report-tables-TableHead-7" className="text-right">กำไร</TableHead>
-              <TableHead data-testid="reports-report-tables-TableHead-8" id="reports-report-tables-TableHead-8" className="text-right">Margin</TableHead>
+              {canSeeMargin ? (
+                <>
+                  <TableHead data-testid="reports-report-tables-TableHead-6" id="reports-report-tables-TableHead-6" className="text-right">ต้นทุน</TableHead>
+                  <TableHead data-testid="reports-report-tables-TableHead-7" id="reports-report-tables-TableHead-7" className="text-right">กำไร</TableHead>
+                  <TableHead data-testid="reports-report-tables-TableHead-8" id="reports-report-tables-TableHead-8" className="text-right">Margin</TableHead>
+                </>
+              ) : null}
             </TableRow>
           </TableHeader>
           <TableBody data-testid="reports-report-tables-TableBody-1" id="reports-report-tables-TableBody-1" className="reports-report-tables-TableBody-1">
             {rows.length === 0 && (
-              <EmptyRow colSpan={8} message="ยังไม่มีข้อมูลในช่วงนี้" />
+              <EmptyRow colSpan={canSeeMargin ? 8 : 5} message="ยังไม่มีข้อมูลในช่วงนี้" />
             )}
             {rows.map((row) => (
               <TableRow data-testid="reports-report-tables-TableRow-3" id={`reports-report-tables-TableRow-3-${row.month}`} className="reports-report-tables-TableRow-3" key={row.month}>
@@ -92,15 +98,19 @@ export function MonthlyReportTable({ rows }: { rows: MonthlyReportRow[] }) {
                 <TableCell data-testid="reports-report-tables-TableCell-6" id={`reports-report-tables-TableCell-6-${row.month}`} className="whitespace-nowrap text-right tabular-nums">
                   {formatTHB(row.paid_satang)}
                 </TableCell>
-                <TableCell data-testid="reports-report-tables-TableCell-7" id={`reports-report-tables-TableCell-7-${row.month}`} className="whitespace-nowrap text-right tabular-nums">
-                  {formatTHB(row.cost_satang)}
-                </TableCell>
-                <TableCell data-testid="reports-report-tables-TableCell-8" id={`reports-report-tables-TableCell-8-${row.month}`} className="whitespace-nowrap text-right tabular-nums">
-                  {formatTHB(row.profit_satang)}
-                </TableCell>
-                <TableCell data-testid="reports-report-tables-TableCell-9" id={`reports-report-tables-TableCell-9-${row.month}`} className="text-right tabular-nums">
-                  {formatMargin(row.margin_bp)}
-                </TableCell>
+                {canSeeMargin ? (
+                  <>
+                    <TableCell data-testid="reports-report-tables-TableCell-7" id={`reports-report-tables-TableCell-7-${row.month}`} className="whitespace-nowrap text-right tabular-nums">
+                      {formatTHB(row.cost_satang)}
+                    </TableCell>
+                    <TableCell data-testid="reports-report-tables-TableCell-8" id={`reports-report-tables-TableCell-8-${row.month}`} className="whitespace-nowrap text-right tabular-nums">
+                      {formatTHB(row.profit_satang)}
+                    </TableCell>
+                    <TableCell data-testid="reports-report-tables-TableCell-9" id={`reports-report-tables-TableCell-9-${row.month}`} className="text-right tabular-nums">
+                      {formatMargin(row.margin_bp)}
+                    </TableCell>
+                  </>
+                ) : null}
               </TableRow>
             ))}
           </TableBody>
@@ -111,6 +121,7 @@ export function MonthlyReportTable({ rows }: { rows: MonthlyReportRow[] }) {
 }
 
 export function ProductsReportTable({ rows }: { rows: ProductReportRow[] }) {
+  const canSeeMargin = useCanSeeMargin();
   return (
     <Card data-testid="reports-report-tables-Card-2" id="reports-report-tables-Card-2" className="reports-report-tables-Card-2">
       <CardHeader data-testid="reports-report-tables-CardHeader-2" id="reports-report-tables-CardHeader-2" className="reports-report-tables-CardHeader-2">
@@ -128,14 +139,18 @@ export function ProductsReportTable({ rows }: { rows: ProductReportRow[] }) {
               <TableHead data-testid="reports-report-tables-TableHead-11" id="reports-report-tables-TableHead-11" className="text-right">ออเดอร์</TableHead>
               <TableHead data-testid="reports-report-tables-TableHead-12" id="reports-report-tables-TableHead-12" className="text-right">ชิ้น</TableHead>
               <TableHead data-testid="reports-report-tables-TableHead-13" id="reports-report-tables-TableHead-13" className="text-right">รายได้</TableHead>
-              <TableHead data-testid="reports-report-tables-TableHead-14" id="reports-report-tables-TableHead-14" className="text-right">ต้นทุน</TableHead>
-              <TableHead data-testid="reports-report-tables-TableHead-15" id="reports-report-tables-TableHead-15" className="text-right">กำไร</TableHead>
-              <TableHead data-testid="reports-report-tables-TableHead-16" id="reports-report-tables-TableHead-16" className="text-right">กำไรตามไฟล์</TableHead>
+              {canSeeMargin ? (
+                <>
+                  <TableHead data-testid="reports-report-tables-TableHead-14" id="reports-report-tables-TableHead-14" className="text-right">ต้นทุน</TableHead>
+                  <TableHead data-testid="reports-report-tables-TableHead-15" id="reports-report-tables-TableHead-15" className="text-right">กำไร</TableHead>
+                  <TableHead data-testid="reports-report-tables-TableHead-16" id="reports-report-tables-TableHead-16" className="text-right">กำไรตามไฟล์</TableHead>
+                </>
+              ) : null}
             </TableRow>
           </TableHeader>
           <TableBody data-testid="reports-report-tables-TableBody-2" id="reports-report-tables-TableBody-2" className="reports-report-tables-TableBody-2">
             {rows.length === 0 && (
-              <EmptyRow colSpan={8} message="ยังไม่มีข้อมูลสินค้าในช่วงนี้" />
+              <EmptyRow colSpan={canSeeMargin ? 8 : 5} message="ยังไม่มีข้อมูลสินค้าในช่วงนี้" />
             )}
             {rows.map((row) => (
               <TableRow data-testid="reports-report-tables-TableRow-5" id={`reports-report-tables-TableRow-5-${`${row.category}-${row.brand}`}`} className="reports-report-tables-TableRow-5" key={`${row.category}-${row.brand}`}>
@@ -152,15 +167,19 @@ export function ProductsReportTable({ rows }: { rows: ProductReportRow[] }) {
                 <TableCell data-testid="reports-report-tables-TableCell-14" id={`reports-report-tables-TableCell-14-${`${row.category}-${row.brand}`}`} className="whitespace-nowrap text-right tabular-nums">
                   {formatTHB(row.revenue_satang)}
                 </TableCell>
-                <TableCell data-testid="reports-report-tables-TableCell-15" id={`reports-report-tables-TableCell-15-${`${row.category}-${row.brand}`}`} className="whitespace-nowrap text-right tabular-nums">
-                  {formatTHB(row.cost_satang)}
-                </TableCell>
-                <TableCell data-testid="reports-report-tables-TableCell-16" id={`reports-report-tables-TableCell-16-${`${row.category}-${row.brand}`}`} className="whitespace-nowrap text-right tabular-nums">
-                  {formatTHB(row.profit_satang)}
-                </TableCell>
-                <TableCell data-testid="reports-report-tables-TableCell-17" id={`reports-report-tables-TableCell-17-${`${row.category}-${row.brand}`}`} className="whitespace-nowrap text-right tabular-nums text-muted-foreground">
-                  {formatTHB(row.legacy_profit_satang)}
-                </TableCell>
+                {canSeeMargin ? (
+                  <>
+                    <TableCell data-testid="reports-report-tables-TableCell-15" id={`reports-report-tables-TableCell-15-${`${row.category}-${row.brand}`}`} className="whitespace-nowrap text-right tabular-nums">
+                      {formatTHB(row.cost_satang)}
+                    </TableCell>
+                    <TableCell data-testid="reports-report-tables-TableCell-16" id={`reports-report-tables-TableCell-16-${`${row.category}-${row.brand}`}`} className="whitespace-nowrap text-right tabular-nums">
+                      {formatTHB(row.profit_satang)}
+                    </TableCell>
+                    <TableCell data-testid="reports-report-tables-TableCell-17" id={`reports-report-tables-TableCell-17-${`${row.category}-${row.brand}`}`} className="whitespace-nowrap text-right tabular-nums text-muted-foreground">
+                      {formatTHB(row.legacy_profit_satang)}
+                    </TableCell>
+                  </>
+                ) : null}
               </TableRow>
             ))}
           </TableBody>

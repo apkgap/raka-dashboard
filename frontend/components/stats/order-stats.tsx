@@ -14,6 +14,7 @@ import { getSalesHeatmap } from "@/lib/api/analytics";
 import { StatSection, type StatOption } from "@/components/stats/stat-section";
 import { getActivityReport, getMonthlyReport, getReportSummary } from "@/lib/api/reports";
 import { formatCount, formatMargin, formatMonth, formatTHB } from "@/lib/format";
+import { useCanSeeMargin } from "@/hooks/use-can-see-margin";
 import type { ActivityReport, MonthlyReportRow } from "@/types/api";
 import type { ReportSummaryWithCosts } from "@/types/analytics";
 
@@ -69,6 +70,7 @@ export function OrderStatsPanel({
 }: {
   range?: { from?: string; to?: string };
 } = {}) {
+  const canSeeMargin = useCanSeeMargin();
   const [stats, setStats] = useState<OrderStats>(EMPTY_STATS);
   const [loading, setLoading] = useState(true);
   const [reloadKey, setReloadKey] = useState(0);
@@ -385,11 +387,13 @@ export function OrderStatsPanel({
         options={activityOptions}
         onRetry={retry}
       />
-      <StatSection
-        title="จากรายได้ถึงกำไร"
-        options={waterfallOptions}
-        onRetry={retry}
-      />
+      {canSeeMargin ? (
+        <StatSection
+          title="จากรายได้ถึงกำไร"
+          options={waterfallOptions}
+          onRetry={retry}
+        />
+      ) : null}
     </div>
   );
 }
