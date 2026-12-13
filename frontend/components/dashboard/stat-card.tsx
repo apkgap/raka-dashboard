@@ -38,7 +38,7 @@ export function StatCard({
       <CardHeader className="flex flex-row items-start justify-between space-y-0 pb-2">
         <div id="dashboard-stat-card-div-1" data-testid="dashboard-stat-card-div-1" className="space-y-1">
           <CardDescription>{label}</CardDescription>
-          <CardTitle className="text-2xl font-semibold tabular-nums">
+          <CardTitle className="text-2xl font-normal tabular-nums">
             {value}
           </CardTitle>
         </div>
