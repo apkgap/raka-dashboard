@@ -5,6 +5,7 @@ import localFont from "next/font/local";
 // The TTF files carry the Thai and Latin subsets together.
 export const kanit = localFont({
   src: [
+    { path: "../public/fonts/kanit/Kanit-Light.ttf", weight: "300", style: "normal" },
     { path: "../public/fonts/kanit/Kanit-Regular.ttf", weight: "400", style: "normal" },
     { path: "../public/fonts/kanit/Kanit-Medium.ttf", weight: "500", style: "normal" },
     { path: "../public/fonts/kanit/Kanit-SemiBold.ttf", weight: "600", style: "normal" },

@@ -8,6 +8,7 @@
   ตัวอย่างตัวแปรอยู่ที่ `backend/.env.example` และ `frontend/.env.example` เท่านั้น (ไม่มี `.env.example` ที่ root)
   (pgAdmin เป็นอีกชุดแยกกัน อย่าสับสน)
 - **ห้าม reset/drop ฐานข้อมูล** โดยไม่ถามก่อน เพราะข้อมูล import มาจาก Excel แล้ว
+- **ห้ามใช้ `git checkout -- <path>` / `git restore` ทับไฟล์ที่ผู้ใช้กำลังแก้** (งานที่ยังไม่ commit จะหาย) — ถ้าต้องย้อนโค้ดที่ผมแก้เอง ให้ย้อนเฉพาะไฟล์ที่ผมแก้ และตรวจ `git status` ก่อนทุกครั้ง
 - ตอบเป็นภาษาไทย; โค้ด/identifier เป็นภาษาอังกฤษ
 - **commit + push ทุกครั้งที่งานเสร็จ** (หลัง gate ผ่าน): `git add -A && python scripts/check_no_secrets.py && git commit && git push`
 - **ห้าม push ข้อมูลส่วนตัวหรือ SQL ที่มีข้อมูลลูกค้าขึ้น GitHub** — ตรวจด้วย `python scripts/check_no_secrets.py` ก่อน commit ทุกครั้ง
