@@ -11,6 +11,7 @@
 - **ห้ามใช้ `git checkout -- <path>` / `git restore` ทับไฟล์ที่ผู้ใช้กำลังแก้** (งานที่ยังไม่ commit จะหาย) — ถ้าต้องย้อนโค้ดที่ผมแก้เอง ให้ย้อนเฉพาะไฟล์ที่ผมแก้ และตรวจ `git status` ก่อนทุกครั้ง
 - **ห้ามแตะ/เขียนทับไฟล์ที่ผู้ใช้แก้เองโดยไม่ขอ** — งานที่ผู้ใช้แก้ (เช่น สี ขนาด ระยะห่าง) เป็นสิทธิ์ของผู้ใช้ ให้ทำแค่ที่ผู้ใช้สั่งชัดเจน
 - **หลังผู้ใช้แก้ไฟล์ ให้เตือน "commit + push" ทันที** (`git add -A && python scripts/check_no_secrets.py && git commit && git push`) ห้าม `git pull`/`checkout`/`restore` ลงมาทับงานในworking tree
+- **ห้าม restart/touch dev server (port 3100) โดยไม่บอก** — ทุกครั้งที่ restart หรือลบ `.next-dev` แท็บที่เปิดอยู่จะขาด HMR ต้องให้ผู้ใช้ hard reload 1 ครั้ง; ถ้าจำเป็นให้ restart ให้แจ้งก่อน/หลังทุกครั้ง
 - ตอบเป็นภาษาไทย; โค้ด/identifier เป็นภาษาอังกฤษ
 - **commit + push ทุกครั้งที่งานเสร็จ** (หลัง gate ผ่าน): `git add -A && python scripts/check_no_secrets.py && git commit && git push`
 - **ห้าม push ข้อมูลส่วนตัวหรือ SQL ที่มีข้อมูลลูกค้าขึ้น GitHub** — ตรวจด้วย `python scripts/check_no_secrets.py` ก่อน commit ทุกครั้ง
