@@ -5,11 +5,12 @@
   "scripts": {
     "dev": "next dev -p 3100",
     "build": "next build",
-    "start": "next start",
+    "start": "next start -p 3100",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "check:ids": "node scripts/add-element-ids.mjs --check",
-    "add:ids": "node scripts/add-element-ids.mjs"
+    "add:ids": "node scripts/add-element-ids.mjs",
+    "dev:turbo": "next dev -p 3100 --turbopack"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.15",
