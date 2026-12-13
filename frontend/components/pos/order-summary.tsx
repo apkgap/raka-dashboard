@@ -95,11 +95,11 @@ export function PosOrderSummary({
     field?: string,
   ) {
     return (
-      <div data-testid="pos-order-summary-div-1" className="flex items-center justify-between gap-3 border-b py-2 last:border-b-0">
+      <div id="pos-order-summary-div-1" data-testid="pos-order-summary-div-1" className="flex items-center justify-between gap-3 border-b py-2 last:border-b-0">
         <Label htmlFor={id} className="text-sm font-normal text-muted-foreground">
           {label}
         </Label>
-        <div data-testid="pos-order-summary-div-2" className="w-full max-w-[8rem] min-w-0 sm:w-[130px]">
+        <div id="pos-order-summary-div-2" data-testid="pos-order-summary-div-2" className="w-full max-w-[8rem] min-w-0 sm:w-[130px]">
           <Input
             id={id}
             type="number"
@@ -113,7 +113,7 @@ export function PosOrderSummary({
             onChange={(event) => onChange(event.target.value)}
           />
           {field && fieldErrors[field] && (
-            <p data-testid="pos-order-summary-p-1" className="mt-1 text-right text-xs text-destructive">
+            <p id="pos-order-summary-p-3" data-testid="pos-order-summary-p-3" className="mt-1 text-right text-xs text-destructive">
               {fieldErrors[field]}
             </p>
           )}
@@ -123,15 +123,15 @@ export function PosOrderSummary({
   }
 
   return (
-    <div data-testid="pos-order-summary-div-3" className="space-y-3">
-      <div data-testid="pos-order-summary-div-4" className="text-sm">
+    <div id="pos-order-summary-div-3" data-testid="pos-order-summary-div-3" className="space-y-3">
+      <div id="pos-order-summary-div-4" data-testid="pos-order-summary-div-4" className="text-sm">
         {rows.map((row) => (
-          <div data-testid="pos-order-summary-div-5"
+          <div id={`pos-order-summary-div-5-${row.label}`} data-testid="pos-order-summary-div-5"
             key={row.label}
             className="flex items-center justify-between gap-3 border-b py-2 last:border-b-0"
           >
-            <span data-testid="pos-order-summary-span-1" className="text-muted-foreground">{row.label}</span>
-            <span data-testid="pos-order-summary-span-2" className="whitespace-nowrap tabular-nums">{row.value}</span>
+            <span id={`pos-order-summary-span-1-${row.label}`} data-testid="pos-order-summary-span-1" className="text-muted-foreground">{row.label}</span>
+            <span id={`pos-order-summary-span-2-${row.label}`} data-testid="pos-order-summary-span-2" className="whitespace-nowrap tabular-nums">{row.value}</span>
           </div>
         ))}
 
@@ -164,15 +164,15 @@ export function PosOrderSummary({
           "fees_satang",
         )}
 
-        <div data-testid="pos-order-summary-div-6" className="mt-2 flex items-center justify-between gap-3 border-t pt-3">
-          <span data-testid="pos-order-summary-span-3" className="font-medium">ยอดที่ต้องชำระ (ประมาณการ)</span>
-          <span data-testid="pos-order-summary-span-4" className="text-lg font-semibold tabular-nums">
+        <div id="pos-order-summary-div-6" data-testid="pos-order-summary-div-6" className="mt-2 flex items-center justify-between gap-3 border-t pt-3">
+          <span id="pos-order-summary-span-3" data-testid="pos-order-summary-span-3" className="font-medium">ยอดที่ต้องชำระ (ประมาณการ)</span>
+          <span id="pos-order-summary-span-4" data-testid="pos-order-summary-span-4" className="text-lg font-semibold tabular-nums">
             {formatTHB(totalSatang)}
           </span>
         </div>
       </div>
 
-      <p data-testid="pos-order-summary-p-1" className="text-xs text-muted-foreground">
+      <p id="pos-order-summary-p-1" data-testid="pos-order-summary-p-1" className="text-xs text-muted-foreground">
         ยอดที่ต้องชำระ = ยอดหลังต่อรอง + ค่าส่งที่เก็บลูกค้า ส่วนค่าส่งจริงและค่าธรรมเนียมเป็นต้นทุนของร้าน
         จึงไม่ถูกรวมในยอดที่ลูกค้าต้องจ่าย
       </p>
@@ -203,9 +203,9 @@ export function PosOrderSummary({
           <RiAlertLine className="h-4 w-4" />
           <AlertTitle>มีรายการที่ตั้งราคาต่ำกว่าต้นทุน</AlertTitle>
           <AlertDescription>
-            <ul data-testid="pos-order-summary-ul-1" className="list-inside list-disc space-y-1">
+            <ul id="pos-order-summary-ul-1" data-testid="pos-order-summary-ul-1" className="list-inside list-disc space-y-1">
               {belowCost.map((line) => (
-                <li data-testid="pos-order-summary-li-1" key={line.key}>
+                <li id={`pos-order-summary-li-1-${line.key}`} className="pos-order-summary-li-1" data-testid="pos-order-summary-li-1" key={line.key}>
                   {line.name}: ตั้งราคา {formatTHB(line.priceSatang)} แต่ต้นทุน{" "}
                   {formatTHB(line.costSatang)}
                 </li>
@@ -216,7 +216,7 @@ export function PosOrderSummary({
       )}
 
       {shippingActualSatang > shippingPaidSatang && (
-        <p data-testid="pos-order-summary-p-2" className="text-xs text-muted-foreground">
+        <p id="pos-order-summary-p-2" data-testid="pos-order-summary-p-2" className="text-xs text-muted-foreground">
           ค่าส่งจริงสูงกว่าค่าส่งที่เก็บลูกค้า ต่างกัน{" "}
           {formatTHB(shippingActualSatang - shippingPaidSatang)}
         </p>

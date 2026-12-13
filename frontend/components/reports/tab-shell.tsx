@@ -52,7 +52,7 @@ export function ReportsSubNav({
       {tabs.map((tab) => {
         const selected = tab.id === active;
         return (
-          <Link
+          <Link data-testid="reports-tab-shell-Link-1" id={`reports-tab-shell-Link-1-${tab.id}`}
             key={tab.id}
             href={subTabHref(section, tab.id)}
             aria-current={selected ? "page" : undefined}
@@ -152,7 +152,7 @@ export function DatasetBoundary({
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <p data-testid="reports-tab-shell-p-1" className="text-xs text-muted-foreground">
+            <p id="reports-tab-shell-p-1" data-testid="reports-tab-shell-p-1" className="text-xs text-muted-foreground">
               {state.error ?? "endpoint ยังไม่พร้อม"}
             </p>
           </CardContent>
@@ -172,7 +172,7 @@ export function DatasetBoundary({
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <p data-testid="reports-tab-shell-p-2" className="text-xs text-muted-foreground">
+          <p id="reports-tab-shell-p-2" data-testid="reports-tab-shell-p-2" className="text-xs text-muted-foreground">
             {state.error ?? "ไม่ได้รับข้อมูลจากเซิร์ฟเวอร์"}
           </p>
         </CardContent>
@@ -189,5 +189,5 @@ export function DatasetBoundary({
 
 // Short muted note for a data caveat that belongs to the section the reader is on.
 export function CaveatNote({ children }: { children: ReactNode }) {
-  return <p data-testid="reports-tab-shell-p-3" className="text-xs text-muted-foreground">{children}</p>;
+  return <p id="reports-tab-shell-p-3" data-testid="reports-tab-shell-p-3" className="text-xs text-muted-foreground">{children}</p>;
 }

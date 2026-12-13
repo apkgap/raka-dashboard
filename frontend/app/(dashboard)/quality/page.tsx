@@ -170,7 +170,7 @@ export default function QualityPage() {
 
   if (!allowed) {
     return (
-      <div data-testid="quality-div-1" className="space-y-4">
+      <div id="quality-div-1" data-testid="quality-div-1" className="space-y-4">
         <PageHeader
           title="คุณภาพข้อมูล"
           description="ตรวจความถูกต้องของข้อมูลสำหรับ owner, admin, manager และ viewer"
@@ -190,7 +190,7 @@ export default function QualityPage() {
   );
 
   return (
-    <div data-testid="quality-div-2" className="space-y-4">
+    <div id="quality-div-2" data-testid="quality-div-2" className="space-y-4">
       <PageHeader
         title="คุณภาพข้อมูล"
         description="รวมทุกความไม่สอดคล้องที่พบในฐานข้อมูล แยกตามรหัสปัญหา"
@@ -218,7 +218,7 @@ export default function QualityPage() {
       )}
 
       {loading && !data && (
-        <div data-testid="quality-div-3" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div id="quality-div-3" data-testid="quality-div-3" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 6 }).map((_, index) => (
             <Skeleton key={index} className="h-24 w-full" />
           ))}
@@ -236,7 +236,7 @@ export default function QualityPage() {
       )}
 
       {countEntries.length > 0 && (
-        <div data-testid="quality-div-4" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div id="quality-div-4" data-testid="quality-div-4" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {countEntries.map(([issue, count]) => (
             <StatCard
               key={issue}
@@ -252,35 +252,35 @@ export default function QualityPage() {
       {groups.map((group) => (
         <Card key={group.issue}>
           <CardHeader>
-            <div data-testid="quality-div-5" className="flex flex-wrap items-center gap-2">
+            <div id={`quality-div-5-${group.issue}`} data-testid="quality-div-5" className="flex flex-wrap items-center gap-2">
               <CardTitle>{issueLabel(group.issue)}</CardTitle>
-              <Badge variant="destructive">
+              <Badge data-testid="quality-Badge-1" id={`quality-Badge-1-${group.issue}`} className="quality-Badge-1" variant="destructive">
                 {formatCount(group.rows.length)} รายการ
               </Badge>
-              <Badge variant="outline" className="max-w-full truncate font-mono text-xs">
+              <Badge data-testid="quality-Badge-2" id={`quality-Badge-2-${group.issue}`} variant="outline" className="max-w-full truncate font-mono text-xs">
                 {group.issue}
               </Badge>
             </div>
             <CardDescription>{issueDescription(group.issue)}</CardDescription>
           </CardHeader>
           <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>รหัสอ้างอิง</TableHead>
-                  <TableHead>เอกสาร</TableHead>
-                  <TableHead>รายละเอียด</TableHead>
+            <Table data-testid="quality-Table-1" id={`quality-Table-1-${group.issue}`} className="quality-Table-1">
+              <TableHeader data-testid="quality-TableHeader-1" id={`quality-TableHeader-1-${group.issue}`} className="quality-TableHeader-1">
+                <TableRow data-testid="quality-TableRow-1" id={`quality-TableRow-1-${group.issue}`} className="quality-TableRow-1">
+                  <TableHead data-testid="quality-TableHead-1" id={`quality-TableHead-1-${group.issue}`} className="quality-TableHead-1">รหัสอ้างอิง</TableHead>
+                  <TableHead data-testid="quality-TableHead-2" id={`quality-TableHead-2-${group.issue}`} className="quality-TableHead-2">เอกสาร</TableHead>
+                  <TableHead data-testid="quality-TableHead-3" id={`quality-TableHead-3-${group.issue}`} className="quality-TableHead-3">รายละเอียด</TableHead>
                 </TableRow>
               </TableHeader>
-              <TableBody>
+              <TableBody data-testid="quality-TableBody-1" id={`quality-TableBody-1-${group.issue}`} className="quality-TableBody-1">
                 {group.rows.slice(0, VISIBLE_ROWS).map((row) => {
                   const href = entityHref(group.issue, row.entity_id ?? "");
 
                   return (
-                    <TableRow key={`${group.issue}-${row.entity_id}`}>
-                      <TableCell className="whitespace-nowrap font-mono text-xs">
+                    <TableRow data-testid="quality-TableRow-2" id={`quality-TableRow-2-${`${group.issue}-${row.entity_id}`}`} className="quality-TableRow-2" key={`${group.issue}-${row.entity_id}`}>
+                      <TableCell data-testid="quality-TableCell-1" id={`quality-TableCell-1-${`${group.issue}-${row.entity_id}`}`} className="whitespace-nowrap font-mono text-xs">
                         {href ? (
-                          <Link
+                          <Link data-testid="quality-Link-1" id={`quality-Link-1-${`${group.issue}-${row.entity_id}`}`}
                             href={href}
                             className="underline-offset-4 hover:underline"
                           >
@@ -290,10 +290,10 @@ export default function QualityPage() {
                           row.entity_id ?? "-"
                         )}
                       </TableCell>
-                      <TableCell className="max-w-[240px] truncate">
+                      <TableCell data-testid="quality-TableCell-2" id={`quality-TableCell-2-${`${group.issue}-${row.entity_id}`}`} className="max-w-[240px] truncate">
                         {row.reference ?? "-"}
                       </TableCell>
-                      <TableCell className="text-muted-foreground">
+                      <TableCell data-testid="quality-TableCell-3" id={`quality-TableCell-3-${`${group.issue}-${row.entity_id}`}`} className="text-muted-foreground">
                         {detailLabel(row.detail)}
                       </TableCell>
                     </TableRow>
@@ -302,7 +302,7 @@ export default function QualityPage() {
               </TableBody>
             </Table>
             {group.rows.length > VISIBLE_ROWS && (
-              <p data-testid="quality-p-1" className="px-2 py-3 text-xs text-muted-foreground">
+              <p id={`quality-p-1-${group.issue}`} data-testid="quality-p-1" className="px-2 py-3 text-xs text-muted-foreground">
                 แสดง {formatCount(VISIBLE_ROWS)} จาก{" "}
                 {formatCount(group.rows.length)} รายการ
               </p>

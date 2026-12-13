@@ -35,7 +35,7 @@ export type ChartCardProps = {
 
 export function ChartEmpty({ message }: { message: string }) {
   return (
-    <div data-testid="charts-chart-card-div-1"
+    <div id="charts-chart-card-div-1" data-testid="charts-chart-card-div-1"
       className="flex h-[200px] items-center justify-center rounded-md border border-dashed px-4 text-center text-sm text-muted-foreground"
       role="status"
     >
@@ -46,7 +46,7 @@ export function ChartEmpty({ message }: { message: string }) {
 
 export function ChartCaveat({ children }: { children: ReactNode }) {
   return (
-    <p data-testid="charts-chart-card-p-1" className="mt-3 rounded-md border border-dashed border-border px-2 py-1.5 text-xs leading-relaxed text-muted-foreground">
+    <p id="charts-chart-card-p-1" data-testid="charts-chart-card-p-1" className="mt-3 rounded-md border border-dashed border-border px-2 py-1.5 text-xs leading-relaxed text-muted-foreground">
       {children}
     </p>
   );
@@ -58,16 +58,16 @@ export function ChartDataTable({ table }: { table: ChartTable }) {
     return null;
   }
   return (
-    <details data-testid="charts-chart-card-details-1" className="mt-3 rounded-md border border-border bg-muted/20 px-2 py-1.5 text-xs">
-      <summary data-testid="charts-chart-card-summary-1" className="cursor-pointer select-none font-medium text-muted-foreground">
+    <details id="charts-chart-card-details-1" data-testid="charts-chart-card-details-1" className="mt-3 rounded-md border border-border bg-muted/20 px-2 py-1.5 text-xs">
+      <summary id="charts-chart-card-summary-1" data-testid="charts-chart-card-summary-1" className="cursor-pointer select-none font-medium text-muted-foreground">
         ตารางข้อมูล ({table.rows.length} แถว)
       </summary>
-      <div data-testid="charts-chart-card-div-2" className="mt-2 max-h-72 overflow-auto">
-        <table data-testid="charts-chart-card-table-1" className="w-full min-w-[280px] border-collapse text-left">
-          <thead data-testid="charts-chart-card-thead-1">
-            <tr data-testid="charts-chart-card-tr-1">
+      <div id="charts-chart-card-div-2" data-testid="charts-chart-card-div-2" className="mt-2 max-h-72 overflow-auto">
+        <table id="charts-chart-card-table-1" data-testid="charts-chart-card-table-1" className="w-full min-w-[280px] border-collapse text-left">
+          <thead id="charts-chart-card-thead-1" className="charts-chart-card-thead-1" data-testid="charts-chart-card-thead-1">
+            <tr id="charts-chart-card-tr-1" className="charts-chart-card-tr-1" data-testid="charts-chart-card-tr-1">
               {table.columns.map((column) => (
-                <th data-testid="charts-chart-card-th-1"
+                <th id={`charts-chart-card-th-1-${column}`} data-testid="charts-chart-card-th-1"
                   key={column}
                   scope="col"
                   className="whitespace-nowrap border-b border-border pb-1 pr-2 font-medium text-muted-foreground"
@@ -77,11 +77,11 @@ export function ChartDataTable({ table }: { table: ChartTable }) {
               ))}
             </tr>
           </thead>
-          <tbody data-testid="charts-chart-card-tbody-1">
+          <tbody id="charts-chart-card-tbody-1" className="charts-chart-card-tbody-1" data-testid="charts-chart-card-tbody-1">
             {table.rows.map((row, rowIndex) => (
-              <tr data-testid="charts-chart-card-tr-2" key={rowIndex}>
+              <tr id={`charts-chart-card-tr-2-${rowIndex}`} className="charts-chart-card-tr-2" data-testid="charts-chart-card-tr-2" key={rowIndex}>
                 {row.map((cell, cellIndex) => (
-                  <td data-testid="charts-chart-card-td-1"
+                  <td id={`charts-chart-card-td-1-${cellIndex}`} data-testid="charts-chart-card-td-1"
                     key={cellIndex}
                     className={cn(
                       "whitespace-nowrap border-b border-border/40 py-1 pr-2",
@@ -115,8 +115,8 @@ export function ChartCard({
   return (
     <Card className={cn("flex flex-col", className)}>
       <CardHeader>
-        <div data-testid="charts-chart-card-div-3" className="flex flex-wrap items-start justify-between gap-2">
-          <div data-testid="charts-chart-card-div-4" className="min-w-0 space-y-1">
+        <div id="charts-chart-card-div-3" data-testid="charts-chart-card-div-3" className="flex flex-wrap items-start justify-between gap-2">
+          <div id="charts-chart-card-div-4" data-testid="charts-chart-card-div-4" className="min-w-0 space-y-1">
             <CardTitle className="text-base font-semibold">{title}</CardTitle>
             {description ? (
               <CardDescription>{description}</CardDescription>

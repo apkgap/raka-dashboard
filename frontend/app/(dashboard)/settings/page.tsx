@@ -53,7 +53,7 @@ export default function SettingsPage() {
 
   if (!allowed) {
     return (
-      <div data-testid="settings-div-1" className="space-y-4">
+      <div id="settings-div-1" data-testid="settings-div-1" className="space-y-4">
         <PageHeader
           title="ตั้งค่า"
           description="บัญชีและสิทธิ์การใช้งานสำหรับ owner และ admin"
@@ -67,7 +67,7 @@ export default function SettingsPage() {
   }
 
   return (
-    <div data-testid="settings-div-2" className="space-y-4">
+    <div id="settings-div-2" data-testid="settings-div-2" className="space-y-4">
       <PageHeader
         title="ตั้งค่า"
         description="เลือกหัวข้อที่ต้องการดู — แต่ละแท็บโหลดเฉพาะข้อมูลของตัวเอง"

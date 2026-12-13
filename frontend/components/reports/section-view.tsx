@@ -160,8 +160,8 @@ async function fetchDataset(
 
 function SectionSkeleton() {
   return (
-    <div data-testid="reports-section-view-div-1" className="space-y-4">
-      <div data-testid="reports-section-view-div-2" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div id="reports-section-view-div-1" data-testid="reports-section-view-div-1" className="space-y-4">
+      <div id="reports-section-view-div-2" data-testid="reports-section-view-div-2" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {Array.from({ length: 8 }).map((_, index) => (
           <Skeleton key={index} className="h-24 w-full" />
         ))}
@@ -464,7 +464,7 @@ export function ReportsSectionView({
 
   if (!allowed) {
     return (
-      <div data-testid="reports-section-view-div-3" className="space-y-4">
+      <div id="reports-section-view-div-3" data-testid="reports-section-view-div-3" className="space-y-4">
         <PageHeader
           title="รายงาน"
           description="รายงานยอดขายสำหรับ owner, admin, manager และ viewer"
@@ -478,7 +478,7 @@ export function ReportsSectionView({
   }
 
   return (
-    <div data-testid="reports-section-view-div-4" className="space-y-4">
+    <div id="reports-section-view-div-4" data-testid="reports-section-view-div-4" className="space-y-4">
       <PageHeader
         title={`รายงาน · ${sectionLabel}`}
         description="พื้นที่วิเคราะห์ของแต่ละหัวข้อ — เลือกหัวข้ออื่นได้จากเมนูด้านข้าง"
@@ -497,7 +497,7 @@ export function ReportsSectionView({
         }
       />
 
-      <div data-testid="reports-section-view-div-5" className="flex flex-col gap-2 rounded-lg border bg-background p-3 sm:flex-row sm:items-center sm:justify-between">
+      <div id="reports-section-view-div-5" data-testid="reports-section-view-div-5" className="flex flex-col gap-2 rounded-lg border bg-background p-3 sm:flex-row sm:items-center sm:justify-between">
         <DateRangeFilter
           preset={preset}
           onPresetChange={setPreset}
@@ -507,7 +507,7 @@ export function ReportsSectionView({
           onCustomToChange={setCustomTo}
           invalid={customInvalid}
         />
-        <p data-testid="reports-section-view-p-1" className="text-xs text-muted-foreground">
+        <p id="reports-section-view-p-1" data-testid="reports-section-view-p-1" className="text-xs text-muted-foreground">
           {range && `${formatDate(range.from)} - ${formatDate(range.to)}`}
         </p>
       </div>

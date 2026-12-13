@@ -70,9 +70,9 @@ const PERMISSIONS: Record<Role, PermissionRow> = {
 
 function PermissionMark({ allowed }: { allowed: boolean }) {
   return allowed ? (
-    <Badge variant="success">ได้</Badge>
+    <Badge data-testid="settings-role-permissions-card-Badge-1" id="settings-role-permissions-card-Badge-1" className="settings-role-permissions-card-Badge-1" variant="success">ได้</Badge>
   ) : (
-    <Badge variant="outline" className="text-muted-foreground">
+    <Badge data-testid="settings-role-permissions-card-Badge-2" id="settings-role-permissions-card-Badge-2" variant="outline" className="text-muted-foreground">
       ไม่ได้
     </Badge>
   );
@@ -91,35 +91,35 @@ export function RolePermissionsCard() {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>บทบาท</TableHead>
-              <TableHead>อ่านข้อมูล</TableHead>
-              <TableHead>เพิ่ม / แก้ไข</TableHead>
-              <TableHead>เห็นต้นทุน / กำไร</TableHead>
-              <TableHead>หน้าจอที่เปิดให้</TableHead>
+        <Table data-testid="settings-role-permissions-card-Table-1" id="settings-role-permissions-card-Table-1" className="settings-role-permissions-card-Table-1">
+          <TableHeader data-testid="settings-role-permissions-card-TableHeader-1" id="settings-role-permissions-card-TableHeader-1" className="settings-role-permissions-card-TableHeader-1">
+            <TableRow data-testid="settings-role-permissions-card-TableRow-1" id="settings-role-permissions-card-TableRow-1" className="settings-role-permissions-card-TableRow-1">
+              <TableHead data-testid="settings-role-permissions-card-TableHead-1" id="settings-role-permissions-card-TableHead-1" className="settings-role-permissions-card-TableHead-1">บทบาท</TableHead>
+              <TableHead data-testid="settings-role-permissions-card-TableHead-2" id="settings-role-permissions-card-TableHead-2" className="settings-role-permissions-card-TableHead-2">อ่านข้อมูล</TableHead>
+              <TableHead data-testid="settings-role-permissions-card-TableHead-3" id="settings-role-permissions-card-TableHead-3" className="settings-role-permissions-card-TableHead-3">เพิ่ม / แก้ไข</TableHead>
+              <TableHead data-testid="settings-role-permissions-card-TableHead-4" id="settings-role-permissions-card-TableHead-4" className="settings-role-permissions-card-TableHead-4">เห็นต้นทุน / กำไร</TableHead>
+              <TableHead data-testid="settings-role-permissions-card-TableHead-5" id="settings-role-permissions-card-TableHead-5" className="settings-role-permissions-card-TableHead-5">หน้าจอที่เปิดให้</TableHead>
             </TableRow>
           </TableHeader>
-          <TableBody>
+          <TableBody data-testid="settings-role-permissions-card-TableBody-1" id="settings-role-permissions-card-TableBody-1" className="settings-role-permissions-card-TableBody-1">
             {rows.map((row) => (
-              <TableRow key={row.role}>
-                <TableCell className="whitespace-nowrap">
-                  <span data-testid="settings-role-permissions-card-span-1" className="font-medium">{ROLE_LABELS[row.role]}</span>
-                  <span data-testid="settings-role-permissions-card-span-2" className="ml-2 font-mono text-xs text-muted-foreground">
+              <TableRow data-testid="settings-role-permissions-card-TableRow-2" id={`settings-role-permissions-card-TableRow-2-${row.role}`} className="settings-role-permissions-card-TableRow-2" key={row.role}>
+                <TableCell data-testid="settings-role-permissions-card-TableCell-1" id={`settings-role-permissions-card-TableCell-1-${row.role}`} className="whitespace-nowrap">
+                  <span id={`settings-role-permissions-card-span-1-${row.role}`} data-testid="settings-role-permissions-card-span-1" className="font-medium">{ROLE_LABELS[row.role]}</span>
+                  <span id={`settings-role-permissions-card-span-2-${row.role}`} data-testid="settings-role-permissions-card-span-2" className="ml-2 font-mono text-xs text-muted-foreground">
                     {row.role}
                   </span>
                 </TableCell>
-                <TableCell>
+                <TableCell data-testid="settings-role-permissions-card-TableCell-2" id={`settings-role-permissions-card-TableCell-2-${row.role}`} className="settings-role-permissions-card-TableCell-2">
                   <PermissionMark allowed={row.read} />
                 </TableCell>
-                <TableCell>
+                <TableCell data-testid="settings-role-permissions-card-TableCell-3" id={`settings-role-permissions-card-TableCell-3-${row.role}`} className="settings-role-permissions-card-TableCell-3">
                   <PermissionMark allowed={row.write} />
                 </TableCell>
-                <TableCell>
+                <TableCell data-testid="settings-role-permissions-card-TableCell-4" id={`settings-role-permissions-card-TableCell-4-${row.role}`} className="settings-role-permissions-card-TableCell-4">
                   <PermissionMark allowed={row.cost} />
                 </TableCell>
-                <TableCell className="text-muted-foreground">
+                <TableCell data-testid="settings-role-permissions-card-TableCell-5" id={`settings-role-permissions-card-TableCell-5-${row.role}`} className="text-muted-foreground">
                   {row.screens}
                 </TableCell>
               </TableRow>
@@ -127,12 +127,12 @@ export function RolePermissionsCard() {
           </TableBody>
         </Table>
 
-        <div data-testid="settings-role-permissions-card-div-1" className="space-y-1 text-xs text-muted-foreground">
-          <p data-testid="settings-role-permissions-card-p-1">
-            ที่มา: <code data-testid="settings-role-permissions-card-code-1" className="font-mono">docs/api-contract.md</code> §Access
+        <div id="settings-role-permissions-card-div-1" data-testid="settings-role-permissions-card-div-1" className="space-y-1 text-xs text-muted-foreground">
+          <p id="settings-role-permissions-card-p-1" className="settings-role-permissions-card-p-1" data-testid="settings-role-permissions-card-p-1">
+            ที่มา: <code id="settings-role-permissions-card-code-1" data-testid="settings-role-permissions-card-code-1" className="font-mono">docs/api-contract.md</code> §Access
             — read = owner, admin, manager, viewer; write = owner, admin, manager
           </p>
-          <p data-testid="settings-role-permissions-card-p-2">
+          <p id="settings-role-permissions-card-p-2" className="settings-role-permissions-card-p-2" data-testid="settings-role-permissions-card-p-2">
             staff อยู่นอกทั้งสองกลุ่มโดยตั้งใจ เพราะ payload ของ API ชุดนี้มีต้นทุน
             และกำไรอยู่ในตัว
           </p>

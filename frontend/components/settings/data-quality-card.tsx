@@ -80,12 +80,12 @@ export function DataQualityCard() {
   return (
     <Card>
       <CardHeader>
-        <div data-testid="settings-data-quality-card-div-1" className="flex flex-wrap items-start justify-between gap-2">
-          <div data-testid="settings-data-quality-card-div-2" className="space-y-1">
-            <div data-testid="settings-data-quality-card-div-3" className="flex flex-wrap items-center gap-2">
+        <div id="settings-data-quality-card-div-1" data-testid="settings-data-quality-card-div-1" className="flex flex-wrap items-start justify-between gap-2">
+          <div id="settings-data-quality-card-div-2" data-testid="settings-data-quality-card-div-2" className="space-y-1">
+            <div id="settings-data-quality-card-div-3" data-testid="settings-data-quality-card-div-3" className="flex flex-wrap items-center gap-2">
               <CardTitle>คุณภาพข้อมูล</CardTitle>
               {data && (
-                <Badge variant={totalIssues === 0 ? "success" : "destructive"}>
+                <Badge data-testid="settings-data-quality-card-Badge-1" id="settings-data-quality-card-Badge-1" className="settings-data-quality-card-Badge-1" variant={totalIssues === 0 ? "success" : "destructive"}>
                   {formatCount(totalIssues)} รายการ
                 </Badge>
               )}
@@ -116,7 +116,7 @@ export function DataQualityCard() {
         )}
 
         {loading && !data && (
-          <div data-testid="settings-data-quality-card-div-4" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div id="settings-data-quality-card-div-4" data-testid="settings-data-quality-card-div-4" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {Array.from({ length: 6 }).map((_, index) => (
               <Skeleton key={index} className="h-24 w-full" />
             ))}
@@ -134,7 +134,7 @@ export function DataQualityCard() {
         )}
 
         {counts.length > 0 && (
-          <div data-testid="settings-data-quality-card-div-5" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div id="settings-data-quality-card-div-5" data-testid="settings-data-quality-card-div-5" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {counts.map(([issue, count]) => (
               <StatCard
                 key={issue}
@@ -148,14 +148,14 @@ export function DataQualityCard() {
         )}
 
         {data && (
-          <div data-testid="settings-data-quality-card-div-6" className="flex flex-col gap-3 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
-            <p data-testid="settings-data-quality-card-p-1" className="text-xs text-muted-foreground">
+          <div id="settings-data-quality-card-div-6" data-testid="settings-data-quality-card-div-6" className="flex flex-col gap-3 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <p id="settings-data-quality-card-p-1" data-testid="settings-data-quality-card-p-1" className="text-xs text-muted-foreground">
               พบ {formatCount(totalIssues)} รายการ แยกเป็น{" "}
               {formatCount(issueTypesFound)} ประเภทปัญหา — รายละเอียดราย entity
               อยู่ที่หน้าคุณภาพข้อมูล
             </p>
             <Button asChild variant="outline" size="sm" className="w-fit">
-              <Link href="/quality">
+              <Link data-testid="settings-data-quality-card-Link-1" id="settings-data-quality-card-Link-1" className="settings-data-quality-card-Link-1" href="/quality">
                 ดูรายละเอียดที่หน้าคุณภาพข้อมูล
                 <RiArrowRightLine className="h-4 w-4" />
               </Link>

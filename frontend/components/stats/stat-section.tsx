@@ -58,18 +58,18 @@ export function StatSection({
   const multiple = pickerOptions.length > 1;
 
   return (
-    <section data-testid="stats-stat-section-section-1" className={cn("space-y-2", className)}>
-      <div data-testid="stats-stat-section-div-1" className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
-        <div data-testid="stats-stat-section-div-2" className="min-w-0 space-y-0.5">
-          <h3 data-testid="stats-stat-section-h3-1" className="text-sm font-semibold">
+    <section id="stats-stat-section-section-1" data-testid="stats-stat-section-section-1" className={cn("space-y-2", className)}>
+      <div id="stats-stat-section-div-1" data-testid="stats-stat-section-div-1" className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+        <div id="stats-stat-section-div-2" data-testid="stats-stat-section-div-2" className="min-w-0 space-y-0.5">
+          <h3 id="stats-stat-section-h3-1" data-testid="stats-stat-section-h3-1" className="text-sm font-semibold">
             {title}
           </h3>
           {state === "ready" && active?.summary ? (
-            <p data-testid="stats-stat-section-p-1" className="text-xs text-muted-foreground">
+            <p id="stats-stat-section-p-1" data-testid="stats-stat-section-p-1" className="text-xs text-muted-foreground">
               {active.summary}
             </p>
           ) : description ? (
-            <p data-testid="stats-stat-section-p-2" className="text-xs text-muted-foreground">
+            <p id="stats-stat-section-p-2" data-testid="stats-stat-section-p-2" className="text-xs text-muted-foreground">
               {description}
             </p>
           ) : null}
@@ -90,11 +90,11 @@ export function StatSection({
       ) : null}
 
       {state === "error" ? (
-        <div data-testid="stats-stat-section-div-4"
+        <div id="stats-stat-section-div-4" data-testid="stats-stat-section-div-4"
           role="status"
           className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-dashed px-3 py-2 text-sm text-muted-foreground"
         >
-          <span data-testid="stats-stat-section-span-1" className="flex items-center gap-2">
+          <span id="stats-stat-section-span-1" data-testid="stats-stat-section-span-1" className="flex items-center gap-2">
             <RiErrorWarningLine className="h-4 w-4 shrink-0 text-destructive" />
             {active?.error ?? "โหลดข้อมูลไม่สำเร็จ"}
           </span>

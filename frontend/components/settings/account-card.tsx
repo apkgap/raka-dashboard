@@ -28,26 +28,26 @@ export function AccountCard() {
   return (
     <Card>
       <CardHeader>
-        <div data-testid="settings-account-card-div-1" className="flex flex-wrap items-center gap-2">
+        <div id="settings-account-card-div-1" data-testid="settings-account-card-div-1" className="flex flex-wrap items-center gap-2">
           <CardTitle>บัญชีที่ใช้อยู่</CardTitle>
-          <Badge variant="outline">อ่านอย่างเดียว</Badge>
+          <Badge data-testid="settings-account-card-Badge-1" id="settings-account-card-Badge-1" className="settings-account-card-Badge-1" variant="outline">อ่านอย่างเดียว</Badge>
         </div>
         <CardDescription>
           ข้อมูลจาก session ปัจจุบัน (GET /api/v1/auth/me)
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div data-testid="settings-account-card-div-2" className="grid gap-4 sm:grid-cols-2">
-          <div data-testid="settings-account-card-div-3" className="space-y-1">
-            <p data-testid="settings-account-card-p-1" className="text-xs text-muted-foreground">อีเมล</p>
-            <p data-testid="settings-account-card-p-2" className="break-all font-medium">{user?.email ?? "-"}</p>
+        <div id="settings-account-card-div-2" data-testid="settings-account-card-div-2" className="grid gap-4 sm:grid-cols-2">
+          <div id="settings-account-card-div-3" data-testid="settings-account-card-div-3" className="space-y-1">
+            <p id="settings-account-card-p-1" data-testid="settings-account-card-p-1" className="text-xs text-muted-foreground">อีเมล</p>
+            <p id="settings-account-card-p-2" data-testid="settings-account-card-p-2" className="break-all font-medium">{user?.email ?? "-"}</p>
           </div>
-          <div data-testid="settings-account-card-div-4" className="space-y-1">
-            <p data-testid="settings-account-card-p-3" className="text-xs text-muted-foreground">บทบาท</p>
-            <div data-testid="settings-account-card-div-6" className="flex flex-wrap items-center gap-2 font-medium">
+          <div id="settings-account-card-div-4" data-testid="settings-account-card-div-4" className="space-y-1">
+            <p id="settings-account-card-p-3" data-testid="settings-account-card-p-3" className="text-xs text-muted-foreground">บทบาท</p>
+            <div id="settings-account-card-div-6" data-testid="settings-account-card-div-6" className="flex flex-wrap items-center gap-2 font-medium">
               {user ? ROLE_LABELS[user.role] : "-"}
               {user && (
-                <Badge variant="secondary" className="font-mono text-xs">
+                <Badge data-testid="settings-account-card-Badge-2" id="settings-account-card-Badge-2" variant="secondary" className="font-mono text-xs">
                   {user.role}
                 </Badge>
               )}
@@ -57,14 +57,14 @@ export function AccountCard() {
 
         <Separator />
 
-        <div data-testid="settings-account-card-div-5" className="space-y-2 text-sm text-muted-foreground">
-          <p data-testid="settings-account-card-p-5">
+        <div id="settings-account-card-div-5" data-testid="settings-account-card-div-5" className="space-y-2 text-sm text-muted-foreground">
+          <p id="settings-account-card-p-5" className="settings-account-card-p-5" data-testid="settings-account-card-p-5">
             บทบาทของบัญชีนี้เป็นตัวตัดสินสิทธิ์ทั้งแอป ตั้งแต่เมนู หน้าจอ
             ไปจนถึง endpoint ฝั่ง API
           </p>
-          <div data-testid="settings-account-card-div-7">
+          <div id="settings-account-card-div-7" className="settings-account-card-div-7" data-testid="settings-account-card-div-7">
             บัญชี{" "}
-            <Badge variant="secondary" className="font-mono text-xs">
+            <Badge data-testid="settings-account-card-Badge-3" id="settings-account-card-Badge-3" variant="secondary" className="font-mono text-xs">
               staff
             </Badge>{" "}
             ไม่อยู่ในกลุ่มอ่านหรือเขียนของ API ชุดนี้ จึงไม่เห็นต้นทุน
@@ -77,18 +77,18 @@ export function AccountCard() {
           <RiInformationLine className="h-4 w-4" />
           <AlertTitle>ยังไม่มีหน้าจัดการผู้ใช้</AlertTitle>
           <AlertDescription className="space-y-2">
-            <p data-testid="settings-account-card-p-7">
+            <p id="settings-account-card-p-7" className="settings-account-card-p-7" data-testid="settings-account-card-p-7">
               Go API ยังไม่มี endpoint สำหรับสร้างผู้ใช้ เปลี่ยน role
               หรือรีเซ็ตรหัสผ่าน หน้านี้จึงไม่แสดงฟอร์มที่กดแล้วไม่เกิดอะไรขึ้น
             </p>
-            <p data-testid="settings-account-card-p-8">
+            <p id="settings-account-card-p-8" className="settings-account-card-p-8" data-testid="settings-account-card-p-8">
               เพิ่มผู้ใช้ได้ด้วยคำสั่งบนเครื่องที่รัน backend (รันจากโฟลเดอร์{" "}
-              <code data-testid="settings-account-card-code-1" className="font-mono text-xs">backend/</code>):
+              <code id="settings-account-card-code-1" data-testid="settings-account-card-code-1" className="font-mono text-xs">backend/</code>):
             </p>
-            <pre data-testid="settings-account-card-pre-1" className="overflow-x-auto rounded-md bg-muted p-3">
-              <code data-testid="settings-account-card-code-2" className="font-mono text-xs">{CREATE_USER_COMMAND}</code>
+            <pre id="settings-account-card-pre-1" data-testid="settings-account-card-pre-1" className="overflow-x-auto rounded-md bg-muted p-3">
+              <code id="settings-account-card-code-2" data-testid="settings-account-card-code-2" className="font-mono text-xs">{CREATE_USER_COMMAND}</code>
             </pre>
-            <p data-testid="settings-account-card-p-9" className="text-xs">
+            <p id="settings-account-card-p-9" data-testid="settings-account-card-p-9" className="text-xs">
               role ที่รับ: owner, admin, manager, staff, viewer — รหัสผ่านต้อง
               ยาวอย่างน้อย 8 ตัวอักษร
             </p>

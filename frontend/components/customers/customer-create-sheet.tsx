@@ -216,7 +216,7 @@ export function CustomerCreateSheet({
             />
           </CustomerField>
 
-          <div data-testid="customers-customer-create-sheet-div-2" className="grid gap-4 sm:grid-cols-2">
+          <div id="customers-customer-create-sheet-div-2" data-testid="customers-customer-create-sheet-div-2" className="grid gap-4 sm:grid-cols-2">
             <CustomerField
               label="เบอร์โทร"
               htmlFor="create-customer-phone"
@@ -324,8 +324,8 @@ export function CustomerCreateSheet({
           </CustomerField>
 
           {metaFields.fields.length > 0 && (
-            <div data-testid="customers-customer-create-sheet-div-3" className="space-y-3 border-t pt-4">
-              <p data-testid="customers-customer-create-sheet-p-1" className="text-sm font-medium">ข้อมูลเพิ่มเติม</p>
+            <div id="customers-customer-create-sheet-div-3" data-testid="customers-customer-create-sheet-div-3" className="space-y-3 border-t pt-4">
+              <p id="customers-customer-create-sheet-p-1" data-testid="customers-customer-create-sheet-p-1" className="text-sm font-medium">ข้อมูลเพิ่มเติม</p>
               <CustomerMetaInputs
                 fields={metaFields.fields}
                 draft={draft.meta}

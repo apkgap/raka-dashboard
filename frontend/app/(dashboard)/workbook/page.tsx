@@ -62,7 +62,7 @@ function LoadError({
         {notReady ? "Endpoint ยังไม่พร้อม" : "โหลดข้อมูลไม่สำเร็จ"}
       </AlertTitle>
       <AlertDescription className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <span data-testid="workbook-span-1">
+        <span id="workbook-span-1" className="workbook-span-1" data-testid="workbook-span-1">
           {notReady
             ? "หน้า UI พร้อมแล้ว แต่ Go API ยังไม่เปิด /api/v1/workbook/sheets"
             : error.message}
@@ -91,7 +91,7 @@ function NoAccess() {
       </CardHeader>
       <CardContent>
         <Button asChild>
-          <Link href="/orders/new">
+          <Link data-testid="workbook-Link-1" id="workbook-Link-1" className="workbook-Link-1" href="/orders/new">
             ไปที่สร้างออเดอร์ (POS)
             <RiArrowRightLine className="h-4 w-4" />
           </Link>
@@ -231,7 +231,7 @@ export default function WorkbookPage() {
 
   if (!role || !allowed) {
     return (
-      <div data-testid="workbook-div-1" className="space-y-4">
+      <div id="workbook-div-1" data-testid="workbook-div-1" className="space-y-4">
         <PageHeader
           title="ข้อมูลย้อนหลัง"
           description="คลังข้อมูลย้อนหลังจากสมุดงานเดิมสำหรับ owner, admin, manager และ viewer"
@@ -244,7 +244,7 @@ export default function WorkbookPage() {
   const refreshing = sheetsLoading || detailLoading;
 
   return (
-    <div data-testid="workbook-div-2" className="space-y-4">
+    <div id="workbook-div-2" data-testid="workbook-div-2" className="space-y-4">
       <PageHeader
         title="ข้อมูลย้อนหลัง"
         description="เรียกดูข้อมูลทุกแท็บของสมุดงานเดิม แบบอ่านอย่างเดียว"
@@ -308,7 +308,7 @@ export default function WorkbookPage() {
           )}
 
           {!sheetsLoading && !sheetsError && (sheets?.sheets.length ?? 0) > 0 && (
-            <p data-testid="workbook-p-1" className="text-xs text-muted-foreground">
+            <p id="workbook-p-1" data-testid="workbook-p-1" className="text-xs text-muted-foreground">
               เลือกแท็บเพื่อดูข้อมูลย้อนหลัง รองรับทุกแท็บในสมุดงานเดิม
             </p>
           )}
@@ -317,14 +317,14 @@ export default function WorkbookPage() {
 
       <Card>
         <CardHeader>
-          <div data-testid="workbook-div-3" className="flex flex-wrap items-center gap-2">
+          <div id="workbook-div-3" data-testid="workbook-div-3" className="flex flex-wrap items-center gap-2">
             <CardTitle>{selectedSheet?.label ?? "ข้อมูลในแท็บ"}</CardTitle>
             {selectedSheet && (
-              <Badge variant="outline">
+              <Badge data-testid="workbook-Badge-1" id="workbook-Badge-1" className="workbook-Badge-1" variant="outline">
                 {formatCount(selectedSheet.rows_count)} แถว
               </Badge>
             )}
-            <Badge variant="secondary">ข้อมูลย้อนหลัง</Badge>
+            <Badge data-testid="workbook-Badge-2" id="workbook-Badge-2" className="workbook-Badge-2" variant="secondary">ข้อมูลย้อนหลัง</Badge>
           </div>
           <CardDescription>
             ข้อมูลจากแท็บที่เลือก เป็นสำเนาอ่านอย่างเดียวจากสมุดงานเดิม

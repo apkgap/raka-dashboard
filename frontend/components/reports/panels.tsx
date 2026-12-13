@@ -685,7 +685,7 @@ function SummaryCards({
   const spark = (pick: (row: MonthlyReportRow) => number) => monthly.map(pick);
 
   return (
-    <div data-testid="reports-panels-div-1" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div id="reports-panels-div-1" data-testid="reports-panels-div-1" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <StatCard
         label="จำนวนออเดอร์"
         value={formatCount(summary.orders_count)}
@@ -766,7 +766,7 @@ function SummaryFallback() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <p data-testid="reports-panels-p-1" className="text-xs text-muted-foreground">
+        <p id="reports-panels-p-1" data-testid="reports-panels-p-1" className="text-xs text-muted-foreground">
           /reports/summary ไม่ตอบกลับในช่วงนี้
         </p>
       </CardContent>
@@ -1694,7 +1694,7 @@ function TimePanel({ extras, states }: ReportsPanelProps) {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <p data-testid="reports-panels-p-2" className="text-sm text-muted-foreground">
+                <p id="reports-panels-p-2" data-testid="reports-panels-p-2" className="text-sm text-muted-foreground">
                   heatmap รายชั่วโมงจะเริ่มแสดงเมื่อมีออเดอร์ที่บันทึกผ่าน POS
                   ซึ่งเก็บเวลาไว้
                 </p>

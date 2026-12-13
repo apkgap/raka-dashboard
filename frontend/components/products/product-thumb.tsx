@@ -20,7 +20,7 @@ export function ProductThumb({
 
   if (!src || broken) {
     return (
-      <div data-testid="products-product-thumb-div-1"
+      <div id="products-product-thumb-div-1" data-testid="products-product-thumb-div-1"
         className={cn(
           box,
           "flex shrink-0 items-center justify-center overflow-hidden rounded-md border border-dashed px-1 text-center text-xs leading-[1.1] text-muted-foreground",
@@ -36,7 +36,7 @@ export function ProductThumb({
     // A fixed-size thumbnail: next/image needs remote allow-listing and these
     // files are already compressed webp served by our own API.
     // eslint-disable-next-line @next/next/no-img-element
-    <img data-testid="products-product-thumb-img-1"
+    <img id="products-product-thumb-img-1" data-testid="products-product-thumb-img-1"
       src={src}
       alt={name}
       loading="lazy"

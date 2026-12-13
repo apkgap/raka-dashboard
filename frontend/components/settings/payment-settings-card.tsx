@@ -188,7 +188,7 @@ export function PaymentSettingsCard() {
       </CardHeader>
       <CardContent className="space-y-4">
         {loading ? (
-          <p data-testid="settings-payment-settings-card-p-1" className="text-sm text-muted-foreground">กำลังโหลดการตั้งค่า...</p>
+          <p id="settings-payment-settings-card-p-1" data-testid="settings-payment-settings-card-p-1" className="text-sm text-muted-foreground">กำลังโหลดการตั้งค่า...</p>
         ) : (
           <>
             {loadError && (
@@ -198,9 +198,9 @@ export function PaymentSettingsCard() {
               </Alert>
             )}
 
-            <div data-testid="settings-payment-settings-card-div-1" className="grid gap-4 sm:grid-cols-2">
+            <div id="settings-payment-settings-card-div-1" data-testid="settings-payment-settings-card-div-1" className="grid gap-4 sm:grid-cols-2">
               {TEXT_FIELDS.map((field) => (
-                <div data-testid="settings-payment-settings-card-div-2" key={field.key} className="space-y-1.5">
+                <div id={`settings-payment-settings-card-div-2-${field.key}`} data-testid="settings-payment-settings-card-div-2" key={field.key} className="space-y-1.5">
                   <Label htmlFor={`payment-${field.key}`}>{field.label}</Label>
                   <Input
                     id={`payment-${field.key}`}
@@ -211,19 +211,19 @@ export function PaymentSettingsCard() {
                     aria-invalid={!!fields[field.key]}
                   />
                   {fields[field.key] ? (
-                    <p data-testid="settings-payment-settings-card-p-2" className="text-xs text-destructive">{fields[field.key]}</p>
+                    <p id={`settings-payment-settings-card-p-2-${field.key}`} data-testid="settings-payment-settings-card-p-2" className="text-xs text-destructive">{fields[field.key]}</p>
                   ) : (
                     isEmpty(values[field.key]) && (
-                      <p data-testid="settings-payment-settings-card-p-3" className="text-xs text-muted-foreground">ยังไม่ได้ตั้งค่า</p>
+                      <p id={`settings-payment-settings-card-p-3-${field.key}`} data-testid="settings-payment-settings-card-p-3" className="text-xs text-muted-foreground">ยังไม่ได้ตั้งค่า</p>
                     )
                   )}
                   {field.hint && (
-                    <p data-testid="settings-payment-settings-card-p-4" className="text-xs text-muted-foreground">{field.hint}</p>
+                    <p id={`settings-payment-settings-card-p-4-${field.key}`} data-testid="settings-payment-settings-card-p-4" className="text-xs text-muted-foreground">{field.hint}</p>
                   )}
                 </div>
               ))}
 
-              <div data-testid="settings-payment-settings-card-div-3" className="space-y-1.5 sm:col-span-2">
+              <div id="settings-payment-settings-card-div-3" data-testid="settings-payment-settings-card-div-3" className="space-y-1.5 sm:col-span-2">
                 <Label htmlFor="payment-note">หมายเหตุ</Label>
                 <Textarea
                   id="payment-note"
@@ -234,10 +234,10 @@ export function PaymentSettingsCard() {
                   aria-invalid={!!fields.note}
                 />
                 {fields.note ? (
-                  <p data-testid="settings-payment-settings-card-p-5" className="text-xs text-destructive">{fields.note}</p>
+                  <p id="settings-payment-settings-card-p-5" data-testid="settings-payment-settings-card-p-5" className="text-xs text-destructive">{fields.note}</p>
                 ) : (
                   isEmpty(values.note) && (
-                    <p data-testid="settings-payment-settings-card-p-6" className="text-xs text-muted-foreground">ยังไม่ได้ตั้งค่า</p>
+                    <p id="settings-payment-settings-card-p-6" data-testid="settings-payment-settings-card-p-6" className="text-xs text-muted-foreground">ยังไม่ได้ตั้งค่า</p>
                   )
                 )}
               </div>
@@ -258,11 +258,11 @@ export function PaymentSettingsCard() {
               </Alert>
             )}
 
-            <div data-testid="settings-payment-settings-card-div-4" className="flex flex-wrap items-center gap-2">
+            <div id="settings-payment-settings-card-div-4" data-testid="settings-payment-settings-card-div-4" className="flex flex-wrap items-center gap-2">
               <Button size="sm" onClick={handleSubmit} disabled={saving || loading}>
                 {saving ? "กำลังบันทึก..." : "บันทึกการตั้งค่าการรับเงิน"}
               </Button>
-              <span data-testid="settings-payment-settings-card-span-1" className="text-xs text-muted-foreground">
+              <span id="settings-payment-settings-card-span-1" data-testid="settings-payment-settings-card-span-1" className="text-xs text-muted-foreground">
                 แก้ไขได้เฉพาะ owner และ admin
               </span>
             </div>

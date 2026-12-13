@@ -36,13 +36,13 @@ export function Pagination({
   const last = Math.min(page * limit, total);
 
   return (
-    <div data-testid="dashboard-pagination-div-1" className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <p data-testid="dashboard-pagination-p-1" className="text-xs text-muted-foreground">
+    <div id="dashboard-pagination-div-1" data-testid="dashboard-pagination-div-1" className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <p id="dashboard-pagination-p-1" data-testid="dashboard-pagination-p-1" className="text-xs text-muted-foreground">
         แสดง {formatCount(first)}-{formatCount(last)} จาก {formatCount(total)}{" "}
         {unit}
       </p>
 
-      <div data-testid="dashboard-pagination-div-2" className="flex flex-wrap items-center gap-2">
+      <div id="dashboard-pagination-div-2" data-testid="dashboard-pagination-div-2" className="flex flex-wrap items-center gap-2">
         <Select
           value={String(limit)}
           onValueChange={(value) => onLimitChange(Number(value))}
@@ -59,7 +59,7 @@ export function Pagination({
           </SelectContent>
         </Select>
 
-        <div data-testid="dashboard-pagination-div-3" className="flex flex-wrap items-center gap-1">
+        <div id="dashboard-pagination-div-3" data-testid="dashboard-pagination-div-3" className="flex flex-wrap items-center gap-1">
           <Button
             variant="outline"
             size="sm"
@@ -70,7 +70,7 @@ export function Pagination({
             <RiArrowLeftSLine className="h-4 w-4" />
             ก่อนหน้า
           </Button>
-          <span data-testid="dashboard-pagination-span-1" className="px-2 text-xs text-muted-foreground">
+          <span id="dashboard-pagination-span-1" data-testid="dashboard-pagination-span-1" className="px-2 text-xs text-muted-foreground">
             หน้า {formatCount(page)} / {formatCount(lastPage)}
           </span>
           <Button

@@ -60,22 +60,22 @@ function MetaValueRows({
 
   if (rows.length === 0) {
     return (
-      <p data-testid="customers-customer-meta-editor-p-1" className="text-sm text-muted-foreground">
+      <p id="customers-customer-meta-editor-p-1" data-testid="customers-customer-meta-editor-p-1" className="text-sm text-muted-foreground">
         ยังไม่มีฟิลด์ข้อมูลเพิ่มเติมในระบบ
       </p>
     );
   }
 
   return (
-    <dl data-testid="customers-customer-meta-editor-dl-1" className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2 xl:grid-cols-3">
+    <dl id="customers-customer-meta-editor-dl-1" data-testid="customers-customer-meta-editor-dl-1" className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2 xl:grid-cols-3">
       {rows.map((row) => (
-        <div data-testid="customers-customer-meta-editor-div-1" key={row.key} className="min-w-0">
-          <dt data-testid="customers-customer-meta-editor-dt-1" className="text-xs text-muted-foreground">{row.label}</dt>
-          <dd data-testid="customers-customer-meta-editor-dd-1" className="break-words">
+        <div id={`customers-customer-meta-editor-div-1-${row.key}`} data-testid="customers-customer-meta-editor-div-1" key={row.key} className="min-w-0">
+          <dt id={`customers-customer-meta-editor-dt-1-${row.key}`} data-testid="customers-customer-meta-editor-dt-1" className="text-xs text-muted-foreground">{row.label}</dt>
+          <dd id={`customers-customer-meta-editor-dd-1-${row.key}`} data-testid="customers-customer-meta-editor-dd-1" className="break-words">
             {row.value === null || row.value === undefined ? (
-              <span data-testid="customers-customer-meta-editor-span-1" className="text-muted-foreground">ยังไม่กรอก</span>
+              <span id={`customers-customer-meta-editor-span-1-${row.key}`} data-testid="customers-customer-meta-editor-span-1" className="text-muted-foreground">ยังไม่กรอก</span>
             ) : isUrlMetaValue(row.dataType, row.value) ? (
-              <a data-testid="customers-customer-meta-editor-a-1"
+              <a id={`customers-customer-meta-editor-a-1-${row.key}`} data-testid="customers-customer-meta-editor-a-1"
                 href={row.value}
                 target="_blank"
                 rel="noreferrer"
@@ -181,8 +181,8 @@ function MetaForm({
   }
 
   return (
-    <div data-testid="customers-customer-meta-editor-div-2" className="space-y-4 border-t pt-4">
-      <p data-testid="customers-customer-meta-editor-p-2" className="text-sm font-medium">กรอกหรือแก้ไขค่า</p>
+    <div id="customers-customer-meta-editor-div-2" data-testid="customers-customer-meta-editor-div-2" className="space-y-4 border-t pt-4">
+      <p id="customers-customer-meta-editor-p-2" data-testid="customers-customer-meta-editor-p-2" className="text-sm font-medium">กรอกหรือแก้ไขค่า</p>
 
       <CustomerMetaInputs
         fields={fields}
@@ -208,7 +208,7 @@ function MetaForm({
         </Alert>
       )}
 
-      <div data-testid="customers-customer-meta-editor-div-3" className="flex flex-wrap items-center gap-2">
+      <div id="customers-customer-meta-editor-div-3" data-testid="customers-customer-meta-editor-div-3" className="flex flex-wrap items-center gap-2">
         <Button
           size="sm"
           onClick={handleSave}
@@ -218,11 +218,11 @@ function MetaForm({
           บันทึกข้อมูลเพิ่มเติม
         </Button>
         {!canEdit && (
-          <span data-testid="customers-customer-meta-editor-span-2" className="text-xs text-muted-foreground">
+          <span id="customers-customer-meta-editor-span-2" data-testid="customers-customer-meta-editor-span-2" className="text-xs text-muted-foreground">
             การแก้ไขลูกค้าเปิดให้ owner, admin และ manager เท่านั้น
           </span>
         )}
-        <span data-testid="customers-customer-meta-editor-span-3" className="text-xs text-muted-foreground">
+        <span id="customers-customer-meta-editor-span-3" data-testid="customers-customer-meta-editor-span-3" className="text-xs text-muted-foreground">
           เว้นว่างแล้วบันทึกเพื่อล้างค่า
         </span>
       </div>
@@ -252,10 +252,10 @@ export function CustomerMetaEditor({
   return (
     <Card>
       <CardHeader>
-        <div data-testid="customers-customer-meta-editor-div-4" className="flex flex-wrap items-center gap-2">
+        <div id="customers-customer-meta-editor-div-4" data-testid="customers-customer-meta-editor-div-4" className="flex flex-wrap items-center gap-2">
           <CardTitle>ข้อมูลเพิ่มเติม (meta)</CardTitle>
           {fields.length > 0 && (
-            <Badge variant="outline">
+            <Badge data-testid="customers-customer-meta-editor-Badge-1" id="customers-customer-meta-editor-Badge-1" className="customers-customer-meta-editor-Badge-1" variant="outline">
               กรอกแล้ว {answered.length} จาก {fields.length} ฟิลด์
             </Badge>
           )}
@@ -275,7 +275,7 @@ export function CustomerMetaEditor({
         )}
 
         {loading && fields.length === 0 && (
-          <p data-testid="customers-customer-meta-editor-p-3" className="text-sm text-muted-foreground">
+          <p id="customers-customer-meta-editor-p-3" data-testid="customers-customer-meta-editor-p-3" className="text-sm text-muted-foreground">
             กำลังโหลดฟิลด์ข้อมูลเพิ่มเติม...
           </p>
         )}

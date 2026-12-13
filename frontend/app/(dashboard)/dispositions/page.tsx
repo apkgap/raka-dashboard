@@ -157,7 +157,7 @@ export default function DispositionsPage() {
 
   if (!allowed) {
     return (
-      <div data-testid="dispositions-div-1" className="space-y-4">
+      <div id="dispositions-div-1" data-testid="dispositions-div-1" className="space-y-4">
         <PageHeader
           title="แชทที่ไม่ปิดการขาย"
           description="รายการแชทที่คุยแล้วไม่จบยอด สำหรับ owner, admin, manager และ viewer"
@@ -178,7 +178,7 @@ export default function DispositionsPage() {
   }
 
   return (
-    <div data-testid="dispositions-div-2" className="space-y-4">
+    <div id="dispositions-div-2" data-testid="dispositions-div-2" className="space-y-4">
       <PageHeader
         title="แชทที่ไม่ปิดการขาย"
         description="แชทที่คุยแล้วไม่จบยอด พร้อมสาเหตุและยอดเงินที่เกี่ยวข้อง"
@@ -199,16 +199,16 @@ export default function DispositionsPage() {
 
       <Card>
         <CardHeader className="pb-4">
-          <div data-testid="dispositions-div-3" className="flex flex-wrap items-center gap-2">
+          <div id="dispositions-div-3" data-testid="dispositions-div-3" className="flex flex-wrap items-center gap-2">
             <CardTitle>ตัวกรอง</CardTitle>
-            {data && <Badge variant="outline">{formatCount(total)} รายการ</Badge>}
+            {data && <Badge data-testid="dispositions-Badge-1" id="dispositions-Badge-1" className="dispositions-Badge-1" variant="outline">{formatCount(total)} รายการ</Badge>}
           </div>
           <CardDescription>
             บางรายการเป็นช่วงเวลา (เช่น &quot;ต.ค. 2026&quot;) แทนวันที่เจาะจง
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
-          <div data-testid="dispositions-div-4" className="flex flex-wrap items-center gap-2">
+          <div id="dispositions-div-4" data-testid="dispositions-div-4" className="flex flex-wrap items-center gap-2">
             <FilterSelect
               value={type}
               onChange={(value) => {
@@ -243,7 +243,7 @@ export default function DispositionsPage() {
           </div>
 
           {range && (
-            <p data-testid="dispositions-p-1" className="text-xs text-muted-foreground">
+            <p id="dispositions-p-1" data-testid="dispositions-p-1" className="text-xs text-muted-foreground">
               ช่วงวันที่: {formatDate(range.from)} - {formatDate(range.to)}
             </p>
           )}
@@ -276,31 +276,31 @@ export default function DispositionsPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>วันที่</TableHead>
-                <TableHead>ชื่อแชท</TableHead>
-                <TableHead>ลูกค้า</TableHead>
-                <TableHead>ประเภท</TableHead>
-                <TableHead>รายละเอียด</TableHead>
-                <TableHead className="text-right">จำนวนเงิน</TableHead>
+          <Table data-testid="dispositions-Table-1" id="dispositions-Table-1" className="dispositions-Table-1">
+            <TableHeader data-testid="dispositions-TableHeader-1" id="dispositions-TableHeader-1" className="dispositions-TableHeader-1">
+              <TableRow data-testid="dispositions-TableRow-1" id="dispositions-TableRow-1" className="dispositions-TableRow-1">
+                <TableHead data-testid="dispositions-TableHead-1" id="dispositions-TableHead-1" className="dispositions-TableHead-1">วันที่</TableHead>
+                <TableHead data-testid="dispositions-TableHead-2" id="dispositions-TableHead-2" className="dispositions-TableHead-2">ชื่อแชท</TableHead>
+                <TableHead data-testid="dispositions-TableHead-3" id="dispositions-TableHead-3" className="dispositions-TableHead-3">ลูกค้า</TableHead>
+                <TableHead data-testid="dispositions-TableHead-4" id="dispositions-TableHead-4" className="dispositions-TableHead-4">ประเภท</TableHead>
+                <TableHead data-testid="dispositions-TableHead-5" id="dispositions-TableHead-5" className="dispositions-TableHead-5">รายละเอียด</TableHead>
+                <TableHead data-testid="dispositions-TableHead-6" id="dispositions-TableHead-6" className="text-right">จำนวนเงิน</TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody>
+            <TableBody data-testid="dispositions-TableBody-1" id="dispositions-TableBody-1" className="dispositions-TableBody-1">
               {loading &&
                 !data &&
                 Array.from({ length: 6 }).map((_, index) => (
-                  <TableRow key={`skeleton-${index}`}>
-                    <TableCell colSpan={6}>
+                  <TableRow data-testid="dispositions-TableRow-2" id={`dispositions-TableRow-2-${`skeleton-${index}`}`} className="dispositions-TableRow-2" key={`skeleton-${index}`}>
+                    <TableCell data-testid="dispositions-TableCell-1" id={`dispositions-TableCell-1-${`skeleton-${index}`}`} className="dispositions-TableCell-1" colSpan={6}>
                       <Skeleton className="h-6 w-full" />
                     </TableCell>
                   </TableRow>
                 ))}
 
               {!loading && !error && items.length === 0 && (
-                <TableRow>
-                  <TableCell
+                <TableRow data-testid="dispositions-TableRow-3" id="dispositions-TableRow-3" className="dispositions-TableRow-3">
+                  <TableCell data-testid="dispositions-TableCell-2" id="dispositions-TableCell-2"
                     colSpan={6}
                     className="h-24 text-center text-sm text-muted-foreground"
                   >
@@ -310,34 +310,34 @@ export default function DispositionsPage() {
               )}
 
               {items.map((disposition) => (
-                <TableRow key={disposition.id}>
-                  <TableCell className="whitespace-nowrap text-muted-foreground">
+                <TableRow data-testid="dispositions-TableRow-4" id={`dispositions-TableRow-4-${disposition.id}`} className="dispositions-TableRow-4" key={disposition.id}>
+                  <TableCell data-testid="dispositions-TableCell-3" id={`dispositions-TableCell-3-${disposition.id}`} className="whitespace-nowrap text-muted-foreground">
                     {disposition.occurred_on
                       ? formatShortDate(disposition.occurred_on)
                       : (disposition.period_text ?? "-")}
                   </TableCell>
-                  <TableCell className="max-w-[200px] truncate">
+                  <TableCell data-testid="dispositions-TableCell-4" id={`dispositions-TableCell-4-${disposition.id}`} className="max-w-[200px] truncate">
                     {disposition.raw_chat_name}
                   </TableCell>
-                  <TableCell className="max-w-[180px] truncate">
+                  <TableCell data-testid="dispositions-TableCell-5" id={`dispositions-TableCell-5-${disposition.id}`} className="max-w-[180px] truncate">
                     {disposition.customer_id && disposition.customer_name ? (
-                      <Link
+                      <Link data-testid="dispositions-Link-1" id={`dispositions-Link-1-${disposition.id}`}
                         href={`/customers/${disposition.customer_id}`}
                         className="underline-offset-4 hover:underline"
                       >
                         {disposition.customer_name}
                       </Link>
                     ) : (
-                      <span data-testid="dispositions-span-1" className="text-muted-foreground">ยังไม่ผูก</span>
+                      <span id={`dispositions-span-1-${disposition.id}`} data-testid="dispositions-span-1" className="text-muted-foreground">ยังไม่ผูก</span>
                     )}
                   </TableCell>
-                  <TableCell>
-                    <Badge variant="outline">{disposition.type_label}</Badge>
+                  <TableCell data-testid="dispositions-TableCell-6" id={`dispositions-TableCell-6-${disposition.id}`} className="dispositions-TableCell-6">
+                    <Badge data-testid="dispositions-Badge-2" id={`dispositions-Badge-2-${disposition.id}`} className="dispositions-Badge-2" variant="outline">{disposition.type_label}</Badge>
                   </TableCell>
-                  <TableCell className="max-w-[320px]">
-                    <span data-testid="dispositions-span-2" className="line-clamp-2">{disposition.detail}</span>
+                  <TableCell data-testid="dispositions-TableCell-7" id={`dispositions-TableCell-7-${disposition.id}`} className="max-w-[320px]">
+                    <span id={`dispositions-span-2-${disposition.id}`} data-testid="dispositions-span-2" className="line-clamp-2">{disposition.detail}</span>
                   </TableCell>
-                  <TableCell className="whitespace-nowrap text-right tabular-nums">
+                  <TableCell data-testid="dispositions-TableCell-8" id={`dispositions-TableCell-8-${disposition.id}`} className="whitespace-nowrap text-right tabular-nums">
                     {disposition.amount_satang === null
                       ? "-"
                       : formatTHB(disposition.amount_satang)}

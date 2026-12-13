@@ -3,8 +3,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export function OverviewSkeleton() {
   return (
-    <div data-testid="dashboard-overview-skeleton-div-1" className="space-y-4">
-      <div data-testid="dashboard-overview-skeleton-div-2" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div id="dashboard-overview-skeleton-div-1" data-testid="dashboard-overview-skeleton-div-1" className="space-y-4">
+      <div id="dashboard-overview-skeleton-div-2" data-testid="dashboard-overview-skeleton-div-2" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {Array.from({ length: 4 }).map((_, index) => (
           <Card key={index}>
             <CardHeader className="space-y-2">

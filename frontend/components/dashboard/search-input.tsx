@@ -16,7 +16,7 @@ export function SearchInput({
   ariaLabel?: string;
 }) {
   return (
-    <div data-testid="dashboard-search-input-div-1" className="relative">
+    <div id="dashboard-search-input-div-1" data-testid="dashboard-search-input-div-1" className="relative">
       <RiSearchLine className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
       <Input
         value={value}

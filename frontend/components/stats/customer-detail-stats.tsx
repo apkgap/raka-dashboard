@@ -58,17 +58,17 @@ export function CustomerDetailStats({ orders }: { orders: OrderSummary[] }) {
   const last = points.length > 0 ? points[points.length - 1] : null;
 
   return (
-    <div data-testid="stats-customer-detail-stats-div-1" className="space-y-3">
-      <div data-testid="stats-customer-detail-stats-div-2" className="space-y-0.5">
-        <h2 data-testid="stats-customer-detail-stats-h2-1" className="text-base font-semibold">
+    <div id="stats-customer-detail-stats-div-1" data-testid="stats-customer-detail-stats-div-1" className="space-y-3">
+      <div id="stats-customer-detail-stats-div-2" data-testid="stats-customer-detail-stats-div-2" className="space-y-0.5">
+        <h2 id="stats-customer-detail-stats-h2-1" data-testid="stats-customer-detail-stats-h2-1" className="text-base font-semibold">
           สถิติการซื้อของลูกค้ารายนี้
         </h2>
-        <p data-testid="stats-customer-detail-stats-p-1" className="text-xs text-muted-foreground">
+        <p id="stats-customer-detail-stats-p-1" data-testid="stats-customer-detail-stats-p-1" className="text-xs text-muted-foreground">
           คำนวณจากออเดอร์ที่โหลดมาอยู่แล้ว ไม่มีการเรียก API เพิ่ม · ไม่นับออเดอร์ที่ยกเลิกหรือคืนเงิน
         </p>
       </div>
 
-      <div data-testid="stats-customer-detail-stats-div-3" className="grid gap-4 md:grid-cols-2">
+      <div id="stats-customer-detail-stats-div-3" data-testid="stats-customer-detail-stats-div-3" className="grid gap-4 md:grid-cols-2">
         <StatCard
           label="ยอดซื้อสะสม"
           value={formatTHB(total)}
@@ -91,7 +91,7 @@ export function CustomerDetailStats({ orders }: { orders: OrderSummary[] }) {
           height="sm"
           emptyMessage="ยังไม่มีออเดอร์ให้แสดงยอดซื้อรายเดือน"
         />
-        <div data-testid="stats-customer-detail-stats-div-4" className="md:col-span-2">
+        <div id="stats-customer-detail-stats-div-4" data-testid="stats-customer-detail-stats-div-4" className="md:col-span-2">
           <LineChartTrend
             title="จำนวนออเดอร์ต่อเดือน"
             description="นับออเดอร์ที่ปิดการขายได้ในแต่ละเดือน — เส้นบอกว่าลูกค้ากลับมาบ่อยแค่ไหน"

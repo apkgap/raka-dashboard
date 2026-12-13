@@ -18,13 +18,13 @@ export function ProductField({
   children: ReactNode;
 }) {
   return (
-    <div data-testid="products-product-field-div-1" className={className ?? "space-y-1.5"}>
+    <div id="products-product-field-div-1" data-testid="products-product-field-div-1" className={className ?? "space-y-1.5"}>
       <Label htmlFor={htmlFor}>{label}</Label>
       {children}
       {hint && !error && (
-        <p data-testid="products-product-field-p-1" className="text-xs text-muted-foreground">{hint}</p>
+        <p id="products-product-field-p-1" data-testid="products-product-field-p-1" className="text-xs text-muted-foreground">{hint}</p>
       )}
-      {error && <p data-testid="products-product-field-p-2" className="text-xs text-destructive">{error}</p>}
+      {error && <p id="products-product-field-p-2" data-testid="products-product-field-p-2" className="text-xs text-destructive">{error}</p>}
     </div>
   );
 }

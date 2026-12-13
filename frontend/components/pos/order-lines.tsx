@@ -35,22 +35,22 @@ export function PosOrderLines({
   onRemove: (key: string) => void;
 }) {
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>สินค้า</TableHead>
-          <TableHead className="w-[90px] text-right">จำนวน</TableHead>
-          <TableHead className="w-[140px] text-right">ราคา/หน่วย (บาท)</TableHead>
-          <TableHead className="w-[140px] text-right">ต้นทุน/หน่วย (บาท)</TableHead>
-          <TableHead className="text-right">กำไร/หน่วย</TableHead>
-          <TableHead className="text-right">รวม</TableHead>
-          <TableHead className="w-[56px]" />
+    <Table data-testid="pos-order-lines-Table-1" id="pos-order-lines-Table-1" className="pos-order-lines-Table-1">
+      <TableHeader data-testid="pos-order-lines-TableHeader-1" id="pos-order-lines-TableHeader-1" className="pos-order-lines-TableHeader-1">
+        <TableRow data-testid="pos-order-lines-TableRow-1" id="pos-order-lines-TableRow-1" className="pos-order-lines-TableRow-1">
+          <TableHead data-testid="pos-order-lines-TableHead-1" id="pos-order-lines-TableHead-1" className="pos-order-lines-TableHead-1">สินค้า</TableHead>
+          <TableHead data-testid="pos-order-lines-TableHead-2" id="pos-order-lines-TableHead-2" className="w-[90px] text-right">จำนวน</TableHead>
+          <TableHead data-testid="pos-order-lines-TableHead-3" id="pos-order-lines-TableHead-3" className="w-[140px] text-right">ราคา/หน่วย (บาท)</TableHead>
+          <TableHead data-testid="pos-order-lines-TableHead-4" id="pos-order-lines-TableHead-4" className="w-[140px] text-right">ต้นทุน/หน่วย (บาท)</TableHead>
+          <TableHead data-testid="pos-order-lines-TableHead-5" id="pos-order-lines-TableHead-5" className="text-right">กำไร/หน่วย</TableHead>
+          <TableHead data-testid="pos-order-lines-TableHead-6" id="pos-order-lines-TableHead-6" className="text-right">รวม</TableHead>
+          <TableHead data-testid="pos-order-lines-TableHead-7" id="pos-order-lines-TableHead-7" className="w-[56px]" />
         </TableRow>
       </TableHeader>
-      <TableBody>
+      <TableBody data-testid="pos-order-lines-TableBody-1" id="pos-order-lines-TableBody-1" className="pos-order-lines-TableBody-1">
         {lines.length === 0 && (
-          <TableRow>
-            <TableCell
+          <TableRow data-testid="pos-order-lines-TableRow-2" id="pos-order-lines-TableRow-2" className="pos-order-lines-TableRow-2">
+            <TableCell data-testid="pos-order-lines-TableCell-1" id="pos-order-lines-TableCell-1"
               colSpan={7}
               className="h-24 text-center text-sm text-muted-foreground"
             >
@@ -74,16 +74,16 @@ export function PosOrderLines({
               : null;
 
           return (
-            <TableRow key={line.key}>
-              <TableCell className="min-w-[200px]">
-                <p data-testid="pos-order-lines-p-1" className="font-medium">{line.product.name}</p>
-                <p data-testid="pos-order-lines-p-2" className="text-xs text-muted-foreground">
+            <TableRow data-testid="pos-order-lines-TableRow-3" id={`pos-order-lines-TableRow-3-${line.key}`} className="pos-order-lines-TableRow-3" key={line.key}>
+              <TableCell data-testid="pos-order-lines-TableCell-2" id={`pos-order-lines-TableCell-2-${line.key}`} className="min-w-[200px]">
+                <p id={`pos-order-lines-p-1-${line.key}`} data-testid="pos-order-lines-p-1" className="font-medium">{line.product.name}</p>
+                <p id={`pos-order-lines-p-2-${line.key}`} data-testid="pos-order-lines-p-2" className="text-xs text-muted-foreground">
                   {line.product.sku ?? "ไม่มี SKU"}
                   {` · ราคาปกติ ${formatTHB(line.product.price_satang)}`}
                 </p>
-                <div data-testid="pos-order-lines-div-1" className="mt-1 flex flex-wrap gap-1">
+                <div id={`pos-order-lines-div-1-${line.key}`} data-testid="pos-order-lines-div-1" className="mt-1 flex flex-wrap gap-1">
                   {cost === null && (
-                    <Badge
+                    <Badge data-testid="pos-order-lines-Badge-1" id={`pos-order-lines-Badge-1-${line.key}`}
                       variant="outline"
                       className="border-amber-500/50 text-amber-700 dark:text-amber-300"
                       title="ยังไม่ทราบต้นทุนของสินค้านี้ กำไรจะไม่ถูกต้อง"
@@ -92,17 +92,17 @@ export function PosOrderLines({
                     </Badge>
                   )}
                   {belowCost && (
-                    <Badge variant="destructive" className="gap-1">
+                    <Badge data-testid="pos-order-lines-Badge-2" id={`pos-order-lines-Badge-2-${line.key}`} variant="destructive" className="gap-1">
                       <RiAlertLine className="h-3 w-3" />
                       ต่ำกว่าต้นทุน
                     </Badge>
                   )}
                   {pricedElsewhere && !belowCost && (
-                    <Badge variant="secondary">แก้ราคาแล้ว</Badge>
+                    <Badge data-testid="pos-order-lines-Badge-3" id={`pos-order-lines-Badge-3-${line.key}`} className="pos-order-lines-Badge-3" variant="secondary">แก้ราคาแล้ว</Badge>
                   )}
                 </div>
               </TableCell>
-              <TableCell className="text-right">
+              <TableCell data-testid="pos-order-lines-TableCell-3" id={`pos-order-lines-TableCell-3-${line.key}`} className="text-right">
                 <Input
                   type="number"
                   min={1}
@@ -120,10 +120,10 @@ export function PosOrderLines({
                   }}
                 />
                 {errors.qty && (
-                  <p data-testid="pos-order-lines-p-3" className="text-xs text-destructive">{errors.qty}</p>
+                  <p id={`pos-order-lines-p-3-${line.key}`} data-testid="pos-order-lines-p-3" className="text-xs text-destructive">{errors.qty}</p>
                 )}
               </TableCell>
-              <TableCell className="text-right">
+              <TableCell data-testid="pos-order-lines-TableCell-4" id={`pos-order-lines-TableCell-4-${line.key}`} className="text-right">
                 <Input
                   type="number"
                   min={0}
@@ -138,12 +138,12 @@ export function PosOrderLines({
                   }
                 />
                 {errors.unit_price_satang && (
-                  <p data-testid="pos-order-lines-p-4" className="text-xs text-destructive">
+                  <p id={`pos-order-lines-p-4-${line.key}`} data-testid="pos-order-lines-p-4" className="text-xs text-destructive">
                     {errors.unit_price_satang}
                   </p>
                 )}
               </TableCell>
-              <TableCell className="text-right">
+              <TableCell data-testid="pos-order-lines-TableCell-5" id={`pos-order-lines-TableCell-5-${line.key}`} className="text-right">
                 <Input
                   type="number"
                   min={0}
@@ -161,23 +161,23 @@ export function PosOrderLines({
                   }
                 />
                 {errors.unit_cost_satang ? (
-                  <p data-testid="pos-order-lines-p-5" className="text-xs text-destructive">
+                  <p id={`pos-order-lines-p-5-${line.key}`} data-testid="pos-order-lines-p-5" className="text-xs text-destructive">
                     {errors.unit_cost_satang}
                   </p>
                 ) : line.product.cost_source === "unknown" && line.costBaht.trim() === "" ? (
-                  <p data-testid="pos-order-lines-p-6" className="text-xs text-muted-foreground">
+                  <p id={`pos-order-lines-p-6-${line.key}`} data-testid="pos-order-lines-p-6" className="text-xs text-muted-foreground">
                     ยังไม่ทราบต้นทุน
                   </p>
                 ) : null}
               </TableCell>
-              <TableCell className="whitespace-nowrap text-right tabular-nums">
+              <TableCell data-testid="pos-order-lines-TableCell-6" id={`pos-order-lines-TableCell-6-${line.key}`} className="whitespace-nowrap text-right tabular-nums">
                 {margin === null ? (
-                  <span data-testid="pos-order-lines-span-2" className="text-xs text-muted-foreground">
+                  <span id={`pos-order-lines-span-2-${line.key}`} data-testid="pos-order-lines-span-2" className="text-xs text-muted-foreground">
                     —
                   </span>
                 ) : (
-                  <span data-testid="pos-order-lines-span-3" className="space-y-0.5">
-                    <span data-testid="pos-order-lines-span-1"
+                  <span id={`pos-order-lines-span-3-${line.key}`} data-testid="pos-order-lines-span-3" className="space-y-0.5">
+                    <span id={`pos-order-lines-span-1-${line.key}`} data-testid="pos-order-lines-span-1"
                       className={
                         margin >= 0
                           ? "block font-medium text-emerald-700 dark:text-emerald-300"
@@ -187,21 +187,21 @@ export function PosOrderLines({
                       {formatTHB(margin)}
                     </span>
                     {marginBp !== null && (
-                      <span data-testid="pos-order-lines-span-4" className="block text-xs text-muted-foreground">
+                      <span id={`pos-order-lines-span-4-${line.key}`} data-testid="pos-order-lines-span-4" className="block text-xs text-muted-foreground">
                         {formatMargin(marginBp)}
                       </span>
                     )}
                   </span>
                 )}
               </TableCell>
-              <TableCell className="whitespace-nowrap text-right tabular-nums">
+              <TableCell data-testid="pos-order-lines-TableCell-7" id={`pos-order-lines-TableCell-7-${line.key}`} className="whitespace-nowrap text-right tabular-nums">
                 {total === null ? (
-                  <span data-testid="pos-order-lines-span-1" className="text-xs text-destructive">ราคาไม่ถูกต้อง</span>
+                  <span id={`pos-order-lines-span-1-${line.key}`} data-testid="pos-order-lines-span-1" className="text-xs text-destructive">ราคาไม่ถูกต้อง</span>
                 ) : (
                   formatTHB(total)
                 )}
               </TableCell>
-              <TableCell className="text-right">
+              <TableCell data-testid="pos-order-lines-TableCell-8" id={`pos-order-lines-TableCell-8-${line.key}`} className="text-right">
                 <Button
                   type="button"
                   variant="ghost"

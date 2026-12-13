@@ -182,7 +182,7 @@ export default function CustomersPage() {
 
   if (!allowed) {
     return (
-      <div data-testid="customers-div-1" className="space-y-4">
+      <div id="customers-div-1" data-testid="customers-div-1" className="space-y-4">
         <PageHeader
           title="ลูกค้า"
           description="ฐานลูกค้าและประวัติการซื้อสำหรับ owner, admin, manager และ viewer"
@@ -203,7 +203,7 @@ export default function CustomersPage() {
   }
 
   return (
-    <div data-testid="customers-div-2" className="space-y-4">
+    <div id="customers-div-2" data-testid="customers-div-2" className="space-y-4">
       <PageHeader
         title="ลูกค้า"
         description="ค้นหา กรองตามเกรด และดูรายได้ตลอดชีพของลูกค้าแต่ละราย"
@@ -230,10 +230,10 @@ export default function CustomersPage() {
 
       <Card>
         <CardHeader className="pb-4">
-          <div data-testid="customers-div-3" className="flex flex-wrap items-center gap-2">
+          <div id="customers-div-3" data-testid="customers-div-3" className="flex flex-wrap items-center gap-2">
             <CardTitle>ตัวกรอง</CardTitle>
             {data && (
-              <Badge variant="outline">{formatCount(total)} ราย</Badge>
+              <Badge data-testid="customers-Badge-1" id="customers-Badge-1" className="customers-Badge-1" variant="outline">{formatCount(total)} ราย</Badge>
             )}
           </div>
           <CardDescription>
@@ -250,7 +250,7 @@ export default function CustomersPage() {
             placeholder="ค้นหาชื่อหรือเบอร์โทรลูกค้า"
           />
 
-          <div data-testid="customers-div-4" className="flex flex-wrap gap-2">
+          <div id="customers-div-4" data-testid="customers-div-4" className="flex flex-wrap gap-2">
             <FilterSelect
               value={priceGrade}
               onChange={(value) => {
@@ -363,35 +363,35 @@ export default function CustomersPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <Table className="min-w-[760px]">
-            <TableHeader>
-              <TableRow>
-                <TableHead>ลูกค้า</TableHead>
-                <TableHead className="whitespace-nowrap">การต่อรอง</TableHead>
-                <TableHead className="whitespace-nowrap">การคุย</TableHead>
-                <TableHead className="whitespace-nowrap">ความด่วน</TableHead>
-                <TableHead className="text-right">ออเดอร์</TableHead>
-                <TableHead className="text-right">รายได้</TableHead>
-                <TableHead className="hidden md:table-cell">
+          <Table data-testid="customers-Table-1" id="customers-Table-1" className="min-w-[760px]">
+            <TableHeader data-testid="customers-TableHeader-1" id="customers-TableHeader-1" className="customers-TableHeader-1">
+              <TableRow data-testid="customers-TableRow-1" id="customers-TableRow-1" className="customers-TableRow-1">
+                <TableHead data-testid="customers-TableHead-1" id="customers-TableHead-1" className="customers-TableHead-1">ลูกค้า</TableHead>
+                <TableHead data-testid="customers-TableHead-2" id="customers-TableHead-2" className="whitespace-nowrap">การต่อรอง</TableHead>
+                <TableHead data-testid="customers-TableHead-3" id="customers-TableHead-3" className="whitespace-nowrap">การคุย</TableHead>
+                <TableHead data-testid="customers-TableHead-4" id="customers-TableHead-4" className="whitespace-nowrap">ความด่วน</TableHead>
+                <TableHead data-testid="customers-TableHead-5" id="customers-TableHead-5" className="text-right">ออเดอร์</TableHead>
+                <TableHead data-testid="customers-TableHead-6" id="customers-TableHead-6" className="text-right">รายได้</TableHead>
+                <TableHead data-testid="customers-TableHead-7" id="customers-TableHead-7" className="hidden md:table-cell">
                   ซื้อล่าสุด
                 </TableHead>
-                <TableHead className="text-right">รายละเอียด</TableHead>
+                <TableHead data-testid="customers-TableHead-8" id="customers-TableHead-8" className="text-right">รายละเอียด</TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody>
+            <TableBody data-testid="customers-TableBody-1" id="customers-TableBody-1" className="customers-TableBody-1">
               {loading &&
                 !data &&
                 Array.from({ length: 6 }).map((_, index) => (
-                  <TableRow key={`skeleton-${index}`}>
-                    <TableCell colSpan={8}>
+                  <TableRow data-testid="customers-TableRow-2" id={`customers-TableRow-2-${`skeleton-${index}`}`} className="customers-TableRow-2" key={`skeleton-${index}`}>
+                    <TableCell data-testid="customers-TableCell-1" id={`customers-TableCell-1-${`skeleton-${index}`}`} className="customers-TableCell-1" colSpan={8}>
                       <Skeleton className="h-6 w-full" />
                     </TableCell>
                   </TableRow>
                 ))}
 
               {!loading && !error && items.length === 0 && (
-                <TableRow>
-                  <TableCell
+                <TableRow data-testid="customers-TableRow-3" id="customers-TableRow-3" className="customers-TableRow-3">
+                  <TableCell data-testid="customers-TableCell-2" id="customers-TableCell-2"
                     colSpan={8}
                     className="h-24 text-center text-sm text-muted-foreground"
                   >
@@ -401,10 +401,10 @@ export default function CustomersPage() {
               )}
 
               {items.map((customer) => (
-                <TableRow key={customer.id}>
-                  <TableCell className="min-w-[180px]">
-                    <div data-testid="customers-div-5" className="flex flex-wrap items-center gap-2">
-                      <Link
+                <TableRow data-testid="customers-TableRow-4" id={`customers-TableRow-4-${customer.id}`} className="customers-TableRow-4" key={customer.id}>
+                  <TableCell data-testid="customers-TableCell-3" id={`customers-TableCell-3-${customer.id}`} className="min-w-[180px]">
+                    <div id={`customers-div-5-${customer.id}`} data-testid="customers-div-5" className="flex flex-wrap items-center gap-2">
+                      <Link data-testid="customers-Link-1" id={`customers-Link-1-${customer.id}`}
                         href={`/customers/${customer.id}`}
                         className="max-w-[220px] truncate font-medium underline-offset-4 hover:underline"
                       >
@@ -412,59 +412,62 @@ export default function CustomersPage() {
                       </Link>
                       {customer.flag && <CustomerFlagBadge flag={customer.flag} />}
                     </div>
-                    <p data-testid="customers-p-1" className="text-xs text-muted-foreground">
+                    <p id={`customers-p-1-${customer.id}`} data-testid="customers-p-1" className="text-xs text-muted-foreground">
                       {customer.phone ?? customer.gender_label ?? "-"}
                       {customer.customer_type_label
                         ? ` · ${customer.customer_type_label}`
                         : ""}
                     </p>
                     {!customer.phone && !customer.email && (
-                      <p data-testid="customers-p-2" className="text-xs italic text-muted-foreground">
+                      <p id={`customers-p-2-${customer.id}`} data-testid="customers-p-2" className="text-xs italic text-muted-foreground">
                         ไม่มีข้อมูลติดต่อ
                       </p>
                     )}
                   </TableCell>
-                  <TableCell>
+                  <TableCell data-testid="customers-TableCell-4" id={`customers-TableCell-4-${customer.id}`} className="customers-TableCell-4">
                     <GradeBadge
                       kind="price"
+                      id={`customers-grade-price-${customer.id}`}
                       value={{
                         code: customer.price_grade_code,
                         label: customer.price_grade_label,
                       }}
                     />
                   </TableCell>
-                  <TableCell>
+                  <TableCell data-testid="customers-TableCell-5" id={`customers-TableCell-5-${customer.id}`} className="customers-TableCell-5">
                     <GradeBadge
                       kind="talk"
+                      id={`customers-grade-talk-${customer.id}`}
                       value={{
                         code: customer.talk_grade_code,
                         label: customer.talk_grade_label,
                       }}
                     />
                   </TableCell>
-                  <TableCell>
+                  <TableCell data-testid="customers-TableCell-6" id={`customers-TableCell-6-${customer.id}`} className="customers-TableCell-6">
                     <GradeBadge
                       kind="urgency"
+                      id={`customers-grade-urgency-${customer.id}`}
                       value={{
                         code: customer.urgency_grade_code,
                         label: customer.urgency_grade_label,
                       }}
                     />
                   </TableCell>
-                  <TableCell className="text-right tabular-nums">
+                  <TableCell data-testid="customers-TableCell-7" id={`customers-TableCell-7-${customer.id}`} className="text-right tabular-nums">
                     {formatCount(customer.orders_count)}
                   </TableCell>
-                  <TableCell className="whitespace-nowrap text-right tabular-nums">
+                  <TableCell data-testid="customers-TableCell-8" id={`customers-TableCell-8-${customer.id}`} className="whitespace-nowrap text-right tabular-nums">
                     {formatTHB(customer.revenue_satang)}
                   </TableCell>
-                  <TableCell className="hidden whitespace-nowrap text-muted-foreground md:table-cell">
+                  <TableCell data-testid="customers-TableCell-9" id={`customers-TableCell-9-${customer.id}`} className="hidden whitespace-nowrap text-muted-foreground md:table-cell">
                     {customer.last_purchase_on
                       ? formatShortDate(customer.last_purchase_on)
                       : "-"}
                   </TableCell>
-                  <TableCell className="text-right">
+                  <TableCell data-testid="customers-TableCell-10" id={`customers-TableCell-10-${customer.id}`} className="text-right">
                     <Button asChild variant="ghost" size="sm">
-                      <Link href={`/customers/${customer.id}`}>เปิด</Link>
+                      <Link data-testid="customers-Link-2" id={`customers-Link-2-${customer.id}`} className="customers-Link-2" href={`/customers/${customer.id}`}>เปิด</Link>
                     </Button>
                   </TableCell>
                 </TableRow>

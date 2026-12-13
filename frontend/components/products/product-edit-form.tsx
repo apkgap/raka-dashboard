@@ -192,7 +192,7 @@ export function ProductEditForm({
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div data-testid="products-product-edit-form-div-1" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div id="products-product-edit-form-div-1" data-testid="products-product-edit-form-div-1" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           <ProductField
             label="ชื่อสินค้า"
             htmlFor="edit-product-name"
@@ -344,7 +344,7 @@ export function ProductEditForm({
           </ProductField>
         </div>
 
-        <div data-testid="products-product-edit-form-div-2" className="flex items-start gap-2">
+        <div id="products-product-edit-form-div-2" data-testid="products-product-edit-form-div-2" className="flex items-start gap-2">
           <input data-testid="products-product-edit-form-input-1"
             id="edit-product-oversell"
             type="checkbox"
@@ -353,9 +353,9 @@ export function ProductEditForm({
             disabled={!canEdit || saving}
             className="mt-0.5 h-4 w-4 rounded border-input accent-primary"
           />
-          <div data-testid="products-product-edit-form-div-3" className="space-y-1">
+          <div id="products-product-edit-form-div-3" data-testid="products-product-edit-form-div-3" className="space-y-1">
             <Label htmlFor="edit-product-oversell">เปิดให้ขายเกินสต็อก</Label>
-            <p data-testid="products-product-edit-form-p-1" className="text-xs text-muted-foreground">
+            <p id="products-product-edit-form-p-1" data-testid="products-product-edit-form-p-1" className="text-xs text-muted-foreground">
               ถ้าไม่เปิด ระบบจะปฏิเสธการตัดสต็อกที่ทำให้จำนวนติดลบ
             </p>
           </div>
@@ -376,7 +376,7 @@ export function ProductEditForm({
           </Alert>
         )}
 
-        <div data-testid="products-product-edit-form-div-4" className="flex flex-wrap items-center gap-2">
+        <div id="products-product-edit-form-div-4" data-testid="products-product-edit-form-div-4" className="flex flex-wrap items-center gap-2">
           <Button
             size="sm"
             onClick={handleSave}
@@ -386,7 +386,7 @@ export function ProductEditForm({
             บันทึกข้อมูล
           </Button>
           {!canEdit && (
-            <span data-testid="products-product-edit-form-span-1" className="text-xs text-muted-foreground">
+            <span id="products-product-edit-form-span-1" data-testid="products-product-edit-form-span-1" className="text-xs text-muted-foreground">
               การแก้ไขสินค้าเปิดให้ owner, admin และ manager เท่านั้น
             </span>
           )}

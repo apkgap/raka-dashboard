@@ -36,14 +36,14 @@ export function StatCard({
   return (
     <Card>
       <CardHeader className="flex flex-row items-start justify-between space-y-0 pb-2">
-        <div data-testid="dashboard-stat-card-div-1" className="space-y-1">
+        <div id="dashboard-stat-card-div-1" data-testid="dashboard-stat-card-div-1" className="space-y-1">
           <CardDescription>{label}</CardDescription>
           <CardTitle className="text-2xl font-semibold tabular-nums">
             {value}
           </CardTitle>
         </div>
         {Icon && (
-          <span data-testid="dashboard-stat-card-span-1" className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+          <span id="dashboard-stat-card-span-1" data-testid="dashboard-stat-card-span-1" className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted text-muted-foreground">
             <Icon className="h-4 w-4" />
           </span>
         )}
@@ -58,7 +58,7 @@ export function StatCard({
             />
           ) : null}
           {hint && (
-            <p data-testid="dashboard-stat-card-p-1" className="text-xs text-muted-foreground">{hint}</p>
+            <p id="dashboard-stat-card-p-1" data-testid="dashboard-stat-card-p-1" className="text-xs text-muted-foreground">{hint}</p>
           )}
         </CardContent>
       ) : null}

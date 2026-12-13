@@ -117,10 +117,10 @@ export function ReconciliationPanel({ reloadKey }: { reloadKey: number }) {
   return (
     <Card>
       <CardHeader>
-        <div data-testid="workbook-reconciliation-panel-div-1" className="flex flex-wrap items-center gap-2">
+        <div id="workbook-reconciliation-panel-div-1" data-testid="workbook-reconciliation-panel-div-1" className="flex flex-wrap items-center gap-2">
           <CardTitle>ตรวจสอบความตรงกับสมุดงาน</CardTitle>
           {hasImport && data && (
-            <Badge
+            <Badge data-testid="workbook-reconciliation-panel-Badge-1" id="workbook-reconciliation-panel-Badge-1"
               variant={data.all_match ? "success" : "destructive"}
               className="gap-1"
             >
@@ -136,7 +136,7 @@ export function ReconciliationPanel({ reloadKey }: { reloadKey: number }) {
       </CardHeader>
       <CardContent className="space-y-4">
         {loading && !data && (
-          <div data-testid="workbook-reconciliation-panel-div-2" className="space-y-2">
+          <div id="workbook-reconciliation-panel-div-2" data-testid="workbook-reconciliation-panel-div-2" className="space-y-2">
             {Array.from({ length: 4 }).map((_, index) => (
               <Skeleton key={index} className="h-8 w-full" />
             ))}
@@ -171,37 +171,37 @@ export function ReconciliationPanel({ reloadKey }: { reloadKey: number }) {
             )}
 
             {groups.length === 0 ? (
-              <p data-testid="workbook-reconciliation-panel-p-1" className="text-sm text-muted-foreground">
+              <p id="workbook-reconciliation-panel-p-1" data-testid="workbook-reconciliation-panel-p-1" className="text-sm text-muted-foreground">
                 ยังไม่มีผลการตรวจสอบจากรอบนำเข้า
               </p>
             ) : (
-              <div data-testid="workbook-reconciliation-panel-div-3" className="space-y-5">
+              <div id="workbook-reconciliation-panel-div-3" data-testid="workbook-reconciliation-panel-div-3" className="space-y-5">
                 {groups.map((group) => (
-                  <div data-testid="workbook-reconciliation-panel-div-4" key={group.sheetName} className="space-y-2">
-                    <p data-testid="workbook-reconciliation-panel-p-2" className="text-sm font-medium">{group.sheetName}</p>
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>ตัวชี้วัด</TableHead>
-                          <TableHead className="text-right">ใน Excel</TableHead>
-                          <TableHead className="text-right">ใน DB</TableHead>
-                          <TableHead className="text-right">สถานะ</TableHead>
+                  <div id={`workbook-reconciliation-panel-div-4-${group.sheetName}`} data-testid="workbook-reconciliation-panel-div-4" key={group.sheetName} className="space-y-2">
+                    <p id={`workbook-reconciliation-panel-p-2-${group.sheetName}`} data-testid="workbook-reconciliation-panel-p-2" className="text-sm font-medium">{group.sheetName}</p>
+                    <Table data-testid="workbook-reconciliation-panel-Table-1" id={`workbook-reconciliation-panel-Table-1-${group.sheetName}`} className="workbook-reconciliation-panel-Table-1">
+                      <TableHeader data-testid="workbook-reconciliation-panel-TableHeader-1" id={`workbook-reconciliation-panel-TableHeader-1-${group.sheetName}`} className="workbook-reconciliation-panel-TableHeader-1">
+                        <TableRow data-testid="workbook-reconciliation-panel-TableRow-1" id={`workbook-reconciliation-panel-TableRow-1-${group.sheetName}`} className="workbook-reconciliation-panel-TableRow-1">
+                          <TableHead data-testid="workbook-reconciliation-panel-TableHead-1" id={`workbook-reconciliation-panel-TableHead-1-${group.sheetName}`} className="workbook-reconciliation-panel-TableHead-1">ตัวชี้วัด</TableHead>
+                          <TableHead data-testid="workbook-reconciliation-panel-TableHead-2" id={`workbook-reconciliation-panel-TableHead-2-${group.sheetName}`} className="text-right">ใน Excel</TableHead>
+                          <TableHead data-testid="workbook-reconciliation-panel-TableHead-3" id={`workbook-reconciliation-panel-TableHead-3-${group.sheetName}`} className="text-right">ใน DB</TableHead>
+                          <TableHead data-testid="workbook-reconciliation-panel-TableHead-4" id={`workbook-reconciliation-panel-TableHead-4-${group.sheetName}`} className="text-right">สถานะ</TableHead>
                         </TableRow>
                       </TableHeader>
-                      <TableBody>
+                      <TableBody data-testid="workbook-reconciliation-panel-TableBody-1" id={`workbook-reconciliation-panel-TableBody-1-${group.sheetName}`} className="workbook-reconciliation-panel-TableBody-1">
                         {group.rows.map((row) => (
-                          <TableRow key={`${row.sheet_name}-${row.metric}`}>
-                            <TableCell className="text-muted-foreground">
+                          <TableRow data-testid="workbook-reconciliation-panel-TableRow-2" id={`workbook-reconciliation-panel-TableRow-2-${`${row.sheet_name}-${row.metric}`}`} className="workbook-reconciliation-panel-TableRow-2" key={`${row.sheet_name}-${row.metric}`}>
+                            <TableCell data-testid="workbook-reconciliation-panel-TableCell-1" id={`workbook-reconciliation-panel-TableCell-1-${`${row.sheet_name}-${row.metric}`}`} className="text-muted-foreground">
                               {metricLabel(row.metric)}
                             </TableCell>
-                            <TableCell className="text-right tabular-nums">
+                            <TableCell data-testid="workbook-reconciliation-panel-TableCell-2" id={`workbook-reconciliation-panel-TableCell-2-${`${row.sheet_name}-${row.metric}`}`} className="text-right tabular-nums">
                               {formatValue(row.excel_value)}
                             </TableCell>
-                            <TableCell className="text-right tabular-nums">
+                            <TableCell data-testid="workbook-reconciliation-panel-TableCell-3" id={`workbook-reconciliation-panel-TableCell-3-${`${row.sheet_name}-${row.metric}`}`} className="text-right tabular-nums">
                               {formatValue(row.db_value)}
                             </TableCell>
-                            <TableCell className="text-right">
-                              <Badge
+                            <TableCell data-testid="workbook-reconciliation-panel-TableCell-4" id={`workbook-reconciliation-panel-TableCell-4-${`${row.sheet_name}-${row.metric}`}`} className="text-right">
+                              <Badge data-testid="workbook-reconciliation-panel-Badge-2" id={`workbook-reconciliation-panel-Badge-2-${`${row.sheet_name}-${row.metric}`}`}
                                 variant={
                                   row.matches ? "success" : "destructive"
                                 }

@@ -42,7 +42,7 @@ export function PosPaymentBlock({
     amountSatang === null ? null : totalSatang - amountSatang;
 
   return (
-    <div data-testid="pos-payment-block-div-1" className="space-y-3">
+    <div id="pos-payment-block-div-1" data-testid="pos-payment-block-div-1" className="space-y-3">
       <PosField
         label="วิธีชำระเงิน"
         htmlFor="pos-payment-method"
@@ -69,7 +69,7 @@ export function PosPaymentBlock({
         hint={`ค่าเริ่มต้นคือยอดรวมประมาณการ ${formatTHB(totalSatang)} · ใส่ 0 เพื่อไม่บันทึกการชำระ`}
         error={amountError}
       >
-        <div data-testid="pos-payment-block-div-2" className="flex items-center gap-2">
+        <div id="pos-payment-block-div-2" data-testid="pos-payment-block-div-2" className="flex items-center gap-2">
           <Input
             id="pos-payment-amount"
             type="number"
@@ -113,7 +113,7 @@ export function PosPaymentBlock({
       </PosField>
 
       {remaining !== null && (
-        <p data-testid="pos-payment-block-p-1" className="text-xs text-muted-foreground">
+        <p id="pos-payment-block-p-1" data-testid="pos-payment-block-p-1" className="text-xs text-muted-foreground">
           {remaining > 0
             ? `ยังไม่ครบ ยอดคงค้างประมาณ ${formatTHB(remaining)} ออเดอร์จะถูกบันทึกเป็นรอชำระ`
             : remaining === 0

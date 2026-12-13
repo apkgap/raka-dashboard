@@ -355,9 +355,9 @@ function formatMetric(metric: HeatmapMetric, value: number): string {
 
 function KpiCard({ label, value }: { label: string; value: string }) {
   return (
-    <div data-testid="charts-heatmap-card-div-1" className="rounded-md border px-2.5 py-1.5">
-      <p data-testid="charts-heatmap-card-p-1" className="text-xs leading-tight text-muted-foreground">{label}</p>
-      <p data-testid="charts-heatmap-card-p-2" className="truncate text-sm font-semibold tabular-nums">{value}</p>
+    <div id="charts-heatmap-card-div-1" data-testid="charts-heatmap-card-div-1" className="rounded-md border px-2.5 py-1.5">
+      <p id="charts-heatmap-card-p-1" data-testid="charts-heatmap-card-p-1" className="text-xs leading-tight text-muted-foreground">{label}</p>
+      <p id="charts-heatmap-card-p-2" data-testid="charts-heatmap-card-p-2" className="truncate text-sm font-semibold tabular-nums">{value}</p>
     </div>
   );
 }
@@ -473,7 +473,7 @@ export function HeatmapCard({
         span += 1;
       }
       nodes.push(
-        <span
+        <span id={`charts-heatmap-card-span-3-${col.key}`}
           data-testid="charts-heatmap-card-span-3"
           key={col.key}
           style={{ gridColumn: `span ${span}` }}
@@ -547,17 +547,17 @@ export function HeatmapCard({
   return (
     <Card className="flex flex-col">
       <CardHeader>
-        <div data-testid="charts-heatmap-card-div-2" className="flex flex-wrap items-start justify-between gap-3">
-          <div data-testid="charts-heatmap-card-div-3" className="flex min-w-0 gap-2">
-            <span data-testid="charts-heatmap-card-span-1" className="mt-0.5 rounded-md border bg-muted/40 p-1.5 text-muted-foreground">
+        <div id="charts-heatmap-card-div-2" data-testid="charts-heatmap-card-div-2" className="flex flex-wrap items-start justify-between gap-3">
+          <div id="charts-heatmap-card-div-3" data-testid="charts-heatmap-card-div-3" className="flex min-w-0 gap-2">
+            <span id="charts-heatmap-card-span-1" data-testid="charts-heatmap-card-span-1" className="mt-0.5 rounded-md border bg-muted/40 p-1.5 text-muted-foreground">
               {icon ?? <RiCalendarLine className="h-4 w-4" />}
             </span>
-            <div data-testid="charts-heatmap-card-div-4" className="min-w-0 space-y-1">
+            <div id="charts-heatmap-card-div-4" data-testid="charts-heatmap-card-div-4" className="min-w-0 space-y-1">
               <CardTitle className="text-base font-semibold">{title}</CardTitle>
               <CardDescription>{description}</CardDescription>
             </div>
           </div>
-          <div data-testid="charts-heatmap-card-div-5" className="flex flex-col items-end gap-1.5">
+          <div id="charts-heatmap-card-div-5" data-testid="charts-heatmap-card-div-5" className="flex flex-col items-end gap-1.5">
             <ChartPicker
               options={metricOptions}
               value={metric}
@@ -576,7 +576,7 @@ export function HeatmapCard({
         </div>
       </CardHeader>
       <CardContent className="space-y-3">
-        <div data-testid="charts-heatmap-card-div-6" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div id="charts-heatmap-card-div-6" data-testid="charts-heatmap-card-div-6" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           <KpiCard label="ยอดรวม" value={formatMetric(metric, stats.total)} />
           <KpiCard
             label={`ค่าเฉลี่ยต่อ${periodNoun}ที่มีข้อมูล`}
@@ -600,13 +600,13 @@ export function HeatmapCard({
           // Day view: one thin frame per month, empty days stay blank so the
           // shape of the data reads. Other grains keep a filled grid because
           // there every cell is a real bucket.
-          <div data-testid="charts-heatmap-card-div-7" className="w-full overflow-x-auto pb-1">
-            <div
+          <div id="charts-heatmap-card-div-7" data-testid="charts-heatmap-card-div-7" className="w-full overflow-x-auto pb-1">
+            <div id="charts-heatmap-card-div-8"
               data-testid="charts-heatmap-card-div-8"
               className="flex w-full items-stretch gap-2"
               style={{ minWidth: Math.max(320, grid.cols.length * 14 + 74) }}
             >
-              <span
+              <span id="charts-heatmap-card-span-10"
                 data-testid="charts-heatmap-card-span-10"
                 aria-hidden
                 className="flex w-4 shrink-0 items-center justify-center text-xs text-muted-foreground"
@@ -617,24 +617,24 @@ export function HeatmapCard({
                   : ""}
               </span>
 
-              <div data-testid="charts-heatmap-card-div-12" className="min-w-0 flex-1">
-                <div
+              <div id="charts-heatmap-card-div-12" data-testid="charts-heatmap-card-div-12" className="min-w-0 flex-1">
+                <div id="charts-heatmap-card-div-9"
                   data-testid="charts-heatmap-card-div-9"
                   className="grid items-center gap-[3px] pb-1"
                   style={{ gridTemplateColumns: labelPlusColumns }}
                 >
-                  <span data-testid="charts-heatmap-card-span-2" aria-hidden />
+                  <span id="charts-heatmap-card-span-2" className="charts-heatmap-card-span-2" data-testid="charts-heatmap-card-span-2" aria-hidden />
                   {columnLabels}
                 </div>
 
                 {grid.rows.map((row) => (
-                  <div
+                  <div id={`charts-heatmap-card-div-10-${row.key}`}
                     data-testid="charts-heatmap-card-div-10"
                     key={row.key}
                     className="grid items-center gap-[3px]"
                     style={{ gridTemplateColumns: labelPlusColumns }}
                   >
-                    <span
+                    <span id={`charts-heatmap-card-span-4-${row.key}`}
                       data-testid="charts-heatmap-card-span-4"
                       className="truncate text-xs leading-none text-muted-foreground"
                       title={row.label}
@@ -651,7 +651,7 @@ export function HeatmapCard({
                         framed &&
                         (index === grid.cols.length - 1 || Boolean(grid.cols[index + 1].label));
                       return (
-                        <span
+                        <span id={`charts-heatmap-card-span-5-${`${row.key}-${col.key}`}`}
                           data-testid="charts-heatmap-card-span-5"
                           key={`${row.key}-${col.key}`}
                           role="img"
@@ -678,12 +678,12 @@ export function HeatmapCard({
           <ChartEmpty message={emptyMessage} />
         )}
 
-        <div
+        <div id="charts-heatmap-card-div-11"
           data-testid="charts-heatmap-card-div-11"
           className="flex items-center justify-center gap-2 pt-1 text-xs text-muted-foreground"
         >
-          <span data-testid="charts-heatmap-card-span-6">{formatMetric(metric, 0)}</span>
-          <span
+          <span id="charts-heatmap-card-span-6" className="charts-heatmap-card-span-6" data-testid="charts-heatmap-card-span-6">{formatMetric(metric, 0)}</span>
+          <span id="charts-heatmap-card-span-12"
             data-testid="charts-heatmap-card-span-12"
             aria-hidden
             className="h-2.5 w-40 rounded-full"
@@ -692,8 +692,8 @@ export function HeatmapCard({
                 "linear-gradient(90deg, hsl(var(--heat-0)), hsl(var(--heat-2)) 35%, hsl(var(--heat-4)) 70%, hsl(var(--heat-5)))",
             }}
           />
-          <span data-testid="charts-heatmap-card-span-8">{formatMetric(metric, max)}</span>
-          <span data-testid="charts-heatmap-card-span-9">
+          <span id="charts-heatmap-card-span-8" className="charts-heatmap-card-span-8" data-testid="charts-heatmap-card-span-8">{formatMetric(metric, max)}</span>
+          <span id="charts-heatmap-card-span-9" className="charts-heatmap-card-span-9" data-testid="charts-heatmap-card-span-9">
             · {metric === "revenue" ? "รายได้ (บาท)" : "จำนวนออเดอร์"}
           </span>
         </div>

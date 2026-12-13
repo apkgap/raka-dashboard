@@ -107,7 +107,7 @@ export function ChartSection({
   const showPicker = pickerOptions.filter((option) => !option.disabled).length > 1;
 
   return (
-    <section data-testid="reports-chart-section-section-1"
+    <section id="reports-chart-section-section-1" data-testid="reports-chart-section-section-1"
       aria-label={title}
       aria-describedby={description ? descriptionId : undefined}
       className="space-y-2"
@@ -118,8 +118,8 @@ export function ChartSection({
         </span>
       ) : null}
       {showPicker ? (
-        <div data-testid="reports-chart-section-div-1" className="flex flex-wrap items-center justify-end gap-2">
-          <span data-testid="reports-chart-section-span-2" className="text-xs text-muted-foreground">รูปแบบกราฟ</span>
+        <div id="reports-chart-section-div-1" data-testid="reports-chart-section-div-1" className="flex flex-wrap items-center justify-end gap-2">
+          <span id="reports-chart-section-span-2" data-testid="reports-chart-section-span-2" className="text-xs text-muted-foreground">รูปแบบกราฟ</span>
           <ChartPicker
             options={pickerOptions}
             value={active.id}

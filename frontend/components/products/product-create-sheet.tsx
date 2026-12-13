@@ -164,7 +164,7 @@ export function CreateProductSheet({
             />
           </ProductField>
 
-          <div data-testid="products-product-create-sheet-div-2" className="grid gap-4 sm:grid-cols-2">
+          <div id="products-product-create-sheet-div-2" data-testid="products-product-create-sheet-div-2" className="grid gap-4 sm:grid-cols-2">
             <ProductField
               label="SKU"
               htmlFor="create-product-sku"

@@ -234,25 +234,25 @@ function DimensionTable({
   rows: DimensionRow[];
 }) {
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>ป้ายชื่อ</TableHead>
-          <TableHead>รหัส</TableHead>
+    <Table data-testid="settings-condition-dimensions-card-Table-1" id="settings-condition-dimensions-card-Table-1" className="settings-condition-dimensions-card-Table-1">
+      <TableHeader data-testid="settings-condition-dimensions-card-TableHeader-1" id="settings-condition-dimensions-card-TableHeader-1" className="settings-condition-dimensions-card-TableHeader-1">
+        <TableRow data-testid="settings-condition-dimensions-card-TableRow-1" id="settings-condition-dimensions-card-TableRow-1" className="settings-condition-dimensions-card-TableRow-1">
+          <TableHead data-testid="settings-condition-dimensions-card-TableHead-1" id="settings-condition-dimensions-card-TableHead-1" className="settings-condition-dimensions-card-TableHead-1">ป้ายชื่อ</TableHead>
+          <TableHead data-testid="settings-condition-dimensions-card-TableHead-2" id="settings-condition-dimensions-card-TableHead-2" className="settings-condition-dimensions-card-TableHead-2">รหัส</TableHead>
           {headers.map((header) => (
-            <TableHead key={header}>{header}</TableHead>
+            <TableHead data-testid="settings-condition-dimensions-card-TableHead-3" id={`settings-condition-dimensions-card-TableHead-3-${header}`} className="settings-condition-dimensions-card-TableHead-3" key={header}>{header}</TableHead>
           ))}
         </TableRow>
       </TableHeader>
-      <TableBody>
+      <TableBody data-testid="settings-condition-dimensions-card-TableBody-1" id="settings-condition-dimensions-card-TableBody-1" className="settings-condition-dimensions-card-TableBody-1">
         {rows.map((row) => (
-          <TableRow key={row.code}>
-            <TableCell>{row.label}</TableCell>
-            <TableCell className="whitespace-nowrap font-mono text-xs">
+          <TableRow data-testid="settings-condition-dimensions-card-TableRow-2" id={`settings-condition-dimensions-card-TableRow-2-${row.code}`} className="settings-condition-dimensions-card-TableRow-2" key={row.code}>
+            <TableCell data-testid="settings-condition-dimensions-card-TableCell-1" id={`settings-condition-dimensions-card-TableCell-1-${row.code}`} className="settings-condition-dimensions-card-TableCell-1">{row.label}</TableCell>
+            <TableCell data-testid="settings-condition-dimensions-card-TableCell-2" id={`settings-condition-dimensions-card-TableCell-2-${row.code}`} className="whitespace-nowrap font-mono text-xs">
               {row.code}
             </TableCell>
             {row.values.map((value, index) => (
-              <TableCell
+              <TableCell data-testid="settings-condition-dimensions-card-TableCell-3" id={`settings-condition-dimensions-card-TableCell-3-${`${row.code}-${headers[index] ?? index}`}`}
                 key={`${row.code}-${headers[index] ?? index}`}
                 className="text-muted-foreground"
               >
@@ -268,14 +268,14 @@ function DimensionTable({
 
 function DimensionChips({ items }: { items: DimensionChip[] }) {
   return (
-    <div data-testid="settings-condition-dimensions-card-div-1" className="flex flex-wrap gap-2">
+    <div id="settings-condition-dimensions-card-div-1" data-testid="settings-condition-dimensions-card-div-1" className="flex flex-wrap gap-2">
       {items.map((item) => (
-        <span data-testid="settings-condition-dimensions-card-span-1"
+        <span id={`settings-condition-dimensions-card-span-1-${item.code}`} data-testid="settings-condition-dimensions-card-span-1"
           key={item.code}
           className="inline-flex items-center gap-2 rounded-full border bg-muted/40 px-3 py-1 text-xs"
         >
-          <span data-testid="settings-condition-dimensions-card-span-2">{item.label}</span>
-          <span data-testid="settings-condition-dimensions-card-span-3" className="rounded bg-background px-1.5 py-0.5 font-mono text-xs text-muted-foreground">
+          <span id={`settings-condition-dimensions-card-span-2-${item.code}`} className="settings-condition-dimensions-card-span-2" data-testid="settings-condition-dimensions-card-span-2">{item.label}</span>
+          <span id={`settings-condition-dimensions-card-span-3-${item.code}`} data-testid="settings-condition-dimensions-card-span-3" className="rounded bg-background px-1.5 py-0.5 font-mono text-xs text-muted-foreground">
             {item.code}
           </span>
         </span>
@@ -328,8 +328,8 @@ export function ConditionDimensionsCard() {
   return (
     <Card>
       <CardHeader>
-        <div data-testid="settings-condition-dimensions-card-div-2" className="flex flex-wrap items-start justify-between gap-2">
-          <div data-testid="settings-condition-dimensions-card-div-3" className="space-y-1">
+        <div id="settings-condition-dimensions-card-div-2" data-testid="settings-condition-dimensions-card-div-2" className="flex flex-wrap items-start justify-between gap-2">
+          <div id="settings-condition-dimensions-card-div-3" data-testid="settings-condition-dimensions-card-div-3" className="space-y-1">
             <CardTitle>เงื่อนไขลูกค้า (dimensions)</CardTitle>
             <CardDescription>
               รหัสและป้ายชื่อที่ทุกฟิลเตอร์และป้ายเกรดใช้ (GET
@@ -358,7 +358,7 @@ export function ConditionDimensionsCard() {
         )}
 
         {loading && !data && (
-          <div data-testid="settings-condition-dimensions-card-div-4" className="space-y-2">
+          <div id="settings-condition-dimensions-card-div-4" data-testid="settings-condition-dimensions-card-div-4" className="space-y-2">
             {Array.from({ length: 4 }).map((_, index) => (
               <Skeleton key={index} className="h-28 w-full" />
             ))}
@@ -366,18 +366,18 @@ export function ConditionDimensionsCard() {
         )}
 
         {groups.map((group) => (
-          <section data-testid="settings-condition-dimensions-card-section-1" key={group.key} className="space-y-2">
-            <div data-testid="settings-condition-dimensions-card-div-5" className="flex flex-wrap items-center gap-2">
-              <h3 data-testid="settings-condition-dimensions-card-h3-1" className="text-sm font-medium">{group.title}</h3>
-              <Badge variant="outline">
+          <section id={`settings-condition-dimensions-card-section-1-${group.key}`} data-testid="settings-condition-dimensions-card-section-1" key={group.key} className="space-y-2">
+            <div id={`settings-condition-dimensions-card-div-5-${group.key}`} data-testid="settings-condition-dimensions-card-div-5" className="flex flex-wrap items-center gap-2">
+              <h3 id={`settings-condition-dimensions-card-h3-1-${group.key}`} data-testid="settings-condition-dimensions-card-h3-1" className="text-sm font-medium">{group.title}</h3>
+              <Badge data-testid="settings-condition-dimensions-card-Badge-1" id={`settings-condition-dimensions-card-Badge-1-${group.key}`} className="settings-condition-dimensions-card-Badge-1" variant="outline">
                 {group.kind === "table" ? group.rows.length : group.items.length}{" "}
                 รหัส
               </Badge>
-              <Badge variant="outline" className="max-w-full truncate font-mono text-xs">
+              <Badge data-testid="settings-condition-dimensions-card-Badge-2" id={`settings-condition-dimensions-card-Badge-2-${group.key}`} variant="outline" className="max-w-full truncate font-mono text-xs">
                 {group.key}
               </Badge>
             </div>
-            <p data-testid="settings-condition-dimensions-card-p-1" className="text-xs text-muted-foreground">{group.description}</p>
+            <p id={`settings-condition-dimensions-card-p-1-${group.key}`} data-testid="settings-condition-dimensions-card-p-1" className="text-xs text-muted-foreground">{group.description}</p>
             {group.kind === "table" ? (
               <DimensionTable headers={group.headers} rows={group.rows} />
             ) : (
@@ -387,7 +387,7 @@ export function ConditionDimensionsCard() {
         ))}
 
         {data && (
-          <p data-testid="settings-condition-dimensions-card-p-2" className="text-xs text-muted-foreground">
+          <p id="settings-condition-dimensions-card-p-2" data-testid="settings-condition-dimensions-card-p-2" className="text-xs text-muted-foreground">
             API ยังไม่มี endpoint แก้ไขเงื่อนไข — เพิ่มหรือแก้รหัสทำได้ที่
             migration/seed ของฐานข้อมูลเท่านั้น หน้าจอนี้จึงไม่มีฟอร์ม
           </p>

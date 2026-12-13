@@ -70,31 +70,31 @@ export function WorkbookTable({
     : 0;
 
   return (
-    <div data-testid="workbook-workbook-table-div-1" className="space-y-3">
-      <Table className="min-w-[720px]">
-        <TableHeader>
-          <TableRow>
-            <TableHead className="w-14 text-right">#</TableHead>
+    <div id="workbook-workbook-table-div-1" data-testid="workbook-workbook-table-div-1" className="space-y-3">
+      <Table data-testid="workbook-workbook-table-Table-1" id="workbook-workbook-table-Table-1" className="min-w-[720px]">
+        <TableHeader data-testid="workbook-workbook-table-TableHeader-1" id="workbook-workbook-table-TableHeader-1" className="workbook-workbook-table-TableHeader-1">
+          <TableRow data-testid="workbook-workbook-table-TableRow-1" id="workbook-workbook-table-TableRow-1" className="workbook-workbook-table-TableRow-1">
+            <TableHead data-testid="workbook-workbook-table-TableHead-1" id="workbook-workbook-table-TableHead-1" className="w-14 text-right">#</TableHead>
             {columns.map((column) => (
-              <TableHead key={column.key} className="whitespace-nowrap">
+              <TableHead data-testid="workbook-workbook-table-TableHead-2" id={`workbook-workbook-table-TableHead-2-${column.key}`} key={column.key} className="whitespace-nowrap">
                 {column.label || column.key}
               </TableHead>
             ))}
           </TableRow>
         </TableHeader>
-        <TableBody>
+        <TableBody data-testid="workbook-workbook-table-TableBody-1" id="workbook-workbook-table-TableBody-1" className="workbook-workbook-table-TableBody-1">
           {loading &&
             Array.from({ length: 8 }).map((_, index) => (
-              <TableRow key={`skeleton-${index}`}>
-                <TableCell colSpan={Math.max(colSpan, 1)}>
+              <TableRow data-testid="workbook-workbook-table-TableRow-2" id={`workbook-workbook-table-TableRow-2-${`skeleton-${index}`}`} className="workbook-workbook-table-TableRow-2" key={`skeleton-${index}`}>
+                <TableCell data-testid="workbook-workbook-table-TableCell-1" id={`workbook-workbook-table-TableCell-1-${`skeleton-${index}`}`} className="workbook-workbook-table-TableCell-1" colSpan={Math.max(colSpan, 1)}>
                   <Skeleton className="h-6 w-full" />
                 </TableCell>
               </TableRow>
             ))}
 
           {!loading && !detail && (
-            <TableRow>
-              <TableCell
+            <TableRow data-testid="workbook-workbook-table-TableRow-3" id="workbook-workbook-table-TableRow-3" className="workbook-workbook-table-TableRow-3">
+              <TableCell data-testid="workbook-workbook-table-TableCell-2" id="workbook-workbook-table-TableCell-2"
                 colSpan={1}
                 className="h-24 text-center text-sm text-muted-foreground"
               >
@@ -104,8 +104,8 @@ export function WorkbookTable({
           )}
 
           {!loading && detail && detail.rows.length === 0 && (
-            <TableRow>
-              <TableCell
+            <TableRow data-testid="workbook-workbook-table-TableRow-4" id="workbook-workbook-table-TableRow-4" className="workbook-workbook-table-TableRow-4">
+              <TableCell data-testid="workbook-workbook-table-TableCell-3" id="workbook-workbook-table-TableCell-3"
                 colSpan={Math.max(colSpan, 1)}
                 className="h-24 text-center text-sm text-muted-foreground"
               >
@@ -116,15 +116,15 @@ export function WorkbookTable({
 
           {!loading &&
             detail?.rows.map((row) => (
-              <TableRow key={row.row_number}>
-                <TableCell className="whitespace-nowrap text-right text-xs tabular-nums text-muted-foreground">
+              <TableRow data-testid="workbook-workbook-table-TableRow-5" id={`workbook-workbook-table-TableRow-5-${row.row_number}`} className="workbook-workbook-table-TableRow-5" key={row.row_number}>
+                <TableCell data-testid="workbook-workbook-table-TableCell-4" id={`workbook-workbook-table-TableCell-4-${row.row_number}`} className="whitespace-nowrap text-right text-xs tabular-nums text-muted-foreground">
                   {formatCount(row.row_number)}
                 </TableCell>
                 {columns.map((column) => {
                   const text = formatCellValue(row.values[column.key] ?? null);
 
                   return (
-                    <TableCell
+                    <TableCell data-testid="workbook-workbook-table-TableCell-5" id={`workbook-workbook-table-TableCell-5-${column.key}`}
                       key={column.key}
                       className="max-w-[280px] whitespace-nowrap"
                       title={text}
@@ -139,8 +139,8 @@ export function WorkbookTable({
       </Table>
 
       {!loading && detail && (
-        <div data-testid="workbook-workbook-table-div-2" className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p data-testid="workbook-workbook-table-p-1" className="text-xs text-muted-foreground">
+        <div id="workbook-workbook-table-div-2" data-testid="workbook-workbook-table-div-2" className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p id="workbook-workbook-table-p-1" data-testid="workbook-workbook-table-p-1" className="text-xs text-muted-foreground">
             หน้า {formatCount(detail.page)} จาก {formatCount(totalPages)}
             {detail.total > 0 && (
               <>
@@ -152,7 +152,7 @@ export function WorkbookTable({
             ทั้งหมด {formatCount(detail.total)} แถว
           </p>
 
-          <div data-testid="workbook-workbook-table-div-3" className="flex flex-wrap items-center gap-2">
+          <div id="workbook-workbook-table-div-3" data-testid="workbook-workbook-table-div-3" className="flex flex-wrap items-center gap-2">
             <Select
               value={String(limit)}
               onValueChange={(value) => onLimitChange(Number(value))}

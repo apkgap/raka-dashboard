@@ -157,7 +157,7 @@ export function CustomerEditForm({
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div data-testid="customers-customer-edit-form-div-1" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div id="customers-customer-edit-form-div-1" data-testid="customers-customer-edit-form-div-1" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           <CustomerField
             label="ชื่อลูกค้า"
             htmlFor="edit-customer-name"
@@ -299,7 +299,7 @@ export function CustomerEditForm({
           </Alert>
         )}
 
-        <div data-testid="customers-customer-edit-form-div-2" className="flex flex-wrap items-center gap-2">
+        <div id="customers-customer-edit-form-div-2" data-testid="customers-customer-edit-form-div-2" className="flex flex-wrap items-center gap-2">
           <Button
             size="sm"
             onClick={handleSave}
@@ -309,12 +309,12 @@ export function CustomerEditForm({
             บันทึกข้อมูล
           </Button>
           {!canEdit && (
-            <span data-testid="customers-customer-edit-form-span-1" className="text-xs text-muted-foreground">
+            <span id="customers-customer-edit-form-span-1" data-testid="customers-customer-edit-form-span-1" className="text-xs text-muted-foreground">
               การแก้ไขลูกค้าเปิดให้ owner, admin และ manager เท่านั้น
             </span>
           )}
           {canEdit && dirty && !valid && (
-            <span data-testid="customers-customer-edit-form-span-2" className="text-xs text-destructive">
+            <span id="customers-customer-edit-form-span-2" data-testid="customers-customer-edit-form-span-2" className="text-xs text-destructive">
               ต้องมีชื่อลูกค้า
             </span>
           )}

@@ -133,7 +133,7 @@ export default function OrderDetailPage() {
 
   if (!allowed) {
     return (
-      <div data-testid="orders-id-div-1" className="space-y-4">
+      <div id="orders-id-div-1" data-testid="orders-id-div-1" className="space-y-4">
         <PageHeader title="รายละเอียดออเดอร์" description="ออเดอร์ 360 องศา" />
         <NoAccess
           title="ไม่มีสิทธิ์ดูรายละเอียดออเดอร์"
@@ -145,11 +145,11 @@ export default function OrderDetailPage() {
 
   if (!validId) {
     return (
-      <div data-testid="orders-id-div-2" className="space-y-4">
+      <div id="orders-id-div-2" data-testid="orders-id-div-2" className="space-y-4">
         <PageHeader title="รายละเอียดออเดอร์" description="ออเดอร์ 360 องศา" />
         <LoadError error={new Error("รหัสออเดอร์ไม่ถูกต้อง")} />
         <Button asChild variant="outline">
-          <Link href="/orders">กลับไปรายการออเดอร์</Link>
+          <Link data-testid="orders-id-Link-1" id="orders-id-Link-1" className="orders-id-Link-1" href="/orders">กลับไปรายการออเดอร์</Link>
         </Button>
       </div>
     );
@@ -203,7 +203,7 @@ export default function OrderDetailPage() {
       : [];
 
   return (
-    <div data-testid="orders-id-div-3" className="space-y-4">
+    <div id="orders-id-div-3" data-testid="orders-id-div-3" className="space-y-4">
       <PageHeader
         title={order?.order_no ?? "รายละเอียดออเดอร์"}
         description={
@@ -240,7 +240,7 @@ export default function OrderDetailPage() {
       )}
 
       {loading && !detail && (
-        <div data-testid="orders-id-div-4" className="space-y-3">
+        <div id="orders-id-div-4" data-testid="orders-id-div-4" className="space-y-3">
           <Skeleton className="h-24 w-full" />
           <Skeleton className="h-56 w-full" />
           <Skeleton className="h-40 w-full" />
@@ -251,17 +251,17 @@ export default function OrderDetailPage() {
         <>
           <Card>
             <CardHeader>
-              <div data-testid="orders-id-div-5" className="flex flex-wrap items-center gap-2">
+              <div id="orders-id-div-5" data-testid="orders-id-div-5" className="flex flex-wrap items-center gap-2">
                 <CardTitle>{order.order_no}</CardTitle>
                 <OrderStatusBadge status={order.status} />
                 <PaymentStatusBadge status={order.payment_status} />
                 {order.external_ref && (
-                  <Badge variant="outline">อ้างอิง: {order.external_ref}</Badge>
+                  <Badge data-testid="orders-id-Badge-1" id="orders-id-Badge-1" className="orders-id-Badge-1" variant="outline">อ้างอิง: {order.external_ref}</Badge>
                 )}
               </div>
               <CardDescription>
                 วันที่ขาย {formatShortDate(order.sale_day)} ·{" "}
-                <Link
+                <Link data-testid="orders-id-Link-2" id="orders-id-Link-2"
                   href={`/customers/${order.customer_id}`}
                   className="underline underline-offset-4"
                 >
@@ -271,55 +271,55 @@ export default function OrderDetailPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              <div data-testid="orders-id-div-6" className="space-y-1">
-                <p data-testid="orders-id-p-1" className="text-xs text-muted-foreground">ช่องทางส่ง</p>
-                <p data-testid="orders-id-p-2" className="text-sm font-medium">
+              <div id="orders-id-div-6" data-testid="orders-id-div-6" className="space-y-1">
+                <p id="orders-id-p-1" data-testid="orders-id-p-1" className="text-xs text-muted-foreground">ช่องทางส่ง</p>
+                <p id="orders-id-p-2" data-testid="orders-id-p-2" className="text-sm font-medium">
                   {order.delivery_channel_label ?? "-"}
                 </p>
                 {order.preferred_channel_label &&
                   order.preferred_channel_label !==
                     order.delivery_channel_label && (
-                    <p data-testid="orders-id-p-3" className="text-xs text-muted-foreground">
+                    <p id="orders-id-p-3" data-testid="orders-id-p-3" className="text-xs text-muted-foreground">
                       ลูกค้าขอ {order.preferred_channel_label}
                     </p>
                   )}
               </div>
-              <div data-testid="orders-id-div-7" className="space-y-1">
-                <p data-testid="orders-id-p-4" className="text-xs text-muted-foreground">วิธีชำระ</p>
-                <p data-testid="orders-id-p-5" className="text-sm font-medium">
+              <div id="orders-id-div-7" data-testid="orders-id-div-7" className="space-y-1">
+                <p id="orders-id-p-4" data-testid="orders-id-p-4" className="text-xs text-muted-foreground">วิธีชำระ</p>
+                <p id="orders-id-p-5" data-testid="orders-id-p-5" className="text-sm font-medium">
                   {order.payment_method_label ?? "-"}
                 </p>
               </div>
-              <div data-testid="orders-id-div-8" className="space-y-1">
-                <p data-testid="orders-id-p-6" className="text-xs text-muted-foreground">เลขพัสดุ</p>
-                <p data-testid="orders-id-p-7" className="text-sm font-medium">
+              <div id="orders-id-div-8" data-testid="orders-id-div-8" className="space-y-1">
+                <p id="orders-id-p-6" data-testid="orders-id-p-6" className="text-xs text-muted-foreground">เลขพัสดุ</p>
+                <p id="orders-id-p-7" data-testid="orders-id-p-7" className="text-sm font-medium">
                   {order.tracking_no ?? "ยังไม่มีเลขพัสดุ"}
                 </p>
               </div>
-              <div data-testid="orders-id-div-9" className="space-y-1">
-                <p data-testid="orders-id-p-8" className="text-xs text-muted-foreground">แหล่งที่มา</p>
-                <p data-testid="orders-id-p-9" className="text-sm font-medium">
+              <div id="orders-id-div-9" data-testid="orders-id-div-9" className="space-y-1">
+                <p id="orders-id-p-8" data-testid="orders-id-p-8" className="text-xs text-muted-foreground">แหล่งที่มา</p>
+                <p id="orders-id-p-9" data-testid="orders-id-p-9" className="text-sm font-medium">
                   {order.source_label ?? "-"}
                 </p>
               </div>
               {order.settlement_note && (
-                <div data-testid="orders-id-div-10" className="space-y-1 sm:col-span-2 xl:col-span-4">
-                  <p data-testid="orders-id-p-10" className="text-xs text-muted-foreground">
+                <div id="orders-id-div-10" data-testid="orders-id-div-10" className="space-y-1 sm:col-span-2 xl:col-span-4">
+                  <p id="orders-id-p-10" data-testid="orders-id-p-10" className="text-xs text-muted-foreground">
                     หมายเหตุการชำระ
                   </p>
-                  <p data-testid="orders-id-p-11" className="text-sm">{order.settlement_note}</p>
+                  <p id="orders-id-p-11" data-testid="orders-id-p-11" className="text-sm">{order.settlement_note}</p>
                 </div>
               )}
               {order.notes && (
-                <div data-testid="orders-id-div-11" className="space-y-1 sm:col-span-2 xl:col-span-4">
-                  <p data-testid="orders-id-p-12" className="text-xs text-muted-foreground">หมายเหตุ</p>
-                  <p data-testid="orders-id-p-13" className="text-sm">{order.notes}</p>
+                <div id="orders-id-div-11" data-testid="orders-id-div-11" className="space-y-1 sm:col-span-2 xl:col-span-4">
+                  <p id="orders-id-p-12" data-testid="orders-id-p-12" className="text-xs text-muted-foreground">หมายเหตุ</p>
+                  <p id="orders-id-p-13" data-testid="orders-id-p-13" className="text-sm">{order.notes}</p>
                 </div>
               )}
             </CardContent>
           </Card>
 
-          <div data-testid="orders-id-div-12" className="grid gap-4 lg:grid-cols-2">
+          <div id="orders-id-div-12" data-testid="orders-id-div-12" className="grid gap-4 lg:grid-cols-2">
             <Card>
               <CardHeader>
                 <CardTitle>สรุปตัวเลขการเงิน</CardTitle>
@@ -328,20 +328,20 @@ export default function OrderDetailPage() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>รายการ</TableHead>
-                      <TableHead className="text-right">จำนวน</TableHead>
+                <Table data-testid="orders-id-Table-1" id="orders-id-Table-1" className="orders-id-Table-1">
+                  <TableHeader data-testid="orders-id-TableHeader-1" id="orders-id-TableHeader-1" className="orders-id-TableHeader-1">
+                    <TableRow data-testid="orders-id-TableRow-1" id="orders-id-TableRow-1" className="orders-id-TableRow-1">
+                      <TableHead data-testid="orders-id-TableHead-1" id="orders-id-TableHead-1" className="orders-id-TableHead-1">รายการ</TableHead>
+                      <TableHead data-testid="orders-id-TableHead-2" id="orders-id-TableHead-2" className="text-right">จำนวน</TableHead>
                     </TableRow>
                   </TableHeader>
-                  <TableBody>
+                  <TableBody data-testid="orders-id-TableBody-1" id="orders-id-TableBody-1" className="orders-id-TableBody-1">
                     {moneyRows.map((row) => (
-                      <TableRow key={row.label}>
-                        <TableCell className="text-muted-foreground">
+                      <TableRow data-testid="orders-id-TableRow-2" id={`orders-id-TableRow-2-${row.label}`} className="orders-id-TableRow-2" key={row.label}>
+                        <TableCell data-testid="orders-id-TableCell-1" id={`orders-id-TableCell-1-${row.label}`} className="text-muted-foreground">
                           {row.label}
                         </TableCell>
-                        <TableCell className="whitespace-nowrap text-right tabular-nums">
+                        <TableCell data-testid="orders-id-TableCell-2" id={`orders-id-TableCell-2-${row.label}`} className="whitespace-nowrap text-right tabular-nums">
                           {money(row.value)}
                         </TableCell>
                       </TableRow>
@@ -360,20 +360,20 @@ export default function OrderDetailPage() {
               </CardHeader>
               <CardContent className="space-y-3">
                 {gradeRows.map((grade) => (
-                  <div data-testid="orders-id-div-13"
+                  <div id={`orders-id-div-13-${grade.label}`} data-testid="orders-id-div-13"
                     key={grade.label}
                     className="flex flex-wrap items-center justify-between gap-2 border-b pb-2 text-sm last:border-b-0 last:pb-0"
                   >
-                    <span data-testid="orders-id-span-1" className="text-muted-foreground">{grade.label}</span>
+                    <span id={`orders-id-span-1-${grade.label}`} data-testid="orders-id-span-1" className="text-muted-foreground">{grade.label}</span>
                     {grade.code ? (
-                      <span data-testid="orders-id-span-2" className="flex items-center gap-2">
-                        <Badge variant="outline" className="font-mono">
+                      <span id={`orders-id-span-2-${grade.label}`} data-testid="orders-id-span-2" className="flex items-center gap-2">
+                        <Badge data-testid="orders-id-Badge-2" id={`orders-id-Badge-2-${grade.label}`} variant="outline" className="font-mono">
                           {grade.code}
                         </Badge>
-                        <span data-testid="orders-id-span-3">{grade.name ?? "-"}</span>
+                        <span id={`orders-id-span-3-${grade.label}`} className="orders-id-span-3" data-testid="orders-id-span-3">{grade.name ?? "-"}</span>
                       </span>
                     ) : (
-                      <span data-testid="orders-id-span-4" className="text-muted-foreground">ไม่ระบุ</span>
+                      <span id={`orders-id-span-4-${grade.label}`} data-testid="orders-id-span-4" className="text-muted-foreground">ไม่ระบุ</span>
                     )}
                   </div>
                 ))}
@@ -383,9 +383,9 @@ export default function OrderDetailPage() {
 
           <Card>
             <CardHeader>
-              <div data-testid="orders-id-div-14" className="flex flex-wrap items-center gap-2">
+              <div id="orders-id-div-14" data-testid="orders-id-div-14" className="flex flex-wrap items-center gap-2">
                 <CardTitle>รายการสินค้า</CardTitle>
-                <Badge variant="outline">
+                <Badge data-testid="orders-id-Badge-3" id="orders-id-Badge-3" className="orders-id-Badge-3" variant="outline">
                   {formatCount(detail.items.length)} รายการ
                 </Badge>
               </div>
@@ -394,23 +394,23 @@ export default function OrderDetailPage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>สินค้า</TableHead>
-                    <TableHead className="text-right">จำนวน</TableHead>
-                    <TableHead className="text-right">ราคาต่อหน่วย</TableHead>
-                    <TableHead className="text-right">ยอดรวม</TableHead>
-                    <TableHead className="text-right">ต้นทุน</TableHead>
-                    <TableHead className="hidden md:table-cell">
+              <Table data-testid="orders-id-Table-2" id="orders-id-Table-2" className="orders-id-Table-2">
+                <TableHeader data-testid="orders-id-TableHeader-2" id="orders-id-TableHeader-2" className="orders-id-TableHeader-2">
+                  <TableRow data-testid="orders-id-TableRow-3" id="orders-id-TableRow-3" className="orders-id-TableRow-3">
+                    <TableHead data-testid="orders-id-TableHead-3" id="orders-id-TableHead-3" className="orders-id-TableHead-3">สินค้า</TableHead>
+                    <TableHead data-testid="orders-id-TableHead-4" id="orders-id-TableHead-4" className="text-right">จำนวน</TableHead>
+                    <TableHead data-testid="orders-id-TableHead-5" id="orders-id-TableHead-5" className="text-right">ราคาต่อหน่วย</TableHead>
+                    <TableHead data-testid="orders-id-TableHead-6" id="orders-id-TableHead-6" className="text-right">ยอดรวม</TableHead>
+                    <TableHead data-testid="orders-id-TableHead-7" id="orders-id-TableHead-7" className="text-right">ต้นทุน</TableHead>
+                    <TableHead data-testid="orders-id-TableHead-8" id="orders-id-TableHead-8" className="hidden md:table-cell">
                       แหล่งต้นทุน
                     </TableHead>
                   </TableRow>
                 </TableHeader>
-                <TableBody>
+                <TableBody data-testid="orders-id-TableBody-2" id="orders-id-TableBody-2" className="orders-id-TableBody-2">
                   {detail.items.length === 0 && (
-                    <TableRow>
-                      <TableCell
+                    <TableRow data-testid="orders-id-TableRow-4" id="orders-id-TableRow-4" className="orders-id-TableRow-4">
+                      <TableCell data-testid="orders-id-TableCell-3" id="orders-id-TableCell-3"
                         colSpan={6}
                         className="h-24 text-center text-sm text-muted-foreground"
                       >
@@ -419,26 +419,26 @@ export default function OrderDetailPage() {
                     </TableRow>
                   )}
                   {detail.items.map((item) => (
-                    <TableRow key={item.id}>
-                      <TableCell>
-                        <p data-testid="orders-id-p-14" className="max-w-[240px] truncate font-medium">{item.name}</p>
-                        <p data-testid="orders-id-p-15" className="text-xs text-muted-foreground">
+                    <TableRow data-testid="orders-id-TableRow-5" id={`orders-id-TableRow-5-${item.id}`} className="orders-id-TableRow-5" key={item.id}>
+                      <TableCell data-testid="orders-id-TableCell-4" id={`orders-id-TableCell-4-${item.id}`} className="orders-id-TableCell-4">
+                        <p id={`orders-id-p-14-${item.id}`} data-testid="orders-id-p-14" className="max-w-[240px] truncate font-medium">{item.name}</p>
+                        <p id={`orders-id-p-15-${item.id}`} data-testid="orders-id-p-15" className="text-xs text-muted-foreground">
                           {item.sku ?? "ไม่มี SKU"}
                         </p>
                       </TableCell>
-                      <TableCell className="text-right tabular-nums">
+                      <TableCell data-testid="orders-id-TableCell-5" id={`orders-id-TableCell-5-${item.id}`} className="text-right tabular-nums">
                         {formatCount(item.qty)}
                       </TableCell>
-                      <TableCell className="whitespace-nowrap text-right tabular-nums">
+                      <TableCell data-testid="orders-id-TableCell-6" id={`orders-id-TableCell-6-${item.id}`} className="whitespace-nowrap text-right tabular-nums">
                         {formatTHB(item.unit_price_satang)}
                       </TableCell>
-                      <TableCell className="whitespace-nowrap text-right tabular-nums">
+                      <TableCell data-testid="orders-id-TableCell-7" id={`orders-id-TableCell-7-${item.id}`} className="whitespace-nowrap text-right tabular-nums">
                         {formatTHB(item.line_price_satang)}
                       </TableCell>
-                      <TableCell className="whitespace-nowrap text-right tabular-nums">
+                      <TableCell data-testid="orders-id-TableCell-8" id={`orders-id-TableCell-8-${item.id}`} className="whitespace-nowrap text-right tabular-nums">
                         {formatTHB(item.line_cost_satang)}
                       </TableCell>
-                      <TableCell className="hidden text-muted-foreground md:table-cell">
+                      <TableCell data-testid="orders-id-TableCell-9" id={`orders-id-TableCell-9-${item.id}`} className="hidden text-muted-foreground md:table-cell">
                         {costSourceLabels[item.cost_source] ?? item.cost_source}
                       </TableCell>
                     </TableRow>
@@ -450,34 +450,34 @@ export default function OrderDetailPage() {
 
           <Card>
             <CardHeader>
-              <div data-testid="orders-id-div-15" className="flex flex-wrap items-center gap-2">
+              <div id="orders-id-div-15" data-testid="orders-id-div-15" className="flex flex-wrap items-center gap-2">
                 <CardTitle>การชำระเงิน</CardTitle>
-                <Badge variant="outline">
+                <Badge data-testid="orders-id-Badge-4" id="orders-id-Badge-4" className="orders-id-Badge-4" variant="outline">
                   {formatCount(detail.payments.length)} รายการ
                 </Badge>
               </div>
               <CardDescription>ประวัติรับชำระและคืนเงินของออเดอร์นี้</CardDescription>
             </CardHeader>
             <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>วันที่</TableHead>
-                    <TableHead>ทิศทาง</TableHead>
-                    <TableHead>วิธี</TableHead>
-                    <TableHead className="text-right">จำนวน</TableHead>
-                    <TableHead className="hidden md:table-cell">
+              <Table data-testid="orders-id-Table-3" id="orders-id-Table-3" className="orders-id-Table-3">
+                <TableHeader data-testid="orders-id-TableHeader-3" id="orders-id-TableHeader-3" className="orders-id-TableHeader-3">
+                  <TableRow data-testid="orders-id-TableRow-6" id="orders-id-TableRow-6" className="orders-id-TableRow-6">
+                    <TableHead data-testid="orders-id-TableHead-9" id="orders-id-TableHead-9" className="orders-id-TableHead-9">วันที่</TableHead>
+                    <TableHead data-testid="orders-id-TableHead-10" id="orders-id-TableHead-10" className="orders-id-TableHead-10">ทิศทาง</TableHead>
+                    <TableHead data-testid="orders-id-TableHead-11" id="orders-id-TableHead-11" className="orders-id-TableHead-11">วิธี</TableHead>
+                    <TableHead data-testid="orders-id-TableHead-12" id="orders-id-TableHead-12" className="text-right">จำนวน</TableHead>
+                    <TableHead data-testid="orders-id-TableHead-13" id="orders-id-TableHead-13" className="hidden md:table-cell">
                       อ้างอิง
                     </TableHead>
-                    <TableHead className="hidden lg:table-cell">
+                    <TableHead data-testid="orders-id-TableHead-14" id="orders-id-TableHead-14" className="hidden lg:table-cell">
                       หมายเหตุ
                     </TableHead>
                   </TableRow>
                 </TableHeader>
-                <TableBody>
+                <TableBody data-testid="orders-id-TableBody-3" id="orders-id-TableBody-3" className="orders-id-TableBody-3">
                   {detail.payments.length === 0 && (
-                    <TableRow>
-                      <TableCell
+                    <TableRow data-testid="orders-id-TableRow-7" id="orders-id-TableRow-7" className="orders-id-TableRow-7">
+                      <TableCell data-testid="orders-id-TableCell-10" id="orders-id-TableCell-10"
                         colSpan={6}
                         className="h-24 text-center text-sm text-muted-foreground"
                       >
@@ -486,12 +486,12 @@ export default function OrderDetailPage() {
                     </TableRow>
                   )}
                   {detail.payments.map((payment) => (
-                    <TableRow key={payment.id}>
-                      <TableCell className="whitespace-nowrap text-muted-foreground">
+                    <TableRow data-testid="orders-id-TableRow-8" id={`orders-id-TableRow-8-${payment.id}`} className="orders-id-TableRow-8" key={payment.id}>
+                      <TableCell data-testid="orders-id-TableCell-11" id={`orders-id-TableCell-11-${payment.id}`} className="whitespace-nowrap text-muted-foreground">
                         {payment.paid_at ? formatDateTime(payment.paid_at) : "-"}
                       </TableCell>
-                      <TableCell>
-                        <Badge
+                      <TableCell data-testid="orders-id-TableCell-12" id={`orders-id-TableCell-12-${payment.id}`} className="orders-id-TableCell-12">
+                        <Badge data-testid="orders-id-Badge-5" id={`orders-id-Badge-5-${payment.id}`} className="orders-id-Badge-5"
                           variant={
                             payment.direction === "in" ? "success" : "destructive"
                           }
@@ -499,22 +499,22 @@ export default function OrderDetailPage() {
                           {payment.direction === "in" ? "รับเงิน" : "จ่ายคืน"}
                         </Badge>
                       </TableCell>
-                      <TableCell>
+                      <TableCell data-testid="orders-id-TableCell-13" id={`orders-id-TableCell-13-${payment.id}`} className="orders-id-TableCell-13">
                         {paymentMethodLabels[payment.method] ?? payment.method}
                         {payment.payment_method_label && (
-                          <span data-testid="orders-id-span-5" className="text-xs text-muted-foreground">
+                          <span id={`orders-id-span-5-${payment.id}`} data-testid="orders-id-span-5" className="text-xs text-muted-foreground">
                             {" · "}
                             {payment.payment_method_label}
                           </span>
                         )}
                       </TableCell>
-                      <TableCell className="whitespace-nowrap text-right tabular-nums">
+                      <TableCell data-testid="orders-id-TableCell-14" id={`orders-id-TableCell-14-${payment.id}`} className="whitespace-nowrap text-right tabular-nums">
                         {formatTHB(payment.amount_satang)}
                       </TableCell>
-                      <TableCell className="hidden max-w-[200px] truncate text-muted-foreground md:table-cell">
+                      <TableCell data-testid="orders-id-TableCell-15" id={`orders-id-TableCell-15-${payment.id}`} className="hidden max-w-[200px] truncate text-muted-foreground md:table-cell">
                         {payment.reference ?? "-"}
                       </TableCell>
-                      <TableCell className="hidden max-w-[220px] truncate text-muted-foreground lg:table-cell">
+                      <TableCell data-testid="orders-id-TableCell-16" id={`orders-id-TableCell-16-${payment.id}`} className="hidden max-w-[220px] truncate text-muted-foreground lg:table-cell">
                         {payment.note ?? "-"}
                       </TableCell>
                     </TableRow>

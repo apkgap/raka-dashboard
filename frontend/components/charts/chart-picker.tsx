@@ -103,7 +103,7 @@ export function ChartPicker({
   }
 
   return (
-    <div data-testid="charts-chart-picker-div-1"
+    <div id="charts-chart-picker-div-1" data-testid="charts-chart-picker-div-1"
       role="radiogroup"
       aria-label={label}
       className="flex flex-wrap items-center gap-1 rounded-lg border bg-muted/40 p-1"
@@ -112,7 +112,7 @@ export function ChartPicker({
         const checked = option.id === value;
         const disabled = option.disabled === true;
         return (
-          <button data-testid="charts-chart-picker-button-1"
+          <button id={`charts-chart-picker-button-1-${option.id}`} data-testid="charts-chart-picker-button-1"
             key={option.id}
             ref={(element) => {
               refs.current[option.id] = element;

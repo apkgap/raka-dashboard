@@ -23,7 +23,7 @@ export function PlaceholderPage({
   note?: string;
 }) {
   return (
-    <div data-testid="layout-placeholder-page-div-1" className="space-y-4">
+    <div id="layout-placeholder-page-div-1" data-testid="layout-placeholder-page-div-1" className="space-y-4">
       <PageHeader
         title={title}
         description={description}
@@ -40,10 +40,10 @@ export function PlaceholderPage({
         </CardHeader>
         <CardContent className="flex flex-wrap gap-2">
           <Button asChild variant="outline">
-            <Link href="/">กลับไปภาพรวม</Link>
+            <Link data-testid="layout-placeholder-page-Link-1" id="layout-placeholder-page-Link-1" className="layout-placeholder-page-Link-1" href="/">กลับไปภาพรวม</Link>
           </Button>
           <Button asChild variant="ghost">
-            <Link href="/orders/new">สร้างออเดอร์ (POS)</Link>
+            <Link data-testid="layout-placeholder-page-Link-2" id="layout-placeholder-page-Link-2" className="layout-placeholder-page-Link-2" href="/orders/new">สร้างออเดอร์ (POS)</Link>
           </Button>
         </CardContent>
       </Card>

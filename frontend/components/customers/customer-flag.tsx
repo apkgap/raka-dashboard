@@ -35,7 +35,7 @@ export function CustomerFlagBadge({
 
   if (flag === "scammer") {
     return (
-      <Badge
+      <Badge data-testid="customers-customer-flag-Badge-1" id="customers-customer-flag-Badge-1"
         variant="destructive"
         className={className ? `gap-1 ${className}` : "gap-1"}
       >
@@ -47,14 +47,14 @@ export function CustomerFlagBadge({
 
   if (flag === "verified") {
     return (
-      <Badge variant="success" className={className}>
+      <Badge data-testid="customers-customer-flag-Badge-2" id="customers-customer-flag-Badge-2" variant="success" className={className}>
         {customerFlagLabel(flag)}
       </Badge>
     );
   }
 
   return (
-    <Badge
+    <Badge data-testid="customers-customer-flag-Badge-3" id="customers-customer-flag-Badge-3"
       variant="outline"
       className={
         className

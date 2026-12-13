@@ -412,7 +412,7 @@ export default function NewOrderPage() {
 
   if (!allowed) {
     return (
-      <div data-testid="orders-new-div-1" className="space-y-4">
+      <div id="orders-new-div-1" data-testid="orders-new-div-1" className="space-y-4">
         <PageHeader
           title="สร้างออเดอร์ (POS)"
           description="คีย์ขายหน้าร้าน เลือกสินค้า ลูกค้า และบันทึกการชำระเงิน"
@@ -459,7 +459,7 @@ export default function NewOrderPage() {
   );
 
   return (
-    <div data-testid="orders-new-div-3" className="space-y-4">
+    <div id="orders-new-div-3" data-testid="orders-new-div-3" className="space-y-4">
       {header}
 
       {dimensionsError && (
@@ -498,11 +498,11 @@ export default function NewOrderPage() {
                 : "บันทึกออเดอร์ไม่สำเร็จ"}
           </AlertTitle>
           <AlertDescription className="space-y-2">
-            <p data-testid="orders-new-p-1">{orderErrorMessage(submitError, "บันทึกออเดอร์ไม่สำเร็จ")}</p>
+            <p id="orders-new-p-1" className="orders-new-p-1" data-testid="orders-new-p-1">{orderErrorMessage(submitError, "บันทึกออเดอร์ไม่สำเร็จ")}</p>
             {restErrors.length > 0 && (
-              <ul data-testid="orders-new-ul-1" className="list-inside list-disc space-y-1 text-xs">
+              <ul id="orders-new-ul-1" data-testid="orders-new-ul-1" className="list-inside list-disc space-y-1 text-xs">
                 {restErrors.map(([field, message]) => (
-                  <li data-testid="orders-new-li-1" key={field}>
+                  <li id={`orders-new-li-1-${field}`} className="orders-new-li-1" data-testid="orders-new-li-1" key={field}>
                     {field}: {message}
                   </li>
                 ))}
@@ -512,13 +512,13 @@ export default function NewOrderPage() {
         </Alert>
       )}
 
-      <div data-testid="orders-new-div-4" className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
-        <div data-testid="orders-new-div-5" className="space-y-4">
+      <div id="orders-new-div-4" data-testid="orders-new-div-4" className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
+        <div id="orders-new-div-5" data-testid="orders-new-div-5" className="space-y-4">
           <Card>
             <CardHeader>
-              <div data-testid="orders-new-div-6" className="flex flex-wrap items-center gap-2">
+              <div id="orders-new-div-6" data-testid="orders-new-div-6" className="flex flex-wrap items-center gap-2">
                 <CardTitle>ลูกค้า</CardTitle>
-                <Badge variant="secondary">จำเป็น</Badge>
+                <Badge data-testid="orders-new-Badge-1" id="orders-new-Badge-1" className="orders-new-Badge-1" variant="secondary">จำเป็น</Badge>
               </div>
               <CardDescription>
                 ออเดอร์ทุกใบต้องมีเจ้าของ เพราะประวัติการขายต้องอ้างอิงลูกค้าได้
@@ -553,7 +553,7 @@ export default function NewOrderPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
-              <div data-testid="orders-new-div-7" className="grid gap-3 sm:grid-cols-2">
+              <div id="orders-new-div-7" data-testid="orders-new-div-7" className="grid gap-3 sm:grid-cols-2">
                 <PosField
                   label="วันที่ขาย"
                   htmlFor="pos-sale-date"
@@ -611,10 +611,10 @@ export default function NewOrderPage() {
 
           <Card>
             <CardHeader>
-              <div data-testid="orders-new-div-8" className="flex flex-wrap items-center gap-2">
+              <div id="orders-new-div-8" data-testid="orders-new-div-8" className="flex flex-wrap items-center gap-2">
                 <CardTitle>รายการสินค้า</CardTitle>
                 {lines.length > 0 && (
-                  <Badge variant="outline">
+                  <Badge data-testid="orders-new-Badge-2" id="orders-new-Badge-2" className="orders-new-Badge-2" variant="outline">
                     {formatCount(lines.length)} รายการ ·{" "}
                     {formatCount(qtyTotal)} ชิ้น
                   </Badge>
@@ -647,7 +647,7 @@ export default function NewOrderPage() {
           </Card>
         </div>
 
-        <div data-testid="orders-new-div-9" className="space-y-4">
+        <div id="orders-new-div-9" data-testid="orders-new-div-9" className="space-y-4">
           <Card>
             <CardHeader>
               <CardTitle>สรุปยอด</CardTitle>
@@ -681,9 +681,9 @@ export default function NewOrderPage() {
 
           <Card>
             <CardHeader>
-              <div data-testid="orders-new-div-10" className="flex flex-wrap items-center gap-2">
+              <div id="orders-new-div-10" data-testid="orders-new-div-10" className="flex flex-wrap items-center gap-2">
                 <CardTitle>ชำระเงิน</CardTitle>
-                <Badge variant="outline">
+                <Badge data-testid="orders-new-Badge-3" id="orders-new-Badge-3" className="orders-new-Badge-3" variant="outline">
                   {customer && lines.length > 0 ? "พร้อมชำระ" : "รอข้อมูล"}
                 </Badge>
               </div>
@@ -693,14 +693,14 @@ export default function NewOrderPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
-              <div data-testid="orders-new-div-11" className="space-y-1 rounded-lg border bg-muted/30 p-3 text-sm">
-                <div data-testid="orders-new-div-12" className="flex items-center justify-between gap-3">
-                  <span data-testid="orders-new-span-1" className="text-muted-foreground">ยอดที่ต้องชำระ</span>
-                  <span data-testid="orders-new-span-2" className="text-lg font-semibold tabular-nums">
+              <div id="orders-new-div-11" data-testid="orders-new-div-11" className="space-y-1 rounded-lg border bg-muted/30 p-3 text-sm">
+                <div id="orders-new-div-12" data-testid="orders-new-div-12" className="flex items-center justify-between gap-3">
+                  <span id="orders-new-span-1" data-testid="orders-new-span-1" className="text-muted-foreground">ยอดที่ต้องชำระ</span>
+                  <span id="orders-new-span-2" data-testid="orders-new-span-2" className="text-lg font-semibold tabular-nums">
                     {formatTHB(previewTotalSatang)}
                   </span>
                 </div>
-                <p data-testid="orders-new-p-2" className="text-xs text-muted-foreground">
+                <p id="orders-new-p-2" data-testid="orders-new-p-2" className="text-xs text-muted-foreground">
                   {customer ? `ลูกค้า: ${customer.name}` : "ยังไม่เลือกลูกค้า"} ·{" "}
                   {formatCount(lines.length)} รายการ
                 </p>
@@ -724,7 +724,7 @@ export default function NewOrderPage() {
                 ชำระเงิน
               </Button>
 
-              <p data-testid="orders-new-p-3" className="text-xs text-muted-foreground">
+              <p id="orders-new-p-3" data-testid="orders-new-p-3" className="text-xs text-muted-foreground">
                 เซิร์ฟเวอร์เป็นผู้คำนวณยอดขาย ต้นทุน และเลขออเดอร์
                 หน้าจอนี้ไม่ได้ส่งยอดรวมไป
                 {previewTotalSatang > 0

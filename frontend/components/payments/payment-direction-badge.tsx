@@ -9,7 +9,7 @@ export const paymentDirectionLabels: Record<string, string> = {
 
 export function PaymentDirectionBadge({ direction }: { direction: string }) {
   return (
-    <Badge variant={direction === "in" ? "success" : "destructive"}>
+    <Badge data-testid="payments-payment-direction-badge-Badge-1" id="payments-payment-direction-badge-Badge-1" className="payments-payment-direction-badge-Badge-1" variant={direction === "in" ? "success" : "destructive"}>
       {paymentDirectionLabels[direction] ?? direction}
     </Badge>
   );

@@ -114,15 +114,15 @@ export function ProductImagesCard() {
   return (
     <Card>
       <CardHeader>
-        <div data-testid="tools-product-images-card-div-1" className="flex flex-wrap items-start justify-between gap-2">
-          <div data-testid="tools-product-images-card-div-2" className="space-y-1">
-            <div data-testid="tools-product-images-card-div-3" className="flex flex-wrap items-center gap-2">
+        <div id="tools-product-images-card-div-1" data-testid="tools-product-images-card-div-1" className="flex flex-wrap items-start justify-between gap-2">
+          <div id="tools-product-images-card-div-2" data-testid="tools-product-images-card-div-2" className="space-y-1">
+            <div id="tools-product-images-card-div-3" data-testid="tools-product-images-card-div-3" className="flex flex-wrap items-center gap-2">
               <CardTitle>รูปสินค้า</CardTitle>
-              <Badge variant="outline">backend/assets/product-images</Badge>
+              <Badge data-testid="tools-product-images-card-Badge-1" id="tools-product-images-card-Badge-1" className="tools-product-images-card-Badge-1" variant="outline">backend/assets/product-images</Badge>
             </div>
             <CardDescription>
-              รูปถูกเก็บเป็นไฟล์ใน <code data-testid="tools-product-images-card-code-1" className="font-mono">backend/assets/product-images/</code>{" "}
-              และเสิร์ฟจาก API ที่ <code data-testid="tools-product-images-card-code-2" className="font-mono">/media/products/&lt;file&gt;</code>{" "}
+              รูปถูกเก็บเป็นไฟล์ใน <code id="tools-product-images-card-code-1" data-testid="tools-product-images-card-code-1" className="font-mono">backend/assets/product-images/</code>{" "}
+              และเสิร์ฟจาก API ที่ <code id="tools-product-images-card-code-2" data-testid="tools-product-images-card-code-2" className="font-mono">/media/products/&lt;file&gt;</code>{" "}
               (นอก /api/v1 ไม่ต้องล็อกอิน)
             </CardDescription>
           </div>
@@ -147,7 +147,7 @@ export function ProductImagesCard() {
         )}
 
         {loading && !coverage && (
-          <div data-testid="tools-product-images-card-div-4" className="grid gap-4 sm:grid-cols-3">
+          <div id="tools-product-images-card-div-4" data-testid="tools-product-images-card-div-4" className="grid gap-4 sm:grid-cols-3">
             {Array.from({ length: 3 }).map((_, index) => (
               <Skeleton key={index} className="h-24 w-full" />
             ))}
@@ -155,7 +155,7 @@ export function ProductImagesCard() {
         )}
 
         {coverage && (
-          <div data-testid="tools-product-images-card-div-5" className="grid gap-4 sm:grid-cols-3">
+          <div id="tools-product-images-card-div-5" data-testid="tools-product-images-card-div-5" className="grid gap-4 sm:grid-cols-3">
             <StatCard
               label="สินค้าทั้งหมด"
               value={formatCount(coverage.total)}
@@ -191,11 +191,11 @@ export function ProductImagesCard() {
             <AlertTitle>ยังนับรูปจาก API ไม่ได้</AlertTitle>
             <AlertDescription>
               Go API ที่ตอบอยู่ในตอนนี้ไม่ได้ส่งฟิลด์{" "}
-              <code data-testid="tools-product-images-card-code-7" className="font-mono">image_path</code> กลับมาในรายการสินค้า
+              <code id="tools-product-images-card-code-7" data-testid="tools-product-images-card-code-7" className="font-mono">image_path</code> กลับมาในรายการสินค้า
               (น่าจะเป็น build ก่อนหน้าฟิลด์นี้) ตัวเลข &quot;มีรูปแล้ว&quot;
               จึงยังไม่ถูกต้อง — รีสตาร์ท backend แล้วกดรีเฟรชอีกครั้ง
               จำนวนไฟล์ที่มีอยู่จริงดูได้จากโฟลเดอร์{" "}
-              <code data-testid="tools-product-images-card-code-8" className="font-mono">backend/assets/product-images/</code>
+              <code id="tools-product-images-card-code-8" data-testid="tools-product-images-card-code-8" className="font-mono">backend/assets/product-images/</code>
             </AlertDescription>
           </Alert>
         )}
@@ -213,16 +213,16 @@ export function ProductImagesCard() {
           </Alert>
         )}
 
-        <div data-testid="tools-product-images-card-div-6" className="space-y-2 text-sm text-muted-foreground">
-          <p data-testid="tools-product-images-card-p-1">
-            <code data-testid="tools-product-images-card-code-3" className="font-mono">products.image_path</code>{" "}
+        <div id="tools-product-images-card-div-6" data-testid="tools-product-images-card-div-6" className="space-y-2 text-sm text-muted-foreground">
+          <p id="tools-product-images-card-p-1" className="tools-product-images-card-p-1" data-testid="tools-product-images-card-p-1">
+            <code id="tools-product-images-card-code-3" data-testid="tools-product-images-card-code-3" className="font-mono">products.image_path</code>{" "}
             เก็บชื่อไฟล์ล้วน (ไม่รวม path) ตาม constraint{" "}
-            <code data-testid="tools-product-images-card-code-4" className="font-mono">products_image_path_safe</code> ส่วน{" "}
-            <code data-testid="tools-product-images-card-code-5" className="font-mono">image_url</code>{" "}
+            <code id="tools-product-images-card-code-4" data-testid="tools-product-images-card-code-4" className="font-mono">products_image_path_safe</code> ส่วน{" "}
+            <code id="tools-product-images-card-code-5" data-testid="tools-product-images-card-code-5" className="font-mono">image_url</code>{" "}
             ยังชี้ไปยังหน้าเว็บต้นทาง
           </p>
-          <p data-testid="tools-product-images-card-p-2">
-            ตั้ง <code data-testid="tools-product-images-card-code-6" className="font-mono">PRODUCT_IMAGE_DIR</code>{" "}
+          <p id="tools-product-images-card-p-2" className="tools-product-images-card-p-2" data-testid="tools-product-images-card-p-2">
+            ตั้ง <code id="tools-product-images-card-code-6" data-testid="tools-product-images-card-code-6" className="font-mono">PRODUCT_IMAGE_DIR</code>{" "}
             เมื่อ deploy ให้ API ชี้ไปที่โฟลเดอร์รูปใหม่
           </p>
         </div>
@@ -234,7 +234,7 @@ export function ProductImagesCard() {
         />
 
         <Button asChild variant="outline" size="sm" className="w-fit">
-          <Link href="/products">
+          <Link data-testid="tools-product-images-card-Link-1" id="tools-product-images-card-Link-1" className="tools-product-images-card-Link-1" href="/products">
             ไปที่หน้าสินค้า
             <RiArrowRightLine className="h-4 w-4" />
           </Link>

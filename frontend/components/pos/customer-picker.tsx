@@ -99,15 +99,15 @@ export function PosCustomerPicker({
     ];
 
     return (
-      <div data-testid="pos-customer-picker-div-1" className="space-y-3">
-        <div data-testid="pos-customer-picker-div-2" className="flex flex-wrap items-start justify-between gap-2 rounded-lg border bg-muted/30 p-3">
-          <div data-testid="pos-customer-picker-div-3" className="min-w-0 space-y-1">
-            <div data-testid="pos-customer-picker-div-4" className="flex flex-wrap items-center gap-2">
+      <div id="pos-customer-picker-div-1" data-testid="pos-customer-picker-div-1" className="space-y-3">
+        <div id="pos-customer-picker-div-2" data-testid="pos-customer-picker-div-2" className="flex flex-wrap items-start justify-between gap-2 rounded-lg border bg-muted/30 p-3">
+          <div id="pos-customer-picker-div-3" data-testid="pos-customer-picker-div-3" className="min-w-0 space-y-1">
+            <div id="pos-customer-picker-div-4" data-testid="pos-customer-picker-div-4" className="flex flex-wrap items-center gap-2">
               <RiUserFollowLine className="h-4 w-4 text-muted-foreground" />
-              <span data-testid="pos-customer-picker-span-1" className="font-medium">{value.name}</span>
+              <span id="pos-customer-picker-span-1" data-testid="pos-customer-picker-span-1" className="font-medium">{value.name}</span>
               <CustomerFlagBadge flag={value.flag} />
             </div>
-            <p data-testid="pos-customer-picker-p-1" className="text-xs text-muted-foreground">
+            <p id="pos-customer-picker-p-1" data-testid="pos-customer-picker-p-1" className="text-xs text-muted-foreground">
               {value.phone ?? "ไม่มีเบอร์โทร"} · {formatCount(value.orders_count)}{" "}
               ออเดอร์ · {formatTHB(value.revenue_satang)}
               {value.last_purchase_on
@@ -115,7 +115,7 @@ export function PosCustomerPicker({
                 : ""}
             </p>
           </div>
-          <div data-testid="pos-customer-picker-div-6" className="flex flex-wrap items-center gap-2">
+          <div id="pos-customer-picker-div-6" data-testid="pos-customer-picker-div-6" className="flex flex-wrap items-center gap-2">
             {action}
             <Button
               type="button"
@@ -138,9 +138,9 @@ export function PosCustomerPicker({
   }
 
   return (
-    <div data-testid="pos-customer-picker-div-5" className="space-y-2">
-      <div data-testid="pos-customer-picker-div-7" className="flex items-start gap-2">
-        <div data-testid="pos-customer-picker-div-8" className="min-w-0 flex-1">
+    <div id="pos-customer-picker-div-5" data-testid="pos-customer-picker-div-5" className="space-y-2">
+      <div id="pos-customer-picker-div-7" data-testid="pos-customer-picker-div-7" className="flex items-start gap-2">
+        <div id="pos-customer-picker-div-8" data-testid="pos-customer-picker-div-8" className="min-w-0 flex-1">
           <SearchInput
             value={query}
             onChange={setQuery}
@@ -152,28 +152,28 @@ export function PosCustomerPicker({
       </div>
 
       {!searching && (
-        <p data-testid="pos-customer-picker-p-2" className="text-xs text-muted-foreground">
+        <p id="pos-customer-picker-p-2" data-testid="pos-customer-picker-p-2" className="text-xs text-muted-foreground">
           พิมพ์ชื่อหรือเบอร์โทรเพื่อค้นหา ต้องเลือกลูกค้าก่อนบันทึกออเดอร์
         </p>
       )}
 
       {loading && (
-        <p data-testid="pos-customer-picker-p-3" className="text-xs text-muted-foreground">กำลังค้นหา...</p>
+        <p id="pos-customer-picker-p-3" data-testid="pos-customer-picker-p-3" className="text-xs text-muted-foreground">กำลังค้นหา...</p>
       )}
 
-      {error && <p data-testid="pos-customer-picker-p-4" className="text-xs text-destructive">{error}</p>}
+      {error && <p id="pos-customer-picker-p-4" data-testid="pos-customer-picker-p-4" className="text-xs text-destructive">{error}</p>}
 
       {searching && !loading && !error && results.length === 0 && (
-        <p data-testid="pos-customer-picker-p-5" className="text-xs text-muted-foreground">
+        <p id="pos-customer-picker-p-5" data-testid="pos-customer-picker-p-5" className="text-xs text-muted-foreground">
           ไม่พบลูกค้าที่ตรงกับคำค้น
         </p>
       )}
 
       {results.length > 0 && (
-        <ul data-testid="pos-customer-picker-ul-1" className="divide-y overflow-hidden rounded-md border">
+        <ul id="pos-customer-picker-ul-1" data-testid="pos-customer-picker-ul-1" className="divide-y overflow-hidden rounded-md border">
           {results.map((customer) => (
-            <li data-testid="pos-customer-picker-li-1" key={customer.id}>
-              <button data-testid="pos-customer-picker-button-1"
+            <li id={`pos-customer-picker-li-1-${customer.id}`} className="pos-customer-picker-li-1" data-testid="pos-customer-picker-li-1" key={customer.id}>
+              <button id={`pos-customer-picker-button-1-${customer.id}`} data-testid="pos-customer-picker-button-1"
                 type="button"
                 disabled={disabled}
                 onClick={() => {
@@ -182,16 +182,16 @@ export function PosCustomerPicker({
                 }}
                 className="flex w-full flex-wrap items-center justify-between gap-2 px-3 py-2 text-left text-sm hover:bg-muted/50 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                <span data-testid="pos-customer-picker-span-2" className="min-w-0 space-y-0.5">
-                  <span data-testid="pos-customer-picker-span-3" className="flex flex-wrap items-center gap-2">
-                    <span data-testid="pos-customer-picker-span-4" className="font-medium">{customer.name}</span>
+                <span id={`pos-customer-picker-span-2-${customer.id}`} data-testid="pos-customer-picker-span-2" className="min-w-0 space-y-0.5">
+                  <span id={`pos-customer-picker-span-3-${customer.id}`} data-testid="pos-customer-picker-span-3" className="flex flex-wrap items-center gap-2">
+                    <span id={`pos-customer-picker-span-4-${customer.id}`} data-testid="pos-customer-picker-span-4" className="font-medium">{customer.name}</span>
                     <CustomerFlagBadge flag={customer.flag} />
                   </span>
-                  <span data-testid="pos-customer-picker-span-5" className="block text-xs text-muted-foreground">
+                  <span id={`pos-customer-picker-span-5-${customer.id}`} data-testid="pos-customer-picker-span-5" className="block text-xs text-muted-foreground">
                     {customer.phone ?? "ไม่มีเบอร์โทร"}
                   </span>
                 </span>
-                <Badge variant="outline" className="whitespace-nowrap">
+                <Badge data-testid="pos-customer-picker-Badge-1" id={`pos-customer-picker-Badge-1-${customer.id}`} variant="outline" className="whitespace-nowrap">
                   {formatCount(customer.orders_count)} ออเดอร์
                 </Badge>
               </button>

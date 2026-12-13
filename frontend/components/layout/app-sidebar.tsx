@@ -87,7 +87,7 @@ function NavList({
 
         if (children.length === 0 || collapsed) {
           return (
-            <Link
+            <Link data-testid="layout-app-sidebar-Link-1" id={`layout-app-sidebar-Link-1-${item.href}`}
               key={item.href}
               href={item.href}
               onClick={onNavigate}
@@ -97,7 +97,7 @@ function NavList({
             >
               <Icon className="h-4 w-4 shrink-0" />
               {!collapsed && (
-                <span data-testid="layout-app-sidebar-span-1" className="min-w-0 truncate">
+                <span id={`layout-app-sidebar-span-1-${item.href}`} data-testid="layout-app-sidebar-span-1" className="min-w-0 truncate">
                   {item.title}
                 </span>
               )}
@@ -106,8 +106,8 @@ function NavList({
         }
 
         return (
-          <div data-testid="layout-app-sidebar-div-1" key={item.href} className="flex flex-col">
-            <div data-testid="layout-app-sidebar-div-2"
+          <div id={`layout-app-sidebar-div-1-${item.href}`} data-testid="layout-app-sidebar-div-1" key={item.href} className="flex flex-col">
+            <div id={`layout-app-sidebar-div-2-${item.href}`} data-testid="layout-app-sidebar-div-2"
               className={cn(
                 "flex items-center rounded-md",
                 active &&
@@ -115,7 +115,7 @@ function NavList({
                   "bg-sidebar-accent text-sidebar-accent-foreground",
               )}
             >
-              <Link
+              <Link data-testid="layout-app-sidebar-Link-2" id={`layout-app-sidebar-Link-2-${item.href}`}
                 href={item.href}
                 onClick={onNavigate}
                 aria-current={active && !childActive ? "page" : undefined}
@@ -127,9 +127,9 @@ function NavList({
                 )}
               >
                 <Icon className="h-4 w-4 shrink-0" />
-                <span data-testid="layout-app-sidebar-span-1" className="min-w-0 truncate">{item.title}</span>
+                <span id={`layout-app-sidebar-span-1-${item.href}`} data-testid="layout-app-sidebar-span-1" className="min-w-0 truncate">{item.title}</span>
               </Link>
-              <button data-testid="layout-app-sidebar-button-1"
+              <button id={`layout-app-sidebar-button-1-${item.href}`} data-testid="layout-app-sidebar-button-1"
                 type="button"
                 onClick={() =>
                   setOpenGroups((current) => ({ ...current, [item.href]: !open }))
@@ -145,12 +145,12 @@ function NavList({
             </div>
 
             {open && (
-              <ul data-testid="layout-app-sidebar-ul-1" className="mb-1 ml-4 mt-0.5 flex flex-col gap-0.5 border-l pl-2">
+              <ul id={`layout-app-sidebar-ul-1-${item.href}`} data-testid="layout-app-sidebar-ul-1" className="mb-1 ml-4 mt-0.5 flex flex-col gap-0.5 border-l pl-2">
                 {children.map((child) => {
                   const childIsActive = child.href === activeHref;
                   return (
-                    <li data-testid="layout-app-sidebar-li-1" key={child.href}>
-                      <Link
+                    <li id={`layout-app-sidebar-li-1-${child.href}`} className="layout-app-sidebar-li-1" data-testid="layout-app-sidebar-li-1" key={child.href}>
+                      <Link data-testid="layout-app-sidebar-Link-3" id={`layout-app-sidebar-Link-3-${child.href}`}
                         href={child.href}
                         onClick={onNavigate}
                         aria-current={childIsActive ? "page" : undefined}
@@ -161,7 +161,7 @@ function NavList({
                             : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground",
                         )}
                       >
-                        <span data-testid="layout-app-sidebar-span-2" className="min-w-0 truncate">{child.title}</span>
+                        <span id={`layout-app-sidebar-span-2-${child.href}`} data-testid="layout-app-sidebar-span-2" className="min-w-0 truncate">{child.title}</span>
                       </Link>
                     </li>
                   );
@@ -177,22 +177,22 @@ function NavList({
 
 function SidebarBrand({ collapsed }: { collapsed: boolean }) {
   return (
-    <Link
+    <Link data-testid="layout-app-sidebar-Link-4" id="layout-app-sidebar-Link-4"
       href="/"
       className={cn(
         "flex h-14 items-center gap-3 border-b px-4",
         collapsed && "justify-center px-0",
       )}
     >
-      <span data-testid="layout-app-sidebar-span-2" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary text-xs font-bold text-primary-foreground">
+      <span id="layout-app-sidebar-span-2" data-testid="layout-app-sidebar-span-2" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary text-xs font-bold text-primary-foreground">
         R
       </span>
       {!collapsed && (
-        <span data-testid="layout-app-sidebar-span-3" className="min-w-0">
-          <span data-testid="layout-app-sidebar-span-4" className="block text-sm font-semibold leading-tight">
+        <span id="layout-app-sidebar-span-3" data-testid="layout-app-sidebar-span-3" className="min-w-0">
+          <span id="layout-app-sidebar-span-4" data-testid="layout-app-sidebar-span-4" className="block text-sm font-semibold leading-tight">
             RAKA
           </span>
-          <span data-testid="layout-app-sidebar-span-5" className="block text-xs leading-tight text-muted-foreground">
+          <span id="layout-app-sidebar-span-5" data-testid="layout-app-sidebar-span-5" className="block text-xs leading-tight text-muted-foreground">
             Dashboard
           </span>
         </span>
@@ -213,12 +213,12 @@ export function AppSidebar() {
         )}
       >
         <SidebarBrand collapsed={collapsed} />
-        <div data-testid="layout-app-sidebar-div-1" className="flex-1 overflow-y-auto py-3">
+        <div id="layout-app-sidebar-div-1" data-testid="layout-app-sidebar-div-1" className="flex-1 overflow-y-auto py-3">
           <NavList collapsed={collapsed} />
         </div>
-        <div data-testid="layout-app-sidebar-div-2" className="border-t p-3">
+        <div id="layout-app-sidebar-div-2" data-testid="layout-app-sidebar-div-2" className="border-t p-3">
           {!collapsed && (
-            <p data-testid="layout-app-sidebar-p-1" className="mb-2 px-1 text-xs leading-relaxed text-muted-foreground">
+            <p id="layout-app-sidebar-p-1" data-testid="layout-app-sidebar-p-1" className="mb-2 px-1 text-xs leading-relaxed text-muted-foreground">
               ระบบหลังบ้านแบบ Standalone
             </p>
           )}
@@ -227,9 +227,9 @@ export function AppSidebar() {
             size={collapsed ? "icon" : "sm"}
             className={cn("w-full", collapsed && "w-9")}
           >
-            <Link href="/orders/new" title="สร้างออเดอร์">
+            <Link data-testid="layout-app-sidebar-Link-5" id="layout-app-sidebar-Link-5" className="layout-app-sidebar-Link-5" href="/orders/new" title="สร้างออเดอร์">
               <RiAddCircleLine className="h-4 w-4" />
-              {!collapsed && <span data-testid="layout-app-sidebar-span-6">สร้างออเดอร์</span>}
+              {!collapsed && <span id="layout-app-sidebar-span-6" className="layout-app-sidebar-span-6" data-testid="layout-app-sidebar-span-6">สร้างออเดอร์</span>}
             </Link>
           </Button>
         </div>
@@ -238,7 +238,7 @@ export function AppSidebar() {
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
         <SheetContent side="left" className="w-72 overflow-y-auto p-0">
           <SidebarBrand collapsed={false} />
-          <div data-testid="layout-app-sidebar-div-3" className="py-3">
+          <div id="layout-app-sidebar-div-3" data-testid="layout-app-sidebar-div-3" className="py-3">
             <NavList collapsed={false} onNavigate={() => setMobileOpen(false)} />
           </div>
         </SheetContent>

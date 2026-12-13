@@ -35,7 +35,7 @@ export function LoadError({
         {notReady ? "Endpoint ยังไม่พร้อม" : "โหลดข้อมูลไม่สำเร็จ"}
       </AlertTitle>
       <AlertDescription className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <span data-testid="dashboard-load-error-span-1">
+        <span id="dashboard-load-error-span-1" className="dashboard-load-error-span-1" data-testid="dashboard-load-error-span-1">
           {notReady
             ? `หน้า UI พร้อมแล้ว แต่ Go API ยังไม่เปิด ${notReadyPath ?? "endpoint นี้"}`
             : error.message}

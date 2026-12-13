@@ -14,6 +14,9 @@
 - โฟลเดอร์ source: ไม่มี `src/` — frontend อยู่ที่ `frontend/{app,components,lib,hooks,stores,types}`,
   backend ที่ `backend/internal`
 - เงินทั้งหมดเป็น **satang (BIGINT)** ไม่ใช่ float; เวลาเป็น `timestamptz` เขต `Asia/Bangkok`
+- **ทุก element ที่ลง DOM ต้องมี custom `id` + `data-testid` + `className` ห้ามหลุด** — ใช้ `cd frontend && npx node scripts/add-element-ids.mjs` เติมให้ทั้งโปรเจกต์
+  id ต้องไม่ซ้ำทั้งหน้า: element ที่อยู่ใน `.map()` ใช้ `id={`<ชื่อ>-${แถว.id}`}` ไม่ใช่ค่าคงที่; ห้ามใช้ id เดิมซ้ำในไฟล์เดียว (ถ้าซ้ำให้เปลี่ยนตัวท้าย)
+  component ที่ส่ง prop ลง DOM ตรง ๆ (`Link`, `Table*`, `Badge`, `GradeBadge` ฯลฯ) ต้องมี id/class/testid เช่นกัน
 
 ## สภาพแวดล้อมที่ใช้จริง
 

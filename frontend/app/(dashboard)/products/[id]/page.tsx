@@ -97,9 +97,9 @@ function deltaLabel(delta: number): string {
 
 function ProductSkeleton() {
   return (
-    <div data-testid="products-id-div-1" className="space-y-4">
+    <div id="products-id-div-1" data-testid="products-id-div-1" className="space-y-4">
       <Skeleton className="h-8 w-64" />
-      <div data-testid="products-id-div-2" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div id="products-id-div-2" data-testid="products-id-div-2" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {Array.from({ length: 4 }).map((_, index) => (
           <Skeleton key={index} className="h-24 w-full" />
         ))}
@@ -176,7 +176,7 @@ export default function ProductDetailPage() {
 
   if (!allowed) {
     return (
-      <div data-testid="products-id-div-3" className="space-y-4">
+      <div id="products-id-div-3" data-testid="products-id-div-3" className="space-y-4">
         <PageHeader title="รายละเอียดสินค้า" description="ข้อมูลสินค้าและสต็อก" />
         <NoAccess
           title="ไม่มีสิทธิ์ดูข้อมูลสินค้า"
@@ -188,11 +188,11 @@ export default function ProductDetailPage() {
 
   if (!validId) {
     return (
-      <div data-testid="products-id-div-4" className="space-y-4">
+      <div id="products-id-div-4" data-testid="products-id-div-4" className="space-y-4">
         <PageHeader title="รายละเอียดสินค้า" description="ข้อมูลสินค้าและสต็อก" />
         <LoadError error={new Error("รหัสสินค้าไม่ถูกต้อง")} />
         <Button asChild variant="outline">
-          <Link href="/products">กลับไปรายการสินค้า</Link>
+          <Link data-testid="products-id-Link-1" id="products-id-Link-1" className="products-id-Link-1" href="/products">กลับไปรายการสินค้า</Link>
         </Button>
       </div>
     );
@@ -203,7 +203,7 @@ export default function ProductDetailPage() {
   const orderLines = detail?.orders ?? [];
 
   return (
-    <div data-testid="products-id-div-5" className="space-y-4">
+    <div id="products-id-div-5" data-testid="products-id-div-5" className="space-y-4">
       <PageHeader
         title={product?.name ?? "รายละเอียดสินค้า"}
         description={
@@ -243,7 +243,7 @@ export default function ProductDetailPage() {
 
       {error instanceof ApiError && error.status === 404 && (
         <Button asChild variant="outline">
-          <Link href="/products">กลับไปรายการสินค้า</Link>
+          <Link data-testid="products-id-Link-2" id="products-id-Link-2" className="products-id-Link-2" href="/products">กลับไปรายการสินค้า</Link>
         </Button>
       )}
 
@@ -251,15 +251,15 @@ export default function ProductDetailPage() {
 
       {product && (
         <>
-          <div data-testid="products-id-div-image" className="flex flex-wrap items-start gap-4">
+          <div id="products-id-div-image" data-testid="products-id-div-image" className="flex flex-wrap items-start gap-4">
             <ProductThumb path={product.image_path} name={product.name} size="lg" />
-            <div data-testid="products-id-div-1" className="space-y-1 text-sm">
-              <p data-testid="products-id-p-1" className="font-medium">รูปอ้างอิงจากผู้ผลิต</p>
-              <p data-testid="products-id-p-2" className="text-xs text-muted-foreground">
+            <div id="products-id-div-9" data-testid="products-id-div-9" className="space-y-1 text-sm">
+              <p id="products-id-p-1" data-testid="products-id-p-1" className="font-medium">รูปอ้างอิงจากผู้ผลิต</p>
+              <p id="products-id-p-2" data-testid="products-id-p-2" className="text-xs text-muted-foreground">
                 เป็นรูปของรุ่น ไม่ใช่สีของชิ้นที่ขายจริง
               </p>
               {product.source_url && (
-                <a data-testid="products-id-a-1"
+                <a id="products-id-a-1" data-testid="products-id-a-1"
                   href={product.source_url}
                   target="_blank"
                   rel="noreferrer noopener"
@@ -269,14 +269,14 @@ export default function ProductDetailPage() {
                 </a>
               )}
               {!product.image_path && (
-                <p data-testid="products-id-p-3" className="text-xs text-muted-foreground">
+                <p id="products-id-p-3" data-testid="products-id-p-3" className="text-xs text-muted-foreground">
                   ยังไม่มีรูปในเครื่อง — อยู่ในคิว enrichment
                 </p>
               )}
             </div>
           </div>
 
-          <div data-testid="products-id-div-6" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div id="products-id-div-6" data-testid="products-id-div-6" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard
               label="ราคา"
               value={formatTHB(product.price_satang)}
@@ -369,9 +369,9 @@ export default function ProductDetailPage() {
 
           <Card>
             <CardHeader>
-              <div data-testid="products-id-div-7" className="flex flex-wrap items-center gap-2">
+              <div id="products-id-div-7" data-testid="products-id-div-7" className="flex flex-wrap items-center gap-2">
                 <CardTitle>การเคลื่อนไหวสต็อก</CardTitle>
-                <Badge variant="outline">
+                <Badge data-testid="products-id-Badge-1" id="products-id-Badge-1" className="products-id-Badge-1" variant="outline">
                   {formatCount(movements.length)} รายการ
                 </Badge>
                 <StockBadge
@@ -385,21 +385,21 @@ export default function ProductDetailPage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>ประเภท</TableHead>
-                    <TableHead className="text-right">ส่วนต่าง</TableHead>
-                    <TableHead className="text-right">คงเหลือ</TableHead>
-                    <TableHead className="hidden md:table-cell">เหตุผล</TableHead>
-                    <TableHead className="hidden lg:table-cell">เมื่อ</TableHead>
-                    <TableHead className="text-right">ออเดอร์</TableHead>
+              <Table data-testid="products-id-Table-1" id="products-id-Table-1" className="products-id-Table-1">
+                <TableHeader data-testid="products-id-TableHeader-1" id="products-id-TableHeader-1" className="products-id-TableHeader-1">
+                  <TableRow data-testid="products-id-TableRow-1" id="products-id-TableRow-1" className="products-id-TableRow-1">
+                    <TableHead data-testid="products-id-TableHead-1" id="products-id-TableHead-1" className="products-id-TableHead-1">ประเภท</TableHead>
+                    <TableHead data-testid="products-id-TableHead-2" id="products-id-TableHead-2" className="text-right">ส่วนต่าง</TableHead>
+                    <TableHead data-testid="products-id-TableHead-3" id="products-id-TableHead-3" className="text-right">คงเหลือ</TableHead>
+                    <TableHead data-testid="products-id-TableHead-4" id="products-id-TableHead-4" className="hidden md:table-cell">เหตุผล</TableHead>
+                    <TableHead data-testid="products-id-TableHead-5" id="products-id-TableHead-5" className="hidden lg:table-cell">เมื่อ</TableHead>
+                    <TableHead data-testid="products-id-TableHead-6" id="products-id-TableHead-6" className="text-right">ออเดอร์</TableHead>
                   </TableRow>
                 </TableHeader>
-                <TableBody>
+                <TableBody data-testid="products-id-TableBody-1" id="products-id-TableBody-1" className="products-id-TableBody-1">
                   {movements.length === 0 && (
-                    <TableRow>
-                      <TableCell
+                    <TableRow data-testid="products-id-TableRow-2" id="products-id-TableRow-2" className="products-id-TableRow-2">
+                      <TableCell data-testid="products-id-TableCell-1" id="products-id-TableCell-1"
                         colSpan={6}
                         className="h-24 text-center text-sm text-muted-foreground"
                       >
@@ -408,38 +408,38 @@ export default function ProductDetailPage() {
                     </TableRow>
                   )}
                   {movements.map((movement) => (
-                    <TableRow key={movement.id}>
-                      <TableCell>
-                        <Badge variant="outline">
+                    <TableRow data-testid="products-id-TableRow-3" id={`products-id-TableRow-3-${movement.id}`} className="products-id-TableRow-3" key={movement.id}>
+                      <TableCell data-testid="products-id-TableCell-2" id={`products-id-TableCell-2-${movement.id}`} className="products-id-TableCell-2">
+                        <Badge data-testid="products-id-Badge-2" id={`products-id-Badge-2-${movement.id}`} className="products-id-Badge-2" variant="outline">
                           {movementTypeLabels[movement.type] ?? movement.type}
                         </Badge>
                       </TableCell>
-                      <TableCell
+                      <TableCell data-testid="products-id-TableCell-3" id={`products-id-TableCell-3-${movement.id}`}
                         className={`whitespace-nowrap text-right tabular-nums ${deltaClass(
                           movement.qty_delta,
                         )}`}
                       >
                         {deltaLabel(movement.qty_delta)}
                       </TableCell>
-                      <TableCell className="whitespace-nowrap text-right tabular-nums">
+                      <TableCell data-testid="products-id-TableCell-4" id={`products-id-TableCell-4-${movement.id}`} className="whitespace-nowrap text-right tabular-nums">
                         {formatCount(movement.stock_after)}
                       </TableCell>
-                      <TableCell className="hidden max-w-[240px] truncate text-muted-foreground md:table-cell">
+                      <TableCell data-testid="products-id-TableCell-5" id={`products-id-TableCell-5-${movement.id}`} className="hidden max-w-[240px] truncate text-muted-foreground md:table-cell">
                         {movement.reason ?? "-"}
                       </TableCell>
-                      <TableCell className="hidden whitespace-nowrap text-muted-foreground lg:table-cell">
+                      <TableCell data-testid="products-id-TableCell-6" id={`products-id-TableCell-6-${movement.id}`} className="hidden whitespace-nowrap text-muted-foreground lg:table-cell">
                         {formatDateTime(movement.created_at)}
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell data-testid="products-id-TableCell-7" id={`products-id-TableCell-7-${movement.id}`} className="text-right">
                         {movement.order_id ? (
-                          <Link
+                          <Link data-testid="products-id-Link-3" id={`products-id-Link-3-${movement.id}`}
                             href={`/orders/${movement.order_id}`}
                             className="underline underline-offset-4"
                           >
                             ดูออเดอร์
                           </Link>
                         ) : (
-                          <span data-testid="products-id-span-1" className="text-muted-foreground">-</span>
+                          <span id={`products-id-span-1-${movement.id}`} data-testid="products-id-span-1" className="text-muted-foreground">-</span>
                         )}
                       </TableCell>
                     </TableRow>
@@ -451,9 +451,9 @@ export default function ProductDetailPage() {
 
           <Card>
             <CardHeader>
-              <div data-testid="products-id-div-8" className="flex flex-wrap items-center gap-2">
+              <div id="products-id-div-8" data-testid="products-id-div-8" className="flex flex-wrap items-center gap-2">
                 <CardTitle>ออเดอร์ที่ขายสินค้านี้</CardTitle>
-                <Badge variant="outline">
+                <Badge data-testid="products-id-Badge-3" id="products-id-Badge-3" className="products-id-Badge-3" variant="outline">
                   {formatCount(orderLines.length)} รายการ
                 </Badge>
               </div>
@@ -463,20 +463,20 @@ export default function ProductDetailPage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>เลขออเดอร์</TableHead>
-                    <TableHead>วันที่ขาย</TableHead>
-                    <TableHead className="text-right">จำนวน</TableHead>
-                    <TableHead className="text-right">ราคาขาย</TableHead>
-                    <TableHead className="text-right">ต้นทุน</TableHead>
+              <Table data-testid="products-id-Table-2" id="products-id-Table-2" className="products-id-Table-2">
+                <TableHeader data-testid="products-id-TableHeader-2" id="products-id-TableHeader-2" className="products-id-TableHeader-2">
+                  <TableRow data-testid="products-id-TableRow-4" id="products-id-TableRow-4" className="products-id-TableRow-4">
+                    <TableHead data-testid="products-id-TableHead-7" id="products-id-TableHead-7" className="products-id-TableHead-7">เลขออเดอร์</TableHead>
+                    <TableHead data-testid="products-id-TableHead-8" id="products-id-TableHead-8" className="products-id-TableHead-8">วันที่ขาย</TableHead>
+                    <TableHead data-testid="products-id-TableHead-9" id="products-id-TableHead-9" className="text-right">จำนวน</TableHead>
+                    <TableHead data-testid="products-id-TableHead-10" id="products-id-TableHead-10" className="text-right">ราคาขาย</TableHead>
+                    <TableHead data-testid="products-id-TableHead-11" id="products-id-TableHead-11" className="text-right">ต้นทุน</TableHead>
                   </TableRow>
                 </TableHeader>
-                <TableBody>
+                <TableBody data-testid="products-id-TableBody-2" id="products-id-TableBody-2" className="products-id-TableBody-2">
                   {orderLines.length === 0 && (
-                    <TableRow>
-                      <TableCell
+                    <TableRow data-testid="products-id-TableRow-5" id="products-id-TableRow-5" className="products-id-TableRow-5">
+                      <TableCell data-testid="products-id-TableCell-8" id="products-id-TableCell-8"
                         colSpan={5}
                         className="h-24 text-center text-sm text-muted-foreground"
                       >
@@ -485,25 +485,25 @@ export default function ProductDetailPage() {
                     </TableRow>
                   )}
                   {orderLines.map((line) => (
-                    <TableRow key={`${line.order_id}-${line.order_no}`}>
-                      <TableCell className="whitespace-nowrap font-medium">
-                        <Link
+                    <TableRow data-testid="products-id-TableRow-6" id={`products-id-TableRow-6-${`${line.order_id}-${line.order_no}`}`} className="products-id-TableRow-6" key={`${line.order_id}-${line.order_no}`}>
+                      <TableCell data-testid="products-id-TableCell-9" id={`products-id-TableCell-9-${`${line.order_id}-${line.order_no}`}`} className="whitespace-nowrap font-medium">
+                        <Link data-testid="products-id-Link-4" id={`products-id-Link-4-${`${line.order_id}-${line.order_no}`}`}
                           href={`/orders/${line.order_id}`}
                           className="underline-offset-4 hover:underline"
                         >
                           {line.order_no}
                         </Link>
                       </TableCell>
-                      <TableCell className="whitespace-nowrap text-muted-foreground">
+                      <TableCell data-testid="products-id-TableCell-10" id={`products-id-TableCell-10-${`${line.order_id}-${line.order_no}`}`} className="whitespace-nowrap text-muted-foreground">
                         {formatShortDate(line.sale_day)}
                       </TableCell>
-                      <TableCell className="text-right tabular-nums">
+                      <TableCell data-testid="products-id-TableCell-11" id={`products-id-TableCell-11-${`${line.order_id}-${line.order_no}`}`} className="text-right tabular-nums">
                         {formatCount(line.qty)}
                       </TableCell>
-                      <TableCell className="whitespace-nowrap text-right tabular-nums">
+                      <TableCell data-testid="products-id-TableCell-12" id={`products-id-TableCell-12-${`${line.order_id}-${line.order_no}`}`} className="whitespace-nowrap text-right tabular-nums">
                         {formatTHB(line.line_price_satang)}
                       </TableCell>
-                      <TableCell className="whitespace-nowrap text-right tabular-nums">
+                      <TableCell data-testid="products-id-TableCell-13" id={`products-id-TableCell-13-${`${line.order_id}-${line.order_no}`}`} className="whitespace-nowrap text-right tabular-nums">
                         {formatTHB(line.line_cost_satang)}
                       </TableCell>
                     </TableRow>

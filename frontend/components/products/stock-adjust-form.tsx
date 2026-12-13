@@ -87,7 +87,7 @@ export function StockAdjustForm({
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div data-testid="products-stock-adjust-form-div-1" className="grid gap-4 sm:grid-cols-2">
+        <div id="products-stock-adjust-form-div-1" data-testid="products-stock-adjust-form-div-1" className="grid gap-4 sm:grid-cols-2">
           <ProductField
             label="จำนวนที่ปรับ"
             htmlFor="stock-qty"
@@ -143,7 +143,7 @@ export function StockAdjustForm({
           </Alert>
         )}
 
-        <div data-testid="products-stock-adjust-form-div-2" className="flex flex-wrap items-center gap-2">
+        <div id="products-stock-adjust-form-div-2" data-testid="products-stock-adjust-form-div-2" className="flex flex-wrap items-center gap-2">
           <Button
             size="sm"
             onClick={handleSubmit}
@@ -152,7 +152,7 @@ export function StockAdjustForm({
             {saving ? "กำลังบันทึก..." : "บันทึกการปรับสต็อก"}
           </Button>
           {!canWrite && (
-            <span data-testid="products-stock-adjust-form-span-1" className="text-xs text-muted-foreground">
+            <span id="products-stock-adjust-form-span-1" data-testid="products-stock-adjust-form-span-1" className="text-xs text-muted-foreground">
               การปรับสต็อกเปิดให้ owner, admin และ manager เท่านั้น
             </span>
           )}

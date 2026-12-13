@@ -44,18 +44,18 @@ export type GridHeatmapProps = {
 
 function HeatLegend({ valueKind }: { valueKind: ValueKind }) {
   return (
-    <div data-testid="charts-heatmap-div-1" className="flex items-center gap-1.5 text-xs text-muted-foreground">
-      <span data-testid="charts-heatmap-span-1">น้อย</span>
+    <div id="charts-heatmap-div-1" data-testid="charts-heatmap-div-1" className="flex items-center gap-1.5 text-xs text-muted-foreground">
+      <span id="charts-heatmap-span-1" className="charts-heatmap-span-1" data-testid="charts-heatmap-span-1">น้อย</span>
       {HEAT_STEPS.map((depth, index) => (
-        <span data-testid="charts-heatmap-span-2"
+        <span id={`charts-heatmap-span-2-${depth}`} data-testid="charts-heatmap-span-2"
           key={depth}
           aria-hidden
           className="h-3 w-3 rounded-[3px] border border-black/5"
           style={heatCellStyle(index + 1)}
         />
       ))}
-      <span data-testid="charts-heatmap-span-3">มาก</span>
-      <span data-testid="charts-heatmap-span-4" className="sr-only">
+      <span id="charts-heatmap-span-3" className="charts-heatmap-span-3" data-testid="charts-heatmap-span-3">มาก</span>
+      <span id="charts-heatmap-span-4" data-testid="charts-heatmap-span-4" className="sr-only">
         ระดับสี 5 ระดับของ {valueKind === "baht" ? "รายได้" : "จำนวน"}
       </span>
     </div>
@@ -141,8 +141,8 @@ export function GridHeatmap({
       headerExtra={<HeatLegend valueKind={valueKind} />}
     >
       {hasData ? (
-        <div data-testid="charts-heatmap-div-2" className="overflow-x-auto pb-1" {...a11yProps(ariaLabel)}>
-          <div data-testid="charts-heatmap-div-3"
+        <div id="charts-heatmap-div-2" data-testid="charts-heatmap-div-2" className="overflow-x-auto pb-1" {...a11yProps(ariaLabel)}>
+          <div id="charts-heatmap-div-3" data-testid="charts-heatmap-div-3"
             className="grid gap-0.5 text-xs text-muted-foreground"
             style={{
               gridTemplateColumns: `${rowWidth}px repeat(${cols.length}, minmax(8px, 1fr))`,
@@ -150,17 +150,17 @@ export function GridHeatmap({
           >
             {showColLabels ? (
               <>
-                <span data-testid="charts-heatmap-span-5" aria-hidden />
+                <span id="charts-heatmap-span-5" className="charts-heatmap-span-5" data-testid="charts-heatmap-span-5" aria-hidden />
                 {cols.map((col) => (
-                  <span data-testid="charts-heatmap-span-6" key={col.key} className="truncate text-center">
+                  <span id={`charts-heatmap-span-6-${col.key}`} data-testid="charts-heatmap-span-6" key={col.key} className="truncate text-center">
                     {col.label}
                   </span>
                 ))}
               </>
             ) : null}
             {rows.map((row) => (
-              <div data-testid="charts-heatmap-div-4" key={row.key} className="contents">
-                <span data-testid="charts-heatmap-span-7" className="truncate pr-1 leading-4">{row.label}</span>
+              <div id={`charts-heatmap-div-4-${row.key}`} data-testid="charts-heatmap-div-4" key={row.key} className="contents">
+                <span id={`charts-heatmap-span-7-${row.key}`} data-testid="charts-heatmap-span-7" className="truncate pr-1 leading-4">{row.label}</span>
                 {cols.map((col) => {
                   const cell = index.get(`${row.key}|${col.key}`);
                   const level = heatLevel(cell?.value ?? 0, max);
@@ -172,7 +172,7 @@ export function GridHeatmap({
                           cell.value,
                         )}`;
                   return (
-                    <div data-testid="charts-heatmap-div-5"
+                    <div id={`charts-heatmap-div-5-${col.key}`} data-testid="charts-heatmap-div-5"
                       key={col.key}
                       className={cn(
                         "flex h-4 items-center justify-center rounded-[2px] border border-black/5",
@@ -183,7 +183,7 @@ export function GridHeatmap({
                       aria-label={titleText}
                     >
                       {cell?.text ? (
-                        <span data-testid="charts-heatmap-span-8" className="text-xs leading-none text-foreground/80">
+                        <span id={`charts-heatmap-span-8-${col.key}`} data-testid="charts-heatmap-span-8" className="text-xs leading-none text-foreground/80">
                           {cell.text}
                         </span>
                       ) : null}

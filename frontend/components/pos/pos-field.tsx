@@ -18,13 +18,13 @@ export function PosField({
   children: ReactNode;
 }) {
   return (
-    <div data-testid="pos-pos-field-div-1" className={className ?? "space-y-1.5"}>
+    <div id="pos-pos-field-div-1" data-testid="pos-pos-field-div-1" className={className ?? "space-y-1.5"}>
       <Label htmlFor={htmlFor}>{label}</Label>
       {children}
       {hint && !error && (
-        <p data-testid="pos-pos-field-p-1" className="text-xs text-muted-foreground">{hint}</p>
+        <p id="pos-pos-field-p-1" data-testid="pos-pos-field-p-1" className="text-xs text-muted-foreground">{hint}</p>
       )}
-      {error && <p data-testid="pos-pos-field-p-2" className="text-xs text-destructive">{error}</p>}
+      {error && <p id="pos-pos-field-p-2" data-testid="pos-pos-field-p-2" className="text-xs text-destructive">{error}</p>}
     </div>
   );
 }

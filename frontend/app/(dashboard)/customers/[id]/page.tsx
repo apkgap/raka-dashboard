@@ -70,10 +70,10 @@ function contactLine(customer: Customer): string {
 
 function CustomerSkeleton() {
   return (
-    <div data-testid="customers-id-div-1" className="space-y-4">
+    <div id="customers-id-div-1" data-testid="customers-id-div-1" className="space-y-4">
       <Skeleton className="h-8 w-64" />
       <Skeleton className="h-20 w-full" />
-      <div data-testid="customers-id-div-2" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div id="customers-id-div-2" data-testid="customers-id-div-2" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {Array.from({ length: 4 }).map((_, index) => (
           <Skeleton key={index} className="h-24 w-full" />
         ))}
@@ -175,7 +175,7 @@ export default function CustomerDetailPage() {
 
   if (!allowed) {
     return (
-      <div data-testid="customers-id-div-3" className="space-y-4">
+      <div id="customers-id-div-3" data-testid="customers-id-div-3" className="space-y-4">
         <PageHeader title="ข้อมูลลูกค้า" description="ลูกค้า 360 องศา" />
         <NoAccess
           title="ไม่มีสิทธิ์ดูลูกค้า"
@@ -187,11 +187,11 @@ export default function CustomerDetailPage() {
 
   if (!validId) {
     return (
-      <div data-testid="customers-id-div-4" className="space-y-4">
+      <div id="customers-id-div-4" data-testid="customers-id-div-4" className="space-y-4">
         <PageHeader title="ข้อมูลลูกค้า" description="ลูกค้า 360 องศา" />
         <LoadError error={new Error("รหัสลูกค้าไม่ถูกต้อง")} />
         <Button asChild variant="outline">
-          <Link href="/customers">กลับไปรายชื่อลูกค้า</Link>
+          <Link data-testid="customers-id-Link-1" id="customers-id-Link-1" className="customers-id-Link-1" href="/customers">กลับไปรายชื่อลูกค้า</Link>
         </Button>
       </div>
     );
@@ -243,7 +243,7 @@ export default function CustomerDetailPage() {
     : [];
 
   return (
-    <div data-testid="customers-id-div-5" className="space-y-4">
+    <div id="customers-id-div-5" data-testid="customers-id-div-5" className="space-y-4">
       <PageHeader
         title={customer?.name ?? "ข้อมูลลูกค้า"}
         description={
@@ -297,7 +297,7 @@ export default function CustomerDetailPage() {
 
       {error instanceof ApiError && error.status === 404 && (
         <Button asChild variant="outline">
-          <Link href="/customers">กลับไปรายชื่อลูกค้า</Link>
+          <Link data-testid="customers-id-Link-2" id="customers-id-Link-2" className="customers-id-Link-2" href="/customers">กลับไปรายชื่อลูกค้า</Link>
         </Button>
       )}
 
@@ -323,13 +323,13 @@ export default function CustomerDetailPage() {
 
           <Card>
             <CardHeader>
-              <div data-testid="customers-id-div-6" className="flex flex-wrap items-center gap-2">
+              <div id="customers-id-div-6" data-testid="customers-id-div-6" className="flex flex-wrap items-center gap-2">
                 <CardTitle>เงื่อนไขลูกค้า 7 ด้าน</CardTitle>
-                <Badge variant="secondary">
+                <Badge data-testid="customers-id-Badge-1" id="customers-id-Badge-1" className="customers-id-Badge-1" variant="secondary">
                   ที่มา: {customer.traits_source ?? "ไม่มีข้อมูล"}
                 </Badge>
                 {customer.traits_updated_at && (
-                  <span data-testid="customers-id-span-1" className="text-xs text-muted-foreground">
+                  <span id="customers-id-span-1" data-testid="customers-id-span-1" className="text-xs text-muted-foreground">
                     อัปเดต {formatDateTime(customer.traits_updated_at)}
                   </span>
                 )}
@@ -341,32 +341,32 @@ export default function CustomerDetailPage() {
             <CardContent className="space-y-3">
               <ConditionChips conditions={conditionItems} />
               <Separator />
-              <div data-testid="customers-id-div-7" className="grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
-                <p data-testid="customers-id-p-1">
+              <div id="customers-id-div-7" data-testid="customers-id-div-7" className="grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
+                <p id="customers-id-p-1" className="customers-id-p-1" data-testid="customers-id-p-1">
                   แชทที่เชื่อมไว้: {formatCount(customer.chat_threads_count)}{" "}
                   รายการ
                 </p>
-                <p data-testid="customers-id-p-2">
+                <p id="customers-id-p-2" className="customers-id-p-2" data-testid="customers-id-p-2">
                   รายการปิดการขาย: {formatCount(customer.dispositions_count)}{" "}
                   รายการ
                 </p>
                 {customer.flag_note && (
-                  <p data-testid="customers-id-p-3" className="sm:col-span-2">
+                  <p id="customers-id-p-3" data-testid="customers-id-p-3" className="sm:col-span-2">
                     หมายเหตุ flag: {customer.flag_note}
                   </p>
                 )}
                 {customer.sales_channel && (
-                  <p data-testid="customers-id-p-4" className="sm:col-span-2">
+                  <p id="customers-id-p-4" data-testid="customers-id-p-4" className="sm:col-span-2">
                     ช่องทางที่ขาย: {customer.sales_channel}
                   </p>
                 )}
                 {customer.notes && (
-                  <p data-testid="customers-id-p-5" className="sm:col-span-2">บันทึก: {customer.notes}</p>
+                  <p id="customers-id-p-5" data-testid="customers-id-p-5" className="sm:col-span-2">บันทึก: {customer.notes}</p>
                 )}
                 {customer.social_url && (
-                  <p data-testid="customers-id-p-6" className="sm:col-span-2">
+                  <p id="customers-id-p-6" data-testid="customers-id-p-6" className="sm:col-span-2">
                     โซเชียล:{" "}
-                    <a data-testid="customers-id-a-1"
+                    <a id="customers-id-a-1" data-testid="customers-id-a-1"
                       href={customer.social_url}
                       target="_blank"
                       rel="noreferrer"
@@ -380,7 +380,7 @@ export default function CustomerDetailPage() {
             </CardContent>
           </Card>
 
-          <div data-testid="customers-id-div-8" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div id="customers-id-div-8" data-testid="customers-id-div-8" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard
               label="จำนวนออเดอร์"
               value={formatCount(customer.orders_count)}
@@ -452,29 +452,29 @@ export default function CustomerDetailPage() {
             </CardHeader>
             <CardContent>
               {chatThreads.length === 0 ? (
-                <p data-testid="customers-id-p-7" className="text-sm text-muted-foreground">
+                <p id="customers-id-p-7" data-testid="customers-id-p-7" className="text-sm text-muted-foreground">
                   ยังไม่มีแชทที่เชื่อมกับลูกค้ารายนี้
                 </p>
               ) : (
-                <div data-testid="customers-id-div-9" className="space-y-2">
+                <div id="customers-id-div-9" data-testid="customers-id-div-9" className="space-y-2">
                   {chatThreads.map((thread) => (
-                    <div data-testid="customers-id-div-10"
+                    <div id={`customers-id-div-10-${thread.id}`} data-testid="customers-id-div-10"
                       key={thread.id}
                       className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm"
                     >
-                      <div data-testid="customers-id-div-11" className="min-w-0">
-                        <p data-testid="customers-id-p-8" className="flex flex-wrap items-center gap-2 font-medium">
+                      <div id={`customers-id-div-11-${thread.id}`} data-testid="customers-id-div-11" className="min-w-0">
+                        <p id={`customers-id-p-8-${thread.id}`} data-testid="customers-id-p-8" className="flex flex-wrap items-center gap-2 font-medium">
                           {thread.display_name}
                           {thread.is_primary && (
-                            <Badge variant="success">แชทหลัก</Badge>
+                            <Badge data-testid="customers-id-Badge-2" id={`customers-id-Badge-2-${thread.id}`} className="customers-id-Badge-2" variant="success">แชทหลัก</Badge>
                           )}
                         </p>
-                        <p data-testid="customers-id-p-9" className="text-xs text-muted-foreground">
+                        <p id={`customers-id-p-9-${thread.id}`} data-testid="customers-id-p-9" className="text-xs text-muted-foreground">
                           {thread.external_ref ?? "ไม่มีเลขอ้างอิง"} ·{" "}
                           {thread.platform}
                         </p>
                       </div>
-                      <p data-testid="customers-id-p-10" className="text-xs text-muted-foreground">
+                      <p id={`customers-id-p-10-${thread.id}`} data-testid="customers-id-p-10" className="text-xs text-muted-foreground">
                         {thread.first_seen_on
                           ? formatShortDate(thread.first_seen_on)
                           : "-"}{" "}
@@ -498,26 +498,26 @@ export default function CustomerDetailPage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>เลขออเดอร์</TableHead>
-                    <TableHead className="hidden md:table-cell">
+              <Table data-testid="customers-id-Table-1" id="customers-id-Table-1" className="customers-id-Table-1">
+                <TableHeader data-testid="customers-id-TableHeader-1" id="customers-id-TableHeader-1" className="customers-id-TableHeader-1">
+                  <TableRow data-testid="customers-id-TableRow-1" id="customers-id-TableRow-1" className="customers-id-TableRow-1">
+                    <TableHead data-testid="customers-id-TableHead-1" id="customers-id-TableHead-1" className="customers-id-TableHead-1">เลขออเดอร์</TableHead>
+                    <TableHead data-testid="customers-id-TableHead-2" id="customers-id-TableHead-2" className="hidden md:table-cell">
                       วันที่ขาย
                     </TableHead>
-                    <TableHead className="hidden lg:table-cell">
+                    <TableHead data-testid="customers-id-TableHead-3" id="customers-id-TableHead-3" className="hidden lg:table-cell">
                       ชื่อแชท
                     </TableHead>
-                    <TableHead className="text-right">จำนวน</TableHead>
-                    <TableHead className="text-right">รายได้</TableHead>
-                    <TableHead className="text-right">กำไร</TableHead>
-                    <TableHead>สถานะ</TableHead>
+                    <TableHead data-testid="customers-id-TableHead-4" id="customers-id-TableHead-4" className="text-right">จำนวน</TableHead>
+                    <TableHead data-testid="customers-id-TableHead-5" id="customers-id-TableHead-5" className="text-right">รายได้</TableHead>
+                    <TableHead data-testid="customers-id-TableHead-6" id="customers-id-TableHead-6" className="text-right">กำไร</TableHead>
+                    <TableHead data-testid="customers-id-TableHead-7" id="customers-id-TableHead-7" className="customers-id-TableHead-7">สถานะ</TableHead>
                   </TableRow>
                 </TableHeader>
-                <TableBody>
+                <TableBody data-testid="customers-id-TableBody-1" id="customers-id-TableBody-1" className="customers-id-TableBody-1">
                   {orderHistory.length === 0 && (
-                    <TableRow>
-                      <TableCell
+                    <TableRow data-testid="customers-id-TableRow-2" id="customers-id-TableRow-2" className="customers-id-TableRow-2">
+                      <TableCell data-testid="customers-id-TableCell-1" id="customers-id-TableCell-1"
                         colSpan={7}
                         className="h-24 text-center text-sm text-muted-foreground"
                       >
@@ -526,31 +526,31 @@ export default function CustomerDetailPage() {
                     </TableRow>
                   )}
                   {orderHistory.map((order) => (
-                    <TableRow key={order.id}>
-                      <TableCell className="whitespace-nowrap font-medium">
-                        <Link
+                    <TableRow data-testid="customers-id-TableRow-3" id={`customers-id-TableRow-3-${order.id}`} className="customers-id-TableRow-3" key={order.id}>
+                      <TableCell data-testid="customers-id-TableCell-2" id={`customers-id-TableCell-2-${order.id}`} className="whitespace-nowrap font-medium">
+                        <Link data-testid="customers-id-Link-3" id={`customers-id-Link-3-${order.id}`}
                           href={`/orders/${order.id}`}
                           className="underline-offset-4 hover:underline"
                         >
                           {order.order_no}
                         </Link>
                       </TableCell>
-                      <TableCell className="hidden whitespace-nowrap text-muted-foreground md:table-cell">
+                      <TableCell data-testid="customers-id-TableCell-3" id={`customers-id-TableCell-3-${order.id}`} className="hidden whitespace-nowrap text-muted-foreground md:table-cell">
                         {formatShortDate(order.sale_day)}
                       </TableCell>
-                      <TableCell className="hidden max-w-[220px] truncate text-muted-foreground lg:table-cell">
+                      <TableCell data-testid="customers-id-TableCell-4" id={`customers-id-TableCell-4-${order.id}`} className="hidden max-w-[220px] truncate text-muted-foreground lg:table-cell">
                         {order.chat_name ?? "-"}
                       </TableCell>
-                      <TableCell className="text-right tabular-nums">
+                      <TableCell data-testid="customers-id-TableCell-5" id={`customers-id-TableCell-5-${order.id}`} className="text-right tabular-nums">
                         {formatCount(order.qty_total)}
                       </TableCell>
-                      <TableCell className="whitespace-nowrap text-right tabular-nums">
+                      <TableCell data-testid="customers-id-TableCell-6" id={`customers-id-TableCell-6-${order.id}`} className="whitespace-nowrap text-right tabular-nums">
                         {formatTHB(order.revenue_satang)}
                       </TableCell>
-                      <TableCell className="whitespace-nowrap text-right tabular-nums">
+                      <TableCell data-testid="customers-id-TableCell-7" id={`customers-id-TableCell-7-${order.id}`} className="whitespace-nowrap text-right tabular-nums">
                         {formatTHB(order.profit_satang)}
                       </TableCell>
-                      <TableCell>
+                      <TableCell data-testid="customers-id-TableCell-8" id={`customers-id-TableCell-8-${order.id}`} className="customers-id-TableCell-8">
                         <OrderStatusBadge status={order.status} />
                       </TableCell>
                     </TableRow>
@@ -572,36 +572,36 @@ export default function CustomerDetailPage() {
             </CardHeader>
             <CardContent>
               {dispositionList.length === 0 ? (
-                <p data-testid="customers-id-p-11" className="text-sm text-muted-foreground">
+                <p id="customers-id-p-11" data-testid="customers-id-p-11" className="text-sm text-muted-foreground">
                   ไม่มีรายการปิดการขายที่ไม่สำเร็จ
                 </p>
               ) : (
-                <div data-testid="customers-id-div-12" className="space-y-2">
+                <div id="customers-id-div-12" data-testid="customers-id-div-12" className="space-y-2">
                   {dispositionList.map((disposition) => (
-                    <div data-testid="customers-id-div-13"
+                    <div id={`customers-id-div-13-${disposition.id}`} data-testid="customers-id-div-13"
                       key={disposition.id}
                       className="space-y-1 rounded-lg border p-3 text-sm"
                     >
-                      <div data-testid="customers-id-div-14" className="flex flex-wrap items-center gap-2">
-                        <Badge variant="outline">{disposition.type_label}</Badge>
-                        <span data-testid="customers-id-span-2" className="text-xs text-muted-foreground">
+                      <div id={`customers-id-div-14-${disposition.id}`} data-testid="customers-id-div-14" className="flex flex-wrap items-center gap-2">
+                        <Badge data-testid="customers-id-Badge-3" id={`customers-id-Badge-3-${disposition.id}`} className="customers-id-Badge-3" variant="outline">{disposition.type_label}</Badge>
+                        <span id={`customers-id-span-2-${disposition.id}`} data-testid="customers-id-span-2" className="text-xs text-muted-foreground">
                           {disposition.occurred_on
                             ? formatShortDate(disposition.occurred_on)
                             : (disposition.period_text ?? "-")}
                         </span>
                         {disposition.amount_satang !== null && (
-                          <span data-testid="customers-id-span-3" className="text-xs tabular-nums text-muted-foreground">
+                          <span id={`customers-id-span-3-${disposition.id}`} data-testid="customers-id-span-3" className="text-xs tabular-nums text-muted-foreground">
                             {formatTHB(disposition.amount_satang)}
                           </span>
                         )}
                       </div>
-                      <p data-testid="customers-id-p-12">{disposition.detail}</p>
-                      <p data-testid="customers-id-p-13" className="text-xs text-muted-foreground">
+                      <p id={`customers-id-p-12-${disposition.id}`} className="customers-id-p-12" data-testid="customers-id-p-12">{disposition.detail}</p>
+                      <p id={`customers-id-p-13-${disposition.id}`} data-testid="customers-id-p-13" className="text-xs text-muted-foreground">
                         แชท: {disposition.raw_chat_name}
                         {disposition.linked_order_id && (
                           <>
                             {" · "}
-                            <Link
+                            <Link data-testid="customers-id-Link-4" id={`customers-id-Link-4-${disposition.id}`}
                               href={`/orders/${disposition.linked_order_id}`}
                               className="underline underline-offset-4"
                             >

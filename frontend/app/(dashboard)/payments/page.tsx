@@ -247,7 +247,7 @@ export default function PaymentsPage() {
 
   if (!allowed) {
     return (
-      <div data-testid="payments-div-1" className="space-y-4">
+      <div id="payments-div-1" data-testid="payments-div-1" className="space-y-4">
         <PageHeader
           title="รับชำระ"
           description="รายการรับชำระ มัดจำ และการคืนเงิน"
@@ -268,7 +268,7 @@ export default function PaymentsPage() {
   }
 
   return (
-    <div data-testid="payments-div-2" className="space-y-4">
+    <div id="payments-div-2" data-testid="payments-div-2" className="space-y-4">
       <PageHeader
         title="รับชำระ"
         description="รายการรับชำระ มัดจำ และการคืนเงิน พร้อมยอดสรุปตามวิธีชำระ"
@@ -289,10 +289,10 @@ export default function PaymentsPage() {
 
       <Card>
         <CardHeader className="pb-4">
-          <div data-testid="payments-div-3" className="flex flex-wrap items-center gap-2">
+          <div id="payments-div-3" data-testid="payments-div-3" className="flex flex-wrap items-center gap-2">
             <CardTitle>ตัวกรอง</CardTitle>
             {data && (
-              <Badge variant="outline">{formatCount(total)} รายการ</Badge>
+              <Badge data-testid="payments-Badge-1" id="payments-Badge-1" className="payments-Badge-1" variant="outline">{formatCount(total)} รายการ</Badge>
             )}
           </div>
           <CardDescription>
@@ -319,7 +319,7 @@ export default function PaymentsPage() {
             invalid={customInvalid}
           />
 
-          <div data-testid="payments-div-4" className="flex flex-wrap gap-2">
+          <div id="payments-div-4" data-testid="payments-div-4" className="flex flex-wrap gap-2">
             <FilterSelect
               value={direction}
               onChange={(value) => {
@@ -340,12 +340,12 @@ export default function PaymentsPage() {
             />
           </div>
 
-          <p data-testid="payments-p-2" className="text-xs text-muted-foreground">
+          <p id="payments-p-2" data-testid="payments-p-2" className="text-xs text-muted-foreground">
             ตัวกรองวิธีชำระใช้กลไกการชำระ (เงินสด โอน มัดจำ) ส่วนธนาคารหรือบัญชีที่เงินเข้าจะแสดงในคอลัมน์วิธีชำระของแต่ละรายการ
           </p>
 
           {range && (
-            <p data-testid="payments-p-1" className="text-xs text-muted-foreground">
+            <p id="payments-p-1" data-testid="payments-p-1" className="text-xs text-muted-foreground">
               ช่วงวันที่: {formatDate(range.from)} - {formatDate(range.to)}
             </p>
           )}
@@ -402,32 +402,32 @@ export default function PaymentsPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>วันที่ชำระ</TableHead>
-                <TableHead>ออเดอร์</TableHead>
-                <TableHead>ลูกค้า</TableHead>
-                <TableHead>ทิศทาง</TableHead>
-                <TableHead>วิธีชำระ</TableHead>
-                <TableHead className="text-right">จำนวน</TableHead>
-                <TableHead className="hidden md:table-cell">อ้างอิง</TableHead>
+          <Table data-testid="payments-Table-1" id="payments-Table-1" className="payments-Table-1">
+            <TableHeader data-testid="payments-TableHeader-1" id="payments-TableHeader-1" className="payments-TableHeader-1">
+              <TableRow data-testid="payments-TableRow-1" id="payments-TableRow-1" className="payments-TableRow-1">
+                <TableHead data-testid="payments-TableHead-1" id="payments-TableHead-1" className="payments-TableHead-1">วันที่ชำระ</TableHead>
+                <TableHead data-testid="payments-TableHead-2" id="payments-TableHead-2" className="payments-TableHead-2">ออเดอร์</TableHead>
+                <TableHead data-testid="payments-TableHead-3" id="payments-TableHead-3" className="payments-TableHead-3">ลูกค้า</TableHead>
+                <TableHead data-testid="payments-TableHead-4" id="payments-TableHead-4" className="payments-TableHead-4">ทิศทาง</TableHead>
+                <TableHead data-testid="payments-TableHead-5" id="payments-TableHead-5" className="payments-TableHead-5">วิธีชำระ</TableHead>
+                <TableHead data-testid="payments-TableHead-6" id="payments-TableHead-6" className="text-right">จำนวน</TableHead>
+                <TableHead data-testid="payments-TableHead-7" id="payments-TableHead-7" className="hidden md:table-cell">อ้างอิง</TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody>
+            <TableBody data-testid="payments-TableBody-1" id="payments-TableBody-1" className="payments-TableBody-1">
               {loading &&
                 !data &&
                 Array.from({ length: 6 }).map((_, index) => (
-                  <TableRow key={`skeleton-${index}`}>
-                    <TableCell colSpan={7}>
+                  <TableRow data-testid="payments-TableRow-2" id={`payments-TableRow-2-${`skeleton-${index}`}`} className="payments-TableRow-2" key={`skeleton-${index}`}>
+                    <TableCell data-testid="payments-TableCell-1" id={`payments-TableCell-1-${`skeleton-${index}`}`} className="payments-TableCell-1" colSpan={7}>
                       <Skeleton className="h-6 w-full" />
                     </TableCell>
                   </TableRow>
                 ))}
 
               {!loading && !error && items.length === 0 && (
-                <TableRow>
-                  <TableCell
+                <TableRow data-testid="payments-TableRow-3" id="payments-TableRow-3" className="payments-TableRow-3">
+                  <TableCell data-testid="payments-TableCell-2" id="payments-TableCell-2"
                     colSpan={7}
                     className="h-24 text-center text-sm text-muted-foreground"
                   >
@@ -437,52 +437,52 @@ export default function PaymentsPage() {
               )}
 
               {items.map((payment) => (
-                <TableRow key={payment.id}>
-                  <TableCell className="whitespace-nowrap text-muted-foreground">
+                <TableRow data-testid="payments-TableRow-4" id={`payments-TableRow-4-${payment.id}`} className="payments-TableRow-4" key={payment.id}>
+                  <TableCell data-testid="payments-TableCell-3" id={`payments-TableCell-3-${payment.id}`} className="whitespace-nowrap text-muted-foreground">
                     {payment.paid_at ? formatDateTime(payment.paid_at) : "-"}
                   </TableCell>
-                  <TableCell className="whitespace-nowrap font-medium">
+                  <TableCell data-testid="payments-TableCell-4" id={`payments-TableCell-4-${payment.id}`} className="whitespace-nowrap font-medium">
                     {payment.order_id && payment.order_no ? (
-                      <Link
+                      <Link data-testid="payments-Link-1" id={`payments-Link-1-${payment.id}`}
                         href={`/orders/${payment.order_id}`}
                         className="underline-offset-4 hover:underline"
                       >
                         {payment.order_no}
                       </Link>
                     ) : (
-                      <span data-testid="payments-span-1" className="text-muted-foreground">
+                      <span id={`payments-span-1-${payment.id}`} data-testid="payments-span-1" className="text-muted-foreground">
                         {payment.order_no ?? "-"}
                       </span>
                     )}
                   </TableCell>
-                  <TableCell className="min-w-[160px]">
+                  <TableCell data-testid="payments-TableCell-5" id={`payments-TableCell-5-${payment.id}`} className="min-w-[160px]">
                     {payment.customer_id && payment.customer_name ? (
-                      <Link
+                      <Link data-testid="payments-Link-2" id={`payments-Link-2-${payment.id}`}
                         href={`/customers/${payment.customer_id}`}
                         className="block max-w-[220px] truncate underline-offset-4 hover:underline"
                       >
                         {payment.customer_name}
                       </Link>
                     ) : (
-                      <span data-testid="payments-span-2" className="text-muted-foreground">
+                      <span id={`payments-span-2-${payment.id}`} data-testid="payments-span-2" className="text-muted-foreground">
                         {payment.customer_name ?? "-"}
                       </span>
                     )}
                   </TableCell>
-                  <TableCell>
+                  <TableCell data-testid="payments-TableCell-6" id={`payments-TableCell-6-${payment.id}`} className="payments-TableCell-6">
                     <PaymentDirectionBadge direction={payment.direction} />
                   </TableCell>
-                  <TableCell>
+                  <TableCell data-testid="payments-TableCell-7" id={`payments-TableCell-7-${payment.id}`} className="payments-TableCell-7">
                     {payment.payment_method_label ?? mechanismLabel(payment.method)}
                     {payment.payment_method_code &&
                       payment.payment_method_label && (
-                        <span data-testid="payments-span-3" className="text-xs text-muted-foreground">
+                        <span id={`payments-span-3-${payment.id}`} data-testid="payments-span-3" className="text-xs text-muted-foreground">
                           {" · "}
                           {payment.payment_method_code}
                         </span>
                       )}
                   </TableCell>
-                  <TableCell
+                  <TableCell data-testid="payments-TableCell-8" id={`payments-TableCell-8-${payment.id}`}
                     className={cn(
                       "whitespace-nowrap text-right tabular-nums",
                       payment.direction === "out" && "text-destructive",
@@ -492,7 +492,7 @@ export default function PaymentsPage() {
                       ? `−${formatTHB(payment.amount_satang)}`
                       : formatTHB(payment.amount_satang)}
                   </TableCell>
-                  <TableCell className="hidden max-w-[220px] truncate text-muted-foreground md:table-cell">
+                  <TableCell data-testid="payments-TableCell-9" id={`payments-TableCell-9-${payment.id}`} className="hidden max-w-[220px] truncate text-muted-foreground md:table-cell">
                     {payment.reference ?? "-"}
                   </TableCell>
                 </TableRow>

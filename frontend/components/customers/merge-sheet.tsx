@@ -112,7 +112,7 @@ export function MergeCustomerSheet({
       >
           {!result && (
             <>
-              <div data-testid="customers-merge-sheet-div-2" className="space-y-1.5">
+              <div id="customers-merge-sheet-div-2" data-testid="customers-merge-sheet-div-2" className="space-y-1.5">
                 <Label htmlFor="merge-target-id">
                   รหัสลูกค้าปลายทาง (id)
                 </Label>
@@ -125,7 +125,7 @@ export function MergeCustomerSheet({
                   onChange={(event) => setTargetId(event.target.value)}
                   placeholder="เช่น 5"
                 />
-                <p data-testid="customers-merge-sheet-p-1" className="text-xs text-muted-foreground">
+                <p id="customers-merge-sheet-p-1" data-testid="customers-merge-sheet-p-1" className="text-xs text-muted-foreground">
                   ระบบจะปฏิเสธถ้าลูกค้าต้นทางยังมีออเดอร์อยู่
                   หรือถ้าระบุรหัสเดียวกัน
                 </p>
@@ -144,12 +144,12 @@ export function MergeCustomerSheet({
             <Alert>
               <AlertTitle>รวมลูกค้าสำเร็จ</AlertTitle>
               <AlertDescription className="space-y-2">
-                <p data-testid="customers-merge-sheet-p-2">
+                <p id="customers-merge-sheet-p-2" className="customers-merge-sheet-p-2" data-testid="customers-merge-sheet-p-2">
                   ย้ายแชท {result.moved_threads} รายการ และรายการปิดการขาย{" "}
                   {result.moved_dispositions} รายการ
                 </p>
                 <Button asChild variant="outline" size="sm">
-                  <Link href={`/customers/${parsedTarget}`}>
+                  <Link data-testid="customers-merge-sheet-Link-1" id="customers-merge-sheet-Link-1" className="customers-merge-sheet-Link-1" href={`/customers/${parsedTarget}`}>
                     ไปที่ลูกค้าปลายทาง
                     <RiArrowRightLine className="h-4 w-4" />
                   </Link>

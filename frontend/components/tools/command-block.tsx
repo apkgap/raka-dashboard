@@ -32,9 +32,9 @@ export function CommandBlock({
   }
 
   return (
-    <div data-testid="tools-command-block-div-1" className="space-y-1">
-      <div data-testid="tools-command-block-div-2" className="flex flex-wrap items-center justify-between gap-2">
-        <p data-testid="tools-command-block-p-1" className="text-sm font-medium">{label}</p>
+    <div id="tools-command-block-div-1" data-testid="tools-command-block-div-1" className="space-y-1">
+      <div id="tools-command-block-div-2" data-testid="tools-command-block-div-2" className="flex flex-wrap items-center justify-between gap-2">
+        <p id="tools-command-block-p-1" data-testid="tools-command-block-p-1" className="text-sm font-medium">{label}</p>
         <Button variant="ghost" size="sm" onClick={handleCopy}>
           {status === "copied" ? (
             <RiCheckLine className="h-4 w-4" />
@@ -50,12 +50,12 @@ export function CommandBlock({
               : "คัดลอก"}
         </Button>
       </div>
-      <pre data-testid="tools-command-block-pre-1" className="overflow-x-auto rounded-md border bg-muted p-3">
-        <code data-testid="tools-command-block-code-1" className="font-mono text-xs leading-relaxed">{command}</code>
+      <pre id="tools-command-block-pre-1" data-testid="tools-command-block-pre-1" className="overflow-x-auto rounded-md border bg-muted p-3">
+        <code id="tools-command-block-code-1" data-testid="tools-command-block-code-1" className="font-mono text-xs leading-relaxed">{command}</code>
       </pre>
-      {note && <p data-testid="tools-command-block-p-2" className="text-xs text-muted-foreground">{note}</p>}
+      {note && <p id="tools-command-block-p-2" data-testid="tools-command-block-p-2" className="text-xs text-muted-foreground">{note}</p>}
       {status === "failed" && (
-        <p data-testid="tools-command-block-p-3" className="text-xs text-muted-foreground">
+        <p id="tools-command-block-p-3" data-testid="tools-command-block-p-3" className="text-xs text-muted-foreground">
           เบราว์เซอร์ไม่อนุญาตให้เข้าถึง clipboard — เลือกข้อความในบล็อกคำสั่งแล้วคัดลอกเองได้
         </p>
       )}

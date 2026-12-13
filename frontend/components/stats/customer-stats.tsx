@@ -321,7 +321,7 @@ export function CustomerStatsPanel() {
   }, [loading, stats.matrix, stats.matrixError]);
 
   return (
-    <div data-testid="stats-customer-stats-div-1" className="grid gap-5 xl:grid-cols-2">
+    <div id="stats-customer-stats-div-1" data-testid="stats-customer-stats-div-1" className="grid gap-5 xl:grid-cols-2">
       <StatSection title="ประเภทลูกค้า" options={typeOptions} onRetry={retry} />
       <StatSection title="เกรดลูกค้า" options={gradeOptions} onRetry={retry} />
       <StatSection

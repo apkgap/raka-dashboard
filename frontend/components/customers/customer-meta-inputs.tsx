@@ -31,7 +31,7 @@ export function CustomerMetaInputs({
   }
 
   return (
-    <div data-testid="customers-customer-meta-inputs-div-1" className="grid gap-4 sm:grid-cols-2">
+    <div id="customers-customer-meta-inputs-div-1" data-testid="customers-customer-meta-inputs-div-1" className="grid gap-4 sm:grid-cols-2">
       {fields.map((field) => {
         const id = `${idPrefix}-${field.key}`;
         const error = errors?.[`meta.${field.key}`];

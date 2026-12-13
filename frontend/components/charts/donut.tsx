@@ -118,7 +118,7 @@ export function DonutShare({
       table={isEmpty ? undefined : table}
     >
       {!isEmpty ? (
-        <div data-testid="charts-donut-div-1" className="flex flex-col items-center gap-4 sm:flex-row">
+        <div id="charts-donut-div-1" data-testid="charts-donut-div-1" className="flex flex-col items-center gap-4 sm:flex-row">
           <ChartContainer
             config={{}}
             className={`${DONUT_HEIGHTS[height]} shrink-0`}
@@ -153,10 +153,10 @@ export function DonutShare({
               </Pie>
             </PieChart>
           </ChartContainer>
-          <ul data-testid="charts-donut-ul-1" className="w-full space-y-1.5 text-sm">
+          <ul id="charts-donut-ul-1" data-testid="charts-donut-ul-1" className="w-full space-y-1.5 text-sm">
             {data.map((row, index) => (
-              <li data-testid="charts-donut-li-1" key={row.label} className="flex items-center gap-2">
-                <span data-testid="charts-donut-span-1"
+              <li id={`charts-donut-li-1-${row.label}`} data-testid="charts-donut-li-1" key={row.label} className="flex items-center gap-2">
+                <span id={`charts-donut-span-1-${row.label}`} data-testid="charts-donut-span-1"
                   aria-hidden
                   className="h-2.5 w-2.5 shrink-0 rounded-[2px]"
                   style={{
@@ -166,13 +166,13 @@ export function DonutShare({
                         : seriesColor(index),
                   }}
                 />
-                <span data-testid="charts-donut-span-2" className="min-w-0 flex-1 truncate text-muted-foreground">
+                <span id={`charts-donut-span-2-${row.label}`} data-testid="charts-donut-span-2" className="min-w-0 flex-1 truncate text-muted-foreground">
                   {row.label}
                 </span>
-                <span data-testid="charts-donut-span-3" className="tabular-nums">
+                <span id={`charts-donut-span-3-${row.label}`} data-testid="charts-donut-span-3" className="tabular-nums">
                   {formatValue(valueKind, row.value)}
                 </span>
-                <span data-testid="charts-donut-span-4" className="w-14 text-right text-xs tabular-nums text-muted-foreground">
+                <span id={`charts-donut-span-4-${row.label}`} data-testid="charts-donut-span-4" className="w-14 text-right text-xs tabular-nums text-muted-foreground">
                   {total > 0 ? `${((row.value / total) * 100).toFixed(1)}%` : "-"}
                 </span>
               </li>

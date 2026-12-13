@@ -81,17 +81,17 @@ export function SiteHeader() {
         />
       </Button>
 
-      <h1 data-testid="layout-site-header-h1-1" className="min-w-0 truncate text-sm font-semibold md:text-base">
+      <h1 id="layout-site-header-h1-1" data-testid="layout-site-header-h1-1" className="min-w-0 truncate text-sm font-semibold md:text-base">
         {titleFor(pathname)}
       </h1>
 
-      <div data-testid="layout-site-header-div-1" className="ml-auto flex shrink-0 items-center gap-2">
+      <div id="layout-site-header-div-1" data-testid="layout-site-header-div-1" className="ml-auto flex shrink-0 items-center gap-2">
         {user && (
           <>
-            <span data-testid="layout-site-header-span-1" className="hidden text-xs text-muted-foreground sm:inline">
+            <span id="layout-site-header-span-1" data-testid="layout-site-header-span-1" className="hidden text-xs text-muted-foreground sm:inline">
               {user.email}
             </span>
-            <Badge variant="outline">{ROLE_LABELS[user.role] ?? user.role}</Badge>
+            <Badge data-testid="layout-site-header-Badge-1" id="layout-site-header-Badge-1" className="layout-site-header-Badge-1" variant="outline">{ROLE_LABELS[user.role] ?? user.role}</Badge>
           </>
         )}
         <ThemeToggle />

@@ -48,7 +48,7 @@ export function paymentStatusVariant(status: string): BadgeProps["variant"] {
 
 export function OrderStatusBadge({ status }: { status: string }) {
   return (
-    <Badge variant={orderStatusVariant(status)}>
+    <Badge data-testid="dashboard-order-status-Badge-1" id="dashboard-order-status-Badge-1" className="dashboard-order-status-Badge-1" variant={orderStatusVariant(status)}>
       {orderStatusLabels[status] ?? status}
     </Badge>
   );
@@ -56,7 +56,7 @@ export function OrderStatusBadge({ status }: { status: string }) {
 
 export function PaymentStatusBadge({ status }: { status: string }) {
   return (
-    <Badge variant={paymentStatusVariant(status)}>
+    <Badge data-testid="dashboard-order-status-Badge-2" id="dashboard-order-status-Badge-2" className="dashboard-order-status-Badge-2" variant={paymentStatusVariant(status)}>
       {paymentStatusLabels[status] ?? status}
     </Badge>
   );

@@ -344,8 +344,8 @@ export function OrderStatsPanel({
   }, [loading, stats.summary, stats.summaryError]);
 
   return (
-    <div data-testid="stats-order-stats-div-1" className="grid gap-5 xl:grid-cols-2">
-      <div data-testid="stats-order-stats-div-2" className="xl:col-span-2">
+    <div id="stats-order-stats-div-1" data-testid="stats-order-stats-div-1" className="grid gap-5 xl:grid-cols-2">
+      <div id="stats-order-stats-div-2" data-testid="stats-order-stats-div-2" className="xl:col-span-2">
         {stats.heatmap ? (
           <HeatmapCard
             title="ออเดอร์รายวัน"

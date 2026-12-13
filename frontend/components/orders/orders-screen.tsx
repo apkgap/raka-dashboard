@@ -190,7 +190,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
 
   if (!allowed) {
     return (
-      <div data-testid="orders-div-1" className="space-y-4">
+      <div id="orders-div-1" data-testid="orders-div-1" className="space-y-4">
         <PageHeader
           title="ออเดอร์"
           description="รายการออเดอร์ทั้งหมดสำหรับ owner, admin, manager และ viewer"
@@ -211,7 +211,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
   }
 
   return (
-    <div data-testid="orders-div-2" className="space-y-4">
+    <div id="orders-div-2" data-testid="orders-div-2" className="space-y-4">
       <PageHeader
         title="ออเดอร์"
         description="ค้นหาและกรองออเดอร์ตามวันที่ สถานะ เกรด และช่องทาง"
@@ -232,9 +232,9 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
 
       <Card>
         <CardHeader className="pb-4">
-          <div data-testid="orders-div-3" className="flex flex-wrap items-center gap-2">
+          <div id="orders-div-3" data-testid="orders-div-3" className="flex flex-wrap items-center gap-2">
             <CardTitle>ตัวกรอง</CardTitle>
-            {data && <Badge variant="outline">{formatCount(total)} ออเดอร์</Badge>}
+            {data && <Badge data-testid="orders-orders-screen-Badge-1" id="orders-orders-screen-Badge-1" className="orders-orders-screen-Badge-1" variant="outline">{formatCount(total)} ออเดอร์</Badge>}
           </div>
           <CardDescription>
             วันที่อ้างอิงจากวันขาย และยอดขายเป็นยอดหลังต่อรองแล้ว
@@ -242,7 +242,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
         </CardHeader>
         <CardContent className="space-y-3">
 
-          <div data-testid="orders-div-4" className="grid gap-2 lg:grid-cols-[minmax(0,1fr)_auto]">
+          <div id="orders-div-4" data-testid="orders-div-4" className="grid gap-2 lg:grid-cols-[minmax(0,1fr)_auto]">
             <SearchInput
               value={query}
               onChange={(value) => {
@@ -273,7 +273,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
             ) : null}
           </div>
 
-          <div data-testid="orders-div-5" className="flex flex-wrap gap-2">
+          <div id="orders-div-5" data-testid="orders-div-5" className="flex flex-wrap gap-2">
             <FilterSelect
               value={status}
               onChange={(value) => {
@@ -354,7 +354,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
           </div>
 
           {range && (
-            <p data-testid="orders-p-1" className="text-xs text-muted-foreground">
+            <p id="orders-p-1" data-testid="orders-p-1" className="text-xs text-muted-foreground">
               ช่วงวันที่: {formatDate(range.from)} - {formatDate(range.to)}
             </p>
           )}
@@ -394,36 +394,36 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <Table className="min-w-[880px]">
-            <TableHeader>
-              <TableRow>
-                <TableHead>เลขออเดอร์</TableHead>
-                <TableHead className="hidden md:table-cell">วันที่ขาย</TableHead>
-                <TableHead>ลูกค้า / แชท</TableHead>
-                <TableHead className="whitespace-nowrap">การต่อรอง</TableHead>
-                <TableHead className="whitespace-nowrap">การคุย</TableHead>
-                <TableHead className="whitespace-nowrap">ความด่วน</TableHead>
-                <TableHead className="hidden lg:table-cell">ช่องทางส่ง</TableHead>
-                <TableHead className="text-right">จำนวน</TableHead>
-                <TableHead className="text-right">รายได้</TableHead>
-                <TableHead className="text-right">กำไร</TableHead>
-                <TableHead>สถานะ</TableHead>
+          <Table data-testid="orders-orders-screen-Table-1" id="orders-orders-screen-Table-1" className="min-w-[880px]">
+            <TableHeader data-testid="orders-orders-screen-TableHeader-1" id="orders-orders-screen-TableHeader-1" className="orders-orders-screen-TableHeader-1">
+              <TableRow data-testid="orders-orders-screen-TableRow-1" id="orders-orders-screen-TableRow-1" className="orders-orders-screen-TableRow-1">
+                <TableHead data-testid="orders-orders-screen-TableHead-1" id="orders-orders-screen-TableHead-1" className="orders-orders-screen-TableHead-1">เลขออเดอร์</TableHead>
+                <TableHead data-testid="orders-orders-screen-TableHead-2" id="orders-orders-screen-TableHead-2" className="hidden md:table-cell">วันที่ขาย</TableHead>
+                <TableHead data-testid="orders-orders-screen-TableHead-3" id="orders-orders-screen-TableHead-3" className="orders-orders-screen-TableHead-3">ลูกค้า / แชท</TableHead>
+                <TableHead data-testid="orders-orders-screen-TableHead-4" id="orders-orders-screen-TableHead-4" className="whitespace-nowrap">การต่อรอง</TableHead>
+                <TableHead data-testid="orders-orders-screen-TableHead-5" id="orders-orders-screen-TableHead-5" className="whitespace-nowrap">การคุย</TableHead>
+                <TableHead data-testid="orders-orders-screen-TableHead-6" id="orders-orders-screen-TableHead-6" className="whitespace-nowrap">ความด่วน</TableHead>
+                <TableHead data-testid="orders-orders-screen-TableHead-7" id="orders-orders-screen-TableHead-7" className="hidden lg:table-cell">ช่องทางส่ง</TableHead>
+                <TableHead data-testid="orders-orders-screen-TableHead-8" id="orders-orders-screen-TableHead-8" className="text-right">จำนวน</TableHead>
+                <TableHead data-testid="orders-orders-screen-TableHead-9" id="orders-orders-screen-TableHead-9" className="text-right">รายได้</TableHead>
+                <TableHead data-testid="orders-orders-screen-TableHead-10" id="orders-orders-screen-TableHead-10" className="text-right">กำไร</TableHead>
+                <TableHead data-testid="orders-orders-screen-TableHead-11" id="orders-orders-screen-TableHead-11" className="orders-orders-screen-TableHead-11">สถานะ</TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody>
+            <TableBody data-testid="orders-orders-screen-TableBody-1" id="orders-orders-screen-TableBody-1" className="orders-orders-screen-TableBody-1">
               {loading &&
                 !data &&
                 Array.from({ length: 6 }).map((_, index) => (
-                  <TableRow key={`skeleton-${index}`}>
-                    <TableCell colSpan={11}>
+                  <TableRow data-testid="orders-orders-screen-TableRow-2" id={`orders-orders-screen-TableRow-2-${`skeleton-${index}`}`} className="orders-orders-screen-TableRow-2" key={`skeleton-${index}`}>
+                    <TableCell data-testid="orders-orders-screen-TableCell-1" id={`orders-orders-screen-TableCell-1-${`skeleton-${index}`}`} className="orders-orders-screen-TableCell-1" colSpan={11}>
                       <Skeleton className="h-6 w-full" />
                     </TableCell>
                   </TableRow>
                 ))}
 
               {!loading && !error && items.length === 0 && (
-                <TableRow>
-                  <TableCell
+                <TableRow data-testid="orders-orders-screen-TableRow-3" id="orders-orders-screen-TableRow-3" className="orders-orders-screen-TableRow-3">
+                  <TableCell data-testid="orders-orders-screen-TableCell-2" id="orders-orders-screen-TableCell-2"
                     colSpan={11}
                     className="h-24 text-center text-sm text-muted-foreground"
                   >
@@ -433,60 +433,63 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
               )}
 
               {items.map((order) => (
-                <TableRow key={order.id}>
-                  <TableCell className="whitespace-nowrap font-medium">
-                    <Link
+                <TableRow data-testid="orders-orders-screen-TableRow-4" id={`orders-orders-screen-TableRow-4-${order.id}`} className="orders-orders-screen-TableRow-4" key={order.id}>
+                  <TableCell data-testid="orders-orders-screen-TableCell-3" id={`orders-orders-screen-TableCell-3-${order.id}`} className="whitespace-nowrap font-medium">
+                    <Link data-testid="orders-orders-screen-Link-1" id={`orders-orders-screen-Link-1-${order.id}`}
                       href={`/orders/${order.id}`}
                       className="underline-offset-4 hover:underline"
                     >
                       {order.order_no}
                     </Link>
                   </TableCell>
-                  <TableCell className="hidden whitespace-nowrap text-muted-foreground md:table-cell">
+                  <TableCell data-testid="orders-orders-screen-TableCell-4" id={`orders-orders-screen-TableCell-4-${order.id}`} className="hidden whitespace-nowrap text-muted-foreground md:table-cell">
                     {formatShortDate(order.sale_day)}
                   </TableCell>
-                  <TableCell className="min-w-[200px]">
-                    <Link
+                  <TableCell data-testid="orders-orders-screen-TableCell-5" id={`orders-orders-screen-TableCell-5-${order.id}`} className="min-w-[200px]">
+                    <Link data-testid="orders-orders-screen-Link-2" id={`orders-orders-screen-Link-2-${order.id}`}
                       href={`/customers/${order.customer_id}`}
                       className="block max-w-[220px] truncate font-medium underline-offset-4 hover:underline"
                     >
                       {order.customer_name}
                     </Link>
-                    <span data-testid="orders-span-1" className="block max-w-[220px] truncate text-xs text-muted-foreground">
+                    <span id={`orders-span-1-${order.id}`} data-testid="orders-span-1" className="block max-w-[220px] truncate text-xs text-muted-foreground">
                       {order.chat_name ?? "-"}
                     </span>
                   </TableCell>
-                  <TableCell>
+                  <TableCell data-testid="orders-orders-screen-TableCell-6" id={`orders-orders-screen-TableCell-6-${order.id}`} className="orders-orders-screen-TableCell-6">
                     <GradeBadge
                       kind="price"
+                      id={`orders-grade-price-${order.id}`}
                       value={{ code: order.price_grade_code, label: null }}
                     />
                   </TableCell>
-                  <TableCell>
+                  <TableCell data-testid="orders-orders-screen-TableCell-7" id={`orders-orders-screen-TableCell-7-${order.id}`} className="orders-orders-screen-TableCell-7">
                     <GradeBadge
                       kind="talk"
+                      id={`orders-grade-talk-${order.id}`}
                       value={{ code: order.talk_grade_code, label: null }}
                     />
                   </TableCell>
-                  <TableCell>
+                  <TableCell data-testid="orders-orders-screen-TableCell-8" id={`orders-orders-screen-TableCell-8-${order.id}`} className="orders-orders-screen-TableCell-8">
                     <GradeBadge
                       kind="urgency"
+                      id={`orders-grade-urgency-${order.id}`}
                       value={{ code: order.urgency_grade_code, label: null }}
                     />
                   </TableCell>
-                  <TableCell className="hidden text-muted-foreground lg:table-cell">
+                  <TableCell data-testid="orders-orders-screen-TableCell-9" id={`orders-orders-screen-TableCell-9-${order.id}`} className="hidden text-muted-foreground lg:table-cell">
                     {order.delivery_channel_label ?? "-"}
                   </TableCell>
-                  <TableCell className="text-right tabular-nums">
+                  <TableCell data-testid="orders-orders-screen-TableCell-10" id={`orders-orders-screen-TableCell-10-${order.id}`} className="text-right tabular-nums">
                     {formatCount(order.qty_total)}
                   </TableCell>
-                  <TableCell className="whitespace-nowrap text-right tabular-nums">
+                  <TableCell data-testid="orders-orders-screen-TableCell-11" id={`orders-orders-screen-TableCell-11-${order.id}`} className="whitespace-nowrap text-right tabular-nums">
                     {formatTHB(order.revenue_satang)}
                   </TableCell>
-                  <TableCell className="whitespace-nowrap text-right tabular-nums">
+                  <TableCell data-testid="orders-orders-screen-TableCell-12" id={`orders-orders-screen-TableCell-12-${order.id}`} className="whitespace-nowrap text-right tabular-nums">
                     {formatTHB(order.profit_satang)}
                   </TableCell>
-                  <TableCell>
+                  <TableCell data-testid="orders-orders-screen-TableCell-13" id={`orders-orders-screen-TableCell-13-${order.id}`} className="orders-orders-screen-TableCell-13">
                     <OrderStatusBadge status={order.status} />
                   </TableCell>
                 </TableRow>

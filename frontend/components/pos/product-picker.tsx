@@ -75,9 +75,9 @@ export function PosProductPicker({
   }, [debouncedQuery, disabled, searching]);
 
   return (
-    <div data-testid="pos-product-picker-div-1" className="space-y-2">
-      <div data-testid="pos-product-picker-div-2" className="flex items-start gap-2">
-        <div data-testid="pos-product-picker-div-3" className="min-w-0 flex-1">
+    <div id="pos-product-picker-div-1" data-testid="pos-product-picker-div-1" className="space-y-2">
+      <div id="pos-product-picker-div-2" data-testid="pos-product-picker-div-2" className="flex items-start gap-2">
+        <div id="pos-product-picker-div-3" data-testid="pos-product-picker-div-3" className="min-w-0 flex-1">
           <SearchInput
             value={query}
             onChange={setQuery}
@@ -89,26 +89,26 @@ export function PosProductPicker({
       </div>
 
       {!searching && (
-        <p data-testid="pos-product-picker-p-1" className="text-xs text-muted-foreground">
+        <p id="pos-product-picker-p-1" data-testid="pos-product-picker-p-1" className="text-xs text-muted-foreground">
           แสดงเฉพาะสินค้าสถานะเปิดขาย ผลการค้นหาสูงสุด {RESULT_LIMIT} รายการ
         </p>
       )}
 
-      {loading && <p data-testid="pos-product-picker-p-2" className="text-xs text-muted-foreground">กำลังค้นหา...</p>}
+      {loading && <p id="pos-product-picker-p-2" data-testid="pos-product-picker-p-2" className="text-xs text-muted-foreground">กำลังค้นหา...</p>}
 
-      {error && <p data-testid="pos-product-picker-p-3" className="text-xs text-destructive">{error}</p>}
+      {error && <p id="pos-product-picker-p-3" data-testid="pos-product-picker-p-3" className="text-xs text-destructive">{error}</p>}
 
       {searching && !loading && !error && results.length === 0 && (
-        <p data-testid="pos-product-picker-p-4" className="text-xs text-muted-foreground">
+        <p id="pos-product-picker-p-4" data-testid="pos-product-picker-p-4" className="text-xs text-muted-foreground">
           ไม่พบสินค้าที่เปิดขายและตรงกับคำค้น
         </p>
       )}
 
       {results.length > 0 && (
-        <ul data-testid="pos-product-picker-ul-1" className="divide-y overflow-hidden rounded-md border">
+        <ul id="pos-product-picker-ul-1" data-testid="pos-product-picker-ul-1" className="divide-y overflow-hidden rounded-md border">
           {results.map((product) => (
-            <li data-testid="pos-product-picker-li-1" key={product.id}>
-              <button data-testid="pos-product-picker-button-1"
+            <li id={`pos-product-picker-li-1-${product.id}`} className="pos-product-picker-li-1" data-testid="pos-product-picker-li-1" key={product.id}>
+              <button id={`pos-product-picker-button-1-${product.id}`} data-testid="pos-product-picker-button-1"
                 type="button"
                 disabled={disabled}
                 onClick={() => {
@@ -117,11 +117,11 @@ export function PosProductPicker({
                 }}
                 className="flex w-full flex-wrap items-center justify-between gap-2 px-3 py-2 text-left text-sm hover:bg-muted/50 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                <span data-testid="pos-product-picker-span-1" className="min-w-0 space-y-0.5">
-                  <span data-testid="pos-product-picker-span-2" className="flex flex-wrap items-center gap-2">
-                    <span data-testid="pos-product-picker-span-3" className="font-medium">{product.name}</span>
+                <span id={`pos-product-picker-span-1-${product.id}`} data-testid="pos-product-picker-span-1" className="min-w-0 space-y-0.5">
+                  <span id={`pos-product-picker-span-2-${product.id}`} data-testid="pos-product-picker-span-2" className="flex flex-wrap items-center gap-2">
+                    <span id={`pos-product-picker-span-3-${product.id}`} data-testid="pos-product-picker-span-3" className="font-medium">{product.name}</span>
                     {product.cost_source === "unknown" && (
-                      <Badge
+                      <Badge data-testid="pos-product-picker-Badge-1" id={`pos-product-picker-Badge-1-${product.id}`}
                         variant="outline"
                         className="border-amber-500/50 text-amber-700 dark:text-amber-300"
                         title="ยังไม่ทราบต้นทุนของสินค้านี้ กำไรจะไม่ถูกต้อง"
@@ -130,13 +130,13 @@ export function PosProductPicker({
                       </Badge>
                     )}
                   </span>
-                  <span data-testid="pos-product-picker-span-4" className="block text-xs text-muted-foreground">
+                  <span id={`pos-product-picker-span-4-${product.id}`} data-testid="pos-product-picker-span-4" className="block text-xs text-muted-foreground">
                     {product.sku ?? "ไม่มี SKU"}
                     {product.brand ? ` · ${product.brand}` : ""}
                   </span>
                 </span>
-                <span data-testid="pos-product-picker-span-5" className="flex items-center gap-2">
-                  <span data-testid="pos-product-picker-span-6" className="whitespace-nowrap tabular-nums">
+                <span id={`pos-product-picker-span-5-${product.id}`} data-testid="pos-product-picker-span-5" className="flex items-center gap-2">
+                  <span id={`pos-product-picker-span-6-${product.id}`} data-testid="pos-product-picker-span-6" className="whitespace-nowrap tabular-nums">
                     {formatTHB(product.price_satang)}
                   </span>
                   <StockBadge
@@ -144,7 +144,7 @@ export function PosProductPicker({
                     lowStockThreshold={product.low_stock_threshold}
                     tracked={product.stock_tracked}
                   />
-                  <Badge variant="secondary" className="gap-1">
+                  <Badge data-testid="pos-product-picker-Badge-2" id={`pos-product-picker-Badge-2-${product.id}`} variant="secondary" className="gap-1">
                     <RiAddLine className="h-3 w-3" />
                     เพิ่ม
                   </Badge>
@@ -156,7 +156,7 @@ export function PosProductPicker({
       )}
 
       {results.length > 0 && (
-        <p data-testid="pos-product-picker-p-5" className="text-xs text-muted-foreground">
+        <p id="pos-product-picker-p-5" data-testid="pos-product-picker-p-5" className="text-xs text-muted-foreground">
           สต็อกที่แสดงใช้ประกอบการตัดสินใจเท่านั้น ออเดอร์รอบนี้ยังไม่ตัดสต็อก
         </p>
       )}

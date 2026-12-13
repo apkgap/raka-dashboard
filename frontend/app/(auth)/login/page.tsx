@@ -57,14 +57,14 @@ export default function LoginPage() {
 
   return (
     <main id="login-main-1" data-testid="login-main-1" className="flex min-h-screen items-center justify-center bg-muted/40 px-4 py-10">
-      <div data-testid="login-div-1" className="w-full max-w-sm">
-        <div data-testid="login-div-2" className="mb-6 flex items-center gap-3">
-          <span data-testid="login-span-1" className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">
+      <div id="login-div-1" data-testid="login-div-1" className="w-full max-w-sm">
+        <div id="login-div-2" data-testid="login-div-2" className="mb-6 flex items-center gap-3">
+          <span id="login-span-1" data-testid="login-span-1" className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">
             R
           </span>
-          <div data-testid="login-div-3">
-            <p data-testid="login-p-1" className="text-sm font-semibold leading-tight">RAKA GADGET</p>
-            <p data-testid="login-p-2" className="text-xs text-muted-foreground">Back-office dashboard</p>
+          <div id="login-div-3" className="login-div-3" data-testid="login-div-3">
+            <p id="login-p-1" data-testid="login-p-1" className="text-sm font-semibold leading-tight">RAKA GADGET</p>
+            <p id="login-p-2" data-testid="login-p-2" className="text-xs text-muted-foreground">Back-office dashboard</p>
           </div>
         </div>
 
@@ -86,8 +86,8 @@ export default function LoginPage() {
               </Alert>
             )}
 
-            <form data-testid="login-form-1" className="space-y-4" onSubmit={handleSubmit}>
-              <div data-testid="login-div-4" className="space-y-2">
+            <form id="login-form-1" data-testid="login-form-1" className="space-y-4" onSubmit={handleSubmit}>
+              <div id="login-div-4" data-testid="login-div-4" className="space-y-2">
                 <Label htmlFor="email">อีเมล</Label>
                 <Input
                   id="email"
@@ -104,7 +104,7 @@ export default function LoginPage() {
                 />
               </div>
 
-              <div data-testid="login-div-5" className="space-y-2">
+              <div id="login-div-5" data-testid="login-div-5" className="space-y-2">
                 <Label htmlFor="password">รหัสผ่าน</Label>
                 <Input
                   id="password"
@@ -127,7 +127,7 @@ export default function LoginPage() {
               </Button>
             </form>
 
-            <p data-testid="login-p-3" className="mt-4 text-center text-xs text-muted-foreground">
+            <p id="login-p-3" data-testid="login-p-3" className="mt-4 text-center text-xs text-muted-foreground">
               Session และสิทธิ์ถูกจัดการโดย Go API
             </p>
           </CardContent>

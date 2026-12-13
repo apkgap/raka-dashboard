@@ -93,7 +93,7 @@ export function DeleteCustomerSheet({
           </Alert>
 
           {ordersCount > 0 && (
-            <p data-testid="customers-delete-sheet-p-1" className="text-sm text-muted-foreground">
+            <p id="customers-delete-sheet-p-1" data-testid="customers-delete-sheet-p-1" className="text-sm text-muted-foreground">
               ลูกค้ารายนี้มีออเดอร์ {ordersCount} รายการ
               ระบบจะปฏิเสธการลบเพราะประวัติการขายต้องมีเจ้าของเสมอ
             </p>

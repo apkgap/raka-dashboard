@@ -23,13 +23,13 @@ export function ExcelImportCard() {
   return (
     <Card>
       <CardHeader>
-        <div data-testid="tools-excel-import-card-div-1" className="flex flex-wrap items-center gap-2">
+        <div id="tools-excel-import-card-div-1" data-testid="tools-excel-import-card-div-1" className="flex flex-wrap items-center gap-2">
           <CardTitle>นำเข้าข้อมูลจาก Excel</CardTitle>
-          <Badge variant="outline">รันบนเครื่อง server</Badge>
+          <Badge data-testid="tools-excel-import-card-Badge-1" id="tools-excel-import-card-Badge-1" className="tools-excel-import-card-Badge-1" variant="outline">รันบนเครื่อง server</Badge>
         </div>
         <CardDescription>
           นำเข้า sales_report_fb_chats.xlsx เข้าฐานข้อมูล — ขั้นตอนตาม README
-          §18.3 พร้อม argument ที่สคริปต์กำหนด รันจากโฟลเดอร์ <code data-testid="tools-excel-import-card-code-1" className="font-mono">backend/</code>{" "}
+          §18.3 พร้อม argument ที่สคริปต์กำหนด รันจากโฟลเดอร์ <code id="tools-excel-import-card-code-1" data-testid="tools-excel-import-card-code-1" className="font-mono">backend/</code>{" "}
           และใช้ DATABASE_URL ชุดเดียวกับ API
         </CardDescription>
       </CardHeader>
@@ -78,22 +78,22 @@ export function ExcelImportCard() {
           note="ใช้ใน shell เดียวกับข้อ 1 เพื่อให้ $DATABASE_URL ยังอยู่ — ถ้าเครื่องไม่มี psql ให้รันผ่าน container เช่น docker exec -i <container> psql -U postgres -d raka -v ON_ERROR_STOP=1 < ../.tmp/sales_import.sql"
         />
 
-        <div data-testid="tools-excel-import-card-div-2" className="space-y-2 text-sm text-muted-foreground">
-          <p data-testid="tools-excel-import-card-p-1">
+        <div id="tools-excel-import-card-div-2" data-testid="tools-excel-import-card-div-2" className="space-y-2 text-sm text-muted-foreground">
+          <p id="tools-excel-import-card-p-1" className="tools-excel-import-card-p-1" data-testid="tools-excel-import-card-p-1">
             ตัวเลขที่ต้องได้ของแต่ละชีตอยู่ใน README §18.3 และจะถูกบันทึกใน
             workbook_reconciliations ทุกครั้งที่นำเข้าสำเร็จ — ค่าที่พิมพ์ไว้ในไฟล์
             คือตัวที่ใช้กระทบยอด ไม่ใช่ค่าที่ระบบคำนวณใหม่
           </p>
-          <p data-testid="tools-excel-import-card-p-2">
+          <p id="tools-excel-import-card-p-2" className="tools-excel-import-card-p-2" data-testid="tools-excel-import-card-p-2">
             ถ้ายอดกระทบยอดไม่ตรงแม้แต่ตัวเดียว transaction ทั้งรอบจะ abort
             และไม่เหลือข้อมูลครึ่งชุด —{" "}
-            <code data-testid="tools-excel-import-card-code-2" className="font-mono">--allow-drift</code>{" "}
+            <code id="tools-excel-import-card-code-2" data-testid="tools-excel-import-card-code-2" className="font-mono">--allow-drift</code>{" "}
             ใช้เฉพาะเมื่อตั้งใจ แล้วระบบจะบันทึกส่วนต่างลง audit_log แทนการหยุด
           </p>
         </div>
 
         <Button asChild variant="outline" size="sm" className="w-fit">
-          <Link href="/workbook">
+          <Link data-testid="tools-excel-import-card-Link-1" id="tools-excel-import-card-Link-1" className="tools-excel-import-card-Link-1" href="/workbook">
             <RiHistoryLine className="h-4 w-4" />
             เปิดหน้าข้อมูลย้อนหลัง (/workbook)
             <RiArrowRightLine className="h-4 w-4" />

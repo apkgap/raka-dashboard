@@ -113,19 +113,19 @@ export function SalesChart({
   const hasRevenue = data.some((point) => point.revenue_satang > 0);
 
   return (
-    <div data-testid="dashboard-sales-chart-div-1" className="relative h-[280px] w-full overflow-hidden">
+    <div id="dashboard-sales-chart-div-1" data-testid="dashboard-sales-chart-div-1" className="relative h-[280px] w-full overflow-hidden">
       {loading && !hasRevenue && (
         <Skeleton className="absolute inset-0 z-10 h-full w-full" />
       )}
-      <div data-testid="dashboard-sales-chart-div-2"
+      <div id="dashboard-sales-chart-div-2" data-testid="dashboard-sales-chart-div-2"
         ref={containerRef}
         className="h-full w-full"
         role="img"
         aria-label="กราฟยอดขายตามช่วงวันที่"
       />
       {!loading && !hasRevenue && (
-        <div data-testid="dashboard-sales-chart-div-3" className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <p data-testid="dashboard-sales-chart-p-1" className="rounded-md bg-background/90 px-3 py-2 text-sm text-muted-foreground shadow-sm">
+        <div id="dashboard-sales-chart-div-3" data-testid="dashboard-sales-chart-div-3" className="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <p id="dashboard-sales-chart-p-1" data-testid="dashboard-sales-chart-p-1" className="rounded-md bg-background/90 px-3 py-2 text-sm text-muted-foreground shadow-sm">
             ยังไม่มียอดขายในช่วงนี้
           </p>
         </div>

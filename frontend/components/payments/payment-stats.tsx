@@ -228,7 +228,7 @@ export function PaymentStats({
   }, [loading, series, seriesError]);
 
   return (
-    <div data-testid="payments-payment-stats-div-1" className="grid gap-5 xl:grid-cols-2">
+    <div id="payments-payment-stats-div-1" data-testid="payments-payment-stats-div-1" className="grid gap-5 xl:grid-cols-2">
       <StatSection title="วิธีจ่าย" options={methodOptions} onRetry={retry} />
       <StatSection
         title="รับเงินรายเดือน"

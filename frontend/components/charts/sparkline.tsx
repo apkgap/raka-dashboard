@@ -72,13 +72,13 @@ export function Sparkline({
   )} ถึง ${formatValue(valueKind, path.max)}`;
 
   return (
-    <svg data-testid="charts-sparkline-svg-1"
+    <svg id="charts-sparkline-svg-1" data-testid="charts-sparkline-svg-1"
       className={cn("h-8 w-full overflow-visible", className)}
       viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
       preserveAspectRatio="none"
       {...a11yProps(ariaLabel)}
     >
-      <polyline data-testid="charts-sparkline-polyline-1"
+      <polyline id="charts-sparkline-polyline-1" className="charts-sparkline-polyline-1" data-testid="charts-sparkline-polyline-1"
         points={path.line}
         fill="none"
         stroke={seriesColor(0)}
@@ -87,7 +87,7 @@ export function Sparkline({
         strokeLinejoin="round"
         vectorEffect="non-scaling-stroke"
       />
-      <circle data-testid="charts-sparkline-circle-1"
+      <circle id="charts-sparkline-circle-1" className="charts-sparkline-circle-1" data-testid="charts-sparkline-circle-1"
         cx={path.last[0]}
         cy={path.last[1]}
         r={2}

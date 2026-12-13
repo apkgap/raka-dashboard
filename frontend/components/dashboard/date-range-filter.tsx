@@ -37,8 +37,8 @@ export function DateRangeFilter({
   invalid: boolean;
 }) {
   return (
-    <div data-testid="dashboard-date-range-filter-div-1" className="flex min-w-0 flex-col gap-2">
-      <div data-testid="dashboard-date-range-filter-div-2" className="flex flex-wrap items-center gap-2">
+    <div id="dashboard-date-range-filter-div-1" data-testid="dashboard-date-range-filter-div-1" className="flex min-w-0 flex-col gap-2">
+      <div id="dashboard-date-range-filter-div-2" data-testid="dashboard-date-range-filter-div-2" className="flex flex-wrap items-center gap-2">
         <RiCalendarLine className="h-4 w-4 text-muted-foreground" />
         <Label htmlFor="range-preset" className="sr-only">
           ช่วงวันที่
@@ -60,7 +60,7 @@ export function DateRangeFilter({
         </Select>
 
         {preset === "custom" && (
-          <div data-testid="dashboard-date-range-filter-div-3" className="flex flex-wrap items-center gap-2">
+          <div id="dashboard-date-range-filter-div-3" data-testid="dashboard-date-range-filter-div-3" className="flex flex-wrap items-center gap-2">
             <Input
               type="date"
               aria-label="วันที่เริ่มต้น"
@@ -68,7 +68,7 @@ export function DateRangeFilter({
               value={customFrom}
               onChange={(event) => onCustomFromChange(event.target.value)}
             />
-            <span data-testid="dashboard-date-range-filter-span-1" className="text-xs text-muted-foreground">ถึง</span>
+            <span id="dashboard-date-range-filter-span-1" data-testid="dashboard-date-range-filter-span-1" className="text-xs text-muted-foreground">ถึง</span>
             <Input
               type="date"
               aria-label="วันที่สิ้นสุด"
@@ -81,7 +81,7 @@ export function DateRangeFilter({
       </div>
 
       {preset === "custom" && invalid && (
-        <p data-testid="dashboard-date-range-filter-p-1" className="text-xs text-destructive">
+        <p id="dashboard-date-range-filter-p-1" data-testid="dashboard-date-range-filter-p-1" className="text-xs text-destructive">
           กรุณาเลือกช่วงวันที่ให้ถูกต้อง (เริ่มต้นไม่เกินสิ้นสุด)
         </p>
       )}

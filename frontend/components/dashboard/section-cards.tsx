@@ -20,7 +20,7 @@ export function SectionCards({
   const orders = summary?.orders_count ?? overview.orders_count;
   const average = orders > 0 ? Math.round(revenue / orders) : 0;
   return (
-    <div data-testid="dashboard-section-cards-div-1" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div id="dashboard-section-cards-div-1" data-testid="dashboard-section-cards-div-1" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <StatCard
         label="ยอดขายรับรู้"
         value={formatTHB(revenue)}

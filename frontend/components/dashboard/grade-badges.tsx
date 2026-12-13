@@ -70,15 +70,22 @@ function gradeStep(code: string) {
 export function GradeBadge({
   kind,
   value,
+  id,
 }: {
   kind: GradeKind;
   value: GradeValue;
+  /** Needed per row: the same component renders once per order or customer. */
+  id: string;
 }) {
   const code = value.code ?? "";
 
   if (!code) {
     return (
-      <span data-testid="dashboard-grade-badges-span-1" className="text-xs text-muted-foreground">
+      <span
+        id={`${id}-empty`}
+        data-testid="dashboard-grade-badges-span-1"
+        className="text-xs text-muted-foreground"
+      >
         -
       </span>
     );
@@ -88,6 +95,8 @@ export function GradeBadge({
 
   return (
     <Badge
+      id={id}
+      data-testid={`dashboard-grade-badges-${kind}`}
       variant="outline"
       className={cn(
         "gap-1 whitespace-nowrap px-1.5 py-0 text-xs font-medium",
@@ -97,6 +106,7 @@ export function GradeBadge({
     >
       {step ? (
         <step.Face
+          id={`${id}-icon`}
           data-testid="dashboard-grade-badges-svg-1"
           aria-hidden
           className="h-3.5 w-3.5"

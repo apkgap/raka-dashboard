@@ -204,9 +204,9 @@ export function TraitsEditor({
         )}
 
         {dimensions && (
-          <div data-testid="customers-traits-editor-div-1" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <div id="customers-traits-editor-div-1" data-testid="customers-traits-editor-div-1" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {fields.map((field) => (
-              <div data-testid="customers-traits-editor-div-2" key={field.key} className="space-y-1.5">
+              <div id={`customers-traits-editor-div-2-${field.key}`} data-testid="customers-traits-editor-div-2" key={field.key} className="space-y-1.5">
                 <Label htmlFor={`trait-${field.key}`}>{field.label}</Label>
                 <FilterSelect
                   id={`trait-${field.key}`}
@@ -237,7 +237,7 @@ export function TraitsEditor({
           </Alert>
         )}
 
-        <div data-testid="customers-traits-editor-div-3" className="flex flex-wrap items-center gap-2">
+        <div id="customers-traits-editor-div-3" data-testid="customers-traits-editor-div-3" className="flex flex-wrap items-center gap-2">
           <Button
             size="sm"
             onClick={handleSave}
@@ -247,7 +247,7 @@ export function TraitsEditor({
             บันทึกเงื่อนไข
           </Button>
           {!canEdit && (
-            <span data-testid="customers-traits-editor-span-1" className="text-xs text-muted-foreground">
+            <span id="customers-traits-editor-span-1" data-testid="customers-traits-editor-span-1" className="text-xs text-muted-foreground">
               การแก้ไขเงื่อนไขเปิดให้ owner, admin และ manager เท่านั้น
             </span>
           )}

@@ -105,7 +105,7 @@ export function ProductStatsPanel() {
         error: stats.monthlyError ?? undefined,
         chart:
           rows.length > 0 ? (
-            <div data-testid="stats-product-stats-div-1" className="grid gap-3 sm:grid-cols-3">
+            <div id="stats-product-stats-div-1" data-testid="stats-product-stats-div-1" className="grid gap-3 sm:grid-cols-3">
               <StatCard
                 label="รายได้ต่อเดือน"
                 value={formatTHB(revenueTotal)}
@@ -126,7 +126,7 @@ export function ProductStatsPanel() {
               />
             </div>
           ) : (
-            <p data-testid="stats-product-stats-p-1" className="text-sm text-muted-foreground">
+            <p id="stats-product-stats-p-1" data-testid="stats-product-stats-p-1" className="text-sm text-muted-foreground">
               ยังไม่มีข้อมูลรายเดือน
             </p>
           ),
@@ -292,7 +292,7 @@ export function ProductStatsPanel() {
   }, [loading, stats.mix, stats.mixError]);
 
   return (
-    <div data-testid="stats-product-stats-div-2" className="grid gap-5 xl:grid-cols-2">
+    <div id="stats-product-stats-div-2" data-testid="stats-product-stats-div-2" className="grid gap-5 xl:grid-cols-2">
       <StatSection
         className="xl:col-span-2"
         title="รายได้และกำไรรายเดือน"

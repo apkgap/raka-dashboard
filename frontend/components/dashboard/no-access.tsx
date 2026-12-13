@@ -27,7 +27,7 @@ export function NoAccess({
       </CardHeader>
       <CardContent>
         <Button asChild>
-          <Link href="/orders/new">
+          <Link data-testid="dashboard-no-access-Link-1" id="dashboard-no-access-Link-1" className="dashboard-no-access-Link-1" href="/orders/new">
             ไปที่สร้างออเดอร์ (POS)
             <RiArrowRightLine className="h-4 w-4" />
           </Link>

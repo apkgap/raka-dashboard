@@ -45,7 +45,7 @@ function NoAccess() {
       </CardHeader>
       <CardContent>
         <Button asChild>
-          <Link href="/orders/new">
+          <Link data-testid="home-Link-1" id="home-Link-1" className="home-Link-1" href="/orders/new">
             ไปที่สร้างออเดอร์ (POS)
             <RiArrowRightLine className="h-4 w-4" />
           </Link>
@@ -125,7 +125,7 @@ export default function OverviewPage() {
 
   if (user?.role === "staff") {
     return (
-      <div data-testid="home-div-1" className="space-y-4">
+      <div id="home-div-1" data-testid="home-div-1" className="space-y-4">
         <PageHeader
           title="ภาพรวม"
           description="รายงานยอดขายสำหรับ owner, admin, manager และ viewer"
@@ -143,7 +143,7 @@ export default function OverviewPage() {
       : null;
 
   return (
-    <div data-testid="home-div-2" className="space-y-4">
+    <div id="home-div-2" data-testid="home-div-2" className="space-y-4">
       <PageHeader
         title="ภาพรวม"
         description="ยอดขาย จำนวนออเดอร์ และออเดอร์ค้างส่ง ตามช่วงวันที่"
@@ -160,7 +160,7 @@ export default function OverviewPage() {
         }
       />
 
-      <div data-testid="home-div-3" className="flex flex-col gap-2 rounded-lg border bg-background p-3 sm:flex-row sm:items-center sm:justify-between">
+      <div id="home-div-3" data-testid="home-div-3" className="flex flex-col gap-2 rounded-lg border bg-background p-3 sm:flex-row sm:items-center sm:justify-between">
         <DateRangeFilter
           preset={preset}
           onPresetChange={setPreset}
@@ -170,7 +170,7 @@ export default function OverviewPage() {
           onCustomToChange={setCustomTo}
           invalid={customInvalid}
         />
-        <p data-testid="home-p-1" className="text-xs text-muted-foreground">
+        <p id="home-p-1" data-testid="home-p-1" className="text-xs text-muted-foreground">
           {range && `${formatDate(range.from)} - ${formatDate(range.to)}`}
         </p>
       </div>
@@ -222,7 +222,7 @@ export default function OverviewPage() {
             loading={loading}
           />
 
-          <p data-testid="home-p-2" className="flex items-center gap-2 text-xs text-muted-foreground">
+          <p id="home-p-2" data-testid="home-p-2" className="flex items-center gap-2 text-xs text-muted-foreground">
             <RiInformationLine className="h-3.5 w-3.5" />
             ตัวเลขคำนวณจาก Go API ตามสูตรที่กำหนดใน README และไม่นับออเดอร์
             pending เป็นยอดขาย

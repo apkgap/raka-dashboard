@@ -28,13 +28,13 @@ export function ReconciliationCard() {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div data-testid="tools-reconciliation-card-div-1" className="space-y-2 text-sm text-muted-foreground">
-          <p data-testid="tools-reconciliation-card-p-1">
-            <code data-testid="tools-reconciliation-card-code-1" className="font-mono">legacy_profit_satang</code>{" "}
+        <div id="tools-reconciliation-card-div-1" data-testid="tools-reconciliation-card-div-1" className="space-y-2 text-sm text-muted-foreground">
+          <p id="tools-reconciliation-card-p-1" className="tools-reconciliation-card-p-1" data-testid="tools-reconciliation-card-p-1">
+            <code id="tools-reconciliation-card-code-1" data-testid="tools-reconciliation-card-code-1" className="font-mono">legacy_profit_satang</code>{" "}
             คือกำไรที่พิมพ์ไว้ในไฟล์ Excel (ค่าที่กรอกมือ) ระบบเก็บไว้เพื่อกระทบยอดกับต้นฉบับเท่านั้น
           </p>
-          <p data-testid="tools-reconciliation-card-p-2">
-            <code data-testid="tools-reconciliation-card-code-2" className="font-mono">profit_satang</code>{" "}
+          <p id="tools-reconciliation-card-p-2" className="tools-reconciliation-card-p-2" data-testid="tools-reconciliation-card-p-2">
+            <code id="tools-reconciliation-card-code-2" data-testid="tools-reconciliation-card-code-2" className="font-mono">profit_satang</code>{" "}
             คือกำไรที่ระบบคำนวณเองจากยอดขาย + ค่าส่งที่เก็บได้ − ต้นทุน − ค่าส่งจริง
             − ค่าธรรมเนียม
           </p>
@@ -45,15 +45,15 @@ export function ReconciliationCard() {
           <AlertTitle>กระทบยอดกับคอลัมน์ legacy</AlertTitle>
           <AlertDescription>
             15 จาก 217 แถวในไฟล์มีกำไรที่ไม่ตรงกับสูตรใด ๆ จึงกระทบยอดกับ{" "}
-            <code data-testid="tools-reconciliation-card-code-3" className="font-mono">legacy_profit_satang</code>{" "}
-            ไม่ใช่ <code data-testid="tools-reconciliation-card-code-4" className="font-mono">profit_satang</code> —
+            <code id="tools-reconciliation-card-code-3" data-testid="tools-reconciliation-card-code-3" className="font-mono">legacy_profit_satang</code>{" "}
+            ไม่ใช่ <code id="tools-reconciliation-card-code-4" data-testid="tools-reconciliation-card-code-4" className="font-mono">profit_satang</code> —
             ผลของรอบนำเข้าล่าสุดมาจาก{" "}
-            <code data-testid="tools-reconciliation-card-code-5" className="font-mono">GET /api/v1/workbook/reconciliations</code>
+            <code id="tools-reconciliation-card-code-5" data-testid="tools-reconciliation-card-code-5" className="font-mono">GET /api/v1/workbook/reconciliations</code>
           </AlertDescription>
         </Alert>
 
         <Button asChild variant="outline" size="sm" className="w-fit">
-          <Link href="/workbook">
+          <Link data-testid="tools-reconciliation-card-Link-1" id="tools-reconciliation-card-Link-1" className="tools-reconciliation-card-Link-1" href="/workbook">
             เปิดแผงกระทบยอดในหน้าข้อมูลย้อนหลัง
             <RiArrowRightLine className="h-4 w-4" />
           </Link>

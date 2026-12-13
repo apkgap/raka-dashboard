@@ -31,7 +31,7 @@ export function PaymentsSummaryCards({
 }) {
   if (loading && !summary) {
     return (
-      <div data-testid="payments-payments-summary-div-1" className="grid gap-3 sm:grid-cols-3">
+      <div id="payments-payments-summary-div-1" data-testid="payments-payments-summary-div-1" className="grid gap-3 sm:grid-cols-3">
         <Skeleton className="h-24 w-full" />
         <Skeleton className="h-24 w-full" />
         <Skeleton className="h-24 w-full" />
@@ -40,7 +40,7 @@ export function PaymentsSummaryCards({
   }
 
   return (
-    <div data-testid="payments-payments-summary-div-2" className="grid gap-3 sm:grid-cols-3">
+    <div id="payments-payments-summary-div-2" data-testid="payments-payments-summary-div-2" className="grid gap-3 sm:grid-cols-3">
       <StatCard
         label="รับเข้า"
         value={summary ? formatTHB(summary.in_satang) : "-"}
@@ -79,10 +79,10 @@ export function PaymentsMethodBreakdown({
   return (
     <Card>
       <CardHeader>
-        <div data-testid="payments-payments-summary-div-3" className="flex flex-wrap items-center gap-2">
+        <div id="payments-payments-summary-div-3" data-testid="payments-payments-summary-div-3" className="flex flex-wrap items-center gap-2">
           <CardTitle>ยอดตามวิธีชำระ</CardTitle>
           {summary && (
-            <span data-testid="payments-payments-summary-span-1" className="text-xs text-muted-foreground">
+            <span id="payments-payments-summary-span-1" data-testid="payments-payments-summary-span-1" className="text-xs text-muted-foreground">
               {formatCount(methods.length)} วิธี
             </span>
           )}
@@ -95,37 +95,37 @@ export function PaymentsMethodBreakdown({
         {loading && !summary ? (
           <Skeleton className="h-24 w-full" />
         ) : methods.length === 0 ? (
-          <p data-testid="payments-payments-summary-p-1" className="py-6 text-center text-sm text-muted-foreground">
+          <p id="payments-payments-summary-p-1" data-testid="payments-payments-summary-p-1" className="py-6 text-center text-sm text-muted-foreground">
             ยังไม่มีการชำระเงินในช่วงนี้
           </p>
         ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>วิธีชำระ</TableHead>
-                <TableHead className="text-right">จำนวนรายการ</TableHead>
-                <TableHead className="text-right">ยอดเงิน</TableHead>
-                <TableHead className="hidden sm:table-cell">สัดส่วน</TableHead>
+          <Table data-testid="payments-payments-summary-Table-1" id="payments-payments-summary-Table-1" className="payments-payments-summary-Table-1">
+            <TableHeader data-testid="payments-payments-summary-TableHeader-1" id="payments-payments-summary-TableHeader-1" className="payments-payments-summary-TableHeader-1">
+              <TableRow data-testid="payments-payments-summary-TableRow-1" id="payments-payments-summary-TableRow-1" className="payments-payments-summary-TableRow-1">
+                <TableHead data-testid="payments-payments-summary-TableHead-1" id="payments-payments-summary-TableHead-1" className="payments-payments-summary-TableHead-1">วิธีชำระ</TableHead>
+                <TableHead data-testid="payments-payments-summary-TableHead-2" id="payments-payments-summary-TableHead-2" className="text-right">จำนวนรายการ</TableHead>
+                <TableHead data-testid="payments-payments-summary-TableHead-3" id="payments-payments-summary-TableHead-3" className="text-right">ยอดเงิน</TableHead>
+                <TableHead data-testid="payments-payments-summary-TableHead-4" id="payments-payments-summary-TableHead-4" className="hidden sm:table-cell">สัดส่วน</TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody>
+            <TableBody data-testid="payments-payments-summary-TableBody-1" id="payments-payments-summary-TableBody-1" className="payments-payments-summary-TableBody-1">
               {methods.map((method) => (
-                <TableRow key={method.code}>
-                  <TableCell>
-                    <p data-testid="payments-payments-summary-p-2" className="font-medium">{method.label}</p>
-                    <p data-testid="payments-payments-summary-p-3" className="text-xs text-muted-foreground">
+                <TableRow data-testid="payments-payments-summary-TableRow-2" id={`payments-payments-summary-TableRow-2-${method.code}`} className="payments-payments-summary-TableRow-2" key={method.code}>
+                  <TableCell data-testid="payments-payments-summary-TableCell-1" id={`payments-payments-summary-TableCell-1-${method.code}`} className="payments-payments-summary-TableCell-1">
+                    <p id={`payments-payments-summary-p-2-${method.code}`} data-testid="payments-payments-summary-p-2" className="font-medium">{method.label}</p>
+                    <p id={`payments-payments-summary-p-3-${method.code}`} data-testid="payments-payments-summary-p-3" className="text-xs text-muted-foreground">
                       {method.code}
                     </p>
                   </TableCell>
-                  <TableCell className="text-right tabular-nums">
+                  <TableCell data-testid="payments-payments-summary-TableCell-2" id={`payments-payments-summary-TableCell-2-${method.code}`} className="text-right tabular-nums">
                     {formatCount(method.count)}
                   </TableCell>
-                  <TableCell className="whitespace-nowrap text-right tabular-nums">
+                  <TableCell data-testid="payments-payments-summary-TableCell-3" id={`payments-payments-summary-TableCell-3-${method.code}`} className="whitespace-nowrap text-right tabular-nums">
                     {formatTHB(method.amount_satang)}
                   </TableCell>
-                  <TableCell className="hidden sm:table-cell">
-                    <div data-testid="payments-payments-summary-div-4" className="h-2 w-full min-w-[80px] rounded bg-muted">
-                      <div data-testid="payments-payments-summary-div-5"
+                  <TableCell data-testid="payments-payments-summary-TableCell-4" id={`payments-payments-summary-TableCell-4-${method.code}`} className="hidden sm:table-cell">
+                    <div id={`payments-payments-summary-div-4-${method.code}`} data-testid="payments-payments-summary-div-4" className="h-2 w-full min-w-[80px] rounded bg-muted">
+                      <div id={`payments-payments-summary-div-5-${method.code}`} data-testid="payments-payments-summary-div-5"
                         className="h-2 rounded bg-primary/70"
                         style={{
                           width: `${Math.max(

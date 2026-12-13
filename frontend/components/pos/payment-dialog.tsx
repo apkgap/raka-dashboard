@@ -339,11 +339,11 @@ export function PosPaymentSheet({
           />
         ) : (
           <>
-              <div data-testid="pos-payment-sheet-div-4" className="rounded-xl border bg-muted/40 p-4 text-center">
-                <p data-testid="pos-payment-sheet-p-1" className="text-xs uppercase tracking-wide text-muted-foreground">
+              <div id="pos-payment-sheet-div-4" data-testid="pos-payment-sheet-div-4" className="rounded-xl border bg-muted/40 p-4 text-center">
+                <p id="pos-payment-sheet-p-1" data-testid="pos-payment-sheet-p-1" className="text-xs uppercase tracking-wide text-muted-foreground">
                   ยอดที่ต้องชำระ
                 </p>
-                <p data-testid="pos-payment-sheet-p-2" className="mt-1 text-3xl font-bold tabular-nums">
+                <p id="pos-payment-sheet-p-2" data-testid="pos-payment-sheet-p-2" className="mt-1 text-3xl font-bold tabular-nums">
                   {formatTHB(totalSatang)}
                 </p>
                 <Button
@@ -361,16 +361,16 @@ export function PosPaymentSheet({
                   {copied ? "คัดลอกแล้ว" : "คัดลอกยอด"}
                 </Button>
                 {copyFailed && (
-                  <p data-testid="pos-payment-sheet-p-3" className="text-xs text-destructive">
+                  <p id="pos-payment-sheet-p-3" data-testid="pos-payment-sheet-p-3" className="text-xs text-destructive">
                     คัดลอกอัตโนมัติไม่ได้ กรุณาคัดลอกตัวเลขด้านบนด้วยตนเอง
                   </p>
                 )}
               </div>
 
-              <div data-testid="pos-payment-sheet-div-5" className="rounded-xl border p-4">
-                <div data-testid="pos-payment-sheet-div-6" className="mb-3 flex items-center gap-2">
+              <div id="pos-payment-sheet-div-5" data-testid="pos-payment-sheet-div-5" className="rounded-xl border p-4">
+                <div id="pos-payment-sheet-div-6" data-testid="pos-payment-sheet-div-6" className="mb-3 flex items-center gap-2">
                   <RiQrCodeLine className="h-4 w-4 text-muted-foreground" />
-                  <p data-testid="pos-payment-sheet-p-4" className="text-sm font-medium">
+                  <p id="pos-payment-sheet-p-4" data-testid="pos-payment-sheet-p-4" className="text-sm font-medium">
                     PromptPay QR
                   </p>
                   {qrLoading && <RiLoader4Line className="h-4 w-4 animate-spin text-muted-foreground" />}
@@ -386,26 +386,26 @@ export function PosPaymentSheet({
                     </AlertDescription>
                   </Alert>
                 ) : (
-                  <div data-testid="pos-payment-sheet-div-7" className="flex flex-col items-center gap-3">
+                  <div id="pos-payment-sheet-div-7" data-testid="pos-payment-sheet-div-7" className="flex flex-col items-center gap-3">
                     {qrPayload && (
-                      <canvas data-testid="pos-payment-dialog-canvas-1"
+                      <canvas id="pos-payment-dialog-canvas-1" data-testid="pos-payment-dialog-canvas-1"
                         ref={qrCanvasRef}
                         aria-label="PromptPay QR สำหรับยอดนี้"
                         className="h-[240px] w-[240px] rounded-md bg-white"
                       />
                     )}
                     {!qrPayload && qrLoading && (
-                      <p data-testid="pos-payment-sheet-p-5" className="text-xs text-muted-foreground">
+                      <p id="pos-payment-sheet-p-5" data-testid="pos-payment-sheet-p-5" className="text-xs text-muted-foreground">
                         กำลังสร้าง QR...
                       </p>
                     )}
                     {!qrPayload && !qrLoading && totalSatang < 1 && (
-                      <p data-testid="pos-payment-sheet-p-6" className="text-xs text-muted-foreground">
+                      <p id="pos-payment-sheet-p-6" data-testid="pos-payment-sheet-p-6" className="text-xs text-muted-foreground">
                         ยังไม่มียอดให้สร้าง QR (ยอดต้องมากกว่า 0)
                       </p>
                     )}
                     {settingsLoading && (
-                      <p data-testid="pos-payment-sheet-p-7" className="text-xs text-muted-foreground">
+                      <p id="pos-payment-sheet-p-7" data-testid="pos-payment-sheet-p-7" className="text-xs text-muted-foreground">
                         กำลังโหลดข้อมูลบัญชี...
                       </p>
                     )}
@@ -414,28 +414,28 @@ export function PosPaymentSheet({
               </div>
 
               {configured && settings && (
-                <dl data-testid="pos-payment-sheet-dl-1" className="grid gap-3 rounded-xl border p-4 text-sm sm:grid-cols-2">
-                  <div data-testid="pos-payment-sheet-div-8" className="space-y-1">
-                    <dt data-testid="pos-payment-sheet-dt-1" className="text-xs text-muted-foreground">ธนาคาร</dt>
-                    <dd data-testid="pos-payment-sheet-dd-1" className="font-medium">
+                <dl id="pos-payment-sheet-dl-1" data-testid="pos-payment-sheet-dl-1" className="grid gap-3 rounded-xl border p-4 text-sm sm:grid-cols-2">
+                  <div id="pos-payment-sheet-div-8" data-testid="pos-payment-sheet-div-8" className="space-y-1">
+                    <dt id="pos-payment-sheet-dt-1" data-testid="pos-payment-sheet-dt-1" className="text-xs text-muted-foreground">ธนาคาร</dt>
+                    <dd id="pos-payment-sheet-dd-1" data-testid="pos-payment-sheet-dd-1" className="font-medium">
                       {settings.bank_name || "-"}
                     </dd>
                   </div>
-                  <div data-testid="pos-payment-sheet-div-9" className="space-y-1">
-                    <dt data-testid="pos-payment-sheet-dt-2" className="text-xs text-muted-foreground">เลขที่บัญชี</dt>
-                    <dd data-testid="pos-payment-sheet-dd-2" className="font-medium tabular-nums">
+                  <div id="pos-payment-sheet-div-9" data-testid="pos-payment-sheet-div-9" className="space-y-1">
+                    <dt id="pos-payment-sheet-dt-2" data-testid="pos-payment-sheet-dt-2" className="text-xs text-muted-foreground">เลขที่บัญชี</dt>
+                    <dd id="pos-payment-sheet-dd-2" data-testid="pos-payment-sheet-dd-2" className="font-medium tabular-nums">
                       {settings.bank_account || "-"}
                     </dd>
                   </div>
-                  <div data-testid="pos-payment-sheet-div-10" className="space-y-1">
-                    <dt data-testid="pos-payment-sheet-dt-3" className="text-xs text-muted-foreground">ชื่อบัญชี</dt>
-                    <dd data-testid="pos-payment-sheet-dd-3" className="font-medium">
+                  <div id="pos-payment-sheet-div-10" data-testid="pos-payment-sheet-div-10" className="space-y-1">
+                    <dt id="pos-payment-sheet-dt-3" data-testid="pos-payment-sheet-dt-3" className="text-xs text-muted-foreground">ชื่อบัญชี</dt>
+                    <dd id="pos-payment-sheet-dd-3" data-testid="pos-payment-sheet-dd-3" className="font-medium">
                       {settings.bank_owner || "-"}
                     </dd>
                   </div>
-                  <div data-testid="pos-payment-sheet-div-11" className="space-y-1">
-                    <dt data-testid="pos-payment-sheet-dt-4" className="text-xs text-muted-foreground">PromptPay</dt>
-                    <dd data-testid="pos-payment-sheet-dd-4" className="font-medium">
+                  <div id="pos-payment-sheet-div-11" data-testid="pos-payment-sheet-div-11" className="space-y-1">
+                    <dt id="pos-payment-sheet-dt-4" data-testid="pos-payment-sheet-dt-4" className="text-xs text-muted-foreground">PromptPay</dt>
+                    <dd id="pos-payment-sheet-dd-4" data-testid="pos-payment-sheet-dd-4" className="font-medium">
                       {settings.promptpay_name || "-"}
                     </dd>
                   </div>

@@ -38,30 +38,30 @@ export function RecentOrdersTable({
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>เลขออเดอร์</TableHead>
-              <TableHead>ลูกค้า</TableHead>
-              <TableHead className="hidden md:table-cell">วันที่</TableHead>
-              <TableHead className="text-right">ยอดรวม</TableHead>
-              <TableHead>สถานะ</TableHead>
-              <TableHead className="hidden sm:table-cell">การชำระ</TableHead>
+        <Table data-testid="dashboard-recent-orders-Table-1" id="dashboard-recent-orders-Table-1" className="dashboard-recent-orders-Table-1">
+          <TableHeader data-testid="dashboard-recent-orders-TableHeader-1" id="dashboard-recent-orders-TableHeader-1" className="dashboard-recent-orders-TableHeader-1">
+            <TableRow data-testid="dashboard-recent-orders-TableRow-1" id="dashboard-recent-orders-TableRow-1" className="dashboard-recent-orders-TableRow-1">
+              <TableHead data-testid="dashboard-recent-orders-TableHead-1" id="dashboard-recent-orders-TableHead-1" className="dashboard-recent-orders-TableHead-1">เลขออเดอร์</TableHead>
+              <TableHead data-testid="dashboard-recent-orders-TableHead-2" id="dashboard-recent-orders-TableHead-2" className="dashboard-recent-orders-TableHead-2">ลูกค้า</TableHead>
+              <TableHead data-testid="dashboard-recent-orders-TableHead-3" id="dashboard-recent-orders-TableHead-3" className="hidden md:table-cell">วันที่</TableHead>
+              <TableHead data-testid="dashboard-recent-orders-TableHead-4" id="dashboard-recent-orders-TableHead-4" className="text-right">ยอดรวม</TableHead>
+              <TableHead data-testid="dashboard-recent-orders-TableHead-5" id="dashboard-recent-orders-TableHead-5" className="dashboard-recent-orders-TableHead-5">สถานะ</TableHead>
+              <TableHead data-testid="dashboard-recent-orders-TableHead-6" id="dashboard-recent-orders-TableHead-6" className="hidden sm:table-cell">การชำระ</TableHead>
             </TableRow>
           </TableHeader>
-          <TableBody>
+          <TableBody data-testid="dashboard-recent-orders-TableBody-1" id="dashboard-recent-orders-TableBody-1" className="dashboard-recent-orders-TableBody-1">
             {loading &&
               Array.from({ length: 4 }).map((_, index) => (
-                <TableRow key={`skeleton-${index}`}>
-                  <TableCell colSpan={6}>
+                <TableRow data-testid="dashboard-recent-orders-TableRow-2" id={`dashboard-recent-orders-TableRow-2-${`skeleton-${index}`}`} className="dashboard-recent-orders-TableRow-2" key={`skeleton-${index}`}>
+                  <TableCell data-testid="dashboard-recent-orders-TableCell-1" id={`dashboard-recent-orders-TableCell-1-${`skeleton-${index}`}`} className="dashboard-recent-orders-TableCell-1" colSpan={6}>
                     <Skeleton className="h-6 w-full" />
                   </TableCell>
                 </TableRow>
               ))}
 
             {!loading && orders.length === 0 && (
-              <TableRow>
-                <TableCell
+              <TableRow data-testid="dashboard-recent-orders-TableRow-3" id="dashboard-recent-orders-TableRow-3" className="dashboard-recent-orders-TableRow-3">
+                <TableCell data-testid="dashboard-recent-orders-TableCell-2" id="dashboard-recent-orders-TableCell-2"
                   colSpan={6}
                   className="h-24 text-center text-sm text-muted-foreground"
                 >
@@ -72,28 +72,28 @@ export function RecentOrdersTable({
 
             {!loading &&
               orders.map((order) => (
-                <TableRow key={order.id}>
-                  <TableCell className="whitespace-nowrap font-medium">
-                    <Link
+                <TableRow data-testid="dashboard-recent-orders-TableRow-4" id={`dashboard-recent-orders-TableRow-4-${order.id}`} className="dashboard-recent-orders-TableRow-4" key={order.id}>
+                  <TableCell data-testid="dashboard-recent-orders-TableCell-3" id={`dashboard-recent-orders-TableCell-3-${order.id}`} className="whitespace-nowrap font-medium">
+                    <Link data-testid="dashboard-recent-orders-Link-1" id={`dashboard-recent-orders-Link-1-${order.id}`}
                       href={`/orders/${order.id}`}
                       className="underline-offset-4 hover:underline"
                     >
                       {order.order_no}
                     </Link>
                   </TableCell>
-                  <TableCell className="hidden max-w-[180px] truncate sm:table-cell">
+                  <TableCell data-testid="dashboard-recent-orders-TableCell-4" id={`dashboard-recent-orders-TableCell-4-${order.id}`} className="hidden max-w-[180px] truncate sm:table-cell">
                     {order.customer_name}
                   </TableCell>
-                  <TableCell className="hidden text-muted-foreground md:table-cell">
+                  <TableCell data-testid="dashboard-recent-orders-TableCell-5" id={`dashboard-recent-orders-TableCell-5-${order.id}`} className="hidden text-muted-foreground md:table-cell">
                     {formatDate(order.sale_date)}
                   </TableCell>
-                  <TableCell className="whitespace-nowrap text-right tabular-nums">
+                  <TableCell data-testid="dashboard-recent-orders-TableCell-6" id={`dashboard-recent-orders-TableCell-6-${order.id}`} className="whitespace-nowrap text-right tabular-nums">
                     {formatTHB(order.total_satang)}
                   </TableCell>
-                  <TableCell className="whitespace-nowrap">
+                  <TableCell data-testid="dashboard-recent-orders-TableCell-7" id={`dashboard-recent-orders-TableCell-7-${order.id}`} className="whitespace-nowrap">
                     <OrderStatusBadge status={order.status} />
                   </TableCell>
-                  <TableCell className="hidden sm:table-cell">
+                  <TableCell data-testid="dashboard-recent-orders-TableCell-8" id={`dashboard-recent-orders-TableCell-8-${order.id}`} className="hidden sm:table-cell">
                     <PaymentStatusBadge status={order.payment_status} />
                   </TableCell>
                 </TableRow>

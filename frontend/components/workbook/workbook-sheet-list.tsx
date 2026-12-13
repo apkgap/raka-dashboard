@@ -19,7 +19,7 @@ export function WorkbookSheetList({
 }) {
   if (loading) {
     return (
-      <div data-testid="workbook-workbook-sheet-list-div-1" className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+      <div id="workbook-workbook-sheet-list-div-1" data-testid="workbook-workbook-sheet-list-div-1" className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
         {Array.from({ length: 6 }).map((_, index) => (
           <Skeleton key={index} className="h-14 w-full" />
         ))}
@@ -29,19 +29,19 @@ export function WorkbookSheetList({
 
   if (sheets.length === 0) {
     return (
-      <p data-testid="workbook-workbook-sheet-list-p-1" className="rounded-lg border border-dashed px-3 py-6 text-center text-sm text-muted-foreground">
+      <p id="workbook-workbook-sheet-list-p-1" data-testid="workbook-workbook-sheet-list-p-1" className="rounded-lg border border-dashed px-3 py-6 text-center text-sm text-muted-foreground">
         ยังไม่มีแท็บข้อมูลในสมุดงานนี้
       </p>
     );
   }
 
   return (
-    <div data-testid="workbook-workbook-sheet-list-div-2" className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+    <div id="workbook-workbook-sheet-list-div-2" data-testid="workbook-workbook-sheet-list-div-2" className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
       {sheets.map((sheet) => {
         const active = sheet.id === activeId;
 
         return (
-          <button data-testid="workbook-workbook-sheet-list-button-1"
+          <button id={`workbook-workbook-sheet-list-button-1-${sheet.id}`} data-testid="workbook-workbook-sheet-list-button-1"
             key={sheet.id}
             type="button"
             onClick={() => onSelect(sheet.id)}
@@ -54,15 +54,15 @@ export function WorkbookSheetList({
                 : "hover:bg-muted/60",
             )}
           >
-            <span data-testid="workbook-workbook-sheet-list-span-1" className="min-w-0">
-              <span data-testid="workbook-workbook-sheet-list-span-2" className="block truncate font-medium">
+            <span id={`workbook-workbook-sheet-list-span-1-${sheet.id}`} data-testid="workbook-workbook-sheet-list-span-1" className="min-w-0">
+              <span id={`workbook-workbook-sheet-list-span-2-${sheet.id}`} data-testid="workbook-workbook-sheet-list-span-2" className="block truncate font-medium">
                 {sheet.label}
               </span>
-              <span data-testid="workbook-workbook-sheet-list-span-3" className="block text-xs text-muted-foreground">
+              <span id={`workbook-workbook-sheet-list-span-3-${sheet.id}`} data-testid="workbook-workbook-sheet-list-span-3" className="block text-xs text-muted-foreground">
                 ข้อมูลย้อนหลัง
               </span>
             </span>
-            <Badge
+            <Badge data-testid="workbook-workbook-sheet-list-Badge-1" id={`workbook-workbook-sheet-list-Badge-1-${sheet.id}`}
               variant={active ? "default" : "outline"}
               className="shrink-0 tabular-nums"
             >

@@ -17,7 +17,7 @@ export default function ToolsPage() {
 
   if (!allowed) {
     return (
-      <div data-testid="tools-div-1" className="space-y-4">
+      <div id="tools-div-1" data-testid="tools-div-1" className="space-y-4">
         <PageHeader
           title="เครื่องมือ"
           description="คำสั่งนำเข้าและจุดตรวจสอบข้อมูลสำหรับ owner และ admin"
@@ -31,7 +31,7 @@ export default function ToolsPage() {
   }
 
   return (
-    <div data-testid="tools-div-2" className="space-y-4">
+    <div id="tools-div-2" data-testid="tools-div-2" className="space-y-4">
       <PageHeader
         title="เครื่องมือ"
         description="งานที่ต้องรันบนเครื่อง server และจุดตรวจสอบข้อมูล — หน้านี้แสดงคำสั่งจริงแทนปุ่มที่กดแล้วไม่เกิดอะไรขึ้น"
