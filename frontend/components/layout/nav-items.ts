@@ -73,6 +73,7 @@ export const navItems: NavItem[] = [
       { title: "ลูกค้า", href: "/reports/customers" },
       { title: "สินค้า", href: "/reports/products" },
       { title: "เวลา", href: "/reports/time" },
+      { title: "วิเคราะห์กราฟ", href: "/reports/graph-analysis" },
     ],
   },
   {

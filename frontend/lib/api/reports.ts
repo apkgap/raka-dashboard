@@ -4,6 +4,7 @@ import type {
   GradeReportResponse,
   MonthlyReportResponse,
   ProductReportResponse,
+  OrderStatusReport,
   ReportSummary,
   TopCustomerReportResponse,
 } from "@/types/api";
@@ -76,6 +77,15 @@ export async function getActivityReport(
   signal?: AbortSignal,
 ): Promise<ActivityReport> {
   return apiFetch<ActivityReport>(`/reports/activity?${toQuery(range)}`, {
+    signal,
+  });
+}
+
+export async function getOrderStatusReport(
+  range: ReportRange,
+  signal?: AbortSignal,
+): Promise<OrderStatusReport> {
+  return apiFetch<OrderStatusReport>(`/reports/order-status?${toQuery(range)}`, {
     signal,
   });
 }

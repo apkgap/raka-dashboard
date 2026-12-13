@@ -95,6 +95,7 @@ func (s *Server) routes() http.Handler {
 			r.Get("/reports/payment-methods", s.handleReportPaymentMethods)
 			r.Get("/reports/products/scatter", s.handleReportProductScatter)
 			r.Get("/reports/conversion", s.handleReportConversion)
+			r.Get("/reports/order-status", s.handleReportOrderStatus)
 			r.Get("/reports/histogram", s.handleReportHistogram)
 			r.Get("/reports/sales-heatmap", s.handleReportSalesHeatmap)
 			// Per-screen statistics: one call per screen instead of stitching

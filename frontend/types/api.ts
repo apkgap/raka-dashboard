@@ -871,3 +871,14 @@ export type ApiErrorBody = {
     fields?: Record<string, string>;
   };
 };
+
+export type OrderStatusPoint = {
+  status: string;
+  orders_count: number;
+  revenue_satang: number;
+};
+
+export type OrderStatusReport = {
+  total: number;
+  items: OrderStatusPoint[];
+};
