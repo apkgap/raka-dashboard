@@ -9,6 +9,7 @@ import { RiArrowDownSLine, RiAddCircleLine } from "@remixicon/react";
 import { useAuthStore } from "@/stores/auth";
 import { cn } from "@/lib/utils";
 import { filterNavItems } from "@/components/layout/nav-items";
+import { RakaLogo } from "@/components/layout/raka-logo";
 import { useSidebar } from "@/components/layout/sidebar-context";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
@@ -62,7 +63,7 @@ function NavList({
 
   const linkClass = (active: boolean) =>
     cn(
-      "group flex h-9 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors",
+      "group flex h-9 items-center gap-3 rounded-md px-3 text-sm font-normal transition-colors",
       active
         ? "bg-sidebar-accent text-sidebar-accent-foreground"
         : "text-sidebar-foreground/80 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
@@ -157,7 +158,7 @@ function NavList({
                         className={cn(
                           "flex h-8 items-center rounded-md px-2 text-xs transition-colors",
                           childIsActive
-                            ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground"
+                            ? "bg-sidebar-accent font-normal text-sidebar-accent-foreground"
                             : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground",
                         )}
                       >
@@ -180,23 +181,11 @@ function SidebarBrand({ collapsed }: { collapsed: boolean }) {
     <Link data-testid="layout-app-sidebar-Link-4" id="layout-app-sidebar-Link-4"
       href="/"
       className={cn(
-        "flex h-14 items-center gap-3 border-b px-4",
+        "flex h-14 items-center gap-3 border-b px-4 text-sidebar-foreground",
         collapsed && "justify-center px-0",
       )}
     >
-      <span id="layout-app-sidebar-span-2" data-testid="layout-app-sidebar-span-2" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary text-xs font-normal text-primary-foreground">
-        R
-      </span>
-      {!collapsed && (
-        <span id="layout-app-sidebar-span-3" data-testid="layout-app-sidebar-span-3" className="min-w-0">
-          <span id="layout-app-sidebar-span-4" data-testid="layout-app-sidebar-span-4" className="block text-sm font-semibold leading-tight">
-            RAKA
-          </span>
-          <span id="layout-app-sidebar-span-5" data-testid="layout-app-sidebar-span-5" className="block text-xs leading-tight text-muted-foreground">
-            Dashboard
-          </span>
-        </span>
-      )}
+      <RakaLogo collapsed={collapsed} />
     </Link>
   );
 }

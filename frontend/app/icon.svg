@@ -1,5 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <rect width="64" height="64" rx="12" fill="#0b0b0f"/>
-  <text x="32" y="44" font-family="Kanit, system-ui, sans-serif" font-size="34" font-weight="700"
-        fill="#ffffff" text-anchor="middle">R</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <style>
+    .cap { fill: #0b0b0f; opacity: 0.14; }
+    .ink { stroke: #0b0b0f; }
+    @media (prefers-color-scheme: dark) {
+      .cap { fill: #fafafa; opacity: 0.18; }
+      .ink { stroke: #fafafa; }
+    }
+  </style>
+  <rect class="cap" x="1" y="1" width="30" height="30" rx="9"/>
+  <path class="ink" d="M11.5 24V9h5.6a4.4 4.4 0 0 1 0 8.8h-5.6"
+        fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path class="ink" d="M16.4 17.8 21.9 24"
+        fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
