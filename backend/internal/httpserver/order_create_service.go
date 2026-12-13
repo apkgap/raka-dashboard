@@ -223,19 +223,12 @@ func (s *salesService) CreateOrder(ctx context.Context, request *orderCreateRequ
 	}
 
 	var orderID int64
-	// The customer's grades ride along with the sale: the order keeps the
-	// condition it was sold under, even after the customer is re-graded.
 	err = tx.QueryRow(ctx, `INSERT INTO orders (
         order_no, customer_id, sale_date, status, items_subtotal_satang,
         bargained_total_satang, shipping_paid_satang, shipping_actual_satang,
         cost_total_satang, cost_source, fees_satang, notes, chat_thread_id,
-        delivery_channel_id, payment_method_id, source, created_by,
-        price_grade_id, talk_grade_id, urgency_grade_id
-    )
-    SELECT $1, c.id, $3, $4, $5, $6, $7, $8, $9, 'items', $10, $11, $12, $13, $14, 'pos', $15,
-           c.price_grade_id, c.talk_grade_id, c.urgency_grade_id
-    FROM customers c
-    WHERE c.id = $2
+        delivery_channel_id, payment_method_id, source, created_by
+    ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'items', $10, $11, $12, $13, $14, 'pos', $15)
     RETURNING id`,
 		orderNo, request.CustomerID.value, saleDate, status, plan.itemsSubtotalSatang,
 		plan.bargainedTotalSatang, plan.shippingPaidSatang, plan.shippingActualSatang,
