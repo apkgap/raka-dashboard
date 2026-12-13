@@ -117,7 +117,7 @@ export function CustomerStatsPanel() {
     return [
       {
         value: "type",
-        label: "ประเภทลูกค้า",
+        label: "Customer type",
         summary: mix
           ? `รวม ${formatCount(mix.total_customers)} ราย · ${formatCount(
               mix.with_orders,
@@ -205,7 +205,7 @@ export function CustomerStatsPanel() {
     return [
       {
         value: "ltv",
-        label: "การกระจายมูลค่า",
+        label: "Value spread",
         summary: peak
           ? `${formatCount(buckets.length)} ช่วง · ช่วง ${peak.label} บาท มีลูกค้ามากที่สุด ${formatCount(
               peak.count,
@@ -244,7 +244,7 @@ export function CustomerStatsPanel() {
     return [
       {
         value: "month",
-        label: "ลูกค้าใหม่ต่อเดือน",
+        label: "New customers",
         summary: `${formatCount(series.length)} เดือน · ใหม่ ${formatCount(
           sumNew,
         )} คน · ซื้อซ้ำ ${formatCount(sumRepeat)} คน`,
@@ -277,7 +277,7 @@ export function CustomerStatsPanel() {
     return [
       {
         value: "heatmap",
-        label: "ความหนาแน่น",
+        label: "Density",
         summary: matrix
           ? `${formatCount(totalOrders)} ออเดอร์ · ${formatCount(
               months,
@@ -298,7 +298,7 @@ export function CustomerStatsPanel() {
       },
       {
         value: "bars",
-        label: "ออเดอร์ตามเกรด",
+        label: "Orders by grade",
         summary: matrix
           ? `รวม ${formatCount(totalOrders)} ออเดอร์ ใน ${formatCount(rows.length)} เกรด`
           : undefined,

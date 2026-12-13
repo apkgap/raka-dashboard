@@ -147,7 +147,7 @@ export function OrderStatsPanel({
     return [
       {
         value: "line",
-        label: "เส้น ออเดอร์",
+        label: "Orders trend",
         summary: best
           ? `${formatCount(rows.length)} เดือน · ${formatCount(
               ordersTotal,
@@ -171,7 +171,7 @@ export function OrderStatsPanel({
       },
       {
         value: "area",
-        label: "พื้นที่ รายได้",
+        label: "Revenue trend",
         summary: `${formatCount(rows.length)} เดือน · รายได้รวม ${formatTHB(
           revenueTotal,
         )}`,
@@ -191,7 +191,7 @@ export function OrderStatsPanel({
       },
       {
         value: "combo",
-        label: "ออเดอร์ + ยอดเฉลี่ย",
+        label: "Orders + Avg",
         summary: best
           ? `${formatCount(ordersTotal)} ออเดอร์ · ยอดเฉลี่ยต่อออเดอร์ ${formatTHB(
               Math.round(revenueTotal / Math.max(ordersTotal, 1)),
@@ -252,7 +252,7 @@ export function OrderStatsPanel({
     return [
       {
         value: "heatmap",
-        label: "วัน × ชั่วโมง",
+        label: "Day × Hour",
         summary: bestDay
           ? `${formatCount(totalOrders)} ออเดอร์ · ขายดีที่สุดวัน${bestDay.label} ${formatCount(
               bestDay.value,
@@ -285,7 +285,7 @@ export function OrderStatsPanel({
       },
       {
         value: "weekday",
-        label: "ตามวัน",
+        label: "By weekday",
         summary: bestDay
           ? `วัน${bestDay.label} มีออเดอร์มากที่สุด ${formatCount(bestDay.value)} ออเดอร์`
           : undefined,
@@ -322,7 +322,7 @@ export function OrderStatsPanel({
     return [
       {
         value: "profit",
-        label: "กำไร",
+        label: "Profit",
         summary: summary
           ? `กำไร ${formatTHB(summary.profit_satang)} · margin ${formatMargin(
               summary.margin_bp,
@@ -362,7 +362,7 @@ export function OrderStatsPanel({
             options={[
               {
                 value: "heatmap",
-                label: "ปฏิทิน",
+                label: "Calendar",
                 chart: (
                   <p data-testid="stats-order-stats-p-1" className="text-xs text-muted-foreground">
                     {stats.heatmapError ?? "ยังไม่มีข้อมูลรายวัน"}

@@ -32,6 +32,14 @@
     --chart-1: 240 5.9% 10%;
     --chart-2: 240 3.8% 46.1%;
     --chart-3: 240 5.3% 26.1%;
+    /* Heat ramp. A sparse cell fades into the card, a dense one is green:
+       level 0 is an empty bucket, 1-5 run from near-white to deep green. */
+    --heat-0: 0 0% 96%;
+    --heat-1: 140 45% 94%;
+    --heat-2: 141 48% 85%;
+    --heat-3: 142 55% 72%;
+    --heat-4: 142 62% 55%;
+    --heat-5: 143 70% 40%;
   }
 
   .dark {
@@ -62,6 +70,14 @@
     --chart-1: 0 0% 98%;
     --chart-2: 240 5% 64.9%;
     --chart-3: 240 4.9% 83.9%;
+    /* Dark mode inverts the ramp: an empty bucket sits at the card colour and
+       the dense end is a bright green that still reads on a dark card. */
+    --heat-0: 240 4% 18%;
+    --heat-1: 145 25% 20%;
+    --heat-2: 143 35% 27%;
+    --heat-3: 142 45% 34%;
+    --heat-4: 142 55% 45%;
+    --heat-5: 142 70% 58%;
   }
 
   * {

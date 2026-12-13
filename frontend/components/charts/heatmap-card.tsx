@@ -107,14 +107,14 @@ const MONTH_LABELS = [
 ];
 
 const DEFAULT_METRIC: ChartPickerOption[] = [
-  { id: "orders", label: "จำนวนออเดอร์" },
-  { id: "revenue", label: "รายได้" },
+  { id: "orders", label: "Orders" },
+  { id: "revenue", label: "Revenue" },
 ];
 
 const DEFAULT_GRAINS: ChartPickerOption[] = [
-  { id: "day", label: "รายวัน" },
-  { id: "month", label: "รายเดือน" },
-  { id: "year", label: "รายปี" },
+  { id: "day", label: "Day" },
+  { id: "month", label: "Month" },
+  { id: "year", label: "Year" },
 ];
 
 type GridCell = {
@@ -689,7 +689,7 @@ export function HeatmapCard({
             className="h-2.5 w-40 rounded-full"
             style={{
               background:
-                "linear-gradient(90deg, hsl(var(--primary) / 0.08), hsl(var(--primary) / 0.35), hsl(var(--primary) / 0.7), hsl(var(--primary)))",
+                "linear-gradient(90deg, hsl(var(--heat-0)), hsl(var(--heat-2)) 35%, hsl(var(--heat-4)) 70%, hsl(var(--heat-5)))",
             }}
           />
           <span data-testid="charts-heatmap-card-span-8">{formatMetric(metric, max)}</span>

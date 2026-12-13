@@ -97,7 +97,7 @@ export function ProductStatsPanel() {
     return [
       {
         value: "kpi",
-        label: "ตัวเลขรายเดือน",
+        label: "Monthly KPIs",
         summary: rows.length > 0
           ? `${formatCount(rows.length)} เดือน · ล่าสุด ${formatMonth(last?.month ?? "")}`
           : undefined,
@@ -145,7 +145,7 @@ export function ProductStatsPanel() {
     return [
       {
         value: "status",
-        label: "สถานะสินค้า",
+        label: "Product status",
         summary: mix
           ? `${formatCount(mix.total_products)} รายการ · ใช้งาน ${formatCount(
               mix.active,
@@ -187,7 +187,7 @@ export function ProductStatsPanel() {
     return [
       {
         value: "catalog",
-        label: "จำนวนสินค้า",
+        label: "Catalog size",
         summary: mix
           ? `${formatCount(catalogRows.length)} หมวด · มากที่สุด ${
               topCategory ? `${topCategory.label} ${formatCount(topCategory.value)}` : "-"
@@ -213,7 +213,7 @@ export function ProductStatsPanel() {
       },
       {
         value: "orders",
-        label: "ออเดอร์ตามหมวด",
+        label: "Orders by category",
         summary: matrix
           ? `รวม ${formatCount(totalOrders)} ออเดอร์ ใน ${formatCount(orderRows.length)} หมวด`
           : undefined,
@@ -234,7 +234,7 @@ export function ProductStatsPanel() {
       },
       {
         value: "heatmap",
-        label: "หมวด × เดือน",
+        label: "Category × Month",
         summary: matrix
           ? `${formatCount(totalOrders)} ออเดอร์ · ${formatCount(
               months,
@@ -265,7 +265,7 @@ export function ProductStatsPanel() {
     return [
       {
         value: "price",
-        label: "ช่วงราคา",
+        label: "Price band",
         summary: peak
           ? `${formatCount(buckets.length)} ช่วง · ช่วง ${peak.label} บาท มีมากที่สุด ${formatCount(
               peak.count,

@@ -242,7 +242,7 @@ const WEEKDAY_LABELS = ["จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส.", "อ�
 const MATRIX_GRAIN = [
   {
     id: "month",
-    label: "รายเดือน",
+    label: "Month",
     disabled: true,
     reason: "เมทริกซ์นี้ตรึงที่เดือน",
   },
@@ -250,22 +250,22 @@ const MATRIX_GRAIN = [
 
 /** The sales card's grains. วันในสัปดาห์ is covered by the calendar's rows. */
 const SALES_GRAINS = [
-  { id: "day", label: "รายวัน" },
+  { id: "day", label: "Day" },
   {
     id: "weekday",
-    label: "วันในสัปดาห์",
+    label: "Weekday",
     disabled: true,
     reason:
       "ปฏิทินรายวันแสดงวันในสัปดาห์เป็นแถวอยู่แล้ว — ไม่มีกริดแยกให้สลับ",
   },
-  { id: "month", label: "รายเดือน" },
-  { id: "year", label: "รายปี" },
+  { id: "month", label: "Month" },
+  { id: "year", label: "Year" },
 ];
 
 const CALENDAR_GRAINS = [
-  { id: "day", label: "รายวัน" },
-  { id: "month", label: "รายเดือน" },
-  { id: "year", label: "รายปี" },
+  { id: "day", label: "Day" },
+  { id: "month", label: "Month" },
+  { id: "year", label: "Year" },
 ];
 
 // ---------------------------------------------------------------------------
@@ -378,7 +378,7 @@ function matrixStackOption({
   const stack = matrixStack(report);
   return {
     id: "stacked",
-    label: "แท่งซ้อน",
+    label: "Stacked",
     render: () =>
       withDataset(
         state,
@@ -412,7 +412,7 @@ function matrixHeatmap({
 }): ChartSectionOption {
   return {
     id: "heatmap",
-    label: "heatmap",
+    label: "Heatmap",
     render: () =>
       withDataset(
         state,
@@ -492,7 +492,7 @@ function histogramOption(
 ): ChartSectionOption {
   return {
     id: "histogram",
-    label: "ฮิสโตแกรม",
+    label: "Histogram",
     render: () => {
       if (state.status === "loading") {
         return <Skeleton className="h-72 w-full" />;
@@ -607,7 +607,7 @@ function SalesTimeSection({ heatmap }: { heatmap: SalesHeatmapForPanels }) {
   const options: ChartSectionOption[] = [
     {
       id: "heatmap",
-      label: "heatmap",
+      label: "Heatmap",
       render: () =>
         withDataset(
           state,
@@ -634,14 +634,14 @@ function SalesTimeSection({ heatmap }: { heatmap: SalesHeatmapForPanels }) {
     grain === "day"
       ? {
           id: "bar",
-          label: "แท่ง",
+          label: "Bar",
           disabled: true,
           reason:
             "หนึ่งวันต่อหนึ่งแท่งมีเป็นร้อยแท่ง อ่านเทียบกันไม่ได้ — ปฏิทินคือรูปแบบที่อ่านข้อมูลรายวันได้",
         }
       : {
           id: "bar",
-          label: "แท่ง",
+          label: "Bar",
           render: () =>
             withDataset(
               state,
@@ -782,7 +782,7 @@ function OverviewPanel({ base, extras, states, view }: ReportsPanelProps) {
   const monthlyOptions: ChartSectionOption[] = [
     {
       id: "area",
-      label: "พื้นที่",
+      label: "Area",
       render: () => (
         <AreaTrend
           {...MONTHLY_QUESTION}
@@ -799,7 +799,7 @@ function OverviewPanel({ base, extras, states, view }: ReportsPanelProps) {
     },
     {
       id: "line",
-      label: "เส้น",
+      label: "Line",
       render: () => (
         <LineChartTrend
           {...MONTHLY_QUESTION}
@@ -816,7 +816,7 @@ function OverviewPanel({ base, extras, states, view }: ReportsPanelProps) {
     },
     {
       id: "combo",
-      label: "ผสม",
+      label: "Combo",
       render: () => (
         <ComboChart
           title="รายได้กับ margin ตามเดือน"
@@ -836,7 +836,7 @@ function OverviewPanel({ base, extras, states, view }: ReportsPanelProps) {
     },
     {
       id: "bar",
-      label: "แท่ง",
+      label: "Bar",
       render: () => (
         <BarsChart
           {...MONTHLY_QUESTION}
@@ -865,12 +865,12 @@ function OverviewPanel({ base, extras, states, view }: ReportsPanelProps) {
     }),
     {
       id: "donut",
-      label: "โดนัท",
+      label: "Donut",
       render: () => <ChannelRevenueDonut rows={base.channels} />,
     },
     {
       id: "bar",
-      label: "แท่ง",
+      label: "Bar",
       render: () => (
         <BarsChart
           title="รายได้ตามช่องทาง"
@@ -922,7 +922,7 @@ function OverviewPanel({ base, extras, states, view }: ReportsPanelProps) {
           options={[
             {
               id: "waterfall",
-              label: "น้ำตก",
+              label: "Waterfall",
               render: () => <ProfitWaterfallChart summary={base.summary!} />,
             },
           ]}
@@ -948,7 +948,7 @@ function SalesPanel({ base, extras, states, view, salesHeatmap }: ReportsPanelPr
   const cumulativeOptions: ChartSectionOption[] = [
     {
       id: "area",
-      label: "พื้นที่",
+      label: "Area",
       render: () =>
         withDataset(
           states.activity,
@@ -965,7 +965,7 @@ function SalesPanel({ base, extras, states, view, salesHeatmap }: ReportsPanelPr
     },
     {
       id: "line",
-      label: "เส้น",
+      label: "Line",
       render: () =>
         withDataset(
           states.activity,
@@ -984,7 +984,7 @@ function SalesPanel({ base, extras, states, view, salesHeatmap }: ReportsPanelPr
   const revenueMarginOptions: ChartSectionOption[] = [
     {
       id: "combo",
-      label: "ผสม",
+      label: "Combo",
       render: () => (
         <ComboChart
           title="รายได้กับ margin ไปทางเดียวกันไหม"
@@ -1004,7 +1004,7 @@ function SalesPanel({ base, extras, states, view, salesHeatmap }: ReportsPanelPr
     },
     {
       id: "line",
-      label: "เส้น margin %",
+      label: "Margin trend",
       render: () => (
         <LineChartTrend
           title="margin % ตามเดือน"
@@ -1037,7 +1037,7 @@ function SalesPanel({ base, extras, states, view, salesHeatmap }: ReportsPanelPr
           options={[
             {
               id: "bar",
-              label: "แท่ง",
+              label: "Bar",
               render: () =>
                 withDataset(
                   states.scatter,
@@ -1095,7 +1095,7 @@ function ChannelsPanel({ base, extras, states, view }: ReportsPanelProps) {
     }),
     {
       id: "donut",
-      label: "โดนัท",
+      label: "Donut",
       render: () => <ChannelRevenueDonut rows={base.channels} />,
     },
   ];
@@ -1103,12 +1103,12 @@ function ChannelsPanel({ base, extras, states, view }: ReportsPanelProps) {
   const paymentOptions: ChartSectionOption[] = [
     {
       id: "bar",
-      label: "แท่ง",
+      label: "Bar",
       render: () => <PaymentMethodChart rows={extras.payments} />,
     },
     {
       id: "donut",
-      label: "โดนัท",
+      label: "Donut",
       render: () => (
         <DonutShare
           title="สัดส่วนจำนวนออเดอร์ตามวิธีชำระ"
@@ -1125,7 +1125,7 @@ function ChannelsPanel({ base, extras, states, view }: ReportsPanelProps) {
     },
     {
       id: "heatmap",
-      label: "heatmap",
+      label: "Heatmap",
       disabled: true,
       reason:
         "heatmap ต้องมีสองมิติ แต่ /reports/payment-methods คืนเฉพาะยอดรวมต่อวิธีชำระ — ถ้าต้องการสองมิติใช้เมทริกซ์ช่องทางหรือแท็บเวลา (วัน × ชั่วโมง)",
@@ -1206,12 +1206,12 @@ function ConditionsPanel({ base, extras, states, view }: ReportsPanelProps) {
   const gradeOptions: ChartSectionOption[] = [
     {
       id: "bar",
-      label: "แท่ง",
+      label: "Bar",
       render: () => <GradeBarChart rows={base.grades} />,
     },
     {
       id: "stacked",
-      label: "แท่งซ้อน",
+      label: "Stacked",
       render: () => (
         <StackedBars
           {...GRADE_COUNT_QUESTION}
@@ -1299,12 +1299,12 @@ function CustomersPanel({ extras, states, view }: ReportsPanelProps) {
     ? [
         {
           id: "stacked",
-          label: "แท่งซ้อน",
+          label: "Stacked",
           render: () => <NewVsRepeatChart data={data} />,
         },
         {
           id: "line",
-          label: "เส้น",
+          label: "Line",
           render: () => (
             <LineChartTrend
               title="ลูกค้าใหม่เทียบซื้อซ้ำตามเดือน"
@@ -1322,7 +1322,7 @@ function CustomersPanel({ extras, states, view }: ReportsPanelProps) {
         },
         {
           id: "bar",
-          label: "แท่ง",
+          label: "Bar",
           render: () => (
             <BarsChart
               title="ลูกค้าใหม่เทียบซื้อซ้ำตามเดือน"
@@ -1346,12 +1346,12 @@ function CustomersPanel({ extras, states, view }: ReportsPanelProps) {
   const topCustomerOptions: ChartSectionOption[] = [
     {
       id: "bar",
-      label: "แท่ง",
+      label: "Bar",
       render: () => <TopCustomersBarChart rows={extras.topCustomers} />,
     },
     {
       id: "donut",
-      label: "โดนัท",
+      label: "Donut",
       render: () => (
         <DonutShare
           title="สัดส่วนรายได้ของลูกค้ายอดสูงสุด"
@@ -1407,12 +1407,12 @@ function CustomersPanel({ extras, states, view }: ReportsPanelProps) {
             options={[
               {
                 id: "bar",
-                label: "แท่ง",
+                label: "Bar",
                 render: () => <LtvBucketChart data={data} />,
               },
               {
                 id: "histogram",
-                label: "ฮิสโตแกรม",
+                label: "Histogram",
                 disabled: true,
                 reason:
                   "API คืนชั้นสำเร็จรูปเป็นข้อความ (0–1,000 … 10,000+) ไม่มีขอบตัวเลขให้กำหนด bin — แท่งที่เรียงตามชั้นคือการกระจายชุดเดียวกัน",
@@ -1513,12 +1513,12 @@ function ProductsPanel({ extras, states, view }: ReportsPanelProps) {
           options={[
             {
               id: "bar",
-              label: "แท่ง",
+              label: "Bar",
               render: () => <CategoryProfitChart rows={extras.products} />,
             },
             {
               id: "stacked",
-              label: "แท่งซ้อน",
+              label: "Stacked",
               render: () => (
                 <StackedBars
                   {...CATEGORY_PROFIT_QUESTION}
@@ -1542,7 +1542,7 @@ function ProductsPanel({ extras, states, view }: ReportsPanelProps) {
           options={[
             {
               id: "bar",
-              label: "แท่ง",
+              label: "Bar",
               render: () => (
                 <BarsChart
                   title="ต้นทุนเทียบรายได้ต่อสินค้า"
@@ -1633,7 +1633,7 @@ function TimePanel({ extras, states }: ReportsPanelProps) {
             options={[
               {
                 id: "heatmap",
-                label: "heatmap",
+                label: "Heatmap",
                 render: () => (
                   <HeatmapCard
                     title={CALENDAR_QUESTION.title}
@@ -1660,7 +1660,7 @@ function TimePanel({ extras, states }: ReportsPanelProps) {
               options={[
                 {
                   id: "heatmap",
-                  label: "heatmap",
+                  label: "Heatmap",
                   render: () => (
                     <HeatmapCard
                       title={WEEKDAY_HOUR_QUESTION.title}
@@ -1671,7 +1671,7 @@ function TimePanel({ extras, states }: ReportsPanelProps) {
                       grainOptions={[
                         {
                           id: "hours",
-                          label: "วัน × ชั่วโมง",
+                          label: "Day × Hour",
                           disabled: true,
                           reason: "การ์ดนี้ตรึงที่ วัน × ชั่วโมง",
                         },

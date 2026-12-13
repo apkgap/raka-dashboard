@@ -37,7 +37,7 @@ export const MAX_DONUT_SLICES = 5;
 export const MAX_STACK_SERIES = 4;
 export const OTHER_PREFIX = "อื่น ๆ";
 
-/** Heat levels, light to dark. Index 0 means "no data" and uses CHART_MUTED. */
+/** Heat levels, 1-5. Index 0 is the empty bucket (`--heat-0`), not a step. */
 export const HEAT_STEPS = [0.15, 0.3, 0.5, 0.75, 1] as const;
 
 export const CHART_HEIGHTS = {
@@ -174,12 +174,8 @@ export function heatLevel(value: number, max: number): number {
 }
 
 export function heatCellStyle(level: number): { backgroundColor: string } {
-  if (level <= 0) {
-    return { backgroundColor: CHART_MUTED };
-  }
-  return {
-    backgroundColor: `hsl(var(--primary) / ${HEAT_STEPS[level - 1]})`,
-  };
+  const step = Math.min(HEAT_STEPS.length, Math.max(0, Math.round(level)));
+  return { backgroundColor: `hsl(var(--heat-${step}))` };
 }
 
 /**
