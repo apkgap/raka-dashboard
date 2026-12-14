@@ -12,8 +12,8 @@ const BG_CARD = "#0B0B0D";
 const TEXT_WHITE = "#FFFFFF";
 const TEXT_MUTED = "#D4D4D8";
 const ACCENT_RED = "#FF263D";
-const FONT_DISPLAY = '"Inter", "Kanit", "Tahoma", sans-serif';
-const FONT_THAI = '"Noto Sans Thai", "Kanit", "Tahoma", sans-serif';
+const FONT_DISPLAY = '"Kanit", "Tahoma", sans-serif';
+const FONT_THAI = '"Kanit", "Tahoma", sans-serif';
 
 function formatBahtTwoDecimals(satang: number): string {
   const baht = satang / 100;
@@ -141,13 +141,13 @@ export async function downloadQrSignPoster(
   // Top-right PROMPTPAY
   ctx.textAlign = "right";
   ctx.fillStyle = TEXT_WHITE;
-  ctx.font = `900 24px ${FONT_DISPLAY}`;
+  ctx.font = `500 24px ${FONT_DISPLAY}`;
   ctx.fillText("PROMPTPAY", WIDTH - 56, 80);
 
   // Headline: SCAN ME.
   ctx.textAlign = "left";
   ctx.fillStyle = TEXT_WHITE;
-  ctx.font = `900 104px ${FONT_DISPLAY}`;
+  ctx.font = `500 104px ${FONT_DISPLAY}`;
   const headline = "SCAN ME";
   const headlineX = 56;
   const headlineY = 212;
@@ -158,7 +158,7 @@ export async function downloadQrSignPoster(
 
   // Subheadline
   ctx.fillStyle = TEXT_WHITE;
-  ctx.font = `700 34px ${FONT_THAI}`;
+  ctx.font = `500 34px ${FONT_THAI}`;
   ctx.fillText("สแกนเพื่อชำระเงิน", 56, 260);
 
   // White rounded QR frame
@@ -207,19 +207,40 @@ export async function downloadQrSignPoster(
   const maxTextWidth = WIDTH - 200;
   let y = 720;
 
-  const metaLines = [
-    `ชื่อผู้รับเงิน: ${data.recipientName || "-"}`,
-    `เบอร์พร้อมเพย์: ${data.promptPayPhone || "-"}`,
-    `ธนาคาร: ${data.bankName || "-"}`,
+  const metaItems: Array<{ label: string; value: string }> = [
+    { label: "ชื่อผู้รับเงิน: ", value: data.recipientName || "-" },
+    { label: "เบอร์พร้อมเพย์: ", value: data.promptPayPhone || "-" },
+    { label: "ธนาคาร: ", value: data.bankName || "-" },
   ];
 
-  ctx.font = `700 24px ${FONT_THAI}`;
-  ctx.fillStyle = TEXT_MUTED;
-  for (const line of metaLines) {
-    const wrapped = wrapTextLines(ctx, line, maxTextWidth);
-    for (const part of wrapped) {
-      ctx.fillText(part, centerX, y);
+  for (const item of metaItems) {
+    const fullLine = `${item.label}${item.value}`;
+    ctx.font = `300 24px ${FONT_THAI}`;
+    const wrapped = wrapTextLines(ctx, fullLine, maxTextWidth);
+    if (wrapped.length === 1) {
+      ctx.font = `300 24px ${FONT_THAI}`;
+      const labelW = ctx.measureText(item.label).width;
+      ctx.font = `500 24px ${FONT_THAI}`;
+      const valW = ctx.measureText(item.value).width;
+      const lineStartX = centerX - (labelW + valW) / 2;
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = TEXT_MUTED;
+      ctx.font = `300 24px ${FONT_THAI}`;
+      ctx.fillText(item.label, lineStartX, y);
+
+      ctx.fillStyle = TEXT_WHITE;
+      ctx.font = `500 24px ${FONT_THAI}`;
+      ctx.fillText(item.value, lineStartX + labelW, y);
       y += 34;
+    } else {
+      ctx.textAlign = "center";
+      ctx.fillStyle = TEXT_WHITE;
+      ctx.font = `500 24px ${FONT_THAI}`;
+      for (const part of wrapped) {
+        ctx.fillText(part, centerX, y);
+        y += 34;
+      }
     }
   }
 
@@ -232,18 +253,18 @@ export async function downloadQrSignPoster(
   y += 58;
   const labelText = "ยอดชำระ ";
   const amountText = formatBahtTwoDecimals(data.amountSatang);
-  ctx.font = `700 32px ${FONT_THAI}`;
+  ctx.font = `300 32px ${FONT_THAI}`;
   const labelWidth = ctx.measureText(labelText).width;
-  ctx.font = `900 46px ${FONT_DISPLAY}`;
+  ctx.font = `500 46px ${FONT_DISPLAY}`;
   const amountWidth = ctx.measureText(amountText).width;
   const startX = centerX - (labelWidth + amountWidth) / 2;
 
   ctx.textAlign = "left";
   ctx.fillStyle = TEXT_WHITE;
-  ctx.font = `700 32px ${FONT_THAI}`;
+  ctx.font = `300 32px ${FONT_THAI}`;
   ctx.fillText(labelText, startX, y);
 
-  ctx.font = `900 46px ${FONT_DISPLAY}`;
+  ctx.font = `500 46px ${FONT_DISPLAY}`;
   ctx.fillText(amountText, startX + labelWidth, y);
 
   const blob = await canvasToBlob(canvas);

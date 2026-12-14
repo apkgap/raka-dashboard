@@ -172,8 +172,8 @@ export default function QuickQrPage() {
       return;
     }
     void QRCode.toCanvas(canvas, qrPayload, {
-      width: 240,
-      margin: 4,
+      width: 184,
+      margin: 2,
       color: { dark: "#000000", light: "#ffffff" },
     }).catch(() => setQrError("ไม่สามารถวาดรูป QR Code ได้"));
   }, [qrPayload]);
@@ -545,12 +545,12 @@ export default function QuickQrPage() {
 
             {/* ป้าย SCAN ME. สัดส่วน 4:5 พื้นดำ #0B0B0D จุดเน้นแดง #FF263D */}
             <div data-testid="qr-div-16" id="qr-div-16"
-              className="relative flex w-full max-w-[420px] flex-col justify-between gap-4 overflow-hidden rounded-md p-6 text-white shadow-lg sm:aspect-[4/5] sm:p-7"
+              className="relative flex w-full max-w-[440px] flex-col justify-between gap-4 overflow-hidden rounded-md p-6 text-white shadow-lg sm:min-h-[550px] sm:p-7"
               style={{ backgroundColor: "#0B0B0D" }}
             >
               {/* ลายเส้นวงโค้งสีแดงมุมซ้ายล่าง */}
               <svg data-testid="qr-svg-1" id="qr-svg-1"
-                className="pointer-events-none absolute bottom-0 left-0 h-auto w-[116px]"
+                className="pointer-events-none absolute bottom-0 left-0 h-auto w-[108px]"
                 viewBox="0 0 220 220"
                 fill="none"
                 aria-hidden="true"
@@ -578,37 +578,37 @@ export default function QuickQrPage() {
                     strokeLinecap="butt"
                   />
                 </svg>
-                <span data-testid="qr-span-4" id="qr-span-4" className="text-xs font-black tracking-widest text-white sm:text-sm">
+                <span data-testid="qr-span-4" id="qr-span-4" className="text-xs font-medium tracking-widest text-white sm:text-sm">
                   PROMPTPAY
                 </span>
               </div>
 
               {/* หัวข้อ SCAN ME. */}
               <div data-testid="qr-div-18" id="qr-div-18" className="relative z-10 text-left">
-                <p data-testid="qr-p-5" id="qr-p-5" className="text-4xl font-black leading-none tracking-tight text-white sm:text-5xl">
+                <p data-testid="qr-p-5" id="qr-p-5" className="text-4xl font-medium leading-none tracking-tight text-white sm:text-5xl">
                   SCAN ME
                   <span data-testid="qr-span-5" id="qr-span-5" className="qr-span-5" style={{ color: "#FF263D" }} aria-hidden="true">
                     .
                   </span>
                 </p>
-                <p data-testid="qr-p-6" id="qr-p-6" className="mt-1 text-base font-bold text-white sm:text-lg">
+                <p data-testid="qr-p-6" id="qr-p-6" className="mt-1 text-base font-medium text-white sm:text-lg">
                   สแกนเพื่อชำระเงิน
                 </p>
               </div>
 
               {/* กรอบ QR สีขาวตรงกลาง + ลูกศรโค้งแดง */}
               <div data-testid="qr-div-19" id="qr-div-19" className="relative z-10 flex items-center justify-center px-8">
-                <div data-testid="qr-div-20" id="qr-div-20" className="grid aspect-square w-full max-w-[216px] place-items-center rounded-2xl bg-white p-2.5">
+                <div data-testid="qr-div-20" id="qr-div-20" className="grid h-[204px] w-[204px] shrink-0 place-items-center rounded-2xl bg-white p-2.5">
                   {qrPayload && amountValid ? (
                     <canvas data-testid="qr-canvas-1" id="qr-canvas-1"
                       ref={qrCanvasRef}
                       aria-label="PromptPay QR สำหรับยอดนี้"
-                      className="h-full w-full rounded-md bg-white"
+                      className="block h-[184px] w-[184px] rounded-md bg-white"
                     />
                   ) : (
                     <div data-testid="qr-div-21" id="qr-div-21" className="flex flex-col items-center justify-center gap-1.5 p-3 text-center text-zinc-600">
                       <RiQrCodeLine data-testid="qr-RiQrCodeLine-2" id="qr-RiQrCodeLine-2" className="h-8 w-8 opacity-40" />
-                      <p data-testid="qr-p-7" id="qr-p-7" className="text-xs font-semibold leading-snug">
+                      <p data-testid="qr-p-7" id="qr-p-7" className="text-xs font-light leading-snug">
                         {settingsLoading
                           ? "กำลังโหลดข้อมูล..."
                           : !promptPayConfigured
@@ -643,20 +643,20 @@ export default function QuickQrPage() {
 
               {/* ข้อมูลผู้รับและยอดชำระ */}
               <div data-testid="qr-div-22" id="qr-div-22" className="relative z-10 flex flex-col items-center gap-2 px-6 text-center">
-                <dl data-testid="qr-dl-2" id="qr-dl-2" className="w-full space-y-0.5 text-xs font-semibold sm:text-sm">
+                <dl data-testid="qr-dl-2" id="qr-dl-2" className="w-full space-y-0.5 text-xs sm:text-sm">
                   <div data-testid="qr-div-23" id="qr-div-23" className="flex flex-wrap justify-center gap-x-1.5 break-words">
-                    <dt data-testid="qr-dt-7" id="qr-dt-7" className="text-zinc-300">ชื่อผู้รับเงิน:</dt>
-                    <dd data-testid="qr-dd-7" id="qr-dd-7" className="font-bold text-white">{recipientDisplay}</dd>
+                    <dt data-testid="qr-dt-7" id="qr-dt-7" className="font-light text-zinc-300">ชื่อผู้รับเงิน:</dt>
+                    <dd data-testid="qr-dd-7" id="qr-dd-7" className="font-medium text-white">{recipientDisplay}</dd>
                   </div>
                   <div data-testid="qr-div-24" id="qr-div-24" className="flex flex-wrap justify-center gap-x-1.5 break-words">
-                    <dt data-testid="qr-dt-8" id="qr-dt-8" className="text-zinc-300">เบอร์พร้อมเพย์:</dt>
-                    <dd data-testid="qr-dd-8" id="qr-dd-8" className="font-bold tabular-nums text-white">
+                    <dt data-testid="qr-dt-8" id="qr-dt-8" className="font-light text-zinc-300">เบอร์พร้อมเพย์:</dt>
+                    <dd data-testid="qr-dd-8" id="qr-dd-8" className="font-medium tabular-nums text-white">
                       {promptPayDisplay}
                     </dd>
                   </div>
                   <div data-testid="qr-div-25" id="qr-div-25" className="flex flex-wrap justify-center gap-x-1.5 break-words">
-                    <dt data-testid="qr-dt-9" id="qr-dt-9" className="text-zinc-300">ธนาคาร:</dt>
-                    <dd data-testid="qr-dd-9" id="qr-dd-9" className="font-bold text-white">{bankDisplay}</dd>
+                    <dt data-testid="qr-dt-9" id="qr-dt-9" className="font-light text-zinc-300">ธนาคาร:</dt>
+                    <dd data-testid="qr-dd-9" id="qr-dd-9" className="font-medium text-white">{bankDisplay}</dd>
                   </div>
                 </dl>
 
@@ -667,10 +667,10 @@ export default function QuickQrPage() {
                 />
 
                 <div data-testid="qr-div-27" id="qr-div-27" className="flex flex-wrap items-baseline justify-center gap-x-2">
-                  <span data-testid="qr-span-6" id="qr-span-6" className="text-base font-bold text-white sm:text-lg">
+                  <span data-testid="qr-span-6" id="qr-span-6" className="text-base font-light text-white sm:text-lg">
                     ยอดชำระ
                   </span>
-                  <strong data-testid="qr-strong-1" id="qr-strong-1" className="text-2xl font-black tabular-nums text-white sm:text-3xl">
+                  <strong data-testid="qr-strong-1" id="qr-strong-1" className="text-2xl font-medium tabular-nums text-white sm:text-3xl">
                     {amountValid && amountSatang !== null
                       ? formatBahtTwoDecimals(amountSatang)
                       : "฿0.00"}
