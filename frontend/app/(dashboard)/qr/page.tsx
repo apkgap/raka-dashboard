@@ -8,6 +8,7 @@ import {
   RiDownloadLine,
   RiErrorWarningLine,
   RiFileCopyLine,
+  RiImageLine,
   RiLoader4Line,
   RiQrCodeLine,
   RiRefreshLine,
@@ -19,11 +20,12 @@ import {
   getPromptPayQr,
   paymentSettingsConfigured,
 } from "@/lib/api/payments";
-import { formatTHB, parseBahtInput, toDateInput } from "@/lib/format";
+import { parseBahtInput, toDateInput } from "@/lib/format";
 import { useAuthStore } from "@/stores/auth";
 import type { PaymentSettings, Role } from "@/types/api";
 import { PageHeader } from "@/components/layout/page-header";
 import { downloadPaymentSlip } from "@/components/pos/payment-slip";
+import { downloadQrSignPoster } from "@/components/pos/qr-sign-poster";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -46,6 +48,16 @@ function buildQuickRef(): string {
   return `QUICK-${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
 }
 
+function formatBahtTwoDecimals(satang: number): string {
+  return (
+    "฿" +
+    (satang / 100).toLocaleString("th-TH", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })
+  );
+}
+
 export default function QuickQrPage() {
   const role = useAuthStore((state) => state.user?.role);
   const canEditSettings = !!role && SETTINGS_ROLES.includes(role);
@@ -64,8 +76,9 @@ export default function QuickQrPage() {
 
   const [copiedAmount, setCopiedAmount] = useState(false);
   const [copiedAccount, setCopiedAccount] = useState(false);
+  const [posterBusy, setPosterBusy] = useState(false);
   const [slipBusy, setSlipBusy] = useState(false);
-  const [slipError, setSlipError] = useState<string | null>(null);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
 
   const qrCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const qrHiResCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -159,9 +172,9 @@ export default function QuickQrPage() {
       return;
     }
     void QRCode.toCanvas(canvas, qrPayload, {
-      width: 260,
-      margin: 1,
-      color: { dark: "#111827", light: "#ffffff" },
+      width: 240,
+      margin: 4,
+      color: { dark: "#000000", light: "#ffffff" },
     }).catch(() => setQrError("ไม่สามารถวาดรูป QR Code ได้"));
   }, [qrPayload]);
 
@@ -174,8 +187,8 @@ export default function QuickQrPage() {
     qrHiResCanvasRef.current = canvas;
     void QRCode.toCanvas(canvas, qrPayload, {
       width: 480,
-      margin: 2,
-      color: { dark: "#111827", light: "#ffffff" },
+      margin: 4,
+      color: { dark: "#000000", light: "#ffffff" },
     }).catch(() => {
       qrHiResCanvasRef.current = null;
     });
@@ -208,12 +221,37 @@ export default function QuickQrPage() {
     anchor.remove();
   }
 
+  async function handleDownloadPoster() {
+    const canvas = qrHiResCanvasRef.current ?? qrCanvasRef.current;
+    if (!canvas || !amountValid || amountSatang === null || !settings) {
+      return;
+    }
+    setPosterBusy(true);
+    setDownloadError(null);
+    try {
+      await downloadQrSignPoster({
+        recipientName:
+          settings.promptpay_name.trim() || settings.bank_owner.trim() || "-",
+        promptPayPhone: settings.promptpay_id.trim() || "-",
+        bankName: settings.bank_name.trim() || "-",
+        amountSatang,
+        qrCanvas: canvas,
+      });
+    } catch (err: unknown) {
+      setDownloadError(
+        err instanceof Error ? err.message : "บันทึกรูปภาพป้าย QR ไม่สำเร็จ",
+      );
+    } finally {
+      setPosterBusy(false);
+    }
+  }
+
   async function handleDownloadSlip() {
     if (!amountValid || amountSatang === null) {
       return;
     }
     setSlipBusy(true);
-    setSlipError(null);
+    setDownloadError(null);
     try {
       const configured = settings !== null && paymentSettingsConfigured(settings);
       const shopTitle =
@@ -233,7 +271,7 @@ export default function QuickQrPage() {
         reference: reference.trim() === "" ? null : reference.trim(),
       });
     } catch (err: unknown) {
-      setSlipError(
+      setDownloadError(
         err instanceof Error ? err.message : "บันทึกรูปภาพสลิปไม่สำเร็จ",
       );
     } finally {
@@ -242,6 +280,10 @@ export default function QuickQrPage() {
   }
 
   const configured = settings !== null && paymentSettingsConfigured(settings);
+  const recipientDisplay =
+    settings?.promptpay_name.trim() || settings?.bank_owner.trim() || "-";
+  const promptPayDisplay = settings?.promptpay_id.trim() || "-";
+  const bankDisplay = settings?.bank_name.trim() || "-";
 
   return (
     <div id="qr-page-div-1" data-testid="qr-page-div-1" className="space-y-4">
@@ -339,13 +381,11 @@ export default function QuickQrPage() {
                   ยอดเงินต้องไม่เกิน 1,000,000 บาท
                 </p>
               )}
-              {amountInput.trim() !== "" &&
-                !amountTooHigh &&
-                !amountValid && (
-                  <p data-testid="qr-p-2" id="qr-p-2" className="text-xs text-destructive">
-                    กรุณาระบุยอดเงินมากกว่า 0 บาท
-                  </p>
-                )}
+              {amountInput.trim() !== "" && !amountTooHigh && !amountValid && (
+                <p data-testid="qr-p-2" id="qr-p-2" className="text-xs text-destructive">
+                  กรุณาระบุยอดเงินมากกว่า 0 บาท
+                </p>
+              )}
             </div>
 
             <div data-testid="qr-div-4" id="qr-div-4" className="space-y-1.5">
@@ -383,14 +423,37 @@ export default function QuickQrPage() {
               </p>
             </div>
 
+            {amountValid && amountSatang !== null && (
+              <div data-testid="qr-div-7" id="qr-div-7" className="flex flex-wrap gap-2">
+                <Button data-testid="qr-Button-5" id="qr-Button-5" className="qr-Button-5"
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    void handleCopyText((amountSatang / 100).toFixed(2), () => {
+                      setCopiedAmount(true);
+                      window.setTimeout(() => setCopiedAmount(false), 1600);
+                    })
+                  }
+                >
+                  {copiedAmount ? (
+                    <RiCheckLine data-testid="qr-RiCheckLine-1" id="qr-RiCheckLine-1" className="h-4 w-4" />
+                  ) : (
+                    <RiFileCopyLine data-testid="qr-RiFileCopyLine-1" id="qr-RiFileCopyLine-1" className="h-4 w-4" />
+                  )}
+                  {copiedAmount ? "คัดลอกยอดแล้ว" : "คัดลอกยอด"}
+                </Button>
+              </div>
+            )}
+
             {settings && (
-              <div data-testid="qr-div-7" id="qr-div-7" className="rounded-lg border bg-muted/30 p-3 text-sm">
-                <div data-testid="qr-div-8" id="qr-div-8" className="mb-2 flex items-center justify-between gap-2">
+              <div data-testid="qr-div-8" id="qr-div-8" className="rounded-lg border bg-muted/30 p-3 text-sm">
+                <div data-testid="qr-div-9" id="qr-div-9" className="mb-2 flex items-center justify-between gap-2">
                   <span data-testid="qr-span-3" id="qr-span-3" className="text-xs font-medium text-muted-foreground">
                     บัญชีรับเงินที่ตั้งค่าไว้
                   </span>
                   {settings.bank_account.trim() !== "" && (
-                    <Button data-testid="qr-Button-5" id="qr-Button-5"
+                    <Button data-testid="qr-Button-6" id="qr-Button-6"
                       type="button"
                       variant="ghost"
                       size="sm"
@@ -403,34 +466,34 @@ export default function QuickQrPage() {
                       }
                     >
                       {copiedAccount ? (
-                        <RiCheckLine data-testid="qr-RiCheckLine-1" id="qr-RiCheckLine-1" className="h-3.5 w-3.5" />
+                        <RiCheckLine data-testid="qr-RiCheckLine-2" id="qr-RiCheckLine-2" className="h-3.5 w-3.5" />
                       ) : (
-                        <RiFileCopyLine data-testid="qr-RiFileCopyLine-1" id="qr-RiFileCopyLine-1" className="h-3.5 w-3.5" />
+                        <RiFileCopyLine data-testid="qr-RiFileCopyLine-2" id="qr-RiFileCopyLine-2" className="h-3.5 w-3.5" />
                       )}
                       {copiedAccount ? "คัดลอกเลขบัญชีแล้ว" : "คัดลอกเลขบัญชี"}
                     </Button>
                   )}
                 </div>
                 <dl data-testid="qr-dl-1" id="qr-dl-1" className="grid gap-2 text-xs sm:grid-cols-2">
-                  <div data-testid="qr-div-9" id="qr-div-9" className="qr-div-9">
+                  <div data-testid="qr-div-10" id="qr-div-10" className="qr-div-10">
                     <dt data-testid="qr-dt-1" id="qr-dt-1" className="text-muted-foreground">PromptPay ID</dt>
                     <dd data-testid="qr-dd-1" id="qr-dd-1" className="font-medium tabular-nums">
                       {settings.promptpay_id || "-"}
                     </dd>
                   </div>
-                  <div data-testid="qr-div-10" id="qr-div-10" className="qr-div-10">
+                  <div data-testid="qr-div-11" id="qr-div-11" className="qr-div-11">
                     <dt data-testid="qr-dt-2" id="qr-dt-2" className="text-muted-foreground">ชื่อบัญชี PromptPay</dt>
                     <dd data-testid="qr-dd-2" id="qr-dd-2" className="font-medium">
                       {settings.promptpay_name || "-"}
                     </dd>
                   </div>
-                  <div data-testid="qr-div-11" id="qr-div-11" className="qr-div-11">
+                  <div data-testid="qr-div-12" id="qr-div-12" className="qr-div-12">
                     <dt data-testid="qr-dt-3" id="qr-dt-3" className="text-muted-foreground">ธนาคาร</dt>
                     <dd data-testid="qr-dd-3" id="qr-dd-3" className="font-medium">
                       {configured && settings.bank_name ? settings.bank_name : "-"}
                     </dd>
                   </div>
-                  <div data-testid="qr-div-12" id="qr-div-12" className="qr-div-12">
+                  <div data-testid="qr-div-13" id="qr-div-13" className="qr-div-13">
                     <dt data-testid="qr-dt-4" id="qr-dt-4" className="text-muted-foreground">เลขที่บัญชี</dt>
                     <dd data-testid="qr-dd-4" id="qr-dd-4" className="font-medium tabular-nums">
                       {configured && settings.bank_account
@@ -439,13 +502,13 @@ export default function QuickQrPage() {
                     </dd>
                   </div>
                   {configured && settings.bank_owner && (
-                    <div data-testid="qr-div-13" id="qr-div-13" className="sm:col-span-2">
+                    <div data-testid="qr-div-14" id="qr-div-14" className="sm:col-span-2">
                       <dt data-testid="qr-dt-5" id="qr-dt-5" className="text-muted-foreground">ชื่อเจ้าของบัญชี</dt>
                       <dd data-testid="qr-dd-5" id="qr-dd-5" className="font-medium">{settings.bank_owner}</dd>
                     </div>
                   )}
                   {settings.note.trim() !== "" && (
-                    <div data-testid="qr-div-14" id="qr-div-14" className="sm:col-span-2">
+                    <div data-testid="qr-div-15" id="qr-div-15" className="sm:col-span-2">
                       <dt data-testid="qr-dt-6" id="qr-dt-6" className="text-muted-foreground">หมายเหตุร้าน</dt>
                       <dd data-testid="qr-dd-6" id="qr-dd-6" className="whitespace-pre-wrap text-muted-foreground">
                         {settings.note}
@@ -462,97 +525,190 @@ export default function QuickQrPage() {
           <CardHeader data-testid="qr-CardHeader-2" id="qr-CardHeader-2" className="qr-CardHeader-2">
             <CardTitle data-testid="qr-CardTitle-2" id="qr-CardTitle-2" className="flex items-center gap-2 text-base">
               <RiQrCodeLine data-testid="qr-RiQrCodeLine-1" id="qr-RiQrCodeLine-1" className="h-4 w-4 text-muted-foreground" />
-              PromptPay QR
+              ป้าย PromptPay QR
               {qrLoading && (
                 <RiLoader4Line data-testid="qr-RiLoader4Line-1" id="qr-RiLoader4Line-1" className="h-4 w-4 animate-spin text-muted-foreground" />
               )}
             </CardTitle>
             <CardDescription data-testid="qr-CardDescription-2" id="qr-CardDescription-2" className="qr-CardDescription-2">
-              ให้ลูกค้าสแกนจ่ายผ่านแอปธนาคาร หรือบันทึกรูปส่งให้ลูกค้าทางแชท
+              ให้ลูกค้าสแกนจากหน้าจอ หรือดาวน์โหลดรูปป้าย QR ส่งให้ลูกค้าทางแชท
             </CardDescription>
           </CardHeader>
           <CardContent data-testid="qr-CardContent-2" id="qr-CardContent-2" className="flex flex-col items-center gap-4">
-            <div data-testid="qr-div-15" id="qr-div-15" className="w-full rounded-xl border bg-muted/40 p-4 text-center">
-              <p data-testid="qr-p-5" id="qr-p-5" className="text-xs uppercase tracking-wide text-muted-foreground">
-                ยอดชำระ
-              </p>
-              <p data-testid="qr-p-6" id="qr-p-6" className="mt-1 text-3xl font-bold tabular-nums">
-                {amountValid && amountSatang !== null
-                  ? formatTHB(amountSatang)
-                  : "฿0"}
-              </p>
-              {amountValid && amountSatang !== null && (
-                <Button data-testid="qr-Button-6" id="qr-Button-6"
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="mt-1"
-                  onClick={() =>
-                    void handleCopyText((amountSatang / 100).toFixed(2), () => {
-                      setCopiedAmount(true);
-                      window.setTimeout(() => setCopiedAmount(false), 1600);
-                    })
-                  }
-                >
-                  {copiedAmount ? (
-                    <RiCheckLine data-testid="qr-RiCheckLine-2" id="qr-RiCheckLine-2" className="h-4 w-4" />
-                  ) : (
-                    <RiFileCopyLine data-testid="qr-RiFileCopyLine-2" id="qr-RiFileCopyLine-2" className="h-4 w-4" />
-                  )}
-                  {copiedAmount ? "คัดลอกแล้ว" : "คัดลอกยอด"}
-                </Button>
-              )}
-            </div>
-
-            {qrError ? (
+            {qrError && (
               <Alert data-testid="qr-Alert-3" id="qr-Alert-3" variant="destructive" className="w-full">
                 <RiErrorWarningLine data-testid="qr-RiErrorWarningLine-3" id="qr-RiErrorWarningLine-3" className="h-4 w-4" />
                 <AlertTitle data-testid="qr-AlertTitle-3" id="qr-AlertTitle-3" className="qr-AlertTitle-3">สร้าง QR ไม่สำเร็จ</AlertTitle>
                 <AlertDescription data-testid="qr-AlertDescription-3" id="qr-AlertDescription-3" className="qr-AlertDescription-3">{qrError}</AlertDescription>
               </Alert>
-            ) : qrPayload && amountValid ? (
-              <div data-testid="qr-div-16" id="qr-div-16" className="flex flex-col items-center gap-3 rounded-xl border bg-white p-5 shadow-sm">
-                <canvas data-testid="qr-canvas-1" id="qr-canvas-1"
-                  ref={qrCanvasRef}
-                  aria-label="PromptPay QR สำหรับยอดนี้"
-                  className="h-[260px] w-[260px] rounded-md bg-white"
-                />
-                {settings?.promptpay_name && (
-                  <p data-testid="qr-p-7" id="qr-p-7" className="text-sm font-medium text-gray-900">
-                    {settings.promptpay_name}
-                  </p>
-                )}
-              </div>
-            ) : (
-              <div data-testid="qr-div-17" id="qr-div-17" className="flex h-[292px] w-full max-w-[300px] flex-col items-center justify-center gap-2 rounded-xl border border-dashed bg-muted/20 p-6 text-center text-muted-foreground">
-                <RiQrCodeLine data-testid="qr-RiQrCodeLine-2" id="qr-RiQrCodeLine-2" className="h-10 w-10 opacity-40" />
-                <p data-testid="qr-p-8" id="qr-p-8" className="text-sm">
-                  {settingsLoading
-                    ? "กำลังโหลดข้อมูล PromptPay..."
-                    : !promptPayConfigured
-                      ? "ยังไม่ได้ตั้งค่า PromptPay ID"
-                      : "กรอกจำนวนเงินเพื่อสร้าง QR Code"}
-                </p>
-              </div>
             )}
 
-            <div data-testid="qr-div-18" id="qr-div-18" className="flex w-full flex-wrap items-center justify-center gap-2">
+            {/* ป้าย SCAN ME. สัดส่วน 4:5 พื้นดำ #0B0B0D จุดเน้นแดง #FF263D */}
+            <div data-testid="qr-div-16" id="qr-div-16"
+              className="relative flex w-full max-w-[420px] flex-col justify-between gap-4 overflow-hidden rounded-md p-6 text-white shadow-lg sm:aspect-[4/5] sm:p-7"
+              style={{ backgroundColor: "#0B0B0D" }}
+            >
+              {/* ลายเส้นวงโค้งสีแดงมุมซ้ายล่าง */}
+              <svg data-testid="qr-svg-1" id="qr-svg-1"
+                className="pointer-events-none absolute bottom-0 left-0 h-auto w-[116px]"
+                viewBox="0 0 220 220"
+                fill="none"
+                aria-hidden="true"
+              >
+                <circle data-testid="qr-circle-1" id="qr-circle-1" className="qr-circle-1" cx="0" cy="220" r="56" stroke="#FF263D" strokeWidth="5" />
+                <circle data-testid="qr-circle-2" id="qr-circle-2" className="qr-circle-2" cx="0" cy="220" r="82" stroke="#FF263D" strokeWidth="5" />
+                <circle data-testid="qr-circle-3" id="qr-circle-3" className="qr-circle-3" cx="0" cy="220" r="108" stroke="#FF263D" strokeWidth="5" />
+                <circle data-testid="qr-circle-4" id="qr-circle-4" className="qr-circle-4" cx="0" cy="220" r="134" stroke="#FF263D" strokeWidth="5" />
+                <circle data-testid="qr-circle-5" id="qr-circle-5" className="qr-circle-5" cx="0" cy="220" r="160" stroke="#FF263D" strokeWidth="5" />
+                <circle data-testid="qr-circle-6" id="qr-circle-6" className="qr-circle-6" cx="0" cy="220" r="186" stroke="#FF263D" strokeWidth="5" />
+              </svg>
+
+              {/* แถวบน: ดาว 8 แฉก + PROMPTPAY */}
+              <div data-testid="qr-div-17" id="qr-div-17" className="relative z-10 flex items-center justify-between gap-3">
+                <svg data-testid="qr-svg-2" id="qr-svg-2"
+                  className="h-8 w-8 shrink-0"
+                  viewBox="0 0 48 48"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path data-testid="qr-path-1" id="qr-path-1" className="qr-path-1"
+                    d="M24 2V46M2 24H46M8.44 8.44L39.56 39.56M39.56 8.44L8.44 39.56"
+                    stroke="#FF263D"
+                    strokeWidth="6.5"
+                    strokeLinecap="butt"
+                  />
+                </svg>
+                <span data-testid="qr-span-4" id="qr-span-4" className="text-xs font-black tracking-widest text-white sm:text-sm">
+                  PROMPTPAY
+                </span>
+              </div>
+
+              {/* หัวข้อ SCAN ME. */}
+              <div data-testid="qr-div-18" id="qr-div-18" className="relative z-10 text-left">
+                <p data-testid="qr-p-5" id="qr-p-5" className="text-4xl font-black leading-none tracking-tight text-white sm:text-5xl">
+                  SCAN ME
+                  <span data-testid="qr-span-5" id="qr-span-5" className="qr-span-5" style={{ color: "#FF263D" }} aria-hidden="true">
+                    .
+                  </span>
+                </p>
+                <p data-testid="qr-p-6" id="qr-p-6" className="mt-1 text-base font-bold text-white sm:text-lg">
+                  สแกนเพื่อชำระเงิน
+                </p>
+              </div>
+
+              {/* กรอบ QR สีขาวตรงกลาง + ลูกศรโค้งแดง */}
+              <div data-testid="qr-div-19" id="qr-div-19" className="relative z-10 flex items-center justify-center px-8">
+                <div data-testid="qr-div-20" id="qr-div-20" className="grid aspect-square w-full max-w-[216px] place-items-center rounded-2xl bg-white p-2.5">
+                  {qrPayload && amountValid ? (
+                    <canvas data-testid="qr-canvas-1" id="qr-canvas-1"
+                      ref={qrCanvasRef}
+                      aria-label="PromptPay QR สำหรับยอดนี้"
+                      className="h-full w-full rounded-md bg-white"
+                    />
+                  ) : (
+                    <div data-testid="qr-div-21" id="qr-div-21" className="flex flex-col items-center justify-center gap-1.5 p-3 text-center text-zinc-600">
+                      <RiQrCodeLine data-testid="qr-RiQrCodeLine-2" id="qr-RiQrCodeLine-2" className="h-8 w-8 opacity-40" />
+                      <p data-testid="qr-p-7" id="qr-p-7" className="text-xs font-semibold leading-snug">
+                        {settingsLoading
+                          ? "กำลังโหลดข้อมูล..."
+                          : !promptPayConfigured
+                            ? "ยังไม่ได้ตั้งค่า PromptPay ID"
+                            : "ยังไม่มี QR สำหรับชำระเงิน"}
+                      </p>
+                    </div>
+                  )}
+                </div>
+
+                <svg data-testid="qr-svg-3" id="qr-svg-3"
+                  className="pointer-events-none absolute right-0 top-[10%] h-auto w-11 sm:w-12"
+                  viewBox="0 0 88 96"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path data-testid="qr-path-2" id="qr-path-2" className="qr-path-2"
+                    d="M66 10C76 34 62 66 20 74"
+                    stroke="#FF263D"
+                    strokeWidth="6.5"
+                    strokeLinecap="round"
+                  />
+                  <path data-testid="qr-path-3" id="qr-path-3" className="qr-path-3"
+                    d="M34 56L16 74L38 84"
+                    stroke="#FF263D"
+                    strokeWidth="6.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </div>
+
+              {/* ข้อมูลผู้รับและยอดชำระ */}
+              <div data-testid="qr-div-22" id="qr-div-22" className="relative z-10 flex flex-col items-center gap-2 px-6 text-center">
+                <dl data-testid="qr-dl-2" id="qr-dl-2" className="w-full space-y-0.5 text-xs font-semibold sm:text-sm">
+                  <div data-testid="qr-div-23" id="qr-div-23" className="flex flex-wrap justify-center gap-x-1.5 break-words">
+                    <dt data-testid="qr-dt-7" id="qr-dt-7" className="text-zinc-300">ชื่อผู้รับเงิน:</dt>
+                    <dd data-testid="qr-dd-7" id="qr-dd-7" className="font-bold text-white">{recipientDisplay}</dd>
+                  </div>
+                  <div data-testid="qr-div-24" id="qr-div-24" className="flex flex-wrap justify-center gap-x-1.5 break-words">
+                    <dt data-testid="qr-dt-8" id="qr-dt-8" className="text-zinc-300">เบอร์พร้อมเพย์:</dt>
+                    <dd data-testid="qr-dd-8" id="qr-dd-8" className="font-bold tabular-nums text-white">
+                      {promptPayDisplay}
+                    </dd>
+                  </div>
+                  <div data-testid="qr-div-25" id="qr-div-25" className="flex flex-wrap justify-center gap-x-1.5 break-words">
+                    <dt data-testid="qr-dt-9" id="qr-dt-9" className="text-zinc-300">ธนาคาร:</dt>
+                    <dd data-testid="qr-dd-9" id="qr-dd-9" className="font-bold text-white">{bankDisplay}</dd>
+                  </div>
+                </dl>
+
+                <div data-testid="qr-div-26" id="qr-div-26"
+                  className="my-0.5 h-[2px] w-full max-w-[240px]"
+                  style={{ backgroundColor: "#FF263D" }}
+                  aria-hidden="true"
+                />
+
+                <div data-testid="qr-div-27" id="qr-div-27" className="flex flex-wrap items-baseline justify-center gap-x-2">
+                  <span data-testid="qr-span-6" id="qr-span-6" className="text-base font-bold text-white sm:text-lg">
+                    ยอดชำระ
+                  </span>
+                  <strong data-testid="qr-strong-1" id="qr-strong-1" className="text-2xl font-black tabular-nums text-white sm:text-3xl">
+                    {amountValid && amountSatang !== null
+                      ? formatBahtTwoDecimals(amountSatang)
+                      : "฿0.00"}
+                  </strong>
+                </div>
+              </div>
+            </div>
+
+            <div data-testid="qr-div-28" id="qr-div-28" className="flex w-full flex-wrap items-center justify-center gap-2">
               <Button data-testid="qr-Button-7" id="qr-Button-7" className="qr-Button-7"
+                type="button"
+                disabled={!qrPayload || !amountValid || qrLoading || posterBusy}
+                onClick={handleDownloadPoster}
+              >
+                {posterBusy ? (
+                  <RiLoader4Line data-testid="qr-RiLoader4Line-2" id="qr-RiLoader4Line-2" className="h-4 w-4 animate-spin" />
+                ) : (
+                  <RiImageLine data-testid="qr-RiImageLine-1" id="qr-RiImageLine-1" className="h-4 w-4" />
+                )}
+                {posterBusy ? "กำลังสร้างป้าย..." : "ดาวน์โหลดป้าย QR"}
+              </Button>
+              <Button data-testid="qr-Button-8" id="qr-Button-8" className="qr-Button-8"
                 type="button"
                 variant="outline"
                 disabled={!qrPayload || !amountValid || qrLoading}
                 onClick={handleDownloadQrPng}
               >
                 <RiDownloadLine data-testid="qr-RiDownloadLine-1" id="qr-RiDownloadLine-1" className="h-4 w-4" />
-                ดาวน์โหลด QR
+                ดาวน์โหลดเฉพาะ QR
               </Button>
-              <Button data-testid="qr-Button-8" id="qr-Button-8" className="qr-Button-8"
+              <Button data-testid="qr-Button-9" id="qr-Button-9" className="qr-Button-9"
                 type="button"
+                variant="outline"
                 disabled={!qrPayload || !amountValid || qrLoading || slipBusy}
                 onClick={handleDownloadSlip}
               >
                 {slipBusy ? (
-                  <RiLoader4Line data-testid="qr-RiLoader4Line-2" id="qr-RiLoader4Line-2" className="h-4 w-4 animate-spin" />
+                  <RiLoader4Line data-testid="qr-RiLoader4Line-3" id="qr-RiLoader4Line-3" className="h-4 w-4 animate-spin" />
                 ) : (
                   <RiDownloadLine data-testid="qr-RiDownloadLine-2" id="qr-RiDownloadLine-2" className="h-4 w-4" />
                 )}
@@ -560,11 +716,11 @@ export default function QuickQrPage() {
               </Button>
             </div>
 
-            {slipError && (
+            {downloadError && (
               <Alert data-testid="qr-Alert-4" id="qr-Alert-4" variant="destructive" className="w-full">
                 <RiErrorWarningLine data-testid="qr-RiErrorWarningLine-4" id="qr-RiErrorWarningLine-4" className="h-4 w-4" />
-                <AlertTitle data-testid="qr-AlertTitle-4" id="qr-AlertTitle-4" className="qr-AlertTitle-4">บันทึกรูปภาพสลิปไม่สำเร็จ</AlertTitle>
-                <AlertDescription data-testid="qr-AlertDescription-4" id="qr-AlertDescription-4" className="qr-AlertDescription-4">{slipError}</AlertDescription>
+                <AlertTitle data-testid="qr-AlertTitle-4" id="qr-AlertTitle-4" className="qr-AlertTitle-4">บันทึกรูปภาพไม่สำเร็จ</AlertTitle>
+                <AlertDescription data-testid="qr-AlertDescription-4" id="qr-AlertDescription-4" className="qr-AlertDescription-4">{downloadError}</AlertDescription>
               </Alert>
             )}
           </CardContent>
