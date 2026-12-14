@@ -413,6 +413,9 @@ type dataQualityItem struct {
 	EntityID  *string `json:"entity_id"`
 	Reference *string `json:"reference"`
 	Detail    *string `json:"detail"`
+	// OrderID is the order a row sits on, when there is one, so the screen can
+	// open it instead of printing an id nobody can click.
+	OrderID *string `json:"order_id"`
 }
 
 type dataQualityPayload struct {
@@ -422,10 +425,10 @@ type dataQualityPayload struct {
 
 func (s *salesService) DataQuality(ctx context.Context) (*dataQualityPayload, error) {
 	items, err := collectRows(ctx, s.pool,
-		`SELECT issue, entity_id, reference, detail FROM v_data_quality ORDER BY issue, entity_id`, nil,
+		`SELECT issue, entity_id, reference, detail, order_id FROM v_data_quality ORDER BY issue, entity_id`, nil,
 		func(row pgx.Rows) (dataQualityItem, error) {
 			var item dataQualityItem
-			err := row.Scan(&item.Issue, &item.EntityID, &item.Reference, &item.Detail)
+			err := row.Scan(&item.Issue, &item.EntityID, &item.Reference, &item.Detail, &item.OrderID)
 			return item, err
 		})
 	if err != nil {

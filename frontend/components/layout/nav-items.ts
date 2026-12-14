@@ -1,4 +1,4 @@
-import { RiBarChart2Line, RiHistoryLine, RiDashboardLine, RiChatOffLine, RiInboxLine, RiAddCircleLine, RiSettings3Line, RiShieldCheckLine, RiShoppingCartLine, RiGroupLine, RiWalletLine, RiWrenchLine } from "@remixicon/react";
+import { RiBarChart2Line, RiHistoryLine, RiDashboardLine, RiChatOffLine, RiInboxLine, RiAddCircleLine, RiQrCodeLine, RiSettings3Line, RiShieldCheckLine, RiShoppingCartLine, RiGroupLine, RiWalletLine, RiWrenchLine } from "@remixicon/react";
 import type { RemixiconComponentType } from "@remixicon/react";
 
 import type { Role } from "@/types/api";
@@ -27,6 +27,11 @@ export const navItems: NavItem[] = [
     title: "สร้างออเดอร์ (POS)",
     href: "/orders/new",
     icon: RiAddCircleLine,
+  },
+  {
+    title: "สร้าง QR รับเงิน",
+    href: "/qr",
+    icon: RiQrCodeLine,
   },
   {
     title: "ออเดอร์",

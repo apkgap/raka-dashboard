@@ -705,6 +705,8 @@ export type DataQualityItem = {
   entity_id: string | null;
   reference: string | null;
   detail: string | null;
+  /** The order this row sits on, when the rule has one. */
+  order_id: string | null;
 };
 
 export type DataQualityResponse = {

@@ -73,17 +73,18 @@ function issueDescription(issue: string): string {
   return issueMeta[issue]?.description ?? "ตรวจสอบข้อมูลรายการนี้";
 }
 
-function entityHref(issue: string, entityId: string): string | null {
-  switch (issue) {
-    case "order_without_chat_thread":
-    case "order_profit_negative":
-    case "legacy_profit_mismatch":
-      return `/orders/${entityId}`;
-    case "customer_without_traits":
-      return `/customers/${entityId}`;
-    default:
-      return null;
+function entityHref(row: DataQualityItem): string | null {
+  if (row.issue === "customer_without_traits") {
+    return row.entity_id ? `/customers/${row.entity_id}` : null;
   }
+  // Everything else sits on an order: the explicit order id, or the row's own
+  // id for the rules whose entity already is the order.
+  const orderId = row.order_id ?? row.entity_id;
+  return orderId ? `/orders/${orderId}` : null;
+}
+
+function orderHref(row: DataQualityItem): string | null {
+  return row.order_id ? `/orders/${row.order_id}` : null;
 }
 
 function groupItems(
@@ -274,7 +275,8 @@ export default function QualityPage() {
               </TableHeader>
               <TableBody data-testid="quality-TableBody-1" id={`quality-TableBody-1-${group.issue}`} className="quality-TableBody-1">
                 {group.rows.slice(0, VISIBLE_ROWS).map((row) => {
-                  const href = entityHref(group.issue, row.entity_id ?? "");
+                  const href = entityHref(row);
+                  const order = orderHref(row);
 
                   return (
                     <TableRow data-testid="quality-TableRow-2" id={`quality-TableRow-2-${`${group.issue}-${row.entity_id}`}`} className="quality-TableRow-2" key={`${group.issue}-${row.entity_id}`}>
@@ -291,7 +293,16 @@ export default function QualityPage() {
                         )}
                       </TableCell>
                       <TableCell data-testid="quality-TableCell-2" id={`quality-TableCell-2-${`${group.issue}-${row.entity_id}`}`} className="max-w-[240px] truncate">
-                        {row.reference ?? "-"}
+                        {order ? (
+                          <Link data-testid="quality-Link-2" id={`quality-Link-2-${`${group.issue}-${row.entity_id}`}`}
+                            href={order}
+                            className="underline-offset-4 hover:underline"
+                          >
+                            {row.reference ?? order}
+                          </Link>
+                        ) : (
+                          row.reference ?? "-"
+                        )}
                       </TableCell>
                       <TableCell data-testid="quality-TableCell-3" id={`quality-TableCell-3-${`${group.issue}-${row.entity_id}`}`} className="text-muted-foreground">
                         {detailLabel(row.detail)}
