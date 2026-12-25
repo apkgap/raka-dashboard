@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { RiRefreshLine } from "@remixicon/react";
+import { RiQrCodeLine, RiRefreshLine } from "@remixicon/react";
 
 import { getDimensions } from "@/lib/api/dimensions";
 import { getOrder } from "@/lib/api/orders";
@@ -23,6 +23,7 @@ import {
   PaymentStatusBadge,
 } from "@/components/dashboard/order-status";
 import { PageHeader } from "@/components/layout/page-header";
+import { OrderSlipSheet } from "@/components/orders/order-slip-sheet";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -82,6 +83,7 @@ export default function OrderDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const [slipOpen, setSlipOpen] = useState(false);
 
   useEffect(() => {
     if (!allowed) {
@@ -221,6 +223,17 @@ export default function OrderDetailPage() {
         }
         actions={
           <>
+            {detail && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setSlipOpen(true)}
+              >
+                <RiQrCodeLine className="h-4 w-4" />
+                ดูสลิป / QR
+              </Button>
+            )}
             <Button asChild variant="ghost" size="sm">
               <Link href="/orders">รายการออเดอร์</Link>
             </Button>
@@ -540,6 +553,15 @@ export default function OrderDetailPage() {
             </CardContent>
           </Card>
         </>
+      )}
+
+      {detail && (
+        <OrderSlipSheet
+          open={slipOpen}
+          onOpenChange={setSlipOpen}
+          detail={detail}
+          deliveryChannelLabel={detail.order.delivery_channel_label ?? "-"}
+        />
       )}
     </div>
   );

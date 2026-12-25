@@ -61,6 +61,17 @@ export type HeatmapMatrix = {
   }[];
 };
 
+export type HeatmapCellSelection = {
+  key: string;
+  label: string;
+  from: string;
+  to: string;
+  orders: number;
+  revenue: number;
+  weekFrom?: string;
+  weekTo?: string;
+};
+
 export type HeatmapCardProps = {
   title: string;
   /** One line that says what a cell's value is. */
@@ -86,6 +97,8 @@ export type HeatmapCardProps = {
   periodNoun?: string;
   /** Days outside this window are drawn as empty cells (day layout). */
   range?: { from?: string; to?: string };
+  /** Called when a user clicks a cell that has data and a date range. */
+  onCellClick?: (cell: HeatmapCellSelection) => void;
   emptyMessage?: string;
   caveat?: string;
 };
@@ -126,6 +139,10 @@ type GridCell = {
   label: string;
   hasData: boolean;
   inRange: boolean;
+  from?: string;
+  to?: string;
+  weekFrom?: string;
+  weekTo?: string;
 };
 
 type Grid = {
@@ -230,6 +247,8 @@ function buildDayGrid(
   const cells: GridCell[] = [];
   for (const col of cols) {
     const weekStart = parseDate(col.key);
+    const weekFrom = isoDate(weekStart);
+    const weekTo = isoDate(addDays(weekStart, 6));
     for (let weekday = 0; weekday < 7; weekday += 1) {
       const key = isoDate(addDays(weekStart, weekday));
       const period = byDate.get(key);
@@ -241,6 +260,10 @@ function buildDayGrid(
         label: formatShortDate(key),
         hasData: period !== undefined,
         inRange: key >= calendarFrom && key <= calendarTo,
+        from: key,
+        to: key,
+        weekFrom,
+        weekTo,
       });
     }
   }
@@ -268,6 +291,7 @@ function buildMonthGrid(periods: HeatmapPeriod[]): Grid {
     for (const col of cols) {
       const key = `${year}-${col.key}`;
       const period = byMonth.get(key);
+      const lastDay = new Date(Number(year), Number(col.key), 0).getDate();
       cells.push({
         row: year,
         col: col.key,
@@ -276,6 +300,8 @@ function buildMonthGrid(periods: HeatmapPeriod[]): Grid {
         label: formatMonth(key),
         hasData: period !== undefined,
         inRange: true,
+        from: `${key}-01`,
+        to: `${key}-${String(lastDay).padStart(2, "0")}`,
       });
     }
   }
@@ -305,6 +331,8 @@ function buildYearGrid(periods: HeatmapPeriod[]): Grid {
         label: year,
         hasData: period !== undefined,
         inRange: true,
+        from: `${year}-01-01`,
+        to: `${year}-12-31`,
       };
     }),
   };
@@ -377,6 +405,7 @@ export function HeatmapCard({
   onGrainChange,
   periodNoun = "วัน",
   range,
+  onCellClick,
   emptyMessage = "ยังไม่มีข้อมูลในช่วงนี้",
   caveat,
 }: HeatmapCardProps) {
@@ -650,6 +679,47 @@ export function HeatmapCard({
                       const isLast =
                         framed &&
                         (index === grid.cols.length - 1 || Boolean(grid.cols[index + 1].label));
+                      const clickable = Boolean(
+                        onCellClick && cell?.hasData && cell.from && cell.to,
+                      );
+                      const cellClassName = cn(
+                        "w-full rounded-[3px]",
+                        cellHeightClass,
+                        !cell?.hasData && "bg-muted/60",
+                        framed && "border-y border-border/70",
+                        isFirst && "border-l border-border/70",
+                        isLast && "border-r border-border/70",
+                        clickable &&
+                          "cursor-pointer transition hover:ring-2 hover:ring-ring hover:ring-offset-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      );
+                      if (clickable && cell && cell.from && cell.to && onCellClick) {
+                        const cellFrom = cell.from;
+                        const cellTo = cell.to;
+                        return (
+                          <button
+                            id={`charts-heatmap-card-button-1-${`${row.key}-${col.key}`}`}
+                            data-testid="charts-heatmap-card-button-1"
+                            key={`${row.key}-${col.key}`}
+                            type="button"
+                            aria-label={`${cellTitle(cell)} — กดเพื่อดูออเดอร์`}
+                            title={`${cellTitle(cell)}\nคลิกเพื่อดูรายการออเดอร์`}
+                            onClick={() =>
+                              onCellClick({
+                                key: `${row.key}-${col.key}`,
+                                label: cell.label,
+                                from: cellFrom,
+                                to: cellTo,
+                                orders: cell.orders,
+                                revenue: cell.revenue,
+                                weekFrom: cell.weekFrom,
+                                weekTo: cell.weekTo,
+                              })
+                            }
+                            className={cellClassName}
+                            style={heatCellStyle(level)}
+                          />
+                        );
+                      }
                       return (
                         <span id={`charts-heatmap-card-span-5-${`${row.key}-${col.key}`}`}
                           data-testid="charts-heatmap-card-span-5"
@@ -657,14 +727,7 @@ export function HeatmapCard({
                           role="img"
                           aria-label={cell ? cellTitle(cell) : `${row.label} ${col.label}`}
                           title={cell ? cellTitle(cell) : undefined}
-                          className={cn(
-                            "w-full rounded-[3px]",
-                            cellHeightClass,
-                            !cell?.hasData && "bg-muted/60",
-                            framed && "border-y border-border/70",
-                            isFirst && "border-l border-border/70",
-                            isLast && "border-r border-border/70",
-                          )}
+                          className={cellClassName}
                           style={cell?.hasData ? heatCellStyle(level) : undefined}
                         />
                       );

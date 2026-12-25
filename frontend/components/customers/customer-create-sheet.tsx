@@ -1,15 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { RiAddLine } from "@remixicon/react";
 
-import { createCustomer } from "@/lib/api/customers";
+import { createCustomer, updateCustomerTraits } from "@/lib/api/customers";
+import { getDimensions } from "@/lib/api/dimensions";
 import { useCustomerMetaFields } from "@/hooks/use-customer-meta-fields";
 import type {
   Customer,
   CustomerCreateInput,
   CustomerFlag,
   CustomerMetaInput,
+  CustomerTraitsPatch,
+  Dimensions,
 } from "@/types/api";
 import { CustomerField } from "@/components/customers/customer-field";
 import {
@@ -26,6 +29,45 @@ import { Input } from "@/components/ui/input";
 import { EntitySheet } from "@/components/ui/entity-sheet";
 import { Textarea } from "@/components/ui/textarea";
 
+type TraitKey =
+  | "gender_code"
+  | "price_grade_code"
+  | "urgency_grade_code"
+  | "talk_grade_code"
+  | "customer_type_code"
+  | "relationship_code"
+  | "preferred_channel_code"
+  | "preferred_payment_code";
+
+const traitKeys: TraitKey[] = [
+  "gender_code",
+  "price_grade_code",
+  "urgency_grade_code",
+  "talk_grade_code",
+  "customer_type_code",
+  "relationship_code",
+  "preferred_channel_code",
+  "preferred_payment_code",
+];
+
+const emptyTraits: Record<TraitKey, string> = {
+  gender_code: "",
+  price_grade_code: "",
+  urgency_grade_code: "",
+  talk_grade_code: "",
+  customer_type_code: "",
+  relationship_code: "",
+  preferred_channel_code: "",
+  preferred_payment_code: "",
+};
+
+function optionsFrom(items: { code: string; label_th: string }[]) {
+  return items.map((item) => ({
+    value: item.code,
+    label: `${item.code} - ${item.label_th}`,
+  }));
+}
+
 type Draft = {
   name: string;
   phone: string;
@@ -36,6 +78,7 @@ type Draft = {
   notes: string;
   flag: CustomerFlag;
   meta: Record<string, string>;
+  traits: Record<TraitKey, string>;
 };
 
 const emptyDraft: Draft = {
@@ -48,22 +91,44 @@ const emptyDraft: Draft = {
   notes: "",
   flag: "",
   meta: {},
+  traits: emptyTraits,
 };
 
 export function CustomerCreateSheet({
   disabled,
   onCreated,
+  desktopCentered,
+  dimensions: dimensionsProp,
 }: {
   disabled?: boolean;
   onCreated: (customer: Customer) => void;
+  desktopCentered?: boolean;
+  dimensions?: Dimensions | null;
 }) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<Draft>(emptyDraft);
   const [fields, setFields] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [loadedDimensions, setLoadedDimensions] = useState<Dimensions | null>(null);
 
   const metaFields = useCustomerMetaFields(open && !disabled);
+  const dimensions = dimensionsProp ?? loadedDimensions;
+
+  useEffect(() => {
+    if (!open || disabled || dimensionsProp || loadedDimensions) {
+      return;
+    }
+    const controller = new AbortController();
+    getDimensions(controller.signal)
+      .then((result) => {
+        if (!controller.signal.aborted) {
+          setLoadedDimensions(result);
+        }
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [open, disabled, dimensionsProp, loadedDimensions]);
 
   const valid = draft.name.trim() !== "";
 
@@ -76,6 +141,14 @@ export function CustomerCreateSheet({
     setDraft((current) => ({
       ...current,
       meta: { ...current.meta, [key]: value },
+    }));
+    setError(null);
+  }
+
+  function changeTrait(key: TraitKey, value: string) {
+    setDraft((current) => ({
+      ...current,
+      traits: { ...current.traits, [key]: value },
     }));
     setError(null);
   }
@@ -157,7 +230,16 @@ export function CustomerCreateSheet({
     setFields({});
 
     try {
-      const customer = await createCustomer(input);
+      let customer = await createCustomer(input);
+      const traitPatch: CustomerTraitsPatch = {};
+      for (const key of traitKeys) {
+        if (draft.traits[key] !== "") {
+          traitPatch[key] = draft.traits[key];
+        }
+      }
+      if (Object.keys(traitPatch).length > 0) {
+        customer = await updateCustomerTraits(customer.id, traitPatch);
+      }
       onCreated(customer);
       handleOpenChange(false);
     } catch (err: unknown) {
@@ -191,6 +273,7 @@ export function CustomerCreateSheet({
         title="เพิ่มลูกค้า"
         description="ชื่อลูกค้าเป็นข้อมูลบังคับ ช่องอื่นเว้นว่างได้ ข้อมูลนี้ใช้ภายในร้านเท่านั้น ลูกค้าไม่ต้องมีบัญชีหรือเข้าสู่ระบบ"
         size="lg"
+        desktopCentered={desktopCentered}
         busy={saving}
         footer={{
           cancelLabel: "ยกเลิก",
@@ -322,6 +405,79 @@ export function CustomerCreateSheet({
               aria-invalid={!!fields.notes}
             />
           </CustomerField>
+
+          {dimensions && (
+            <div data-testid="customers-customer-create-sheet-div-1" id="customers-customer-create-sheet-div-1" className="space-y-3 border-t pt-4">
+              <div data-testid="customers-customer-create-sheet-div-2" id="customers-customer-create-sheet-div-2" className="space-y-0.5">
+                <p data-testid="customers-customer-create-sheet-p-1" id="customers-customer-create-sheet-p-1" className="text-sm font-medium">เงื่อนไขลูกค้า</p>
+                <p data-testid="customers-customer-create-sheet-p-2" id="customers-customer-create-sheet-p-2" className="text-xs text-muted-foreground">
+                  ไม่บังคับ — เลือกข้อมูลลูกค้าเบื้องต้นได้เลย (บันทึกเป็น manual)
+                </p>
+              </div>
+              <div data-testid="customers-customer-create-sheet-div-3" id="customers-customer-create-sheet-div-3" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {(
+                  [
+                    {
+                      key: "gender_code",
+                      label: "เพศ",
+                      options: optionsFrom(dimensions.genders),
+                    },
+                    {
+                      key: "price_grade_code",
+                      label: "เกรดราคา",
+                      options: optionsFrom(dimensions.price_grades),
+                    },
+                    {
+                      key: "urgency_grade_code",
+                      label: "เกรดความเร่งด่วน",
+                      options: optionsFrom(dimensions.urgency_grades),
+                    },
+                    {
+                      key: "talk_grade_code",
+                      label: "เกรดการคุย",
+                      options: optionsFrom(dimensions.talk_grades),
+                    },
+                    {
+                      key: "customer_type_code",
+                      label: "ประเภทลูกค้า",
+                      options: optionsFrom(dimensions.customer_types),
+                    },
+                    {
+                      key: "relationship_code",
+                      label: "ความสัมพันธ์",
+                      options: optionsFrom(dimensions.relationship_types),
+                    },
+                    {
+                      key: "preferred_channel_code",
+                      label: "ช่องทางที่ชอบ",
+                      options: optionsFrom(dimensions.delivery_channels),
+                    },
+                    {
+                      key: "preferred_payment_code",
+                      label: "วิธีจ่ายที่ชอบ",
+                      options: optionsFrom(dimensions.payment_methods),
+                    },
+                  ] as const
+                ).map((field) => (
+                  <CustomerField
+                    key={field.key}
+                    label={field.label}
+                    htmlFor={`create-customer-trait-${field.key}`}
+                  >
+                    <FilterSelect
+                      id={`create-customer-trait-${field.key}`}
+                      value={draft.traits[field.key]}
+                      onChange={(value) => changeTrait(field.key, value)}
+                      placeholder="ไม่ระบุ"
+                      disabled={saving}
+                      options={field.options}
+                      className="h-9 w-full"
+                    />
+                  </CustomerField>
+                ))}
+              </div>
+            </div>
+          )}
 
           {metaFields.fields.length > 0 && (
             <div id="customers-customer-create-sheet-div-3" data-testid="customers-customer-create-sheet-div-3" className="space-y-3 border-t pt-4">

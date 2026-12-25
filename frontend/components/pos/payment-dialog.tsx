@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
-import { RiErrorWarningLine, RiCheckLine, RiFileCopyLine, RiDownloadLine, RiLoader4Line, RiQrCodeLine } from "@remixicon/react";
+import { RiErrorWarningLine, RiCheckLine, RiFileCopyLine, RiDownloadLine, RiImageLine, RiLoader4Line } from "@remixicon/react";
 
 import {
   getPaymentSettings,
@@ -18,6 +18,8 @@ import type {
 import { PosOrderResult } from "@/components/pos/order-result";
 import { PosPaymentBlock } from "@/components/pos/payment-block";
 import { downloadPaymentSlip } from "@/components/pos/payment-slip";
+import { QrSignCard } from "@/components/pos/qr-sign-card";
+import { downloadQrSignPoster } from "@/components/pos/qr-sign-poster";
 import {
   isMissingReference,
   isOrderEndpointMissing,
@@ -50,6 +52,7 @@ export function PosPaymentSheet({
   result,
   onSubmit,
   onNewOrder,
+  desktopCentered,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -69,6 +72,7 @@ export function PosPaymentSheet({
   result: CreateOrderResponse | null;
   onSubmit: (payment: PaymentSubmit) => Promise<void>;
   onNewOrder: () => void;
+  desktopCentered?: boolean;
 }) {
   const [methodCode, setMethodCode] = useState(initialMethodCode);
   const [amountInput, setAmountInput] = useState("");
@@ -85,6 +89,7 @@ export function PosPaymentSheet({
 
   const [copied, setCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
+  const [posterBusy, setPosterBusy] = useState(false);
   const [slipBusy, setSlipBusy] = useState(false);
   const [slipError, setSlipError] = useState<string | null>(null);
 
@@ -176,9 +181,9 @@ export function PosPaymentSheet({
       return;
     }
     void QRCode.toCanvas(canvas, qrPayload, {
-      width: 240,
-      margin: 1,
-      color: { dark: "#111827", light: "#ffffff" },
+      width: 184,
+      margin: 2,
+      color: { dark: "#000000", light: "#ffffff" },
     }).catch(() => setQrError(true));
   }, [qrPayload]);
 
@@ -192,8 +197,8 @@ export function PosPaymentSheet({
     qrImageRef.current = canvas;
     void QRCode.toCanvas(canvas, qrPayload, {
       width: 480,
-      margin: 1,
-      color: { dark: "#111827", light: "#ffffff" },
+      margin: 4,
+      color: { dark: "#000000", light: "#ffffff" },
     }).catch(() => {
       qrImageRef.current = null;
     });
@@ -258,6 +263,31 @@ export function PosPaymentSheet({
     });
   }
 
+  async function handlePoster() {
+    const canvas = qrImageRef.current ?? qrCanvasRef.current;
+    if (!canvas || totalSatang < 1 || !settings) {
+      return;
+    }
+    setPosterBusy(true);
+    setSlipError(null);
+    try {
+      await downloadQrSignPoster({
+        recipientName:
+          settings.promptpay_name.trim() || settings.bank_owner.trim() || "-",
+        promptPayPhone: settings.promptpay_id.trim() || "-",
+        bankName: settings.bank_name.trim() || "-",
+        amountSatang: totalSatang,
+        qrCanvas: canvas,
+      });
+    } catch (error: unknown) {
+      setSlipError(
+        error instanceof Error ? error.message : "บันทึกรูปภาพป้าย QR ไม่สำเร็จ",
+      );
+    } finally {
+      setPosterBusy(false);
+    }
+  }
+
   async function handleSlip() {
     if (amountSatang === null || amountSatang < 0) {
       return;
@@ -297,26 +327,43 @@ export function PosPaymentSheet({
       title="ชำระเงิน"
       description="ตรวจยอดและสแกน PromptPay หรือบันทึกออเดอร์โดยไม่รับชำระ ระบบหลังบ้านเป็นผู้คำนวณยอดจริงและเลขออเดอร์"
       size="lg"
+      desktopCentered={desktopCentered}
       busy={saving}
       footer={
         result
           ? { cancelLabel: "ปิดหน้าต่าง" }
           : {
               secondary: (
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={slipBusy || amountInvalid}
-                  onClick={handleSlip}
-                  className="w-full sm:w-auto"
-                >
-                  {slipBusy ? (
-                    <RiLoader4Line className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <RiDownloadLine className="h-4 w-4" />
-                  )}
-                  {slipBusy ? "กำลังสร้างรูป..." : "บันทึกรูปภาพ"}
-                </Button>
+                <div className="flex w-full flex-wrap gap-2 sm:w-auto">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={posterBusy || !qrPayload || totalSatang < 1}
+                    onClick={handlePoster}
+                    className="flex-1 sm:flex-none"
+                  >
+                    {posterBusy ? (
+                      <RiLoader4Line className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <RiImageLine className="h-4 w-4" />
+                    )}
+                    {posterBusy ? "กำลังสร้างป้าย..." : "ดาวน์โหลดป้าย QR"}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={slipBusy || amountInvalid}
+                    onClick={handleSlip}
+                    className="flex-1 sm:flex-none"
+                  >
+                    {slipBusy ? (
+                      <RiLoader4Line className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <RiDownloadLine className="h-4 w-4" />
+                    )}
+                    {slipBusy ? "กำลังสร้างรูป..." : "บันทึกรูปภาพ"}
+                  </Button>
+                </div>
               ),
               cancelLabel: "ยกเลิก",
               onCancel: requestClose,
@@ -367,51 +414,39 @@ export function PosPaymentSheet({
                 )}
               </div>
 
-              <div id="pos-payment-sheet-div-5" data-testid="pos-payment-sheet-div-5" className="rounded-xl border p-4">
-                <div id="pos-payment-sheet-div-6" data-testid="pos-payment-sheet-div-6" className="mb-3 flex items-center gap-2">
-                  <RiQrCodeLine data-testid="pos-payment-dialog-RiQrCodeLine-1" id="pos-payment-dialog-RiQrCodeLine-1" className="h-4 w-4 text-muted-foreground" />
-                  <p id="pos-payment-sheet-p-4" data-testid="pos-payment-sheet-p-4" className="text-sm font-medium">
-                    PromptPay QR
-                  </p>
-                  {qrLoading && <RiLoader4Line data-testid="pos-payment-dialog-RiLoader4Line-1" id="pos-payment-dialog-RiLoader4Line-1" className="h-4 w-4 animate-spin text-muted-foreground" />}
-                </div>
-
-                {settingsUnavailable || qrError ? (
-                  <Alert data-testid="pos-payment-dialog-Alert-1" id="pos-payment-dialog-Alert-1" className="pos-payment-dialog-Alert-1" variant="warning">
-                    <RiErrorWarningLine data-testid="pos-payment-dialog-RiErrorWarningLine-1" id="pos-payment-dialog-RiErrorWarningLine-1" className="h-4 w-4" />
-                    <AlertTitle data-testid="pos-payment-dialog-AlertTitle-1" id="pos-payment-dialog-AlertTitle-1" className="pos-payment-dialog-AlertTitle-1">ยังไม่ตั้งค่าการรับเงิน</AlertTitle>
-                    <AlertDescription data-testid="pos-payment-dialog-AlertDescription-1" id="pos-payment-dialog-AlertDescription-1" className="pos-payment-dialog-AlertDescription-1">
-                      ยังโหลดข้อมูลบัญชีหรือ PromptPay ไม่ได้ในขณะนี้
-                      บันทึกออเดอร์ได้ตามปกติ แล้วรับชำระภายหลัง
-                    </AlertDescription>
-                  </Alert>
-                ) : (
-                  <div id="pos-payment-sheet-div-7" data-testid="pos-payment-sheet-div-7" className="flex flex-col items-center gap-3">
-                    {qrPayload && (
-                      <canvas id="pos-payment-dialog-canvas-1" data-testid="pos-payment-dialog-canvas-1"
-                        ref={qrCanvasRef}
-                        aria-label="PromptPay QR สำหรับยอดนี้"
-                        className="h-[240px] w-[240px] rounded-md bg-white"
-                      />
-                    )}
-                    {!qrPayload && qrLoading && (
-                      <p id="pos-payment-sheet-p-5" data-testid="pos-payment-sheet-p-5" className="text-xs text-muted-foreground">
-                        กำลังสร้าง QR...
-                      </p>
-                    )}
-                    {!qrPayload && !qrLoading && totalSatang < 1 && (
-                      <p id="pos-payment-sheet-p-6" data-testid="pos-payment-sheet-p-6" className="text-xs text-muted-foreground">
-                        ยังไม่มียอดให้สร้าง QR (ยอดต้องมากกว่า 0)
-                      </p>
-                    )}
-                    {settingsLoading && (
-                      <p id="pos-payment-sheet-p-7" data-testid="pos-payment-sheet-p-7" className="text-xs text-muted-foreground">
-                        กำลังโหลดข้อมูลบัญชี...
-                      </p>
-                    )}
-                  </div>
-                )}
-              </div>
+              {settingsUnavailable || qrError ? (
+                <Alert data-testid="pos-payment-dialog-Alert-1" id="pos-payment-dialog-Alert-1" className="pos-payment-dialog-Alert-1" variant="warning">
+                  <RiErrorWarningLine data-testid="pos-payment-dialog-RiErrorWarningLine-1" id="pos-payment-dialog-RiErrorWarningLine-1" className="h-4 w-4" />
+                  <AlertTitle data-testid="pos-payment-dialog-AlertTitle-1" id="pos-payment-dialog-AlertTitle-1" className="pos-payment-dialog-AlertTitle-1">ยังไม่ตั้งค่าการรับเงิน</AlertTitle>
+                  <AlertDescription data-testid="pos-payment-dialog-AlertDescription-1" id="pos-payment-dialog-AlertDescription-1" className="pos-payment-dialog-AlertDescription-1">
+                    ยังโหลดข้อมูลบัญชีหรือ PromptPay ไม่ได้ในขณะนี้
+                    บันทึกออเดอร์ได้ตามปกติ แล้วรับชำระภายหลัง
+                  </AlertDescription>
+                </Alert>
+              ) : (
+                <QrSignCard
+                  qrCanvasRef={qrCanvasRef}
+                  qrPayload={qrPayload}
+                  amountSatang={totalSatang}
+                  amountValid={totalSatang >= 1}
+                  recipientName={
+                    settings?.promptpay_name.trim() ||
+                    settings?.bank_owner.trim() ||
+                    "-"
+                  }
+                  promptPayPhone={settings?.promptpay_id.trim() || "-"}
+                  bankName={settings?.bank_name.trim() || "-"}
+                  loading={settingsLoading || qrLoading}
+                  promptPayConfigured={
+                    settings !== null && settings.promptpay_id.trim() !== ""
+                  }
+                  emptyLabel={
+                    totalSatang < 1
+                      ? "ยังไม่มียอดให้สร้าง QR (ยอดต้องมากกว่า 0)"
+                      : undefined
+                  }
+                />
+              )}
 
               {configured && settings && (
                 <dl id="pos-payment-sheet-dl-1" data-testid="pos-payment-sheet-dl-1" className="grid gap-3 rounded-xl border p-4 text-sm sm:grid-cols-2">

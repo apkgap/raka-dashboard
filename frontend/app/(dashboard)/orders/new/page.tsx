@@ -254,9 +254,9 @@ export default function NewOrderPage() {
           qty: 1,
           priceBaht: formatBahtInput(product.price_satang),
           costBaht:
-            product.cost_source === "unknown"
-              ? ""
-              : formatBahtInput(product.cost_satang),
+            product.cost_satang > 0
+              ? formatBahtInput(product.cost_satang)
+              : "",
           notes: "",
         },
       ];
@@ -534,6 +534,8 @@ export default function NewOrderPage() {
                 disabled={saving}
                 action={
                   <CustomerCreateSheet
+                    desktopCentered
+                    dimensions={dimensions}
                     disabled={!canWrite || saving}
                     onCreated={(created) => {
                       setSubmitError(null);
@@ -631,6 +633,7 @@ export default function NewOrderPage() {
                 disabled={saving}
                 action={
                   <CreateProductSheet
+                    desktopCentered
                     disabled={!canWrite || saving}
                     onCreated={(product) => handleAddProduct(product)}
                   />
@@ -737,6 +740,7 @@ export default function NewOrderPage() {
       </div>
 
       <PosPaymentSheet
+        desktopCentered
         open={paymentOpen}
         onOpenChange={handlePaymentOpenChange}
         totalSatang={previewTotalSatang}

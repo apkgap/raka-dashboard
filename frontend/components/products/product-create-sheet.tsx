@@ -38,9 +38,11 @@ const emptyDraft: Draft = {
 export function CreateProductSheet({
   onCreated,
   disabled,
+  desktopCentered,
 }: {
   onCreated: (product: Product) => void;
   disabled?: boolean;
+  desktopCentered?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<Draft>(emptyDraft);
@@ -139,6 +141,7 @@ export function CreateProductSheet({
         title="เพิ่มสินค้า"
         description="ชื่อสินค้าเป็นข้อมูลบังคับ ส่วนราคาและต้นทุนกรอกเป็นบาท ถ้าเว้นว่างระบบจะบันทึกเป็น 0 และสินค้าจะเริ่มต้นด้วยสถานะเปิดขาย"
         size="md"
+        desktopCentered={desktopCentered}
         busy={saving}
         footer={{
           cancelLabel: "ยกเลิก",

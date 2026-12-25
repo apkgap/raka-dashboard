@@ -82,6 +82,22 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
   const [customFrom, setCustomFrom] = useState(toDateInput(daysAgo(29)));
   const [customTo, setCustomTo] = useState(toDateInput(new Date()));
 
+  useEffect(() => {
+    if (scope !== "range") {
+      return;
+    }
+    const params = new URLSearchParams(window.location.search);
+    const fromParam = params.get("from");
+    const toParam = params.get("to");
+    const isoRe = /^\d{4}-\d{2}-\d{2}$/;
+    if (fromParam && toParam && isoRe.test(fromParam) && isoRe.test(toParam)) {
+      setPreset("custom");
+      setCustomFrom(fromParam);
+      setCustomTo(toParam);
+      setPage(1);
+    }
+  }, [scope]);
+
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(DEFAULT_LIMIT);
   const [data, setData] = useState<OrderListResponse | null>(null);

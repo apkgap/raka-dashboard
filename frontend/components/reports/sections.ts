@@ -6,20 +6,16 @@
 export type ReportsTabId =
   | "overview"
   | "sales"
-  | "channels"
-  | "conditions"
-  | "customers"
   | "products"
-  | "time";
+  | "customers"
+  | "channels";
 
 export const REPORTS_SECTIONS: { id: ReportsTabId; label: string }[] = [
   { id: "overview", label: "ภาพรวม" },
-  { id: "sales", label: "ยอดขาย" },
-  { id: "channels", label: "ช่องทาง" },
-  { id: "conditions", label: "เงื่อนไขลูกค้า" },
-  { id: "customers", label: "ลูกค้า" },
+  { id: "sales", label: "ยอดขายและเวลา" },
   { id: "products", label: "สินค้า" },
-  { id: "time", label: "เวลา" },
+  { id: "customers", label: "ลูกค้า" },
+  { id: "channels", label: "ช่องทางและจัดส่ง" },
 ];
 
 export function isReportsTabId(value: string | null): value is ReportsTabId {
@@ -46,27 +42,23 @@ export const REPORTS_SUBTABS: Record<ReportsTabId, ReportsSubTab[]> = {
   ],
   sales: [
     { id: "trend", label: "ยอดขาย" },
-    { id: "products", label: "สินค้า" },
+    { id: "time", label: "เวลา" },
     { id: "table", label: "ตาราง" },
-  ],
-  channels: [
-    { id: "chart", label: "กราฟ" },
-    { id: "table", label: "ตาราง" },
-  ],
-  conditions: [
-    { id: "chart", label: "กราฟ" },
-    { id: "table", label: "ตาราง" },
-  ],
-  customers: [
-    { id: "stat", label: "สถิติ" },
-    { id: "list", label: "รายชื่อ" },
   ],
   products: [
     { id: "chart", label: "กราฟ" },
     { id: "ranking", label: "อันดับ" },
     { id: "table", label: "ตาราง" },
   ],
-  time: [{ id: "chart", label: "กราฟ" }],
+  customers: [
+    { id: "stat", label: "สถิติ" },
+    { id: "conditions", label: "เงื่อนไขลูกค้า" },
+    { id: "list", label: "รายชื่อ" },
+  ],
+  channels: [
+    { id: "chart", label: "กราฟ" },
+    { id: "table", label: "ตาราง" },
+  ],
 };
 
 /** Unknown or missing `?view=` falls back to the first sub-topic. */

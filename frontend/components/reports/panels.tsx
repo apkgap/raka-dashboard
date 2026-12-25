@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { RiCalendarScheduleLine, RiCalendarLine, RiGridLine } from "@remixicon/react";
 
 import { AreaTrend } from "@/components/charts/area-trend";
@@ -9,9 +9,11 @@ import { ComboChart } from "@/components/charts/combo";
 import { DonutShare } from "@/components/charts/donut";
 import {
   HeatmapCard,
+  type HeatmapCellSelection,
   type HeatmapMatrix,
   type HeatmapPeriod,
 } from "@/components/charts/heatmap-card";
+import { HeatmapOrdersSheet } from "@/components/reports/heatmap-orders-sheet";
 import { LineChartTrend } from "@/components/charts/line-trend";
 import { StackedBars } from "@/components/charts/stacked-bars";
 import { StatCard } from "@/components/dashboard/stat-card";
@@ -595,6 +597,9 @@ function salesHeatmapBars(
  */
 function SalesTimeSection({ heatmap }: { heatmap: SalesHeatmapForPanels }) {
   const { grain, state, report, onGrainChange, range } = heatmap;
+  const [selectedCell, setSelectedCell] = useState<HeatmapCellSelection | null>(
+    null,
+  );
   const periods = salesPeriods(report, grain);
   const bars = salesHeatmapBars(report, grain);
   const notReady = state.status === "error" && state.notReady === true;
@@ -626,6 +631,7 @@ function SalesTimeSection({ heatmap }: { heatmap: SalesHeatmapForPanels }) {
             grain={grain}
             onGrainChange={(id) => onGrainChange(id as SalesHeatmapGrain)}
             range={range}
+            onCellClick={setSelectedCell}
             periodNoun={grain === "year" ? "ปี" : grain === "month" ? "เดือน" : "วัน"}
             emptyMessage={emptyMessage}
             caveat={caveat}
@@ -662,12 +668,18 @@ function SalesTimeSection({ heatmap }: { heatmap: SalesHeatmapForPanels }) {
 
   
   return (
-    <ChartSection
-      title={SALES_TIME_QUESTION.title}
-      description={SALES_TIME_QUESTION.description}
-      options={options}
-      defaultId="heatmap"
-    />
+    <>
+      <ChartSection
+        title={SALES_TIME_QUESTION.title}
+        description={SALES_TIME_QUESTION.description}
+        options={options}
+        defaultId="heatmap"
+      />
+      <HeatmapOrdersSheet
+        selection={selectedCell}
+        onClose={() => setSelectedCell(null)}
+      />
+    </>
   );
 }
 
@@ -1030,30 +1042,16 @@ function SalesPanel({ base, extras, states, view, salesHeatmap }: ReportsPanelPr
     return <MonthlyReportTable rows={base.monthly} />;
   }
 
-  if (view === "products") {
+  if (view === "time") {
     return (
       <>
-        <ChartSection
-          title={ORDER_SIZE_QUESTION.title}
-          description={ORDER_SIZE_QUESTION.description}
-          options={[histogramOption(extras.histogram, states.histogram)]}
-        />
-
-        <ChartSection
-          title={BEST_SELLERS_QUESTION.title}
-          description={BEST_SELLERS_QUESTION.description}
-          options={[
-            {
-              id: "bar",
-              label: "Bar",
-              render: () =>
-                withDataset(
-                  states.scatter,
-                  "สินค้าขายดี",
-                  <TopProductsBarChart rows={extras.scatter} />,
-                ),
-            },
-          ]}
+        <SalesTimeSection heatmap={salesHeatmap} />
+        <TimePanel
+          base={base}
+          extras={extras}
+          states={states}
+          view={view}
+          salesHeatmap={salesHeatmap}
         />
       </>
     );
@@ -1076,6 +1074,12 @@ function SalesPanel({ base, extras, states, view, salesHeatmap }: ReportsPanelPr
           defaultId="combo"
         />
       ) : null}
+
+      <ChartSection
+        title={ORDER_SIZE_QUESTION.title}
+        description={ORDER_SIZE_QUESTION.description}
+        options={[histogramOption(extras.histogram, states.histogram)]}
+      />
 
       <SalesTimeSection heatmap={salesHeatmap} />
     </>
@@ -1302,7 +1306,13 @@ function newRepeatPoints(
   }));
 }
 
-function CustomersPanel({ extras, states, view }: ReportsPanelProps) {
+function CustomersPanel({
+  base,
+  extras,
+  states,
+  view,
+  salesHeatmap,
+}: ReportsPanelProps) {
   const data = extras.customers;
 
   const newRepeatOptions: ChartSectionOption[] = data
@@ -1377,6 +1387,18 @@ function CustomersPanel({ extras, states, view }: ReportsPanelProps) {
       ),
     },
   ];
+
+  if (view === "conditions") {
+    return (
+      <ConditionsPanel
+        base={base}
+        extras={extras}
+        states={states}
+        view="chart"
+        salesHeatmap={salesHeatmap}
+      />
+    );
+  }
 
   if (view === "list") {
     return (
@@ -1547,6 +1569,23 @@ function ProductsPanel({ extras, states, view }: ReportsPanelProps) {
         />
       </DatasetBoundary>
       ) : null}
+
+      <ChartSection
+        title={BEST_SELLERS_QUESTION.title}
+        description={BEST_SELLERS_QUESTION.description}
+        options={[
+          {
+            id: "bar",
+            label: "Bar",
+            render: () =>
+              withDataset(
+                states.scatter,
+                "สินค้าขายดี",
+                <TopProductsBarChart rows={extras.scatter} />,
+              ),
+          },
+        ]}
+      />
 
       {canSeeMargin ? (
       <DatasetBoundary state={states.scatter} label="สินค้า">
@@ -1736,16 +1775,12 @@ export function ReportsPanel({
       return <OverviewPanel {...props} />;
     case "sales":
       return <SalesPanel {...props} />;
-    case "channels":
-      return <ChannelsPanel {...props} />;
-    case "conditions":
-      return <ConditionsPanel {...props} />;
-    case "customers":
-      return <CustomersPanel {...props} />;
     case "products":
       return <ProductsPanel {...props} />;
-    case "time":
-      return <TimePanel {...props} />;
+    case "customers":
+      return <CustomersPanel {...props} />;
+    case "channels":
+      return <ChannelsPanel {...props} />;
     default:
       return <OverviewPanel {...props} />;
   }

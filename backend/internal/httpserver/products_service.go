@@ -574,15 +574,19 @@ func (s *productService) CreateProduct(ctx context.Context, fields productFields
 		if attempt > 1 {
 			candidate = fmt.Sprintf("%s-%d", slugBase, attempt)
 		}
+		costSource := "unknown"
+		if fields.CostSatang.orZero() > 0 {
+			costSource = "manual"
+		}
 		err = tx.QueryRow(ctx, `INSERT INTO products (
         slug, name, sku, brand, model, category, type, status,
-        price_satang, cost_satang, regular_price_satang,
+        price_satang, cost_satang, cost_source, regular_price_satang,
         low_stock_threshold, allow_oversell
-    ) VALUES ($1, $2, $3, $4, $5, $6, 'simple', $7, $8, $9, $10, $11, $12)
+    ) VALUES ($1, $2, $3, $4, $5, $6, 'simple', $7, $8, $9, $10, $11, $12, $13)
     RETURNING id`,
 			candidate, fields.Name.trimmed(), sku, fields.Brand.trimmed(), fields.Model.trimmed(),
 			fields.Category.trimmed(), status, fields.PriceSatang.orZero(), fields.CostSatang.orZero(),
-			fields.RegularPriceSatang.orZero(), int32(fields.LowStockThreshold.orZero()),
+			costSource, fields.RegularPriceSatang.orZero(), int32(fields.LowStockThreshold.orZero()),
 			fields.AllowOversell.value).Scan(&id)
 		if err == nil {
 			break
@@ -665,6 +669,11 @@ func (s *productService) UpdateProduct(ctx context.Context, id int64, fields pro
 	}
 	if fields.CostSatang.present {
 		set("cost_satang", fields.CostSatang.value)
+		if fields.CostSatang.value > 0 {
+			set("cost_source", "manual")
+		} else {
+			set("cost_source", "unknown")
+		}
 	}
 	if fields.RegularPriceSatang.present {
 		set("regular_price_satang", fields.RegularPriceSatang.value)

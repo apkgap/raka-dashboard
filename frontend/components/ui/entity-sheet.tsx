@@ -45,6 +45,7 @@ export type EntitySheetProps = {
   description?: string;
   footer: EntitySheetFooter;
   size?: "md" | "lg";
+  desktopCentered?: boolean;
   destructive?: boolean;
   busy?: boolean;
   children: ReactNode;
@@ -63,6 +64,7 @@ export function EntitySheet({
   description,
   footer,
   size = "md",
+  desktopCentered = false,
   destructive = false,
   busy = false,
   children,
@@ -81,6 +83,8 @@ export function EntitySheet({
           // direct-child button is the primitive's built-in X, and the header
           // below is the one place that X is rendered.
           "flex h-full w-full flex-col gap-0 overflow-hidden p-0 [&>button]:hidden",
+          desktopCentered &&
+            "md:inset-auto md:left-1/2 md:top-1/2 md:h-auto md:max-h-[85vh] md:w-full md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-lg md:border",
           sizeClass[size],
         )}
       >

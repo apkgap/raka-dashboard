@@ -25,6 +25,7 @@ import { useAuthStore } from "@/stores/auth";
 import type { PaymentSettings, Role } from "@/types/api";
 import { PageHeader } from "@/components/layout/page-header";
 import { downloadPaymentSlip } from "@/components/pos/payment-slip";
+import { QrSignCard } from "@/components/pos/qr-sign-card";
 import { downloadQrSignPoster } from "@/components/pos/qr-sign-poster";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -46,16 +47,6 @@ function buildQuickRef(): string {
   const now = new Date();
   const pad = (n: number) => String(n).padStart(2, "0");
   return `QUICK-${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
-}
-
-function formatBahtTwoDecimals(satang: number): string {
-  return (
-    "฿" +
-    (satang / 100).toLocaleString("th-TH", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    })
-  );
 }
 
 export default function QuickQrPage() {
@@ -543,141 +534,17 @@ export default function QuickQrPage() {
               </Alert>
             )}
 
-            {/* ป้าย SCAN ME. สัดส่วน 4:5 พื้นดำ #0B0B0D จุดเน้นแดง #FF263D */}
-            <div data-testid="qr-div-16" id="qr-div-16"
-              className="relative flex w-full max-w-[440px] flex-col justify-between gap-4 overflow-hidden rounded-md p-6 text-white shadow-lg sm:min-h-[550px] sm:p-7"
-              style={{ backgroundColor: "#0B0B0D" }}
-            >
-              {/* ลายเส้นวงโค้งสีแดงมุมซ้ายล่าง */}
-              <svg data-testid="qr-svg-1" id="qr-svg-1"
-                className="pointer-events-none absolute bottom-0 left-0 h-auto w-[108px]"
-                viewBox="0 0 220 220"
-                fill="none"
-                aria-hidden="true"
-              >
-                <circle data-testid="qr-circle-1" id="qr-circle-1" className="qr-circle-1" cx="0" cy="220" r="56" stroke="#FF263D" strokeWidth="5" />
-                <circle data-testid="qr-circle-2" id="qr-circle-2" className="qr-circle-2" cx="0" cy="220" r="82" stroke="#FF263D" strokeWidth="5" />
-                <circle data-testid="qr-circle-3" id="qr-circle-3" className="qr-circle-3" cx="0" cy="220" r="108" stroke="#FF263D" strokeWidth="5" />
-                <circle data-testid="qr-circle-4" id="qr-circle-4" className="qr-circle-4" cx="0" cy="220" r="134" stroke="#FF263D" strokeWidth="5" />
-                <circle data-testid="qr-circle-5" id="qr-circle-5" className="qr-circle-5" cx="0" cy="220" r="160" stroke="#FF263D" strokeWidth="5" />
-                <circle data-testid="qr-circle-6" id="qr-circle-6" className="qr-circle-6" cx="0" cy="220" r="186" stroke="#FF263D" strokeWidth="5" />
-              </svg>
-
-              {/* แถวบน: ดาว 8 แฉก + PROMPTPAY */}
-              <div data-testid="qr-div-17" id="qr-div-17" className="relative z-10 flex items-center justify-between gap-3">
-                <svg data-testid="qr-svg-2" id="qr-svg-2"
-                  className="h-8 w-8 shrink-0"
-                  viewBox="0 0 48 48"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <path data-testid="qr-path-1" id="qr-path-1" className="qr-path-1"
-                    d="M24 2V46M2 24H46M8.44 8.44L39.56 39.56M39.56 8.44L8.44 39.56"
-                    stroke="#FF263D"
-                    strokeWidth="6.5"
-                    strokeLinecap="butt"
-                  />
-                </svg>
-                <span data-testid="qr-span-4" id="qr-span-4" className="text-xs font-medium tracking-widest text-white sm:text-sm">
-                  PROMPTPAY
-                </span>
-              </div>
-
-              {/* หัวข้อ SCAN ME. */}
-              <div data-testid="qr-div-18" id="qr-div-18" className="relative z-10 text-left">
-                <p data-testid="qr-p-5" id="qr-p-5" className="text-4xl font-medium leading-none tracking-tight text-white sm:text-5xl">
-                  SCAN ME
-                  <span data-testid="qr-span-5" id="qr-span-5" className="qr-span-5" style={{ color: "#FF263D" }} aria-hidden="true">
-                    .
-                  </span>
-                </p>
-                <p data-testid="qr-p-6" id="qr-p-6" className="mt-1 text-base font-medium text-white sm:text-lg">
-                  สแกนเพื่อชำระเงิน
-                </p>
-              </div>
-
-              {/* กรอบ QR สีขาวตรงกลาง + ลูกศรโค้งแดง */}
-              <div data-testid="qr-div-19" id="qr-div-19" className="relative z-10 flex items-center justify-center px-8">
-                <div data-testid="qr-div-20" id="qr-div-20" className="grid h-[204px] w-[204px] shrink-0 place-items-center rounded-2xl bg-white p-2.5">
-                  {qrPayload && amountValid ? (
-                    <canvas data-testid="qr-canvas-1" id="qr-canvas-1"
-                      ref={qrCanvasRef}
-                      aria-label="PromptPay QR สำหรับยอดนี้"
-                      className="block h-[184px] w-[184px] rounded-md bg-white"
-                    />
-                  ) : (
-                    <div data-testid="qr-div-21" id="qr-div-21" className="flex flex-col items-center justify-center gap-1.5 p-3 text-center text-zinc-600">
-                      <RiQrCodeLine data-testid="qr-RiQrCodeLine-2" id="qr-RiQrCodeLine-2" className="h-8 w-8 opacity-40" />
-                      <p data-testid="qr-p-7" id="qr-p-7" className="text-xs font-light leading-snug">
-                        {settingsLoading
-                          ? "กำลังโหลดข้อมูล..."
-                          : !promptPayConfigured
-                            ? "ยังไม่ได้ตั้งค่า PromptPay ID"
-                            : "ยังไม่มี QR สำหรับชำระเงิน"}
-                      </p>
-                    </div>
-                  )}
-                </div>
-
-                <svg data-testid="qr-svg-3" id="qr-svg-3"
-                  className="pointer-events-none absolute right-0 top-[10%] h-auto w-11 sm:w-12"
-                  viewBox="0 0 88 96"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <path data-testid="qr-path-2" id="qr-path-2" className="qr-path-2"
-                    d="M66 10C76 34 62 66 20 74"
-                    stroke="#FF263D"
-                    strokeWidth="6.5"
-                    strokeLinecap="round"
-                  />
-                  <path data-testid="qr-path-3" id="qr-path-3" className="qr-path-3"
-                    d="M34 56L16 74L38 84"
-                    stroke="#FF263D"
-                    strokeWidth="6.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </div>
-
-              {/* ข้อมูลผู้รับและยอดชำระ */}
-              <div data-testid="qr-div-22" id="qr-div-22" className="relative z-10 flex flex-col items-center gap-2 px-6 text-center">
-                <dl data-testid="qr-dl-2" id="qr-dl-2" className="w-full space-y-0.5 text-xs sm:text-sm">
-                  <div data-testid="qr-div-23" id="qr-div-23" className="flex flex-wrap justify-center gap-x-1.5 break-words">
-                    <dt data-testid="qr-dt-7" id="qr-dt-7" className="font-light text-zinc-300">ชื่อผู้รับเงิน:</dt>
-                    <dd data-testid="qr-dd-7" id="qr-dd-7" className="font-medium text-white">{recipientDisplay}</dd>
-                  </div>
-                  <div data-testid="qr-div-24" id="qr-div-24" className="flex flex-wrap justify-center gap-x-1.5 break-words">
-                    <dt data-testid="qr-dt-8" id="qr-dt-8" className="font-light text-zinc-300">เบอร์พร้อมเพย์:</dt>
-                    <dd data-testid="qr-dd-8" id="qr-dd-8" className="font-medium tabular-nums text-white">
-                      {promptPayDisplay}
-                    </dd>
-                  </div>
-                  <div data-testid="qr-div-25" id="qr-div-25" className="flex flex-wrap justify-center gap-x-1.5 break-words">
-                    <dt data-testid="qr-dt-9" id="qr-dt-9" className="font-light text-zinc-300">ธนาคาร:</dt>
-                    <dd data-testid="qr-dd-9" id="qr-dd-9" className="font-medium text-white">{bankDisplay}</dd>
-                  </div>
-                </dl>
-
-                <div data-testid="qr-div-26" id="qr-div-26"
-                  className="my-0.5 h-[2px] w-full max-w-[240px]"
-                  style={{ backgroundColor: "#FF263D" }}
-                  aria-hidden="true"
-                />
-
-                <div data-testid="qr-div-27" id="qr-div-27" className="flex flex-wrap items-baseline justify-center gap-x-2">
-                  <span data-testid="qr-span-6" id="qr-span-6" className="text-base font-light text-white sm:text-lg">
-                    ยอดชำระ
-                  </span>
-                  <strong data-testid="qr-strong-1" id="qr-strong-1" className="text-2xl font-medium tabular-nums text-white sm:text-3xl">
-                    {amountValid && amountSatang !== null
-                      ? formatBahtTwoDecimals(amountSatang)
-                      : "฿0.00"}
-                  </strong>
-                </div>
-              </div>
-            </div>
+            <QrSignCard
+              qrCanvasRef={qrCanvasRef}
+              qrPayload={qrPayload}
+              amountSatang={amountSatang ?? 0}
+              amountValid={amountValid}
+              recipientName={recipientDisplay}
+              promptPayPhone={promptPayDisplay}
+              bankName={bankDisplay}
+              loading={settingsLoading}
+              promptPayConfigured={promptPayConfigured}
+            />
 
             <div data-testid="qr-div-28" id="qr-div-28" className="flex w-full flex-wrap items-center justify-center gap-2">
               <Button data-testid="qr-Button-7" id="qr-Button-7" className="qr-Button-7"

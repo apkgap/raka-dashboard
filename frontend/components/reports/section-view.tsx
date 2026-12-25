@@ -78,11 +78,15 @@ type BaseData = {
 const SECTION_DATASETS: Record<ReportsTabId, ReportsDatasetKey[]> = {
   overview: ["matrixChannel"],
   sales: ["activity", "scatter", "histogram"],
-  channels: ["matrixChannel", "payments"],
-  conditions: ["matrixGrade", "matrixTalk"],
-  customers: ["customers", "topCustomers", "matrixCustomerType"],
   products: ["products", "scatter", "matrixCategory"],
-  time: ["activity"],
+  customers: [
+    "customers",
+    "topCustomers",
+    "matrixCustomerType",
+    "matrixGrade",
+    "matrixTalk",
+  ],
+  channels: ["matrixChannel", "payments"],
 };
 
 const EMPTY_EXTRAS: ReportsExtras = {

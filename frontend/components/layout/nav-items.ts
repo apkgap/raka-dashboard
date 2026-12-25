@@ -72,13 +72,10 @@ export const navItems: NavItem[] = [
     roles: ["owner", "admin", "manager", "viewer"],
     children: [
       { title: "ภาพรวม", href: "/reports/overview" },
-      { title: "ยอดขาย", href: "/reports/sales" },
-      { title: "ช่องทาง", href: "/reports/channels" },
-      { title: "เงื่อนไขลูกค้า", href: "/reports/conditions" },
-      { title: "ลูกค้า", href: "/reports/customers" },
+      { title: "ยอดขายและเวลา", href: "/reports/sales" },
       { title: "สินค้า", href: "/reports/products" },
-      { title: "เวลา", href: "/reports/time" },
-      { title: "วิเคราะห์กราฟ", href: "/reports/graph-analysis" },
+      { title: "ลูกค้า", href: "/reports/customers" },
+      { title: "ช่องทางและจัดส่ง", href: "/reports/channels" },
     ],
   },
   {
