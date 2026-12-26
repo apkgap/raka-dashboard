@@ -440,6 +440,7 @@ export default function OrderDetailPage() {
                     {canSeeMargin ? (
                       <>
                         <TableHead data-testid="orders-id-TableHead-7" id="orders-id-TableHead-7" className="text-right">ต้นทุน</TableHead>
+                        <TableHead data-testid="orders-id-TableHead-17" id="orders-id-TableHead-17" className="text-right">กำไร</TableHead>
                         <TableHead data-testid="orders-id-TableHead-8" id="orders-id-TableHead-8" className="hidden md:table-cell">
                           แหล่งต้นทุน
                         </TableHead>
@@ -454,7 +455,7 @@ export default function OrderDetailPage() {
                   {detail.items.length === 0 && (
                     <TableRow data-testid="orders-id-TableRow-4" id="orders-id-TableRow-4" className="orders-id-TableRow-4">
                       <TableCell data-testid="orders-id-TableCell-3" id="orders-id-TableCell-3"
-                        colSpan={8}
+                        colSpan={9}
                         className="h-24 text-center text-sm text-muted-foreground"
                       >
                         ไม่มีรายการสินค้าในออเดอร์นี้
@@ -512,6 +513,28 @@ export default function OrderDetailPage() {
                           ) : (
                             formatTHB(item.line_cost_satang)
                           )}
+                        </TableCell>
+                      ) : null}
+                      {canSeeMargin ? (
+                        <TableCell data-testid="orders-id-TableCell-19" id={`orders-id-TableCell-19-${item.id}`} className="whitespace-nowrap text-right font-medium tabular-nums">
+                          {(() => {
+                            const lineProfit = item.line_price_satang - item.line_cost_satang;
+                            return (
+                              <span
+                                id={`orders-id-span-8-${item.id}`}
+                                data-testid="orders-id-span-8"
+                                className={
+                                  lineProfit > 0
+                                    ? "text-emerald-600 dark:text-emerald-400"
+                                    : lineProfit < 0
+                                      ? "text-rose-600 dark:text-rose-400"
+                                      : "text-muted-foreground"
+                                }
+                              >
+                                {lineProfit > 0 ? `+${formatTHB(lineProfit)}` : formatTHB(lineProfit)}
+                              </span>
+                            );
+                          })()}
                         </TableCell>
                       ) : null}
                       {canSeeMargin ? (
