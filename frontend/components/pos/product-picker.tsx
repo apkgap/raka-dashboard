@@ -76,7 +76,7 @@ export function PosProductPicker({
 
   return (
     <div id="pos-product-picker-div-1" data-testid="pos-product-picker-div-1" className="space-y-2">
-      <div id="pos-product-picker-div-2" data-testid="pos-product-picker-div-2" className="flex items-start gap-2">
+      <div id="pos-product-picker-div-2" data-testid="pos-product-picker-div-2" className="flex flex-col gap-2 sm:flex-row sm:items-start">
         <div id="pos-product-picker-div-3" data-testid="pos-product-picker-div-3" className="min-w-0 flex-1">
           <SearchInput
             value={query}
@@ -85,7 +85,9 @@ export function PosProductPicker({
             ariaLabel="ค้นหาสินค้าเพื่อเพิ่มในออเดอร์"
           />
         </div>
-        {action}
+        <div id="pos-product-picker-div-4" data-testid="pos-product-picker-div-4" className="flex w-full sm:w-auto sm:shrink-0 [&>*]:w-full sm:[&>*]:w-auto">
+          {action}
+        </div>
       </div>
 
       {!searching && (
@@ -115,7 +117,7 @@ export function PosProductPicker({
                   onAdd(product);
                   setQuery("");
                 }}
-                className="flex w-full flex-wrap items-center justify-between gap-2 px-3 py-2 text-left text-sm hover:bg-muted/50 disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex w-full flex-col gap-2 px-3 py-2.5 text-left text-sm hover:bg-muted/50 disabled:cursor-not-allowed disabled:opacity-60 sm:flex-row sm:items-center sm:justify-between"
               >
                 <span id={`pos-product-picker-span-1-${product.id}`} data-testid="pos-product-picker-span-1" className="min-w-0 space-y-0.5">
                   <span id={`pos-product-picker-span-2-${product.id}`} data-testid="pos-product-picker-span-2" className="flex flex-wrap items-center gap-2">
@@ -135,7 +137,7 @@ export function PosProductPicker({
                     {product.brand ? ` · ${product.brand}` : ""}
                   </span>
                 </span>
-                <span id={`pos-product-picker-span-5-${product.id}`} data-testid="pos-product-picker-span-5" className="flex items-center gap-2">
+                <span id={`pos-product-picker-span-5-${product.id}`} data-testid="pos-product-picker-span-5" className="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:justify-end">
                   <span id={`pos-product-picker-span-6-${product.id}`} data-testid="pos-product-picker-span-6" className="whitespace-nowrap tabular-nums">
                     {formatTHB(product.price_satang)}
                   </span>

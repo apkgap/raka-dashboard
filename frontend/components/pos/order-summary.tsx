@@ -96,10 +96,10 @@ export function PosOrderSummary({
   ) {
     return (
       <div id="pos-order-summary-div-1" data-testid="pos-order-summary-div-1" className="flex items-center justify-between gap-3 border-b py-2 last:border-b-0">
-        <Label data-testid="pos-order-summary-Label-1" id="pos-order-summary-Label-1" htmlFor={id} className="text-sm font-normal text-muted-foreground">
+        <Label data-testid="pos-order-summary-Label-1" id="pos-order-summary-Label-1" htmlFor={id} className="min-w-0 flex-1 text-sm font-normal text-muted-foreground">
           {label}
         </Label>
-        <div id="pos-order-summary-div-2" data-testid="pos-order-summary-div-2" className="w-full max-w-[8rem] min-w-0 sm:w-[130px]">
+        <div id="pos-order-summary-div-2" data-testid="pos-order-summary-div-2" className="w-28 shrink-0 sm:w-[130px]">
           <Input data-testid="pos-order-summary-Input-1"
             id={id}
             type="number"
@@ -123,7 +123,7 @@ export function PosOrderSummary({
   }
 
   return (
-    <div id="pos-order-summary-div-3" data-testid="pos-order-summary-div-3" className="space-y-3">
+    <div id="pos-order-summary-div-3" data-testid="pos-order-summary-div-3" className="flex flex-col gap-3">
       <div id="pos-order-summary-div-4" data-testid="pos-order-summary-div-4" className="text-sm">
         {rows.map((row) => (
           <div id={`pos-order-summary-div-5-${row.label}`} data-testid="pos-order-summary-div-5"

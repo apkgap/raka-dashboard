@@ -430,26 +430,28 @@ export default function NewOrderPage() {
       title="สร้างออเดอร์ (POS)"
       description="คีย์ขายหน้าร้าน: เลือกลูกค้า เพิ่มสินค้า ตั้งราคา และบันทึกการชำระเงิน"
       actions={
-        <>
+        <div id="orders-new-header-actions" data-testid="orders-new-header-actions" className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
           <Button
             variant="outline"
             size="sm"
+            className="w-full sm:w-auto"
             onClick={handleCancelOrder}
             disabled={saving}
           >
-            <RiCloseLine className="h-4 w-4" />
+            <RiCloseLine data-icon="inline-start" className="h-4 w-4" />
             ยกเลิก
           </Button>
           <Button
             variant="outline"
             size="sm"
+            className="w-full sm:w-auto"
             onClick={() => setReloadKey((value) => value + 1)}
             disabled={saving}
           >
-            <RiRefreshLine className="h-4 w-4" />
+            <RiRefreshLine data-icon="inline-start" className="h-4 w-4" />
             โหลดตัวเลือกใหม่
           </Button>
-        </>
+        </div>
       }
     />
   );
@@ -459,7 +461,7 @@ export default function NewOrderPage() {
   );
 
   return (
-    <div id="orders-new-div-3" data-testid="orders-new-div-3" className="space-y-4">
+    <div id="orders-new-div-3" data-testid="orders-new-div-3" className="flex flex-col gap-4 pb-24 xl:pb-0">
       {header}
 
       {dimensionsError && (
@@ -513,7 +515,7 @@ export default function NewOrderPage() {
       )}
 
       <div id="orders-new-div-4" data-testid="orders-new-div-4" className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
-        <div id="orders-new-div-5" data-testid="orders-new-div-5" className="space-y-4">
+        <div id="orders-new-div-5" data-testid="orders-new-div-5" className="flex flex-col gap-4">
           <Card data-testid="orders-new-Card-1" id="orders-new-Card-1" className="orders-new-Card-1">
             <CardHeader data-testid="orders-new-CardHeader-1" id="orders-new-CardHeader-1" className="orders-new-CardHeader-1">
               <div id="orders-new-div-6" data-testid="orders-new-div-6" className="flex flex-wrap items-center gap-2">
@@ -650,7 +652,7 @@ export default function NewOrderPage() {
           </Card>
         </div>
 
-        <div id="orders-new-div-9" data-testid="orders-new-div-9" className="space-y-4">
+        <div id="orders-new-div-9" data-testid="orders-new-div-9" className="flex flex-col gap-4">
           <Card data-testid="orders-new-Card-4" id="orders-new-Card-4" className="orders-new-Card-4">
             <CardHeader data-testid="orders-new-CardHeader-4" id="orders-new-CardHeader-4" className="orders-new-CardHeader-4">
               <CardTitle data-testid="orders-new-CardTitle-4" id="orders-new-CardTitle-4" className="orders-new-CardTitle-4">สรุปยอด</CardTitle>
@@ -736,6 +738,34 @@ export default function NewOrderPage() {
               </p>
             </CardContent>
           </Card>
+        </div>
+      </div>
+
+      {/* Mobile sticky payment bar */}
+      <div
+        id="orders-new-mobile-pay-bar"
+        data-testid="orders-new-mobile-pay-bar"
+        className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-background/80 xl:hidden"
+      >
+        <div id="orders-new-mobile-pay-inner" data-testid="orders-new-mobile-pay-inner" className="mx-auto flex max-w-2xl items-center justify-between gap-3">
+          <div id="orders-new-mobile-pay-meta" data-testid="orders-new-mobile-pay-meta" className="min-w-0">
+            <p data-testid="orders-new-p-1" id="orders-new-p-1" className="text-xs text-muted-foreground">
+              {customer ? customer.name : "ยังไม่เลือกลูกค้า"} · {formatCount(lines.length)} รายการ
+            </p>
+            <p data-testid="orders-new-p-2" id="orders-new-p-2" className="text-base font-semibold tabular-nums leading-tight">
+              {formatTHB(previewTotalSatang)}
+            </p>
+          </div>
+          <Button
+            id="orders-new-mobile-pay-button"
+            data-testid="orders-new-mobile-pay-button"
+            className="shrink-0"
+            onClick={openPayment}
+            disabled={!canOpenPayment}
+          >
+            <RiBankCardLine data-testid="orders-new-RiBankCardLine-1" id="orders-new-RiBankCardLine-1" data-icon="inline-start" className="h-4 w-4" />
+            ชำระเงิน
+          </Button>
         </div>
       </div>
 

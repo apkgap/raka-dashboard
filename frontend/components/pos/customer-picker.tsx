@@ -115,7 +115,7 @@ export function PosCustomerPicker({
 
     return (
       <div id="pos-customer-picker-div-1" data-testid="pos-customer-picker-div-1" className="space-y-3">
-        <div id="pos-customer-picker-div-2" data-testid="pos-customer-picker-div-2" className="flex flex-wrap items-start justify-between gap-2 rounded-lg border bg-muted/30 p-3">
+        <div id="pos-customer-picker-div-2" data-testid="pos-customer-picker-div-2" className="flex flex-col gap-3 rounded-lg border bg-muted/30 p-3 sm:flex-row sm:items-start sm:justify-between">
           <div id="pos-customer-picker-div-3" data-testid="pos-customer-picker-div-3" className="min-w-0 space-y-1">
             <div id="pos-customer-picker-div-4" data-testid="pos-customer-picker-div-4" className="flex flex-wrap items-center gap-2">
               <RiUserFollowLine data-testid="pos-customer-picker-RiUserFollowLine-1" id="pos-customer-picker-RiUserFollowLine-1" className="h-4 w-4 text-muted-foreground" />
@@ -131,7 +131,7 @@ export function PosCustomerPicker({
                 : ""}
             </p>
           </div>
-          <div id="pos-customer-picker-div-6" data-testid="pos-customer-picker-div-6" className="flex flex-wrap items-center gap-2">
+          <div id="pos-customer-picker-div-6" data-testid="pos-customer-picker-div-6" className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:shrink-0">
             {action}
             <Button data-testid="pos-customer-picker-Button-1" id="pos-customer-picker-Button-1" className="pos-customer-picker-Button-1"
               type="button"
@@ -155,7 +155,7 @@ export function PosCustomerPicker({
 
   return (
     <div id="pos-customer-picker-div-5" data-testid="pos-customer-picker-div-5" className="space-y-2">
-      <div id="pos-customer-picker-div-7" data-testid="pos-customer-picker-div-7" className="flex items-start gap-2">
+      <div id="pos-customer-picker-div-7" data-testid="pos-customer-picker-div-7" className="flex flex-col gap-2 sm:flex-row sm:items-start">
         <div id="pos-customer-picker-div-8" data-testid="pos-customer-picker-div-8" className="min-w-0 flex-1">
           <SearchInput
             value={query}
@@ -164,7 +164,9 @@ export function PosCustomerPicker({
             ariaLabel="ค้นหาลูกค้าสำหรับออเดอร์นี้"
           />
         </div>
-        {action}
+        <div id="pos-customer-picker-div-9" data-testid="pos-customer-picker-div-9" className="flex w-full sm:w-auto sm:shrink-0 [&>*]:w-full sm:[&>*]:w-auto">
+          {action}
+        </div>
       </div>
 
       {!searching && (
