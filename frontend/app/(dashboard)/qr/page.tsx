@@ -54,6 +54,7 @@ export default function QuickQrPage() {
   const canEditSettings = !!role && SETTINGS_ROLES.includes(role);
 
   const [amountInput, setAmountInput] = useState("");
+  const [buyerName, setBuyerName] = useState("");
   const [reference, setReference] = useState("");
   const [correlationRef, setCorrelationRef] = useState(() => buildQuickRef());
 
@@ -225,6 +226,7 @@ export default function QuickQrPage() {
           settings.promptpay_name.trim() || settings.bank_owner.trim() || "-",
         promptPayPhone: settings.promptpay_id.trim() || "-",
         bankName: settings.bank_name.trim() || "-",
+        buyerName: buyerName.trim() || undefined,
         amountSatang,
         qrCanvas: canvas,
       });
@@ -253,6 +255,7 @@ export default function QuickQrPage() {
         shopName: shopTitle,
         amountSatang,
         qrCanvas: qrHiResCanvasRef.current ?? qrCanvasRef.current,
+        buyerName: buyerName.trim() || null,
         bankName: configured ? settings.bank_name : null,
         accountNumber: configured ? settings.bank_account : null,
         accountOwner: configured ? settings.bank_owner : null,
@@ -399,18 +402,30 @@ export default function QuickQrPage() {
               </div>
             </div>
 
+            <div data-testid="qr-div-14" id="qr-div-14" className="space-y-1.5">
+              <Label data-testid="qr-Label-3" id="qr-Label-3" className="qr-Label-3" htmlFor="quick-qr-buyer">
+                ชื่อผู้ซื้อ (ไม่บังคับ)
+              </Label>
+              <Input data-testid="qr-Input-3" className="qr-Input-3"
+                id="quick-qr-buyer"
+                placeholder="เช่น Sirimongkon Ure Legacy"
+                value={buyerName}
+                onChange={(event) => setBuyerName(event.target.value)}
+              />
+            </div>
+
             <div data-testid="qr-div-6" id="qr-div-6" className="space-y-1.5">
               <Label data-testid="qr-Label-2" id="qr-Label-2" className="qr-Label-2" htmlFor="quick-qr-reference">
                 หมายเหตุ / เลขอ้างอิง (ไม่บังคับ)
               </Label>
               <Input data-testid="qr-Input-2" className="qr-Input-2"
                 id="quick-qr-reference"
-                placeholder="เช่น ค่ามัดจำ / ชื่อลูกค้า"
+                placeholder="เช่น ค่ามัดจำ / เลขออเดอร์"
                 value={reference}
                 onChange={(event) => setReference(event.target.value)}
               />
               <p data-testid="qr-p-4" id="qr-p-4" className="text-xs text-muted-foreground">
-                แสดงบนสลิปเมื่อกดบันทึกรูปภาพสลิป
+                แสดงบนป้าย QR และสลิปเมื่อกดบันทึกรูปภาพ
               </p>
             </div>
 
@@ -542,6 +557,7 @@ export default function QuickQrPage() {
               recipientName={recipientDisplay}
               promptPayPhone={promptPayDisplay}
               bankName={bankDisplay}
+              buyerName={buyerName.trim() || undefined}
               loading={settingsLoading}
               promptPayConfigured={promptPayConfigured}
             />

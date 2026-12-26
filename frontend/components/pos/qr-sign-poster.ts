@@ -2,6 +2,7 @@ export type QrSignPosterData = {
   recipientName: string;
   promptPayPhone: string;
   bankName: string;
+  buyerName?: string;
   amountSatang: number;
   qrCanvas: HTMLCanvasElement;
 };
@@ -201,12 +202,15 @@ export async function downloadQrSignPoster(
   ctx.textAlign = "center";
   const centerX = WIDTH / 2;
   const maxTextWidth = WIDTH - 200;
-  let y = 720;
+  let y = data.buyerName?.trim() ? 700 : 720;
 
   const metaItems: Array<{ label: string; value: string }> = [
     { label: "ชื่อผู้รับเงิน: ", value: data.recipientName || "-" },
     { label: "เบอร์พร้อมเพย์: ", value: data.promptPayPhone || "-" },
     { label: "ธนาคาร: ", value: data.bankName || "-" },
+    ...(data.buyerName?.trim()
+      ? [{ label: "ผู้ซื้อ: ", value: data.buyerName.trim() }]
+      : []),
   ];
 
   for (const item of metaItems) {

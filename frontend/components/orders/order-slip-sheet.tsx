@@ -180,6 +180,7 @@ export function OrderSlipSheet({
         recipientName: recipientDisplay,
         promptPayPhone: promptPayDisplay,
         bankName: bankDisplay,
+        buyerName: order.customer_name,
         amountSatang,
         qrCanvas: canvas,
       });
@@ -215,6 +216,7 @@ export function OrderSlipSheet({
         deliveryChannel: deliveryChannelLabel || "-",
         saleDate: order.sale_day || toDateInput(new Date()),
         reference: order.order_no,
+        buyerName: order.customer_name,
       });
     } catch (err: unknown) {
       setDownloadError(
@@ -308,6 +310,7 @@ export function OrderSlipSheet({
         recipientName={recipientDisplay}
         promptPayPhone={promptPayDisplay}
         bankName={bankDisplay}
+        buyerName={order.customer_name}
         loading={settingsLoading || qrLoading}
         promptPayConfigured={promptPayConfigured}
       />
