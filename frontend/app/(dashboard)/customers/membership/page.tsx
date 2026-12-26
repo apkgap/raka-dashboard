@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { RiGridLine, RiRefreshLine, RiVipCrownLine } from "@remixicon/react";
+import { RiRefreshLine } from "@remixicon/react";
 
 import { getCustomerMembership } from "@/lib/api/analytics";
 import { formatCount, formatShortDate, formatTHB } from "@/lib/format";
@@ -14,7 +14,8 @@ import type {
 } from "@/types/analytics";
 import { BarsChart } from "@/components/charts/bars";
 import { DonutShare } from "@/components/charts/donut";
-import { HeatmapCard, type HeatmapMatrix } from "@/components/charts/heatmap-card";
+import { type HeatmapMatrix } from "@/components/charts/heatmap-card";
+import { AffinityTab } from "@/components/customers/affinity-tab";
 import {
   MembershipScoreBadge,
   MembershipTierBadge,
@@ -423,79 +424,13 @@ export default function CustomerMembershipPage() {
       )}
 
       {data && tab === "affinity" && (
-        <div data-testid="customers-membership-div-8" id="customers-membership-div-8" className="space-y-4">
-          <HeatmapCard
-            title="ระดับสมาชิก × หมวดสินค้า"
-            description="ลูกค้าแต่ละระดับชอบซื้ออุปกรณ์ประเภทไหน — คลิกช่องเพื่อดูรายชื่อลูกค้า"
-            icon={<RiVipCrownLine className="h-4 w-4" />}
-            layout="matrix"
-            matrix={tierCategoryMatrix}
-            grainOptions={[]}
-            periodNoun="หมวด"
-            onCellClick={(cell) => {
-              const tierCode = cell.from;
-              const catCode = cell.to;
-              const list = data.customers.filter(
-                (c) => c.tier === tierCode && c.top_category === catCode,
-              );
-              const fallback = data.customers.filter((c) => c.tier === tierCode);
-              setDrilldown({
-                title: `${cell.label}`,
-                description:
-                  list.length > 0
-                    ? `ลูกค้าที่มีหมวดหลักเป็น ${catLabel(catCode)} (${formatCount(list.length)} คน)`
-                    : `ลูกค้าระดับ ${tierCode.toUpperCase()} ทั้งหมด (${formatCount(fallback.length)} คน)`,
-                customers: list.length > 0 ? list : fallback,
-              });
-            }}
-          />
-
-          <HeatmapCard
-            title="เกรดราคา × หมวดสินค้า"
-            description="ดูว่าหมวดไหนลูกค้าจ่ายราคาเต็ม (เกรด A–B) และหมวดไหนชอบต่อหนัก (เกรด D–E)"
-            icon={<RiGridLine className="h-4 w-4" />}
-            layout="matrix"
-            matrix={priceCategoryMatrix}
-            grainOptions={[]}
-            periodNoun="หมวด"
-            onCellClick={(cell) => {
-              const grade = cell.from;
-              const catCode = cell.to;
-              const list = data.customers.filter(
-                (c) => c.price_grade === grade && c.top_category === catCode,
-              );
-              const fallback = data.customers.filter(
-                (c) => c.price_grade === grade,
-              );
-              setDrilldown({
-                title: `${cell.label}`,
-                description: `ทั้งหมด ${formatCount((list.length > 0 ? list : fallback).length)} คน`,
-                customers: list.length > 0 ? list : fallback,
-              });
-            }}
-          />
-
-          <BarsChart
-            title="แบรนด์ยอดนิยม (Brand Affinity)"
-            description="แบรนด์ที่ลูกค้าซื้อบ่อยที่สุด — คลิกแท่งเพื่อดูรายชื่อลูกค้าสายแบรนด์นั้น"
-            rows={data.brands.map((b) => ({
-              label: b.brand,
-              values: [b.customers_count],
-            }))}
-            series={[{ label: "จำนวนลูกค้า", valueKind: "count" }]}
-            orientation="horizontal"
-            labelWidth={120}
-            height="lg"
-            onRowClick={(brand) => {
-              const list = data.customers.filter((c) => c.top_brand === brand);
-              setDrilldown({
-                title: `ลูกค้าสายแบรนด์ ${brand}`,
-                description: `ทั้งหมด ${formatCount(list.length)} คน`,
-                customers: list,
-              });
-            }}
-          />
-        </div>
+        <AffinityTab
+          data={data}
+          catLabel={catLabel}
+          tierCategoryMatrix={tierCategoryMatrix}
+          priceCategoryMatrix={priceCategoryMatrix}
+          onDrilldown={setDrilldown}
+        />
       )}
 
       {data && tab === "actions" && (
