@@ -245,7 +245,7 @@ SELECT
 FROM order_items oi
 JOIN orders o ON o.id = oi.order_id
 LEFT JOIN products p ON p.id = oi.product_id
-WHERE `+closedStatuses+`
+WHERE o.`+closedStatuses+`
 ORDER BY o.customer_id, o.sale_date ASC, o.id ASC
 `, nil, func(row pgx.Rows) (rawLine, error) {
 		var l rawLine
