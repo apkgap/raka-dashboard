@@ -465,7 +465,7 @@ function DrilldownMatrixHeatmap({
   const drillCtx = useContext(ReportDrilldownContext);
   const openDrilldown = drillCtx?.open ?? null;
   const activeRange = drillCtx?.range;
-  const [grain, setGrain] = useState<MatrixGrain>("month");
+  const [grain, setGrain] = useState<MatrixGrain>("day");
   const [grainReport, setGrainReport] = useState<MatrixReport | null>(null);
   const [grainLoading, setGrainLoading] = useState(false);
   const cacheRef = useRef(new Map<string, MatrixReport>());

@@ -208,7 +208,7 @@ export function ReportsSectionView({
 
   // The sales heatmap is asked for one grain at a time. Every grain is cached
   // per range, so flipping back and forth never refetches.
-  const [salesGrain, setSalesGrain] = useState<SalesHeatmapGrain>("month");
+  const [salesGrain, setSalesGrain] = useState<SalesHeatmapGrain>("day");
   const [salesHeatmap, setSalesHeatmap] = useState<SalesHeatmapReport | null>(
     null,
   );
