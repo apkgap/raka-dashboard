@@ -106,7 +106,7 @@ export function ChartPicker({
     <div id="charts-chart-picker-div-1" data-testid="charts-chart-picker-div-1"
       role="radiogroup"
       aria-label={label}
-      className="flex flex-wrap items-center gap-1 rounded-lg border bg-muted/40 p-1"
+      className="grid w-full grid-cols-2 items-center gap-1 rounded-lg border bg-muted/40 p-1 sm:inline-flex sm:w-auto sm:flex-wrap"
     >
       {options.map((option, index) => {
         const checked = option.id === value;
@@ -134,13 +134,13 @@ export function ChartPicker({
             }}
             onKeyDown={(event) => handleKeyDown(event, index)}
             className={cn(
-              "shrink-0 rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
+              "shrink-0 rounded-md px-2.5 py-1 text-center text-xs font-medium transition-colors",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
               checked
                 ? "bg-background text-foreground shadow-sm"
                 : "text-muted-foreground hover:bg-background/60 hover:text-foreground",
               disabled &&
-                "cursor-not-allowed opacity-50 hover:bg-transparent hover:text-muted-foreground",
+              "cursor-not-allowed opacity-50 hover:bg-transparent hover:text-muted-foreground",
             )}
           >
             {option.label}

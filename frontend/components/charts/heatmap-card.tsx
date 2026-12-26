@@ -598,7 +598,7 @@ export function HeatmapCard({
               <CardDescription data-testid="charts-heatmap-card-CardDescription-1" id="charts-heatmap-card-CardDescription-1" className="charts-heatmap-card-CardDescription-1">{description}</CardDescription>
             </div>
           </div>
-          <div id="charts-heatmap-card-div-5" data-testid="charts-heatmap-card-div-5" className="flex flex-col items-end gap-1.5">
+          <div id="charts-heatmap-card-div-5" data-testid="charts-heatmap-card-div-5" className="flex w-full flex-col items-stretch gap-1.5 sm:w-auto sm:items-end">
             <ChartPicker
               options={metricOptions}
               value={metric}
