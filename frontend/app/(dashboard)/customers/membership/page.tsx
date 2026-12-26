@@ -274,7 +274,7 @@ export default function CustomerMembershipPage() {
       {/* Sub-navigation bar matching /reports style */}
       <nav data-testid="customers-membership-nav-1" id="customers-membership-nav-1"
         aria-label="หมวดย่อยประเมินสมาชิก"
-        className="flex flex-wrap items-center gap-1 rounded-lg border bg-muted/40 p-1"
+        className="grid w-full grid-cols-2 gap-1 rounded-lg border bg-muted/40 p-1 sm:inline-flex sm:w-auto sm:flex-nowrap sm:items-center"
       >
         {SUBTABS.map((entry) => {
           const active = tab === entry.id;
@@ -285,7 +285,7 @@ export default function CustomerMembershipPage() {
               onClick={() => selectTab(entry.id)}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
+                "flex items-center justify-center rounded-md px-2.5 py-2 text-center text-xs font-medium leading-tight transition-colors sm:whitespace-nowrap sm:px-3 sm:py-1.5",
                 active
                   ? "bg-background text-foreground shadow-sm"
                   : "text-muted-foreground hover:text-foreground",
