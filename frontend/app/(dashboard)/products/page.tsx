@@ -27,6 +27,7 @@ import {
 } from "@/components/products/product-badges";
 import { CreateProductSheet } from "@/components/products/product-create-sheet";
 import { ProductThumb } from "@/components/products/product-thumb";
+import { FilterCard } from "@/components/dashboard/filter-card";
 import { FilterSelect } from "@/components/dashboard/filter-select";
 import { LoadError } from "@/components/dashboard/load-error";
 import { NoAccess } from "@/components/dashboard/no-access";
@@ -35,7 +36,6 @@ import { SearchInput } from "@/components/dashboard/search-input";
 import { PageHeader } from "@/components/layout/page-header";
 import { ProductStatsPanel } from "@/components/stats/product-stats";
 import { StatsPanel } from "@/components/stats/stats-panel";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -242,97 +242,100 @@ export default function ProductsPage() {
         }
       />
 
-      <Card data-testid="products-Card-1" id="products-Card-1" className="products-Card-1">
-        <CardHeader data-testid="products-CardHeader-1" id="products-CardHeader-1" className="pb-4">
-          <div id="products-div-3" data-testid="products-div-3" className="flex flex-wrap items-center gap-2">
-            <CardTitle data-testid="products-CardTitle-1" id="products-CardTitle-1" className="products-CardTitle-1">ตัวกรอง</CardTitle>
-            {data && <Badge data-testid="products-Badge-1" id="products-Badge-1" className="products-Badge-1" variant="outline">{formatCount(total)} รายการ</Badge>}
-          </div>
-          <CardDescription data-testid="products-CardDescription-1" id="products-CardDescription-1" className="products-CardDescription-1">
-            หมวดหมู่และแบรนด์ดึงจากข้อมูลจริงในฐานข้อมูล
-            ตัวเลขในวงเล็บคือจำนวนสินค้าในตัวเลือกนั้น
-          </CardDescription>
-        </CardHeader>
-        <CardContent data-testid="products-CardContent-1" id="products-CardContent-1" className="space-y-3">
-          <SearchInput
-            value={query}
+      <FilterCard
+        title="ตัวกรอง"
+        description="หมวดหมู่และแบรนด์ดึงจากข้อมูลจริงในฐานข้อมูล ตัวเลขในวงเล็บคือจำนวนสินค้าในตัวเลือกนั้น"
+        countLabel={data ? `${formatCount(total)} รายการ` : undefined}
+        activeCount={
+          [query.trim(), status, category, brand, stock].filter(Boolean).length
+        }
+        onReset={() => {
+          setQuery("");
+          setStatus("");
+          setCategory("");
+          setBrand("");
+          setStock("");
+          resetPage();
+        }}
+      >
+        <SearchInput
+          value={query}
+          onChange={(value) => {
+            setQuery(value);
+            resetPage();
+          }}
+          placeholder="ค้นหาชื่อสินค้า SKU หรือรุ่น"
+        />
+
+        <div id="products-div-4" data-testid="products-div-4" className="flex flex-wrap items-center gap-2">
+          <FilterSelect
+            value={status}
             onChange={(value) => {
-              setQuery(value);
+              setStatus(value === "" ? "" : (value as ProductStatus));
               resetPage();
             }}
-            placeholder="ค้นหาชื่อสินค้า SKU หรือรุ่น"
+            placeholder="สถานะ: ทั้งหมด"
+            disabled={!facets}
+            options={(facets?.statuses ?? []).map((option) => ({
+              value: option.value,
+              label: `${statusLabel(option.value)} (${formatCount(option.count)})`,
+            }))}
           />
+          <FilterSelect
+            value={category}
+            onChange={(value) => {
+              setCategory(value);
+              resetPage();
+            }}
+            placeholder="หมวดหมู่: ทั้งหมด"
+            disabled={!facets}
+            options={(facets?.categories ?? []).map((option) => ({
+              value: option.value,
+              label: `${option.value} (${formatCount(option.count)})`,
+            }))}
+          />
+          <FilterSelect
+            value={brand}
+            onChange={(value) => {
+              setBrand(value);
+              resetPage();
+            }}
+            placeholder="แบรนด์: ทั้งหมด"
+            disabled={!facets}
+            options={(facets?.brands ?? []).map((option) => ({
+              value: option.value,
+              label: `${option.value} (${formatCount(option.count)})`,
+            }))}
+          />
+          <FilterSelect
+            value={stock}
+            onChange={(value) => {
+              setStock(value === "" ? "" : (value as ProductStockFilter));
+              resetPage();
+            }}
+            placeholder="สต็อก: ทั้งหมด"
+            options={stockOptions}
+          />
+          <FilterSelect
+            value={sort}
+            onChange={(value) => {
+              setSort((value || "name") as ProductSort);
+              resetPage();
+            }}
+            placeholder="เรียงตาม"
+            options={sortOptions}
+            allowEmpty={false}
+            className="sm:ml-auto sm:min-w-[200px]"
+          />
+        </div>
 
-          <div id="products-div-4" data-testid="products-div-4" className="flex flex-wrap gap-2">
-            <FilterSelect
-              value={status}
-              onChange={(value) => {
-                setStatus(value === "" ? "" : (value as ProductStatus));
-                resetPage();
-              }}
-              placeholder="สถานะ: ทั้งหมด"
-              disabled={!facets}
-              options={(facets?.statuses ?? []).map((option) => ({
-                value: option.value,
-                label: `${statusLabel(option.value)} (${formatCount(option.count)})`,
-              }))}
-            />
-            <FilterSelect
-              value={category}
-              onChange={(value) => {
-                setCategory(value);
-                resetPage();
-              }}
-              placeholder="หมวดหมู่: ทั้งหมด"
-              disabled={!facets}
-              options={(facets?.categories ?? []).map((option) => ({
-                value: option.value,
-                label: `${option.value} (${formatCount(option.count)})`,
-              }))}
-            />
-            <FilterSelect
-              value={brand}
-              onChange={(value) => {
-                setBrand(value);
-                resetPage();
-              }}
-              placeholder="แบรนด์: ทั้งหมด"
-              disabled={!facets}
-              options={(facets?.brands ?? []).map((option) => ({
-                value: option.value,
-                label: `${option.value} (${formatCount(option.count)})`,
-              }))}
-            />
-            <FilterSelect
-              value={stock}
-              onChange={(value) => {
-                setStock(value === "" ? "" : (value as ProductStockFilter));
-                resetPage();
-              }}
-              placeholder="สต็อก: ทั้งหมด"
-              options={stockOptions}
-            />
-            <FilterSelect
-              value={sort}
-              onChange={(value) => {
-                setSort((value || "name") as ProductSort);
-                resetPage();
-              }}
-              placeholder="เรียงตาม"
-              options={sortOptions}
-              allowEmpty={false}
-              className="h-9 w-full sm:w-[220px]"
-            />
-          </div>
-
-          {facetsError && (
-            <LoadError
-              error={facetsError}
-              notReadyPath="/api/v1/products/facets"
-            />
-          )}
-        </CardContent>
-      </Card>
+        {facetsError && (
+          <LoadError
+            error={facetsError}
+            notReadyPath="/api/v1/products/facets"
+          />
+        )}
+      </FilterCard>
 
       {error && (
         <LoadError

@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@/lib/utils";
 import {
   Select,
   SelectContent,
@@ -34,6 +35,8 @@ export function FilterSelect({
   allowEmpty?: boolean;
   className?: string;
 }) {
+  const isActive = allowEmpty && value !== "";
+
   return (
     <Select
       value={value === "" ? ALL_VALUE : value}
@@ -44,7 +47,15 @@ export function FilterSelect({
     >
       <SelectTrigger data-testid="dashboard-filter-select-SelectTrigger-1"
         id={id}
-        className={className ?? "h-9 w-full sm:w-[170px]"}
+        className={cn(
+          "h-9 w-full transition-colors sm:w-auto sm:min-w-[168px]",
+          isActive
+            ? "border-emerald-600/70 bg-emerald-500/10 font-medium text-emerald-700 hover:bg-emerald-500/15 dark:border-emerald-400/60 dark:bg-emerald-500/15 dark:text-emerald-200 dark:hover:bg-emerald-500/20"
+            : !allowEmpty
+              ? "border-border bg-secondary/70 font-medium text-foreground hover:bg-secondary dark:border-zinc-600 dark:bg-zinc-800/90 dark:hover:bg-zinc-800"
+              : "border-border/90 bg-background text-foreground/90 hover:border-foreground/30 hover:bg-accent/50 dark:border-zinc-700 dark:bg-zinc-950/90 dark:hover:border-zinc-500 dark:hover:bg-zinc-800/80",
+          className,
+        )}
       >
         <SelectValue data-testid="dashboard-filter-select-SelectValue-1" id="dashboard-filter-select-SelectValue-1" className="dashboard-filter-select-SelectValue-1" placeholder={placeholder} />
       </SelectTrigger>

@@ -1,0 +1,577 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+
+import {
+  orderStatusValues,
+  updateOrder,
+  type UpdateOrderInput,
+} from "@/lib/api/orders";
+import { formatTHB } from "@/lib/format";
+import type { OrderDetailResponse, OrderStatus } from "@/types/api";
+import { orderStatusLabels } from "@/components/dashboard/order-status";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { EntitySheet } from "@/components/ui/entity-sheet";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
+type EditableItem = {
+  id: number;
+  name: string;
+  sku: string | null;
+  qty: string;
+  unitPriceBaht: string;
+  unitCostBaht: string;
+};
+
+function satangToBahtInput(satang: number | null | undefined): string {
+  if (satang === null || satang === undefined) return "0";
+  const baht = satang / 100;
+  return Number.isInteger(baht) ? String(baht) : baht.toFixed(2);
+}
+
+function parseBahtToSatang(raw: string): number {
+  const num = Number(raw.replace(/,/g, "").trim());
+  if (!Number.isFinite(num) || num < 0) return 0;
+  return Math.round(num * 100);
+}
+
+export function OrderEditSheet({
+  open,
+  onOpenChange,
+  detail,
+  canSeeMargin,
+  onUpdated,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  detail: OrderDetailResponse;
+  canSeeMargin: boolean;
+  onUpdated: (next: OrderDetailResponse) => void;
+}) {
+  const [status, setStatus] = useState<OrderStatus>(detail.order.status);
+  const [bargainedBaht, setBargainedBaht] = useState(
+    satangToBahtInput(detail.order.revenue_satang),
+  );
+  const [shippingPaidBaht, setShippingPaidBaht] = useState(
+    satangToBahtInput(detail.order.shipping_paid_satang),
+  );
+  const [shippingActualBaht, setShippingActualBaht] = useState(
+    satangToBahtInput(detail.order.shipping_actual_satang),
+  );
+  const [feesBaht, setFeesBaht] = useState(
+    satangToBahtInput(detail.order.fees_satang),
+  );
+  const [trackingNo, setTrackingNo] = useState(detail.order.tracking_no ?? "");
+  const [notes, setNotes] = useState(detail.order.notes ?? "");
+  const [items, setItems] = useState<EditableItem[]>([]);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    setStatus(detail.order.status);
+    setBargainedBaht(satangToBahtInput(detail.order.revenue_satang));
+    setShippingPaidBaht(satangToBahtInput(detail.order.shipping_paid_satang));
+    setShippingActualBaht(
+      satangToBahtInput(detail.order.shipping_actual_satang),
+    );
+    setFeesBaht(satangToBahtInput(detail.order.fees_satang));
+    setTrackingNo(detail.order.tracking_no ?? "");
+    setNotes(detail.order.notes ?? "");
+    setItems(
+      detail.items.map((item) => ({
+        id: item.id,
+        name: item.name,
+        sku: item.sku,
+        qty: String(item.qty),
+        unitPriceBaht: satangToBahtInput(item.unit_price_satang),
+        unitCostBaht: satangToBahtInput(item.unit_cost_satang),
+      })),
+    );
+    setError(null);
+  }, [open, detail]);
+
+  const preview = useMemo(() => {
+    let itemsSubtotal = 0;
+    let itemsCost = 0;
+    for (const item of items) {
+      const qty = Math.max(1, Math.floor(Number(item.qty) || 1));
+      itemsSubtotal += qty * parseBahtToSatang(item.unitPriceBaht);
+      itemsCost += qty * parseBahtToSatang(item.unitCostBaht);
+    }
+    const bargained = parseBahtToSatang(bargainedBaht);
+    const shipPaid = parseBahtToSatang(shippingPaidBaht);
+    const shipActual = parseBahtToSatang(shippingActualBaht);
+    const fees = parseBahtToSatang(feesBaht);
+    const profit = bargained + shipPaid - itemsCost - shipActual - fees;
+    return { itemsSubtotal, itemsCost, bargained, profit };
+  }, [items, bargainedBaht, shippingPaidBaht, shippingActualBaht, feesBaht]);
+
+  function updateItemField(
+    index: number,
+    field: "qty" | "unitPriceBaht" | "unitCostBaht",
+    value: string,
+  ) {
+    setItems((prev) =>
+      prev.map((row, i) => (i === index ? { ...row, [field]: value } : row)),
+    );
+  }
+
+  async function handleSave() {
+    setSaving(true);
+    setError(null);
+
+    try {
+      const payload: UpdateOrderInput = {
+        status,
+        bargained_total_satang: parseBahtToSatang(bargainedBaht),
+        shipping_paid_satang: parseBahtToSatang(shippingPaidBaht),
+        shipping_actual_satang: parseBahtToSatang(shippingActualBaht),
+        fees_satang: parseBahtToSatang(feesBaht),
+        tracking_no: trackingNo,
+        notes,
+        items: items.map((item) => ({
+          id: item.id,
+          qty: Math.max(1, Math.floor(Number(item.qty) || 1)),
+          unit_price_satang: parseBahtToSatang(item.unitPriceBaht),
+          unit_cost_satang: parseBahtToSatang(item.unitCostBaht),
+        })),
+      };
+
+      const updated = await updateOrder(detail.order.id, payload);
+      onUpdated(updated);
+      onOpenChange(false);
+    } catch (err: unknown) {
+      setError(
+        err instanceof Error ? err.message : "ไม่สามารถบันทึกการแก้ไขออเดอร์ได้",
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <EntitySheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title={`แก้ไขออเดอร์ ${detail.order.order_no}`}
+      description="ปรับราคาสินค้า ต้นทุน ค่าส่ง สถานะ และเลขพัสดุ ระบบจะคำนวณกำไรใหม่ให้อัตโนมัติ"
+      size="lg"
+      desktopCentered
+      busy={saving}
+      footer={{
+        cancelLabel: "ยกเลิก",
+        primary: {
+          label: "บันทึกการแก้ไข",
+          busyLabel: "กำลังบันทึก...",
+          onClick: () => {
+            void handleSave();
+          },
+        },
+      }}
+    >
+      <form
+        id="orders-edit-sheet-form-1"
+        data-testid="orders-edit-sheet-form-1"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void handleSave();
+        }}
+        className="space-y-5"
+      >
+        {error && (
+          <Alert className="orders-edit-sheet-Alert-1"
+            id="orders-edit-sheet-Alert-1"
+            data-testid="orders-edit-sheet-Alert-1"
+            variant="destructive"
+          >
+            <AlertTitle className="orders-edit-sheet-AlertTitle-1"
+              id="orders-edit-sheet-AlertTitle-1"
+              data-testid="orders-edit-sheet-AlertTitle-1"
+            >
+              บันทึกไม่สำเร็จ
+            </AlertTitle>
+            <AlertDescription className="orders-edit-sheet-AlertDescription-1"
+              id="orders-edit-sheet-AlertDescription-1"
+              data-testid="orders-edit-sheet-AlertDescription-1"
+            >
+              {error}
+            </AlertDescription>
+          </Alert>
+        )}
+
+        <div
+          id="orders-edit-sheet-div-1"
+          data-testid="orders-edit-sheet-div-1"
+          className="space-y-2.5"
+        >
+          <div
+            id="orders-edit-sheet-div-2"
+            data-testid="orders-edit-sheet-div-2"
+            className="flex items-center justify-between gap-2"
+          >
+            <Label
+              id="orders-edit-sheet-Label-1"
+              data-testid="orders-edit-sheet-Label-1"
+              className="text-sm font-semibold"
+            >
+              รายการสินค้า ({items.length})
+            </Label>
+            <span
+              id="orders-edit-sheet-span-1"
+              data-testid="orders-edit-sheet-span-1"
+              className="text-xs text-muted-foreground tabular-nums"
+            >
+              รวมสินค้า {formatTHB(preview.itemsSubtotal)}
+              {canSeeMargin ? ` · ต้นทุนรวม ${formatTHB(preview.itemsCost)}` : ""}
+            </span>
+          </div>
+
+          <div
+            id="orders-edit-sheet-div-3"
+            data-testid="orders-edit-sheet-div-3"
+            className="space-y-2.5"
+          >
+            {items.map((item, idx) => (
+              <div
+                id={`orders-edit-sheet-div-4-${item.id}`}
+                data-testid="orders-edit-sheet-div-4"
+                key={item.id}
+                className="space-y-2 rounded-lg border border-border/80 bg-muted/30 p-3 dark:border-zinc-700/80 dark:bg-zinc-900/70"
+              >
+                <p
+                  id={`orders-edit-sheet-p-1-${item.id}`}
+                  data-testid="orders-edit-sheet-p-1"
+                  className="truncate text-sm font-medium"
+                >
+                  {item.name}
+                </p>
+                <div
+                  id={`orders-edit-sheet-div-5-${item.id}`}
+                  data-testid="orders-edit-sheet-div-5"
+                  className="grid gap-2 sm:grid-cols-3"
+                >
+                  <div
+                    id={`orders-edit-sheet-div-6-${item.id}`}
+                    data-testid="orders-edit-sheet-div-6"
+                    className="space-y-1"
+                  >
+                    <Label
+                      id={`orders-edit-sheet-Label-2-${item.id}`}
+                      data-testid="orders-edit-sheet-Label-2"
+                      htmlFor={`item-qty-${item.id}`}
+                      className="text-xs text-muted-foreground"
+                    >
+                      จำนวน
+                    </Label>
+                    <Input
+                      id={`item-qty-${item.id}`}
+                      data-testid="orders-edit-sheet-Input-1"
+                      type="number"
+                      min={1}
+                      step={1}
+                      value={item.qty}
+                      onChange={(e) =>
+                        updateItemField(idx, "qty", e.target.value)
+                      }
+                      className="h-9 tabular-nums"
+                    />
+                  </div>
+                  <div
+                    id={`orders-edit-sheet-div-7-${item.id}`}
+                    data-testid="orders-edit-sheet-div-7"
+                    className="space-y-1"
+                  >
+                    <Label
+                      id={`orders-edit-sheet-Label-3-${item.id}`}
+                      data-testid="orders-edit-sheet-Label-3"
+                      htmlFor={`item-price-${item.id}`}
+                      className="text-xs text-muted-foreground"
+                    >
+                      ราคาขาย/หน่วย (บาท)
+                    </Label>
+                    <Input
+                      id={`item-price-${item.id}`}
+                      data-testid="orders-edit-sheet-Input-2"
+                      type="number"
+                      min={0}
+                      step="0.01"
+                      value={item.unitPriceBaht}
+                      onChange={(e) =>
+                        updateItemField(idx, "unitPriceBaht", e.target.value)
+                      }
+                      className="h-9 tabular-nums"
+                    />
+                  </div>
+                  {canSeeMargin && (
+                    <div
+                      id={`orders-edit-sheet-div-8-${item.id}`}
+                      data-testid="orders-edit-sheet-div-8"
+                      className="space-y-1"
+                    >
+                      <Label
+                        id={`orders-edit-sheet-Label-4-${item.id}`}
+                        data-testid="orders-edit-sheet-Label-4"
+                        htmlFor={`item-cost-${item.id}`}
+                        className="text-xs text-muted-foreground"
+                      >
+                        ต้นทุน/หน่วย (บาท)
+                      </Label>
+                      <Input
+                        id={`item-cost-${item.id}`}
+                        data-testid="orders-edit-sheet-Input-3"
+                        type="number"
+                        min={0}
+                        step="0.01"
+                        value={item.unitCostBaht}
+                        onChange={(e) =>
+                          updateItemField(idx, "unitCostBaht", e.target.value)
+                        }
+                        className="h-9 tabular-nums"
+                      />
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div
+          id="orders-edit-sheet-div-9"
+          data-testid="orders-edit-sheet-div-9"
+          className="grid gap-3 sm:grid-cols-2"
+        >
+          <div
+            id="orders-edit-sheet-div-10"
+            data-testid="orders-edit-sheet-div-10"
+            className="space-y-1.5"
+          >
+            <div
+              id="orders-edit-sheet-div-11"
+              data-testid="orders-edit-sheet-div-11"
+              className="flex items-center justify-between gap-2"
+            >
+              <Label className="orders-edit-sheet-Label-5"
+                id="orders-edit-sheet-Label-5"
+                data-testid="orders-edit-sheet-Label-5"
+                htmlFor="order-bargained"
+              >
+                ยอดขายจริง / หลังต่อรอง (บาท)
+              </Label>
+              <button
+                id="orders-edit-sheet-button-1"
+                data-testid="orders-edit-sheet-button-1"
+                type="button"
+                onClick={() =>
+                  setBargainedBaht(satangToBahtInput(preview.itemsSubtotal))
+                }
+                className="text-xs text-primary underline-offset-4 hover:underline"
+              >
+                ใช้ยอดรวมสินค้า
+              </button>
+            </div>
+            <Input
+              id="order-bargained"
+              data-testid="orders-edit-sheet-Input-4"
+              type="number"
+              min={0}
+              step="0.01"
+              value={bargainedBaht}
+              onChange={(e) => setBargainedBaht(e.target.value)}
+              className="tabular-nums"
+            />
+          </div>
+
+          <div
+            id="orders-edit-sheet-div-12"
+            data-testid="orders-edit-sheet-div-12"
+            className="space-y-1.5"
+          >
+            <Label className="orders-edit-sheet-Label-6"
+              id="orders-edit-sheet-Label-6"
+              data-testid="orders-edit-sheet-Label-6"
+              htmlFor="order-status"
+            >
+              สถานะออเดอร์
+            </Label>
+            <Select
+              value={status}
+              onValueChange={(v) => setStatus(v as OrderStatus)}
+            >
+              <SelectTrigger className="orders-edit-sheet-SelectTrigger-1"
+                id="order-status"
+                data-testid="orders-edit-sheet-SelectTrigger-1"
+              >
+                <SelectValue className="orders-edit-sheet-SelectValue-1"
+                  id="orders-edit-sheet-SelectValue-1"
+                  data-testid="orders-edit-sheet-SelectValue-1"
+                />
+              </SelectTrigger>
+              <SelectContent className="orders-edit-sheet-SelectContent-1"
+                id="orders-edit-sheet-SelectContent-1"
+                data-testid="orders-edit-sheet-SelectContent-1"
+              >
+                {orderStatusValues.map((value) => (
+                  <SelectItem className="orders-edit-sheet-SelectItem-1"
+                    id={`orders-edit-sheet-SelectItem-1-${value}`}
+                    data-testid="orders-edit-sheet-SelectItem-1"
+                    key={value}
+                    value={value}
+                  >
+                    {orderStatusLabels[value] ?? value}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div
+            id="orders-edit-sheet-div-13"
+            data-testid="orders-edit-sheet-div-13"
+            className="space-y-1.5"
+          >
+            <Label className="orders-edit-sheet-Label-7"
+              id="orders-edit-sheet-Label-7"
+              data-testid="orders-edit-sheet-Label-7"
+              htmlFor="order-ship-paid"
+            >
+              ค่าส่งที่เก็บลูกค้า (บาท)
+            </Label>
+            <Input
+              id="order-ship-paid"
+              data-testid="orders-edit-sheet-Input-5"
+              type="number"
+              min={0}
+              step="0.01"
+              value={shippingPaidBaht}
+              onChange={(e) => setShippingPaidBaht(e.target.value)}
+              className="tabular-nums"
+            />
+          </div>
+
+          <div
+            id="orders-edit-sheet-div-14"
+            data-testid="orders-edit-sheet-div-14"
+            className="space-y-1.5"
+          >
+            <Label className="orders-edit-sheet-Label-8"
+              id="orders-edit-sheet-Label-8"
+              data-testid="orders-edit-sheet-Label-8"
+              htmlFor="order-ship-actual"
+            >
+              ค่าส่งจริงที่ร้านจ่าย (บาท)
+            </Label>
+            <Input
+              id="order-ship-actual"
+              data-testid="orders-edit-sheet-Input-6"
+              type="number"
+              min={0}
+              step="0.01"
+              value={shippingActualBaht}
+              onChange={(e) => setShippingActualBaht(e.target.value)}
+              className="tabular-nums"
+            />
+          </div>
+
+          <div
+            id="orders-edit-sheet-div-15"
+            data-testid="orders-edit-sheet-div-15"
+            className="space-y-1.5"
+          >
+            <Label className="orders-edit-sheet-Label-9"
+              id="orders-edit-sheet-Label-9"
+              data-testid="orders-edit-sheet-Label-9"
+              htmlFor="order-fees"
+            >
+              ค่าธรรมเนียม (บาท)
+            </Label>
+            <Input
+              id="order-fees"
+              data-testid="orders-edit-sheet-Input-7"
+              type="number"
+              min={0}
+              step="0.01"
+              value={feesBaht}
+              onChange={(e) => setFeesBaht(e.target.value)}
+              className="tabular-nums"
+            />
+          </div>
+
+          <div
+            id="orders-edit-sheet-div-16"
+            data-testid="orders-edit-sheet-div-16"
+            className="space-y-1.5"
+          >
+            <Label className="orders-edit-sheet-Label-10"
+              id="orders-edit-sheet-Label-10"
+              data-testid="orders-edit-sheet-Label-10"
+              htmlFor="order-tracking"
+            >
+              เลขพัสดุ
+            </Label>
+            <Input className="orders-edit-sheet-Input-8"
+              id="order-tracking"
+              data-testid="orders-edit-sheet-Input-8"
+              value={trackingNo}
+              onChange={(e) => setTrackingNo(e.target.value)}
+              placeholder="เช่น TH0123456789"
+            />
+          </div>
+        </div>
+
+        <div
+          id="orders-edit-sheet-div-17"
+          data-testid="orders-edit-sheet-div-17"
+          className="space-y-1.5"
+        >
+          <Label className="orders-edit-sheet-Label-11"
+            id="orders-edit-sheet-Label-11"
+            data-testid="orders-edit-sheet-Label-11"
+            htmlFor="order-notes"
+          >
+            หมายเหตุ
+          </Label>
+          <Input className="orders-edit-sheet-Input-9"
+            id="order-notes"
+            data-testid="orders-edit-sheet-Input-9"
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            placeholder="หมายเหตุเพิ่มเติมของออเดอร์"
+          />
+        </div>
+
+        {canSeeMargin && (
+          <div
+            id="orders-edit-sheet-div-18"
+            data-testid="orders-edit-sheet-div-18"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-600/40 bg-emerald-500/10 px-3.5 py-2.5 text-sm dark:border-emerald-400/40 dark:bg-emerald-500/15"
+          >
+            <span
+              id="orders-edit-sheet-span-2"
+              data-testid="orders-edit-sheet-span-2"
+              className="text-muted-foreground"
+            >
+              กำไรสุทธิโดยประมาณหลังบันทึก
+            </span>
+            <span
+              id="orders-edit-sheet-span-3"
+              data-testid="orders-edit-sheet-span-3"
+              className="font-semibold tabular-nums text-emerald-700 dark:text-emerald-300"
+            >
+              {formatTHB(preview.profit)}
+            </span>
+          </div>
+        )}
+      </form>
+    </EntitySheet>
+  );
+}

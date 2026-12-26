@@ -46,6 +46,10 @@ export const navItems: NavItem[] = [
     title: "ลูกค้า",
     href: "/customers",
     icon: RiGroupLine,
+    children: [
+      { title: "รายชื่อลูกค้า", href: "/customers" },
+      { title: "ประเมินสมาชิก", href: "/customers/membership" },
+    ],
   },
   {
     title: "สินค้า",

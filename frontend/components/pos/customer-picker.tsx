@@ -9,6 +9,8 @@ import { formatCount, formatShortDate, formatTHB } from "@/lib/format";
 import type { CustomerListItem } from "@/types/api";
 import { ConditionChips } from "@/components/customers/condition-chips";
 import { CustomerFlagBadge } from "@/components/customers/customer-flag";
+import { MembershipTierBadge } from "@/components/customers/membership-badge";
+import type { MembershipTierCode } from "@/types/analytics";
 import { SearchInput } from "@/components/dashboard/search-input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -80,6 +82,19 @@ export function PosCustomerPicker({
   }, [debouncedQuery, disabled, searching, value]);
 
   if (value) {
+    const blacklisted =
+      value.flag?.toLowerCase() === "blacklist" ||
+      value.talk_grade_code?.toUpperCase() === "F";
+    const tier: MembershipTierCode = blacklisted
+      ? "member"
+      : value.revenue_satang >= 1_000_000 || value.orders_count >= 5
+        ? "vip"
+        : value.revenue_satang >= 500_000 || value.orders_count >= 3
+          ? "gold"
+          : value.revenue_satang >= 100_000 || value.orders_count >= 2
+            ? "silver"
+            : "member";
+
     const conditions = [
       {
         label: "เกรดราคา",
@@ -105,6 +120,7 @@ export function PosCustomerPicker({
             <div id="pos-customer-picker-div-4" data-testid="pos-customer-picker-div-4" className="flex flex-wrap items-center gap-2">
               <RiUserFollowLine data-testid="pos-customer-picker-RiUserFollowLine-1" id="pos-customer-picker-RiUserFollowLine-1" className="h-4 w-4 text-muted-foreground" />
               <span id="pos-customer-picker-span-1" data-testid="pos-customer-picker-span-1" className="font-medium">{value.name}</span>
+              <MembershipTierBadge tier={tier} />
               <CustomerFlagBadge flag={value.flag} />
             </div>
             <p id="pos-customer-picker-p-1" data-testid="pos-customer-picker-p-1" className="text-xs text-muted-foreground">

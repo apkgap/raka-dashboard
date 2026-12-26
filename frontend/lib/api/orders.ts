@@ -54,6 +54,37 @@ export async function createOrder(
   });
 }
 
+export type UpdateOrderItemInput = {
+  id: number;
+  qty: number;
+  unit_price_satang: number;
+  unit_cost_satang: number;
+};
+
+export type UpdateOrderInput = {
+  status?: OrderStatus;
+  bargained_total_satang?: number;
+  shipping_paid_satang?: number;
+  shipping_actual_satang?: number;
+  fees_satang?: number;
+  tracking_no?: string;
+  notes?: string;
+  items?: UpdateOrderItemInput[];
+};
+
+export async function updateOrder(
+  id: number,
+  input: UpdateOrderInput,
+  signal?: AbortSignal,
+): Promise<OrderDetailResponse> {
+  await ensureCsrf();
+  return apiFetch<OrderDetailResponse>(`/orders/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(input),
+    signal,
+  });
+}
+
 export const orderStatusValues: OrderStatus[] = [
   "pending",
   "paid",

@@ -257,7 +257,7 @@ export type Disposition = {
 
 export type CustomerDetailResponse = {
   customer: Customer;
-  orders: OrderSummary[];
+  orders: (OrderSummary & { items?: OrderItem[] })[];
   chat_threads: ChatThread[];
   dispositions: Disposition[];
   meta?: CustomerMetaValue[];

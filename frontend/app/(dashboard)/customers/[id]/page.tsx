@@ -17,6 +17,7 @@ import {
 } from "@/lib/format";
 import { useAuthStore } from "@/stores/auth";
 import { useCanSeeMargin } from "@/hooks/use-can-see-margin";
+import { cn } from "@/lib/utils";
 import type {
   Customer,
   CustomerDetailResponse,
@@ -59,6 +60,15 @@ import {
 const READ_ROLES = ["owner", "admin", "manager", "viewer"];
 const EDIT_ROLES = ["owner", "admin", "manager"];
 
+const CUSTOMER_TABS = [
+  { id: "overview", label: "ภาพรวม & ออเดอร์" },
+  { id: "stats", label: "สถิติการซื้อ" },
+  { id: "profile", label: "ข้อมูล & เงื่อนไข" },
+  { id: "chats", label: "แชทที่เชื่อมไว้" },
+] as const;
+
+type CustomerTabId = (typeof CUSTOMER_TABS)[number]["id"];
+
 function toError(error: unknown, fallback: string): Error {
   return error instanceof Error ? error : new Error(fallback);
 }
@@ -99,6 +109,7 @@ export default function CustomerDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const [tab, setTab] = useState<CustomerTabId>("overview");
 
   const metaFields = useCustomerMetaFields(allowed);
 
@@ -307,6 +318,59 @@ export default function CustomerDetailPage() {
 
       {customer && (
         <>
+          <div
+            id="customers-id-tabs-1"
+            data-testid="customers-id-tabs-1"
+            role="tablist"
+            aria-label="หมวดหมู่ข้อมูลลูกค้า"
+            className="flex flex-wrap gap-1.5 rounded-xl border border-border/80 bg-muted/40 p-1.5 dark:border-zinc-700/80 dark:bg-zinc-900/80"
+          >
+            {CUSTOMER_TABS.map((item) => {
+              const active = tab === item.id;
+              const badgeCount =
+                item.id === "overview"
+                  ? orderHistory.length
+                  : item.id === "chats"
+                    ? chatThreads.length
+                    : null;
+              return (
+                <button
+                  id={`customers-id-tab-${item.id}`}
+                  data-testid="customers-id-tab"
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setTab(item.id)}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors",
+                    active
+                      ? "bg-background text-foreground shadow-sm dark:bg-zinc-700"
+                      : "text-muted-foreground hover:bg-background/60 hover:text-foreground dark:hover:bg-zinc-800/80",
+                  )}
+                >
+                  {item.label}
+                  {badgeCount !== null && (
+                    <span
+                      id={`customers-id-tab-count-${item.id}`}
+                      data-testid="customers-id-tab-count"
+                      className={cn(
+                        "rounded-md px-1.5 py-0.5 text-[11px] tabular-nums",
+                        active
+                          ? "bg-muted text-foreground dark:bg-zinc-900/70"
+                          : "bg-background/70 text-muted-foreground dark:bg-zinc-800",
+                      )}
+                    >
+                      {formatCount(badgeCount)}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          {tab === "profile" && (
+            <div id="customers-id-panel-profile" data-testid="customers-id-panel-profile" className="space-y-4">
           <CustomerEditForm
             customer={customer}
             canEdit={canEdit}
@@ -382,6 +446,17 @@ export default function CustomerDetailPage() {
             </CardContent>
           </Card>
 
+          <TraitsEditor
+            customer={customer}
+            dimensions={dimensions}
+            canEdit={canEdit}
+            onSaved={handleTraitsSaved}
+          />
+            </div>
+          )}
+
+          {tab === "overview" && (
+            <div id="customers-id-panel-overview" data-testid="customers-id-panel-overview" className="space-y-4">
           <div id="customers-id-div-8" data-testid="customers-id-div-8" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard
               label="จำนวนออเดอร์"
@@ -433,67 +508,6 @@ export default function CustomerDetailPage() {
             />
           </div>
 
-          <CustomerDetailStats orders={orderHistory} />
-
-          <CustomerPurchaseHeatmap orders={orderHistory} />
-
-          <TraitsEditor
-            customer={customer}
-            dimensions={dimensions}
-            canEdit={canEdit}
-            onSaved={handleTraitsSaved}
-          />
-
-          <Card data-testid="customers-id-Card-2" id="customers-id-Card-2" className="customers-id-Card-2">
-            <CardHeader data-testid="customers-id-CardHeader-2" id="customers-id-CardHeader-2" className="customers-id-CardHeader-2">
-              <CardTitle data-testid="customers-id-CardTitle-2" id="customers-id-CardTitle-2" className="flex items-center gap-2">
-                <RiChat3Line data-testid="customers-id-RiChat3Line-1" id="customers-id-RiChat3Line-1" className="h-4 w-4" />
-                แชทที่เชื่อมกับลูกค้า
-              </CardTitle>
-              <CardDescription data-testid="customers-id-CardDescription-2" id="customers-id-CardDescription-2" className="customers-id-CardDescription-2">
-                ชื่อแชทที่ใช้คุย และช่วงเวลาที่เห็นแชทครั้งแรก-ล่าสุด
-              </CardDescription>
-            </CardHeader>
-            <CardContent data-testid="customers-id-CardContent-2" id="customers-id-CardContent-2" className="customers-id-CardContent-2">
-              {chatThreads.length === 0 ? (
-                <p id="customers-id-p-7" data-testid="customers-id-p-7" className="text-sm text-muted-foreground">
-                  ยังไม่มีแชทที่เชื่อมกับลูกค้ารายนี้
-                </p>
-              ) : (
-                <div id="customers-id-div-9" data-testid="customers-id-div-9" className="space-y-2">
-                  {chatThreads.map((thread) => (
-                    <div id={`customers-id-div-10-${thread.id}`} data-testid="customers-id-div-10"
-                      key={thread.id}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm"
-                    >
-                      <div id={`customers-id-div-11-${thread.id}`} data-testid="customers-id-div-11" className="min-w-0">
-                        <p id={`customers-id-p-8-${thread.id}`} data-testid="customers-id-p-8" className="flex flex-wrap items-center gap-2 font-medium">
-                          {thread.display_name}
-                          {thread.is_primary && (
-                            <Badge data-testid="customers-id-Badge-2" id={`customers-id-Badge-2-${thread.id}`} className="customers-id-Badge-2" variant="success">แชทหลัก</Badge>
-                          )}
-                        </p>
-                        <p id={`customers-id-p-9-${thread.id}`} data-testid="customers-id-p-9" className="text-xs text-muted-foreground">
-                          {thread.external_ref ?? "ไม่มีเลขอ้างอิง"} ·{" "}
-                          {thread.platform}
-                        </p>
-                      </div>
-                      <p id={`customers-id-p-10-${thread.id}`} data-testid="customers-id-p-10" className="text-xs text-muted-foreground">
-                        {thread.first_seen_on
-                          ? formatShortDate(thread.first_seen_on)
-                          : "-"}{" "}
-                        ถึง{" "}
-                        {thread.last_seen_on
-                          ? formatShortDate(thread.last_seen_on)
-                          : "-"}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
           <Card data-testid="customers-id-Card-3" id="customers-id-Card-3" className="customers-id-Card-3">
             <CardHeader data-testid="customers-id-CardHeader-3" id="customers-id-CardHeader-3" className="customers-id-CardHeader-3">
               <CardTitle data-testid="customers-id-CardTitle-3" id="customers-id-CardTitle-3" className="customers-id-CardTitle-3">ประวัติออเดอร์</CardTitle>
@@ -505,9 +519,9 @@ export default function CustomerDetailPage() {
               <Table data-testid="customers-id-Table-1" id="customers-id-Table-1" className="customers-id-Table-1">
                 <TableHeader data-testid="customers-id-TableHeader-1" id="customers-id-TableHeader-1" className="customers-id-TableHeader-1">
                   <TableRow data-testid="customers-id-TableRow-1" id="customers-id-TableRow-1" className="customers-id-TableRow-1">
-                    <TableHead data-testid="customers-id-TableHead-1" id="customers-id-TableHead-1" className="customers-id-TableHead-1">เลขออเดอร์</TableHead>
-                    <TableHead data-testid="customers-id-TableHead-2" id="customers-id-TableHead-2" className="hidden md:table-cell">
-                      วันที่ขาย
+                    <TableHead data-testid="customers-id-TableHead-1" id="customers-id-TableHead-1" className="customers-id-TableHead-1">เลขออเดอร์ / วันที่ซื้อ</TableHead>
+                    <TableHead data-testid="customers-id-TableHead-2" id="customers-id-TableHead-2" className="min-w-[220px]">
+                      รายการสินค้า
                     </TableHead>
                     <TableHead data-testid="customers-id-TableHead-3" id="customers-id-TableHead-3" className="hidden lg:table-cell">
                       ชื่อแชท
@@ -532,17 +546,47 @@ export default function CustomerDetailPage() {
                     </TableRow>
                   )}
                   {orderHistory.map((order) => (
-                    <TableRow data-testid="customers-id-TableRow-3" id={`customers-id-TableRow-3-${order.id}`} className="customers-id-TableRow-3" key={order.id}>
-                      <TableCell data-testid="customers-id-TableCell-2" id={`customers-id-TableCell-2-${order.id}`} className="whitespace-nowrap font-medium">
+                    <TableRow data-testid="customers-id-TableRow-3" id={`customers-id-TableRow-3-${order.id}`} className="customers-id-TableRow-3 align-top" key={order.id}>
+                      <TableCell data-testid="customers-id-TableCell-2" id={`customers-id-TableCell-2-${order.id}`} className="whitespace-nowrap">
                         <Link data-testid="customers-id-Link-3" id={`customers-id-Link-3-${order.id}`}
                           href={`/orders/${order.id}`}
-                          className="underline-offset-4 hover:underline"
+                          className="font-medium underline-offset-4 hover:underline"
                         >
                           {order.order_no}
                         </Link>
+                        <p data-testid="customers-id-p-14" id={`customers-id-p-14-${order.id}`} className="mt-0.5 text-xs text-muted-foreground">
+                          {formatShortDate(order.sale_day)}
+                        </p>
                       </TableCell>
-                      <TableCell data-testid="customers-id-TableCell-3" id={`customers-id-TableCell-3-${order.id}`} className="hidden whitespace-nowrap text-muted-foreground md:table-cell">
-                        {formatShortDate(order.sale_day)}
+                      <TableCell data-testid="customers-id-TableCell-3" id={`customers-id-TableCell-3-${order.id}`} className="max-w-[320px]">
+                        {order.items && order.items.length > 0 ? (
+                          <ul data-testid="customers-id-ul-1" id={`customers-id-ul-1-${order.id}`} className="space-y-1 text-xs">
+                            {order.items.map((item) => (
+                              <li data-testid="customers-id-li-1" id={`customers-id-li-1-${item.id}`} key={item.id} className="leading-snug">
+                                {item.product_id ? (
+                                  <Link
+                                    data-testid="customers-id-Link-5"
+                                    id={`customers-id-Link-5-${item.id}`}
+                                    href={`/products/${item.product_id}`}
+                                    className="font-medium text-foreground underline-offset-4 hover:underline"
+                                  >
+                                    {item.name}
+                                  </Link>
+                                ) : (
+                                  <span data-testid="customers-id-span-4" id={`customers-id-span-4-${item.id}`} className="font-medium text-foreground">
+                                    {item.name}
+                                  </span>
+                                )}
+                                <span data-testid="customers-id-span-5" id={`customers-id-span-5-${item.id}`} className="ml-1.5 whitespace-nowrap text-muted-foreground tabular-nums">
+                                  ×{formatCount(item.qty)} · {formatTHB(item.line_price_satang)}
+                                  {canSeeMargin ? ` (ทุน ${formatTHB(item.line_cost_satang)})` : ""}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <span data-testid="customers-id-span-6" id={`customers-id-span-6-${order.id}`} className="text-xs text-muted-foreground">-</span>
+                        )}
                       </TableCell>
                       <TableCell data-testid="customers-id-TableCell-4" id={`customers-id-TableCell-4-${order.id}`} className="hidden max-w-[220px] truncate text-muted-foreground lg:table-cell">
                         {order.chat_name ?? "-"}
@@ -624,6 +668,69 @@ export default function CustomerDetailPage() {
               )}
             </CardContent>
           </Card>
+            </div>
+          )}
+
+          {tab === "stats" && (
+            <div id="customers-id-panel-stats" data-testid="customers-id-panel-stats" className="space-y-4">
+              <CustomerDetailStats orders={orderHistory} />
+              <CustomerPurchaseHeatmap orders={orderHistory} />
+            </div>
+          )}
+
+          {tab === "chats" && (
+            <div id="customers-id-panel-chats" data-testid="customers-id-panel-chats" className="space-y-4">
+              <Card data-testid="customers-id-Card-2" id="customers-id-Card-2" className="customers-id-Card-2">
+                <CardHeader data-testid="customers-id-CardHeader-2" id="customers-id-CardHeader-2" className="customers-id-CardHeader-2">
+                  <CardTitle data-testid="customers-id-CardTitle-2" id="customers-id-CardTitle-2" className="flex items-center gap-2">
+                    <RiChat3Line data-testid="customers-id-RiChat3Line-1" id="customers-id-RiChat3Line-1" className="h-4 w-4" />
+                    แชทที่เชื่อมกับลูกค้า
+                  </CardTitle>
+                  <CardDescription data-testid="customers-id-CardDescription-2" id="customers-id-CardDescription-2" className="customers-id-CardDescription-2">
+                    ชื่อแชทที่ใช้คุย และช่วงเวลาที่เห็นแชทครั้งแรก-ล่าสุด
+                  </CardDescription>
+                </CardHeader>
+                <CardContent data-testid="customers-id-CardContent-2" id="customers-id-CardContent-2" className="customers-id-CardContent-2">
+                  {chatThreads.length === 0 ? (
+                    <p id="customers-id-p-7" data-testid="customers-id-p-7" className="text-sm text-muted-foreground">
+                      ยังไม่มีแชทที่เชื่อมกับลูกค้ารายนี้
+                    </p>
+                  ) : (
+                    <div id="customers-id-div-9" data-testid="customers-id-div-9" className="space-y-2">
+                      {chatThreads.map((thread) => (
+                        <div id={`customers-id-div-10-${thread.id}`} data-testid="customers-id-div-10"
+                          key={thread.id}
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm"
+                        >
+                          <div id={`customers-id-div-11-${thread.id}`} data-testid="customers-id-div-11" className="min-w-0">
+                            <div id={`customers-id-p-8-${thread.id}`} data-testid="customers-id-p-8" className="flex flex-wrap items-center gap-2 font-medium">
+                              {thread.display_name}
+                              {thread.is_primary && (
+                                <Badge data-testid="customers-id-Badge-2" id={`customers-id-Badge-2-${thread.id}`} className="customers-id-Badge-2" variant="success">แชทหลัก</Badge>
+                              )}
+                            </div>
+                            <p id={`customers-id-p-9-${thread.id}`} data-testid="customers-id-p-9" className="text-xs text-muted-foreground">
+                              {thread.external_ref ?? "ไม่มีเลขอ้างอิง"} ·{" "}
+                              {thread.platform}
+                            </p>
+                          </div>
+                          <p id={`customers-id-p-10-${thread.id}`} data-testid="customers-id-p-10" className="text-xs text-muted-foreground">
+                            {thread.first_seen_on
+                              ? formatShortDate(thread.first_seen_on)
+                              : "-"}{" "}
+                            ถึง{" "}
+                            {thread.last_seen_on
+                              ? formatShortDate(thread.last_seen_on)
+                              : "-"}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          )}
         </>
       )}
     </div>

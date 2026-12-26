@@ -21,6 +21,7 @@ import type {
 } from "@/types/api";
 import { CustomerCreateSheet } from "@/components/customers/customer-create-sheet";
 import { CustomerFlagBadge } from "@/components/customers/customer-flag";
+import { FilterCard } from "@/components/dashboard/filter-card";
 import { FilterSelect } from "@/components/dashboard/filter-select";
 import { GradeBadge } from "@/components/dashboard/grade-badges";
 import { LoadError } from "@/components/dashboard/load-error";
@@ -30,7 +31,6 @@ import { SearchInput } from "@/components/dashboard/search-input";
 import { PageHeader } from "@/components/layout/page-header";
 import { CustomerStatsPanel } from "@/components/stats/customer-stats";
 import { StatsPanel } from "@/components/stats/stats-panel";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -228,115 +228,120 @@ export default function CustomersPage() {
         }
       />
 
-      <Card data-testid="customers-Card-1" id="customers-Card-1" className="customers-Card-1">
-        <CardHeader data-testid="customers-CardHeader-1" id="customers-CardHeader-1" className="pb-4">
-          <div id="customers-div-3" data-testid="customers-div-3" className="flex flex-wrap items-center gap-2">
-            <CardTitle data-testid="customers-CardTitle-1" id="customers-CardTitle-1" className="customers-CardTitle-1">ตัวกรอง</CardTitle>
-            {data && (
-              <Badge data-testid="customers-Badge-1" id="customers-Badge-1" className="customers-Badge-1" variant="outline">{formatCount(total)} ราย</Badge>
-            )}
-          </div>
-          <CardDescription data-testid="customers-CardDescription-1" id="customers-CardDescription-1" className="customers-CardDescription-1">
-            กรองตามเงื่อนไขที่บันทึกไว้ในฐานข้อมูล เกรดเป็นรหัสจากสมุดงานเดิม
-          </CardDescription>
-        </CardHeader>
-        <CardContent data-testid="customers-CardContent-1" id="customers-CardContent-1" className="space-y-3">
-          <SearchInput
-            value={query}
+      <FilterCard
+        title="ตัวกรอง"
+        description="กรองตามเงื่อนไขที่บันทึกไว้ในฐานข้อมูล เกรดเป็นรหัสจากสมุดงานเดิม"
+        countLabel={data ? `${formatCount(total)} ราย` : undefined}
+        activeCount={
+          [query.trim(), priceGrade, talkGrade, urgencyGrade, customerType, channel].filter(
+            Boolean,
+          ).length
+        }
+        onReset={() => {
+          setQuery("");
+          setPriceGrade("");
+          setTalkGrade("");
+          setUrgencyGrade("");
+          setCustomerType("");
+          setChannel("");
+          resetPage();
+        }}
+      >
+        <SearchInput
+          value={query}
+          onChange={(value) => {
+            setQuery(value);
+            resetPage();
+          }}
+          placeholder="ค้นหาชื่อหรือเบอร์โทรลูกค้า"
+        />
+
+        <div id="customers-div-4" data-testid="customers-div-4" className="flex flex-wrap items-center gap-2">
+          <FilterSelect
+            value={priceGrade}
             onChange={(value) => {
-              setQuery(value);
+              setPriceGrade(value);
               resetPage();
             }}
-            placeholder="ค้นหาชื่อหรือเบอร์โทรลูกค้า"
+            placeholder="เกรดราคา: ทั้งหมด"
+            disabled={!dimensions}
+            options={(dimensions?.price_grades ?? []).map((grade) => ({
+              value: grade.code,
+              label: `${grade.code} - ${grade.label_th}`,
+            }))}
           />
+          <FilterSelect
+            value={talkGrade}
+            onChange={(value) => {
+              setTalkGrade(value);
+              resetPage();
+            }}
+            placeholder="เกรดการคุย: ทั้งหมด"
+            disabled={!dimensions}
+            options={(dimensions?.talk_grades ?? []).map((grade) => ({
+              value: grade.code,
+              label: `${grade.code} - ${grade.label_th}`,
+            }))}
+          />
+          <FilterSelect
+            value={urgencyGrade}
+            onChange={(value) => {
+              setUrgencyGrade(value);
+              resetPage();
+            }}
+            placeholder="เกรดความเร่งด่วน: ทั้งหมด"
+            disabled={!dimensions}
+            options={(dimensions?.urgency_grades ?? []).map((grade) => ({
+              value: grade.code,
+              label: `${grade.code} - ${grade.label_th}`,
+            }))}
+          />
+          <FilterSelect
+            value={customerType}
+            onChange={(value) => {
+              setCustomerType(value);
+              resetPage();
+            }}
+            placeholder="ประเภทลูกค้า: ทั้งหมด"
+            disabled={!dimensions}
+            options={(dimensions?.customer_types ?? []).map((option) => ({
+              value: option.code,
+              label: option.label_th,
+            }))}
+          />
+          <FilterSelect
+            value={channel}
+            onChange={(value) => {
+              setChannel(value);
+              resetPage();
+            }}
+            placeholder="ช่องทางที่ชอบ: ทั้งหมด"
+            disabled={!dimensions}
+            options={(dimensions?.delivery_channels ?? []).map((option) => ({
+              value: option.code,
+              label: option.label_th,
+            }))}
+          />
+          <FilterSelect
+            value={sort}
+            onChange={(value) => {
+              setSort((value || "revenue") as CustomerSort);
+              resetPage();
+            }}
+            placeholder="เรียงตาม"
+            options={sortOptions}
+            allowEmpty={false}
+            className="sm:ml-auto sm:min-w-[200px]"
+          />
+        </div>
 
-          <div id="customers-div-4" data-testid="customers-div-4" className="flex flex-wrap gap-2">
-            <FilterSelect
-              value={priceGrade}
-              onChange={(value) => {
-                setPriceGrade(value);
-                resetPage();
-              }}
-              placeholder="เกรดราคา: ทั้งหมด"
-              disabled={!dimensions}
-              options={(dimensions?.price_grades ?? []).map((grade) => ({
-                value: grade.code,
-                label: `${grade.code} - ${grade.label_th}`,
-              }))}
-            />
-            <FilterSelect
-              value={talkGrade}
-              onChange={(value) => {
-                setTalkGrade(value);
-                resetPage();
-              }}
-              placeholder="เกรดการคุย: ทั้งหมด"
-              disabled={!dimensions}
-              options={(dimensions?.talk_grades ?? []).map((grade) => ({
-                value: grade.code,
-                label: `${grade.code} - ${grade.label_th}`,
-              }))}
-            />
-            <FilterSelect
-              value={urgencyGrade}
-              onChange={(value) => {
-                setUrgencyGrade(value);
-                resetPage();
-              }}
-              placeholder="เกรดความเร่งด่วน: ทั้งหมด"
-              disabled={!dimensions}
-              options={(dimensions?.urgency_grades ?? []).map((grade) => ({
-                value: grade.code,
-                label: `${grade.code} - ${grade.label_th}`,
-              }))}
-            />
-            <FilterSelect
-              value={customerType}
-              onChange={(value) => {
-                setCustomerType(value);
-                resetPage();
-              }}
-              placeholder="ประเภทลูกค้า: ทั้งหมด"
-              disabled={!dimensions}
-              options={(dimensions?.customer_types ?? []).map((option) => ({
-                value: option.code,
-                label: option.label_th,
-              }))}
-            />
-            <FilterSelect
-              value={channel}
-              onChange={(value) => {
-                setChannel(value);
-                resetPage();
-              }}
-              placeholder="ช่องทางที่ชอบ: ทั้งหมด"
-              disabled={!dimensions}
-              options={(dimensions?.delivery_channels ?? []).map((option) => ({
-                value: option.code,
-                label: option.label_th,
-              }))}
-            />
-            <FilterSelect
-              value={sort}
-              onChange={(value) => {
-                setSort((value || "revenue") as CustomerSort);
-                resetPage();
-              }}
-              placeholder="เรียงตาม"
-              options={sortOptions}
-              allowEmpty={false}
-              className="h-9 w-full sm:w-[220px]"
-            />
-          </div>
-
-          {dimensionsError && (
-            <LoadError
-              error={dimensionsError}
-              notReadyPath="/api/v1/dimensions"
-            />
-          )}
-        </CardContent>
-      </Card>
+        {dimensionsError && (
+          <LoadError
+            error={dimensionsError}
+            notReadyPath="/api/v1/dimensions"
+          />
+        )}
+      </FilterCard>
 
       {error && (
         <LoadError

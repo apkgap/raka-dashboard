@@ -307,11 +307,16 @@ type customerProfile struct {
 	Meta []customerMetaValue `json:"meta"`
 }
 
+type customerOrderSummary struct {
+	orderSummary
+	Items []orderItemLine `json:"items"`
+}
+
 type customerDetailPayload struct {
-	Customer     *customerProfile    `json:"customer"`
-	Orders       []orderSummary      `json:"orders"`
-	ChatThreads  []chatThreadSummary `json:"chat_threads"`
-	Dispositions []dispositionItem   `json:"dispositions"`
+	Customer     *customerProfile       `json:"customer"`
+	Orders       []customerOrderSummary `json:"orders"`
+	ChatThreads  []chatThreadSummary    `json:"chat_threads"`
+	Dispositions []dispositionItem      `json:"dispositions"`
 }
 
 type chatThreadSummary struct {
@@ -622,11 +627,56 @@ func (s *salesService) Customer(ctx context.Context, id int64) (*customerDetailP
 		return nil, err
 	}
 
-	orders, err := collectRows(ctx, s.pool,
+	rawOrders, err := collectRows(ctx, s.pool,
 		orderSummarySelect+` WHERE customer_id = $1 ORDER BY sale_date DESC, id DESC LIMIT 100`, []any{id},
 		s.scanOrderSummary)
 	if err != nil {
 		return nil, fmt.Errorf("customer %d orders: %w", id, err)
+	}
+
+	orders := make([]customerOrderSummary, len(rawOrders))
+	orderIndex := make(map[int64]int, len(rawOrders))
+	orderIDs := make([]int64, len(rawOrders))
+	for i, o := range rawOrders {
+		orders[i] = customerOrderSummary{
+			orderSummary: o,
+			Items:        []orderItemLine{},
+		}
+		orderIndex[o.ID] = i
+		orderIDs[i] = o.ID
+	}
+
+	if len(orderIDs) > 0 {
+		itemRows, err := s.pool.Query(ctx, `
+			SELECT id, order_id, product_id, name_snapshot, sku_snapshot, qty,
+			       unit_price_satang, unit_cost_satang, line_price_satang, line_cost_satang,
+			       cost_source, notes
+			FROM order_items
+			WHERE order_id = ANY($1)
+			ORDER BY id
+		`, orderIDs)
+		if err != nil {
+			return nil, fmt.Errorf("customer %d order items: %w", id, err)
+		}
+		defer itemRows.Close()
+
+		for itemRows.Next() {
+			var orderID int64
+			var item orderItemLine
+			if err := itemRows.Scan(
+				&item.ID, &orderID, &item.ProductID, &item.Name, &item.SKU, &item.Qty,
+				&item.UnitPriceSatang, &item.UnitCostSatang, &item.LinePriceSatang, &item.LineCostSatang,
+				&item.CostSource, &item.Notes,
+			); err != nil {
+				return nil, fmt.Errorf("scan customer %d order item: %w", id, err)
+			}
+			if idx, ok := orderIndex[orderID]; ok {
+				orders[idx].Items = append(orders[idx].Items, item)
+			}
+		}
+		if err := itemRows.Err(); err != nil {
+			return nil, fmt.Errorf("iterate customer %d order items: %w", id, err)
+		}
 	}
 
 	threads, err := collectRows(ctx, s.pool,

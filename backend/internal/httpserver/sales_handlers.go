@@ -214,6 +214,38 @@ func (s *Server) handleOrderCreate(w http.ResponseWriter, r *http.Request) {
 	writeData(w, http.StatusCreated, payload)
 }
 
+func (s *Server) handleOrderUpdate(w http.ResponseWriter, r *http.Request) {
+	id, ok := pathIdentifier(r)
+	if !ok {
+		writeError(w, http.StatusNotFound, apiCodeOrderNotFound, "order not found")
+		return
+	}
+
+	req, paramErr := parseOrderUpdateRequest(w, r)
+	if paramErr != nil {
+		writeRequestError(w, paramErr)
+		return
+	}
+
+	actor := actorID(r.Context())
+	payload, err := s.sales.UpdateOrder(r.Context(), id, req, actor)
+	if errors.Is(err, errOrderNotFound) {
+		writeError(w, http.StatusNotFound, apiCodeOrderNotFound, "order not found")
+		return
+	}
+	var requestErr *requestError
+	if errors.As(err, &requestErr) {
+		writeRequestError(w, requestErr)
+		return
+	}
+	if err != nil {
+		s.salesFailure(w, "update order", err)
+		return
+	}
+
+	writeData(w, http.StatusOK, payload)
+}
+
 // ---------------------------------------------------------------------------
 // Dispositions
 // ---------------------------------------------------------------------------

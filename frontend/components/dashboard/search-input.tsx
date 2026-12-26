@@ -1,6 +1,6 @@
 "use client";
 
-import { RiSearchLine } from "@remixicon/react";
+import { RiCloseLine, RiSearchLine } from "@remixicon/react";
 
 import { Input } from "@/components/ui/input";
 
@@ -23,8 +23,20 @@ export function SearchInput({
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
         aria-label={ariaLabel ?? placeholder}
-        className="h-9 pl-9"
+        className="h-10 border-border/90 bg-background pl-9 pr-9 transition-colors hover:border-foreground/30 focus-visible:border-foreground/50 focus-visible:ring-2 focus-visible:ring-ring/25 dark:border-zinc-700 dark:bg-zinc-950/90 dark:hover:border-zinc-500"
       />
+      {value.length > 0 && (
+        <button
+          id="dashboard-search-input-button-1"
+          data-testid="dashboard-search-input-button-1"
+          type="button"
+          onClick={() => onChange("")}
+          aria-label="ล้างคำค้นหา"
+          className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        >
+          <RiCloseLine id="dashboard-search-input-RiCloseLine-1" data-testid="dashboard-search-input-RiCloseLine-1" className="h-4 w-4" />
+        </button>
+      )}
     </div>
   );
 }

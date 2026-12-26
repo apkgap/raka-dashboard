@@ -27,6 +27,7 @@ import {
   DateRangeFilter,
   type RangePreset,
 } from "@/components/dashboard/date-range-filter";
+import { FilterCard } from "@/components/dashboard/filter-card";
 import { FilterSelect } from "@/components/dashboard/filter-select";
 import { LoadError } from "@/components/dashboard/load-error";
 import { NoAccess } from "@/components/dashboard/no-access";
@@ -40,7 +41,6 @@ import {
 } from "@/components/payments/payments-summary";
 import { StatsPanel } from "@/components/stats/stats-panel";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -287,19 +287,18 @@ export default function PaymentsPage() {
         }
       />
 
-      <Card data-testid="payments-Card-1" id="payments-Card-1" className="payments-Card-1">
-        <CardHeader data-testid="payments-CardHeader-1" id="payments-CardHeader-1" className="pb-4">
-          <div id="payments-div-3" data-testid="payments-div-3" className="flex flex-wrap items-center gap-2">
-            <CardTitle data-testid="payments-CardTitle-1" id="payments-CardTitle-1" className="payments-CardTitle-1">ตัวกรอง</CardTitle>
-            {data && (
-              <Badge data-testid="payments-Badge-1" id="payments-Badge-1" className="payments-Badge-1" variant="outline">{formatCount(total)} รายการ</Badge>
-            )}
-          </div>
-          <CardDescription data-testid="payments-CardDescription-1" id="payments-CardDescription-1" className="payments-CardDescription-1">
-            กรองตามวันที่ชำระ ทิศทาง และวิธีชำระ ยอดสรุปด้านล่างใช้เฉพาะช่วงวันที่
-          </CardDescription>
-        </CardHeader>
-        <CardContent data-testid="payments-CardContent-1" id="payments-CardContent-1" className="space-y-3">
+      <FilterCard
+        title="ตัวกรอง"
+        description="กรองตามวันที่ชำระ ทิศทาง และวิธีชำระ ยอดสรุปด้านล่างใช้เฉพาะช่วงวันที่"
+        countLabel={data ? `${formatCount(total)} รายการ` : undefined}
+        activeCount={[direction, method].filter(Boolean).length}
+        onReset={() => {
+          setDirection("");
+          setMethod("");
+          resetPage();
+        }}
+      >
+        <div id="payments-div-4" data-testid="payments-div-4" className="flex flex-wrap items-center gap-2">
           <DateRangeFilter
             preset={preset}
             onPresetChange={(value) => {
@@ -318,39 +317,36 @@ export default function PaymentsPage() {
             }}
             invalid={customInvalid}
           />
+          <FilterSelect
+            value={direction}
+            onChange={(value) => {
+              setDirection(value as PaymentDirection | "");
+              resetPage();
+            }}
+            placeholder="ทิศทาง: ทั้งหมด"
+            options={directionOptions}
+          />
+          <FilterSelect
+            value={method}
+            onChange={(value) => {
+              setMethod(value);
+              resetPage();
+            }}
+            placeholder="วิธีชำระ: ทั้งหมด"
+            options={methodOptions}
+          />
+        </div>
 
-          <div id="payments-div-4" data-testid="payments-div-4" className="flex flex-wrap gap-2">
-            <FilterSelect
-              value={direction}
-              onChange={(value) => {
-                setDirection(value as PaymentDirection | "");
-                resetPage();
-              }}
-              placeholder="ทิศทาง: ทั้งหมด"
-              options={directionOptions}
-            />
-            <FilterSelect
-              value={method}
-              onChange={(value) => {
-                setMethod(value);
-                resetPage();
-              }}
-              placeholder="วิธีชำระ: ทั้งหมด"
-              options={methodOptions}
-            />
-          </div>
+        <p id="payments-p-2" data-testid="payments-p-2" className="text-xs text-muted-foreground">
+          ตัวกรองวิธีชำระใช้กลไกการชำระ (เงินสด โอน มัดจำ) ส่วนธนาคารหรือบัญชีที่เงินเข้าจะแสดงในคอลัมน์วิธีชำระของแต่ละรายการ
+        </p>
 
-          <p id="payments-p-2" data-testid="payments-p-2" className="text-xs text-muted-foreground">
-            ตัวกรองวิธีชำระใช้กลไกการชำระ (เงินสด โอน มัดจำ) ส่วนธนาคารหรือบัญชีที่เงินเข้าจะแสดงในคอลัมน์วิธีชำระของแต่ละรายการ
+        {range && (
+          <p id="payments-p-1" data-testid="payments-p-1" className="text-xs text-muted-foreground">
+            ช่วงวันที่: {formatDate(range.from)} - {formatDate(range.to)}
           </p>
-
-          {range && (
-            <p id="payments-p-1" data-testid="payments-p-1" className="text-xs text-muted-foreground">
-              ช่วงวันที่: {formatDate(range.from)} - {formatDate(range.to)}
-            </p>
-          )}
-        </CardContent>
-      </Card>
+        )}
+      </FilterCard>
 
       {customInvalid && (
         <Alert data-testid="payments-Alert-1" id="payments-Alert-1" className="payments-Alert-1" variant="warning">

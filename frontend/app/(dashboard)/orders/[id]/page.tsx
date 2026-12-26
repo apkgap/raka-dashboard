@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { RiQrCodeLine, RiRefreshLine } from "@remixicon/react";
+import { RiEditLine, RiExternalLinkLine, RiQrCodeLine, RiRefreshLine } from "@remixicon/react";
 
 import { getDimensions } from "@/lib/api/dimensions";
 import { getOrder } from "@/lib/api/orders";
@@ -23,6 +23,7 @@ import {
   PaymentStatusBadge,
 } from "@/components/dashboard/order-status";
 import { PageHeader } from "@/components/layout/page-header";
+import { OrderEditSheet } from "@/components/orders/order-edit-sheet";
 import { OrderSlipSheet } from "@/components/orders/order-slip-sheet";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -44,6 +45,7 @@ import {
 } from "@/components/ui/table";
 
 const READ_ROLES = ["owner", "admin", "manager", "viewer"];
+const WRITE_ROLES = ["owner", "admin", "manager"];
 
 const paymentMethodLabels: Record<string, string> = {
   cash: "เงินสด",
@@ -76,6 +78,7 @@ export default function OrderDetailPage() {
 
   const role = useAuthStore((state) => state.user?.role);
   const allowed = !!role && READ_ROLES.includes(role);
+  const canWrite = !!role && WRITE_ROLES.includes(role);
   const canSeeMargin = useCanSeeMargin();
 
   const [dimensions, setDimensions] = useState<Dimensions | null>(null);
@@ -84,6 +87,7 @@ export default function OrderDetailPage() {
   const [error, setError] = useState<Error | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
   const [slipOpen, setSlipOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
 
   useEffect(() => {
     if (!allowed) {
@@ -223,6 +227,16 @@ export default function OrderDetailPage() {
         }
         actions={
           <>
+            {detail && canWrite && (
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => setEditOpen(true)}
+              >
+                <RiEditLine className="h-4 w-4" />
+                แก้ไขออเดอร์ / ราคา
+              </Button>
+            )}
             {detail && (
               <Button
                 type="button"
@@ -411,7 +425,7 @@ export default function OrderDetailPage() {
                 </Badge>
               </div>
               <CardDescription data-testid="orders-id-CardDescription-4" id="orders-id-CardDescription-4" className="orders-id-CardDescription-4">
-                ราคาต่อหน่วยและต้นทุนถูกบันทึกไว้ ณ วันที่ขาย
+                ราคาต่อหน่วยและต้นทุนถูกบันทึกไว้ ณ วันที่ขาย {formatShortDate(order.sale_day)} · คลิกชื่อสินค้าเพื่อไปหน้าสินค้าหลัก หรือกดปุ่มแก้ไขเพื่อเปลี่ยนราคา/ต้นทุนเฉพาะบิลนี้
               </CardDescription>
             </CardHeader>
             <CardContent data-testid="orders-id-CardContent-4" id="orders-id-CardContent-4" className="orders-id-CardContent-4">
@@ -419,6 +433,7 @@ export default function OrderDetailPage() {
                 <TableHeader data-testid="orders-id-TableHeader-2" id="orders-id-TableHeader-2" className="orders-id-TableHeader-2">
                   <TableRow data-testid="orders-id-TableRow-3" id="orders-id-TableRow-3" className="orders-id-TableRow-3">
                     <TableHead data-testid="orders-id-TableHead-3" id="orders-id-TableHead-3" className="orders-id-TableHead-3">สินค้า</TableHead>
+                    <TableHead data-testid="orders-id-TableHead-15" id="orders-id-TableHead-15" className="whitespace-nowrap">วันที่ขาย</TableHead>
                     <TableHead data-testid="orders-id-TableHead-4" id="orders-id-TableHead-4" className="text-right">จำนวน</TableHead>
                     <TableHead data-testid="orders-id-TableHead-5" id="orders-id-TableHead-5" className="text-right">ราคาต่อหน่วย</TableHead>
                     <TableHead data-testid="orders-id-TableHead-6" id="orders-id-TableHead-6" className="text-right">ยอดรวม</TableHead>
@@ -430,13 +445,16 @@ export default function OrderDetailPage() {
                         </TableHead>
                       </>
                     ) : null}
+                    {canWrite ? (
+                      <TableHead data-testid="orders-id-TableHead-16" id="orders-id-TableHead-16" className="text-right whitespace-nowrap">จัดการ</TableHead>
+                    ) : null}
                   </TableRow>
                 </TableHeader>
                 <TableBody data-testid="orders-id-TableBody-2" id="orders-id-TableBody-2" className="orders-id-TableBody-2">
                   {detail.items.length === 0 && (
                     <TableRow data-testid="orders-id-TableRow-4" id="orders-id-TableRow-4" className="orders-id-TableRow-4">
                       <TableCell data-testid="orders-id-TableCell-3" id="orders-id-TableCell-3"
-                        colSpan={6}
+                        colSpan={8}
                         className="h-24 text-center text-sm text-muted-foreground"
                       >
                         ไม่มีรายการสินค้าในออเดอร์นี้
@@ -446,10 +464,28 @@ export default function OrderDetailPage() {
                   {detail.items.map((item) => (
                     <TableRow data-testid="orders-id-TableRow-5" id={`orders-id-TableRow-5-${item.id}`} className="orders-id-TableRow-5" key={item.id}>
                       <TableCell data-testid="orders-id-TableCell-4" id={`orders-id-TableCell-4-${item.id}`} className="orders-id-TableCell-4">
-                        <p id={`orders-id-p-14-${item.id}`} data-testid="orders-id-p-14" className="max-w-[240px] truncate font-medium">{item.name}</p>
+                        <p id={`orders-id-p-14-${item.id}`} data-testid="orders-id-p-14" className="max-w-[280px] font-medium">
+                          {item.product_id ? (
+                            <Link
+                              id={`orders-id-Link-3-${item.id}`}
+                              data-testid="orders-id-Link-3"
+                              href={`/products/${item.product_id}`}
+                              className="inline-flex items-center gap-1 text-emerald-600 underline decoration-emerald-600/40 underline-offset-4 hover:text-emerald-500 dark:text-emerald-400 dark:decoration-emerald-400/50 dark:hover:text-emerald-300"
+                            >
+                              <span id={`orders-id-span-6-${item.id}`} data-testid="orders-id-span-6" className="truncate">{item.name}</span>
+                              <RiExternalLinkLine id={`orders-id-RiExternalLinkLine-1-${item.id}`} data-testid="orders-id-RiExternalLinkLine-1" className="h-3.5 w-3.5 shrink-0" />
+                            </Link>
+                          ) : (
+                            <span className="orders-id-span-7" id={`orders-id-span-7-${item.id}`} data-testid="orders-id-span-7">{item.name}</span>
+                          )}
+                        </p>
                         <p id={`orders-id-p-15-${item.id}`} data-testid="orders-id-p-15" className="text-xs text-muted-foreground">
                           {item.sku ?? "ไม่มี SKU"}
+                          {!item.product_id ? " · ยังไม่ได้ผูกสินค้าในแคตตาล็อก" : ""}
                         </p>
+                      </TableCell>
+                      <TableCell data-testid="orders-id-TableCell-17" id={`orders-id-TableCell-17-${item.id}`} className="whitespace-nowrap text-muted-foreground">
+                        {formatShortDate(order.sale_day)}
                       </TableCell>
                       <TableCell data-testid="orders-id-TableCell-5" id={`orders-id-TableCell-5-${item.id}`} className="text-right tabular-nums">
                         {formatCount(item.qty)}
@@ -462,12 +498,58 @@ export default function OrderDetailPage() {
                       </TableCell>
                       {canSeeMargin ? (
                         <TableCell data-testid="orders-id-TableCell-8" id={`orders-id-TableCell-8-${item.id}`} className="whitespace-nowrap text-right tabular-nums">
-                          {formatTHB(item.line_cost_satang)}
+                          {canWrite ? (
+                            <button
+                              id={`orders-id-button-1-${item.id}`}
+                              data-testid="orders-id-button-1"
+                              type="button"
+                              onClick={() => setEditOpen(true)}
+                              className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-medium text-emerald-600 underline decoration-emerald-600/40 underline-offset-4 hover:bg-emerald-500/10 dark:text-emerald-400 dark:decoration-emerald-400/50"
+                              title="คลิกเพื่อแก้ไขราคาและต้นทุน"
+                            >
+                              {formatTHB(item.line_cost_satang)}
+                            </button>
+                          ) : (
+                            formatTHB(item.line_cost_satang)
+                          )}
                         </TableCell>
                       ) : null}
                       {canSeeMargin ? (
                         <TableCell data-testid="orders-id-TableCell-9" id={`orders-id-TableCell-9-${item.id}`} className="hidden text-muted-foreground md:table-cell">
                           {costSourceLabels[item.cost_source] ?? item.cost_source}
+                        </TableCell>
+                      ) : null}
+                      {canWrite ? (
+                        <TableCell data-testid="orders-id-TableCell-18" id={`orders-id-TableCell-18-${item.id}`} className="whitespace-nowrap text-right">
+                          <div id={`orders-id-div-16-${item.id}`} data-testid="orders-id-div-16" className="inline-flex items-center gap-1.5">
+                            <Button
+                              id={`orders-id-Button-2-${item.id}`}
+                              data-testid="orders-id-Button-2"
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setEditOpen(true)}
+                              className="h-7 gap-1 px-2 text-xs"
+                            >
+                              <RiEditLine id={`orders-id-RiEditLine-1-${item.id}`} data-testid="orders-id-RiEditLine-1" className="h-3.5 w-3.5" />
+                              แก้ไข
+                            </Button>
+                            {item.product_id && (
+                              <Button
+                                id={`orders-id-Button-3-${item.id}`}
+                                data-testid="orders-id-Button-3"
+                                asChild
+                                variant="ghost"
+                                size="sm"
+                                className="h-7 gap-1 px-2 text-xs"
+                              >
+                                <Link className="orders-id-Link-4" id={`orders-id-Link-4-${item.id}`} data-testid="orders-id-Link-4" href={`/products/${item.product_id}`}>
+                                  สินค้า
+                                  <RiExternalLinkLine id={`orders-id-RiExternalLinkLine-2-${item.id}`} data-testid="orders-id-RiExternalLinkLine-2" className="h-3 w-3" />
+                                </Link>
+                              </Button>
+                            )}
+                          </div>
                         </TableCell>
                       ) : null}
                     </TableRow>
@@ -556,12 +638,23 @@ export default function OrderDetailPage() {
       )}
 
       {detail && (
-        <OrderSlipSheet
-          open={slipOpen}
-          onOpenChange={setSlipOpen}
-          detail={detail}
-          deliveryChannelLabel={detail.order.delivery_channel_label ?? "-"}
-        />
+        <>
+          <OrderSlipSheet
+            open={slipOpen}
+            onOpenChange={setSlipOpen}
+            detail={detail}
+            deliveryChannelLabel={detail.order.delivery_channel_label ?? "-"}
+          />
+          {canWrite && (
+            <OrderEditSheet
+              open={editOpen}
+              onOpenChange={setEditOpen}
+              detail={detail}
+              canSeeMargin={canSeeMargin}
+              onUpdated={(next) => setDetail(next)}
+            />
+          )}
+        </>
       )}
     </div>
   );

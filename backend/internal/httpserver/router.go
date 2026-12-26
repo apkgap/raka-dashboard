@@ -101,6 +101,7 @@ func (s *Server) routes() http.Handler {
 			// Per-screen statistics: one call per screen instead of stitching
 			// list filters together in the browser.
 			r.Get("/reports/customer-mix", s.handleReportCustomerMix)
+			r.Get("/reports/customer-membership", s.handleReportCustomerMembership)
 			r.Get("/reports/product-mix", s.handleReportProductMix)
 			r.Get("/workbook/reconciliations", s.handleWorkbookReconciliations)
 			r.Get("/data-quality", s.handleDataQuality)
@@ -121,6 +122,7 @@ func (s *Server) routes() http.Handler {
 			r.Patch("/customers/{id}", s.handleCustomerUpdate)
 			r.Delete("/customers/{id}", s.handleCustomerDelete)
 			r.Post("/orders", s.handleOrderCreate)
+			r.Patch("/orders/{id}", s.handleOrderUpdate)
 			r.Post("/products", s.handleProductCreate)
 			r.Patch("/products/{id}", s.handleProductUpdate)
 			r.Post("/products/{id}/stock", s.handleProductStock)

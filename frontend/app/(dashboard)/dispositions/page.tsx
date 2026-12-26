@@ -21,6 +21,7 @@ import {
   DateRangeFilter,
   type RangePreset,
 } from "@/components/dashboard/date-range-filter";
+import { FilterCard } from "@/components/dashboard/filter-card";
 import { FilterSelect } from "@/components/dashboard/filter-select";
 import { LoadError } from "@/components/dashboard/load-error";
 import { NoAccess } from "@/components/dashboard/no-access";
@@ -197,58 +198,56 @@ export default function DispositionsPage() {
         }
       />
 
-      <Card data-testid="dispositions-Card-1" id="dispositions-Card-1" className="dispositions-Card-1">
-        <CardHeader data-testid="dispositions-CardHeader-1" id="dispositions-CardHeader-1" className="pb-4">
-          <div id="dispositions-div-3" data-testid="dispositions-div-3" className="flex flex-wrap items-center gap-2">
-            <CardTitle data-testid="dispositions-CardTitle-1" id="dispositions-CardTitle-1" className="dispositions-CardTitle-1">ตัวกรอง</CardTitle>
-            {data && <Badge data-testid="dispositions-Badge-1" id="dispositions-Badge-1" className="dispositions-Badge-1" variant="outline">{formatCount(total)} รายการ</Badge>}
-          </div>
-          <CardDescription data-testid="dispositions-CardDescription-1" id="dispositions-CardDescription-1" className="dispositions-CardDescription-1">
-            บางรายการเป็นช่วงเวลา (เช่น &quot;ต.ค. 2026&quot;) แทนวันที่เจาะจง
-          </CardDescription>
-        </CardHeader>
-        <CardContent data-testid="dispositions-CardContent-1" id="dispositions-CardContent-1" className="space-y-3">
-          <div id="dispositions-div-4" data-testid="dispositions-div-4" className="flex flex-wrap items-center gap-2">
-            <FilterSelect
-              value={type}
-              onChange={(value) => {
-                setType(value);
-                resetPage();
-              }}
-              placeholder="ประเภท: ทั้งหมด"
-              disabled={!dimensions}
-              options={(dimensions?.disposition_types ?? []).map((option) => ({
-                value: option.code,
-                label: option.label_th,
-              }))}
-            />
-            <DateRangeFilter
-              preset={preset}
-              onPresetChange={(value) => {
-                setPreset(value);
-                resetPage();
-              }}
-              customFrom={customFrom}
-              customTo={customTo}
-              onCustomFromChange={(value) => {
-                setCustomFrom(value);
-                resetPage();
-              }}
-              onCustomToChange={(value) => {
-                setCustomTo(value);
-                resetPage();
-              }}
-              invalid={customInvalid}
-            />
-          </div>
+      <FilterCard
+        title="ตัวกรอง"
+        description='บางรายการเป็นช่วงเวลา (เช่น "ต.ค. 2026") แทนวันที่เจาะจง'
+        countLabel={data ? `${formatCount(total)} รายการ` : undefined}
+        activeCount={type ? 1 : 0}
+        onReset={() => {
+          setType("");
+          resetPage();
+        }}
+      >
+        <div id="dispositions-div-4" data-testid="dispositions-div-4" className="flex flex-wrap items-center gap-2">
+          <FilterSelect
+            value={type}
+            onChange={(value) => {
+              setType(value);
+              resetPage();
+            }}
+            placeholder="ประเภท: ทั้งหมด"
+            disabled={!dimensions}
+            options={(dimensions?.disposition_types ?? []).map((option) => ({
+              value: option.code,
+              label: option.label_th,
+            }))}
+          />
+          <DateRangeFilter
+            preset={preset}
+            onPresetChange={(value) => {
+              setPreset(value);
+              resetPage();
+            }}
+            customFrom={customFrom}
+            customTo={customTo}
+            onCustomFromChange={(value) => {
+              setCustomFrom(value);
+              resetPage();
+            }}
+            onCustomToChange={(value) => {
+              setCustomTo(value);
+              resetPage();
+            }}
+            invalid={customInvalid}
+          />
+        </div>
 
-          {range && (
-            <p id="dispositions-p-1" data-testid="dispositions-p-1" className="text-xs text-muted-foreground">
-              ช่วงวันที่: {formatDate(range.from)} - {formatDate(range.to)}
-            </p>
-          )}
-        </CardContent>
-      </Card>
+        {range && (
+          <p id="dispositions-p-1" data-testid="dispositions-p-1" className="text-xs text-muted-foreground">
+            ช่วงวันที่: {formatDate(range.from)} - {formatDate(range.to)}
+          </p>
+        )}
+      </FilterCard>
 
       {customInvalid && (
         <Alert data-testid="dispositions-Alert-1" id="dispositions-Alert-1" className="dispositions-Alert-1" variant="warning">

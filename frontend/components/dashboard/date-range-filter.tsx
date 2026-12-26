@@ -47,7 +47,11 @@ export function DateRangeFilter({
           value={preset}
           onValueChange={(value) => onPresetChange(value as RangePreset)}
         >
-          <SelectTrigger data-testid="dashboard-date-range-filter-SelectTrigger-1" id="range-preset" className="h-9 w-full sm:w-[150px]">
+          <SelectTrigger
+            data-testid="dashboard-date-range-filter-SelectTrigger-1"
+            id="range-preset"
+            className="h-9 w-full border-border/90 bg-background transition-colors hover:border-foreground/30 hover:bg-accent/50 sm:w-auto sm:min-w-[160px] dark:border-zinc-700 dark:bg-zinc-950/90 dark:hover:border-zinc-500 dark:hover:bg-zinc-800/80"
+          >
             <SelectValue data-testid="dashboard-date-range-filter-SelectValue-1" id="dashboard-date-range-filter-SelectValue-1" className="dashboard-date-range-filter-SelectValue-1" placeholder="เลือกช่วงวันที่" />
           </SelectTrigger>
           <SelectContent data-testid="dashboard-date-range-filter-SelectContent-1" id="dashboard-date-range-filter-SelectContent-1" className="dashboard-date-range-filter-SelectContent-1">
@@ -64,7 +68,7 @@ export function DateRangeFilter({
             <Input data-testid="dashboard-date-range-filter-Input-1" id="dashboard-date-range-filter-Input-1"
               type="date"
               aria-label="วันที่เริ่มต้น"
-              className="h-9 w-full min-w-0 sm:w-[150px]"
+              className="h-9 w-full min-w-0 border-border/90 bg-background sm:w-[156px] dark:border-zinc-700 dark:bg-zinc-950/90"
               value={customFrom}
               onChange={(event) => onCustomFromChange(event.target.value)}
             />
@@ -72,7 +76,7 @@ export function DateRangeFilter({
             <Input data-testid="dashboard-date-range-filter-Input-2" id="dashboard-date-range-filter-Input-2"
               type="date"
               aria-label="วันที่สิ้นสุด"
-              className="h-9 w-full min-w-0 sm:w-[150px]"
+              className="h-9 w-full min-w-0 border-border/90 bg-background sm:w-[156px] dark:border-zinc-700 dark:bg-zinc-950/90"
               value={customTo}
               onChange={(event) => onCustomToChange(event.target.value)}
             />

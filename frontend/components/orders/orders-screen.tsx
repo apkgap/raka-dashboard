@@ -19,6 +19,7 @@ import {
   DateRangeFilter,
   type RangePreset,
 } from "@/components/dashboard/date-range-filter";
+import { FilterCard } from "@/components/dashboard/filter-card";
 import { FilterSelect } from "@/components/dashboard/filter-select";
 import { GradeBadge } from "@/components/dashboard/grade-badges";
 import { useCanSeeMargin } from "@/hooks/use-can-see-margin";
@@ -35,7 +36,6 @@ import {
   AlertDescription,
   AlertTitle,
 } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -277,28 +277,42 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
         }
       />
 
-      <Card data-testid="orders-orders-screen-Card-1" id="orders-orders-screen-Card-1" className="orders-orders-screen-Card-1">
-        <CardHeader data-testid="orders-orders-screen-CardHeader-1" id="orders-orders-screen-CardHeader-1" className="pb-4">
-          <div id="orders-div-3" data-testid="orders-div-3" className="flex flex-wrap items-center gap-2">
-            <CardTitle data-testid="orders-orders-screen-CardTitle-1" id="orders-orders-screen-CardTitle-1" className="orders-orders-screen-CardTitle-1">ตัวกรอง</CardTitle>
-            {data && <Badge data-testid="orders-orders-screen-Badge-1" id="orders-orders-screen-Badge-1" className="orders-orders-screen-Badge-1" variant="outline">{formatCount(total)} ออเดอร์</Badge>}
-          </div>
-          <CardDescription data-testid="orders-orders-screen-CardDescription-1" id="orders-orders-screen-CardDescription-1" className="orders-orders-screen-CardDescription-1">
-            วันที่อ้างอิงจากวันขาย และยอดขายเป็นยอดหลังต่อรองแล้ว
-          </CardDescription>
-        </CardHeader>
-        <CardContent data-testid="orders-orders-screen-CardContent-1" id="orders-orders-screen-CardContent-1" className="space-y-3">
-
-          <div id="orders-div-4" data-testid="orders-div-4" className="grid gap-2 lg:grid-cols-[minmax(0,1fr)_auto]">
-            <SearchInput
-              value={query}
-              onChange={(value) => {
-                setQuery(value);
-                resetPage();
-              }}
-              placeholder="ค้นหาเลขออเดอร์ ชื่อแชท หรือชื่อลูกค้า"
-            />
-            {scope === "range" ? (
+      <FilterCard
+        title="ตัวกรอง"
+        description="วันที่อ้างอิงจากวันขาย และยอดขายเป็นยอดหลังต่อรองแล้ว"
+        countLabel={data ? `${formatCount(total)} ออเดอร์` : undefined}
+        activeCount={
+          [
+            query.trim(),
+            status,
+            priceGrade,
+            talkGrade,
+            urgencyGrade,
+            channel,
+            source,
+          ].filter(Boolean).length
+        }
+        onReset={() => {
+          setQuery("");
+          setStatus("");
+          setPriceGrade("");
+          setTalkGrade("");
+          setUrgencyGrade("");
+          setChannel("");
+          setSource("");
+          resetPage();
+        }}
+      >
+        <div id="orders-div-4" data-testid="orders-div-4" className="grid gap-2 lg:grid-cols-[minmax(0,1fr)_auto]">
+          <SearchInput
+            value={query}
+            onChange={(value) => {
+              setQuery(value);
+              resetPage();
+            }}
+            placeholder="ค้นหาเลขออเดอร์ ชื่อแชท หรือชื่อลูกค้า"
+          />
+          {scope === "range" ? (
             <DateRangeFilter
               preset={preset}
               onPresetChange={(value) => {
@@ -317,96 +331,95 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
               }}
               invalid={customInvalid}
             />
-            ) : null}
-          </div>
+          ) : null}
+        </div>
 
-          <div id="orders-div-5" data-testid="orders-div-5" className="flex flex-wrap gap-2">
-            <FilterSelect
-              value={status}
-              onChange={(value) => {
-                setStatus(value as OrderStatus | "");
-                resetPage();
-              }}
-              placeholder="สถานะ: ทั้งหมด"
-              options={orderStatusValues.map((value) => ({
-                value,
-                label: orderStatusLabels[value] ?? value,
-              }))}
-            />
-            <FilterSelect
-              value={priceGrade}
-              onChange={(value) => {
-                setPriceGrade(value);
-                resetPage();
-              }}
-              placeholder="เกรดราคา: ทั้งหมด"
-              disabled={!dimensions}
-              options={(dimensions?.price_grades ?? []).map((grade) => ({
-                value: grade.code,
-                label: `${grade.code} - ${grade.label_th}`,
-              }))}
-            />
-            <FilterSelect
-              value={talkGrade}
-              onChange={(value) => {
-                setTalkGrade(value);
-                resetPage();
-              }}
-              placeholder="เกรดการคุย: ทั้งหมด"
-              disabled={!dimensions}
-              options={(dimensions?.talk_grades ?? []).map((grade) => ({
-                value: grade.code,
-                label: `${grade.code} - ${grade.label_th}`,
-              }))}
-            />
-            <FilterSelect
-              value={urgencyGrade}
-              onChange={(value) => {
-                setUrgencyGrade(value);
-                resetPage();
-              }}
-              placeholder="เกรดความเร่งด่วน: ทั้งหมด"
-              disabled={!dimensions}
-              options={(dimensions?.urgency_grades ?? []).map((grade) => ({
-                value: grade.code,
-                label: `${grade.code} - ${grade.label_th}`,
-              }))}
-            />
-            <FilterSelect
-              value={channel}
-              onChange={(value) => {
-                setChannel(value);
-                resetPage();
-              }}
-              placeholder="ช่องทางส่ง: ทั้งหมด"
-              disabled={!dimensions}
-              options={(dimensions?.delivery_channels ?? []).map((option) => ({
-                value: option.code,
-                label: option.label_th,
-              }))}
-            />
-            <FilterSelect
-              value={source}
-              onChange={(value) => {
-                setSource(value);
-                resetPage();
-              }}
-              placeholder="แหล่งที่มา: ทั้งหมด"
-              disabled={!dimensions}
-              options={(dimensions?.sales_sources ?? []).map((option) => ({
-                value: option.code,
-                label: option.label_th,
-              }))}
-            />
-          </div>
+        <div id="orders-div-5" data-testid="orders-div-5" className="flex flex-wrap items-center gap-2">
+          <FilterSelect
+            value={status}
+            onChange={(value) => {
+              setStatus(value as OrderStatus | "");
+              resetPage();
+            }}
+            placeholder="สถานะ: ทั้งหมด"
+            options={orderStatusValues.map((value) => ({
+              value,
+              label: orderStatusLabels[value] ?? value,
+            }))}
+          />
+          <FilterSelect
+            value={priceGrade}
+            onChange={(value) => {
+              setPriceGrade(value);
+              resetPage();
+            }}
+            placeholder="เกรดราคา: ทั้งหมด"
+            disabled={!dimensions}
+            options={(dimensions?.price_grades ?? []).map((grade) => ({
+              value: grade.code,
+              label: `${grade.code} - ${grade.label_th}`,
+            }))}
+          />
+          <FilterSelect
+            value={talkGrade}
+            onChange={(value) => {
+              setTalkGrade(value);
+              resetPage();
+            }}
+            placeholder="เกรดการคุย: ทั้งหมด"
+            disabled={!dimensions}
+            options={(dimensions?.talk_grades ?? []).map((grade) => ({
+              value: grade.code,
+              label: `${grade.code} - ${grade.label_th}`,
+            }))}
+          />
+          <FilterSelect
+            value={urgencyGrade}
+            onChange={(value) => {
+              setUrgencyGrade(value);
+              resetPage();
+            }}
+            placeholder="เกรดความเร่งด่วน: ทั้งหมด"
+            disabled={!dimensions}
+            options={(dimensions?.urgency_grades ?? []).map((grade) => ({
+              value: grade.code,
+              label: `${grade.code} - ${grade.label_th}`,
+            }))}
+          />
+          <FilterSelect
+            value={channel}
+            onChange={(value) => {
+              setChannel(value);
+              resetPage();
+            }}
+            placeholder="ช่องทางส่ง: ทั้งหมด"
+            disabled={!dimensions}
+            options={(dimensions?.delivery_channels ?? []).map((option) => ({
+              value: option.code,
+              label: option.label_th,
+            }))}
+          />
+          <FilterSelect
+            value={source}
+            onChange={(value) => {
+              setSource(value);
+              resetPage();
+            }}
+            placeholder="แหล่งที่มา: ทั้งหมด"
+            disabled={!dimensions}
+            options={(dimensions?.sales_sources ?? []).map((option) => ({
+              value: option.code,
+              label: option.label_th,
+            }))}
+          />
+        </div>
 
-          {range && (
-            <p id="orders-p-1" data-testid="orders-p-1" className="text-xs text-muted-foreground">
-              ช่วงวันที่: {formatDate(range.from)} - {formatDate(range.to)}
-            </p>
-          )}
-        </CardContent>
-      </Card>
+        {range && (
+          <p id="orders-p-1" data-testid="orders-p-1" className="text-xs text-muted-foreground">
+            ช่วงวันที่: {formatDate(range.from)} - {formatDate(range.to)}
+          </p>
+        )}
+      </FilterCard>
 
       {customInvalid && (
         <Alert data-testid="orders-orders-screen-Alert-1" id="orders-orders-screen-Alert-1" className="orders-orders-screen-Alert-1" variant="warning">

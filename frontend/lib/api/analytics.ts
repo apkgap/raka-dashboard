@@ -1,5 +1,6 @@
 import type {
   ConversionReport,
+  CustomerMembershipReport,
   CustomersAnalytics,
   MatrixDimension,
   MatrixReport,
@@ -144,4 +145,12 @@ export async function getSalesHeatmap(
     `/reports/sales-heatmap?${toQuery({ ...range, grain })}`,
     { signal },
   );
+}
+
+export async function getCustomerMembership(
+  signal?: AbortSignal,
+): Promise<CustomerMembershipReport> {
+  return apiFetch<CustomerMembershipReport>("/reports/customer-membership", {
+    signal,
+  });
 }
