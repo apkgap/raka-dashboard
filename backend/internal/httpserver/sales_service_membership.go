@@ -42,9 +42,10 @@ type membershipMatrixCell struct {
 }
 
 type membershipCrossSell struct {
-	FirstCategory  string `json:"first_category"`
-	NextCategory   string `json:"next_category"`
-	CustomersCount int64  `json:"customers_count"`
+	FirstCategory  string  `json:"first_category"`
+	NextCategory   string  `json:"next_category"`
+	CustomersCount int64   `json:"customers_count"`
+	CustomerIDs    []int64 `json:"customer_ids"`
 }
 
 type membershipBrandRow struct {
@@ -362,8 +363,8 @@ ORDER BY customer_id, sale_date ASC
 	}
 
 	// Cross-sell: first order category -> distinct later order categories
-	crossMap := make(map[string]int64)
-	for _, seq := range custOrderCat {
+	crossMap := make(map[string][]int64)
+	for cid, seq := range custOrderCat {
 		if len(seq) < 2 {
 			continue
 		}
@@ -374,16 +375,19 @@ ORDER BY customer_id, sale_date ASC
 				continue
 			}
 			seenNext[next] = struct{}{}
-			crossMap[first+"|"+next]++
+			key := first + "|" + next
+			crossMap[key] = append(crossMap[key], cid)
 		}
 	}
 	crossSell := make([]membershipCrossSell, 0, len(crossMap))
-	for key, cnt := range crossMap {
+	for key, ids := range crossMap {
 		first, next, _ := strings.Cut(key, "|")
+		sort.Slice(ids, func(i, j int) bool { return ids[i] < ids[j] })
 		crossSell = append(crossSell, membershipCrossSell{
 			FirstCategory:  first,
 			NextCategory:   next,
-			CustomersCount: cnt,
+			CustomersCount: int64(len(ids)),
+			CustomerIDs:    ids,
 		})
 	}
 	sort.Slice(crossSell, func(i, j int) bool {

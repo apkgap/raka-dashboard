@@ -152,6 +152,7 @@ export type MembershipCrossSell = {
   first_category: string;
   next_category: string;
   customers_count: number;
+  customer_ids: number[];
 };
 
 export type MembershipBrandRow = {

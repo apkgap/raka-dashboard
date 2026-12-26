@@ -502,15 +502,30 @@ export default function CustomerMembershipPage() {
         <div data-testid="customers-membership-div-9" id="customers-membership-div-9" className="space-y-4">
           <BarsChart
             title="เส้นทางซื้อซ้ำ (เปิดบิล → รอบถัดไป)"
-            description="ลูกค้าที่ซื้อซ้ำมักเริ่มจากหมวดไหน แล้วกลับมาซื้อหมวดไหนต่อ (ใช้เสนอขายพ่วง)"
+            description="ลูกค้าที่ซื้อซ้ำมักเริ่มจากหมวดไหน แล้วกลับมาซื้อหมวดไหนต่อ — คลิกแท่งเพื่อดูรายชื่อลูกค้า"
             rows={data.cross_sell.map((cs) => ({
               label: `${catLabel(cs.first_category)} → ${catLabel(cs.next_category)}`,
               values: [cs.customers_count],
             }))}
             series={[{ label: "จำนวนลูกค้า", valueKind: "count" }]}
             orientation="horizontal"
-            labelWidth={170}
-            height="md"
+            labelWidth={180}
+            height="lg"
+            onRowClick={(label) => {
+              const row = data.cross_sell.find(
+                (cs) =>
+                  `${catLabel(cs.first_category)} → ${catLabel(cs.next_category)}` ===
+                  label,
+              );
+              if (!row) return;
+              const idSet = new Set(row.customer_ids ?? []);
+              const list = data.customers.filter((c) => idSet.has(c.id));
+              setDrilldown({
+                title: `ลูกค้าที่ซื้อ ${label}`,
+                description: `ทั้งหมด ${formatCount(list.length)} คน`,
+                customers: list,
+              });
+            }}
           />
 
           <div data-testid="customers-membership-div-10" id="customers-membership-div-10" className="grid gap-4 lg:grid-cols-2">
