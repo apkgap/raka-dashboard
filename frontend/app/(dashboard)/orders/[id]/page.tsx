@@ -16,6 +16,7 @@ import {
 import { useAuthStore } from "@/stores/auth";
 import { useCanSeeMargin } from "@/hooks/use-can-see-margin";
 import type { Dimensions, OrderDetailResponse } from "@/types/api";
+import { GradeScaleRow, type GradeKind } from "@/components/dashboard/grade-badges";
 import { LoadError } from "@/components/dashboard/load-error";
 import { NoAccess } from "@/components/dashboard/no-access";
 import {
@@ -165,9 +166,15 @@ export default function OrderDetailPage() {
 
   const order = detail?.order ?? null;
 
-  const gradeRows = order
+  const gradeRows: {
+    kind: GradeKind;
+    label: string;
+    code: string | null;
+    name: string | undefined;
+  }[] = order
     ? [
         {
+          kind: "price",
           label: "เกรดราคา",
           code: order.price_grade_code,
           name: dimensions?.price_grades.find(
@@ -175,6 +182,7 @@ export default function OrderDetailPage() {
           )?.label_th,
         },
         {
+          kind: "talk",
           label: "เกรดการคุย",
           code: order.talk_grade_code,
           name: dimensions?.talk_grades.find(
@@ -182,6 +190,7 @@ export default function OrderDetailPage() {
           )?.label_th,
         },
         {
+          kind: "urgency",
           label: "เกรดความเร่งด่วน",
           code: order.urgency_grade_code,
           name: dimensions?.urgency_grades.find(
@@ -393,24 +402,15 @@ export default function OrderDetailPage() {
                   เกรดที่บันทึกไว้กับออเดอร์ตอนสร้างรายการ
                 </CardDescription>
               </CardHeader>
-              <CardContent data-testid="orders-id-CardContent-3" id="orders-id-CardContent-3" className="space-y-3">
+              <CardContent data-testid="orders-id-CardContent-3" id="orders-id-CardContent-3" className="flex flex-col gap-2.5">
                 {gradeRows.map((grade) => (
-                  <div id={`orders-id-div-13-${grade.label}`} data-testid="orders-id-div-13"
-                    key={grade.label}
-                    className="flex flex-wrap items-center justify-between gap-2 border-b pb-2 text-sm last:border-b-0 last:pb-0"
-                  >
-                    <span id={`orders-id-span-1-${grade.label}`} data-testid="orders-id-span-1" className="text-muted-foreground">{grade.label}</span>
-                    {grade.code ? (
-                      <span id={`orders-id-span-2-${grade.label}`} data-testid="orders-id-span-2" className="flex items-center gap-2">
-                        <Badge data-testid="orders-id-Badge-2" id={`orders-id-Badge-2-${grade.label}`} variant="outline" className="font-mono">
-                          {grade.code}
-                        </Badge>
-                        <span id={`orders-id-span-3-${grade.label}`} className="orders-id-span-3" data-testid="orders-id-span-3">{grade.name ?? "-"}</span>
-                      </span>
-                    ) : (
-                      <span id={`orders-id-span-4-${grade.label}`} data-testid="orders-id-span-4" className="text-muted-foreground">ไม่ระบุ</span>
-                    )}
-                  </div>
+                  <GradeScaleRow
+                    key={grade.kind}
+                    id={`orders-id-grade-${grade.kind}`}
+                    kind={grade.kind}
+                    label={grade.label}
+                    value={{ code: grade.code, label: grade.name ?? null }}
+                  />
                 ))}
               </CardContent>
             </Card>

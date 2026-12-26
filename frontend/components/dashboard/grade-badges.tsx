@@ -116,3 +116,113 @@ export function GradeBadge({
     </Badge>
   );
 }
+
+const GRADE_LETTERS = ["A", "B", "C", "D", "E", "F"] as const;
+
+const GRADE_BAR_COLORS = [
+  "bg-emerald-500",
+  "bg-teal-500",
+  "bg-amber-500",
+  "bg-orange-500",
+  "bg-rose-500",
+  "bg-red-500",
+] as const;
+
+/**
+ * Rich grade row with a color-coded GradeBadge, description, and A–F visual
+ * scale bar. Use in detail cards (order/customer) where there is room to read
+ * the full meaning at a glance.
+ */
+export function GradeScaleRow({
+  id,
+  kind,
+  label,
+  value,
+}: {
+  id: string;
+  kind: GradeKind;
+  label: string;
+  value: GradeValue;
+}) {
+  const code = (value.code ?? "").trim().toUpperCase().slice(0, 1);
+  const idx = GRADE_LETTERS.indexOf(code as (typeof GRADE_LETTERS)[number]);
+
+  return (
+    <div
+      id={id}
+      data-testid="dashboard-grade-scale-row"
+      className="flex flex-col gap-2 rounded-lg border bg-muted/30 p-3"
+    >
+      <div
+        id={`${id}-header`}
+        data-testid="dashboard-grade-scale-header"
+        className="flex flex-wrap items-center justify-between gap-2"
+      >
+        <div
+          id={`${id}-meta`}
+          data-testid="dashboard-grade-scale-meta"
+          className="flex min-w-0 flex-col gap-0.5"
+        >
+          <span
+            id={`${id}-label`}
+            data-testid="dashboard-grade-scale-label"
+            className="text-xs text-muted-foreground"
+          >
+            {label}
+          </span>
+          <span
+            id={`${id}-desc`}
+            data-testid="dashboard-grade-scale-desc"
+            className="truncate text-sm font-medium text-foreground"
+          >
+            {value.label ?? (code ? `เกรด ${code}` : "ไม่ระบุ")}
+          </span>
+        </div>
+        <GradeBadge id={`${id}-badge`} kind={kind} value={value} />
+      </div>
+
+      <div
+        id={`${id}-meter`}
+        data-testid="dashboard-grade-scale-meter"
+        className="grid grid-cols-6 gap-1"
+        aria-hidden
+      >
+        {GRADE_LETTERS.map((letter, stepIndex) => {
+          const active = idx >= 0 && stepIndex === idx;
+          const passed = idx >= 0 && stepIndex < idx;
+          return (
+            <div
+              id={`${id}-seg-${letter}`}
+              data-testid="dashboard-grade-scale-seg"
+              key={letter}
+              className="flex flex-col items-center gap-1"
+            >
+              <span
+                id={`${id}-bar-${letter}`}
+                data-testid="dashboard-grade-scale-bar"
+                className={cn(
+                  "h-1.5 w-full rounded-full transition-colors",
+                  active
+                    ? GRADE_BAR_COLORS[idx]
+                    : passed
+                      ? "bg-muted-foreground/30"
+                      : "bg-muted",
+                )}
+              />
+              <span
+                id={`${id}-tick-${letter}`}
+                data-testid="dashboard-grade-scale-tick"
+                className={cn(
+                  "font-mono text-[10px] leading-none",
+                  active ? "font-semibold text-foreground" : "text-muted-foreground/60",
+                )}
+              >
+                {letter}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
