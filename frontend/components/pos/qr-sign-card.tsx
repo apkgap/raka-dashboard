@@ -3,14 +3,11 @@
 import type { RefObject } from "react";
 import { RiQrCodeLine } from "@remixicon/react";
 
-function formatBahtTwoDecimals(satang: number): string {
-  return (
-    "฿" +
-    (satang / 100).toLocaleString("th-TH", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    })
-  );
+function formatBahtAmount(satang: number): string {
+  return `${(satang / 100).toLocaleString("th-TH", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  })} บาท`;
 }
 
 export type QrSignCardProps = {
@@ -168,7 +165,7 @@ export function QrSignCard({
             ยอดชำระ
           </span>
           <strong data-testid="pos-qr-sign-card-strong-1" id="pos-qr-sign-card-strong-1" className="text-2xl font-medium tabular-nums text-white sm:text-3xl">
-            {amountValid ? formatBahtTwoDecimals(amountSatang) : "฿0.00"}
+            {amountValid ? formatBahtAmount(amountSatang) : "0 บาท"}
           </strong>
         </div>
       </div>

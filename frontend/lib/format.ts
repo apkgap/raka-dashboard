@@ -1,6 +1,4 @@
 const thbFormatter = new Intl.NumberFormat("th-TH", {
-  style: "currency",
-  currency: "THB",
   minimumFractionDigits: 0,
   maximumFractionDigits: 2,
 });
@@ -38,7 +36,7 @@ const monthFormatter = new Intl.DateTimeFormat("th-TH", {
 });
 
 export function formatTHB(satang: number): string {
-  return thbFormatter.format(satang / 100);
+  return `${thbFormatter.format(satang / 100)} บาท`;
 }
 
 export function formatBahtInput(satang: number): string {

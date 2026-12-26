@@ -116,13 +116,35 @@ func matrixRowKey(dimension string) string {
 	return `COALESCE(` + spec.column + `, 'unknown')`
 }
 
+func matrixColExpr(column, grain string) string {
+	switch grain {
+	case "day":
+		return "to_char(" + column + ", 'YYYY-MM-DD')"
+	case "week":
+		return "to_char(date_trunc('week', " + column + ")::date, 'YYYY-MM-DD')"
+	case "year":
+		return "to_char(" + column + ", 'YYYY')"
+	default:
+		return "to_char(" + column + ", 'YYYY-MM')"
+	}
+}
+
+func isValidMatrixGrain(grain string) bool {
+	switch grain {
+	case "day", "week", "month", "year":
+		return true
+	default:
+		return false
+	}
+}
+
 // matrixOrderQuery is the heatmap for a dimension read off a single order: one
-// closed sale per row, months across, so every square already has its own
+// closed sale per row, time buckets across, so every square already has its own
 // count and no post-processing is needed.
-func matrixOrderQuery(rowKey string) string {
+func matrixOrderQuery(rowKey, grain string) string {
 	return `SELECT
        ` + rowKey + ` AS row_key,
-       to_char(sale_day, 'YYYY-MM') AS col_key,
+       ` + matrixColExpr("sale_day", grain) + ` AS col_key,
        count(*)::bigint,
        COALESCE(SUM(bargained_total_satang), 0)::bigint
 FROM v_order_360 v
@@ -138,14 +160,14 @@ ORDER BY 2, 1`
 // count the order ids itself; the closed-sale rule is the shared constant, so
 // this heatmap cannot count a sale the other reports threw away. The CTE keeps
 // that constant unambiguous: products has its own status column.
-func matrixLineQuery(rowKey string) string {
+func matrixLineQuery(rowKey, grain string) string {
 	return `WITH closed_sales AS (
     SELECT id, (sale_date AT TIME ZONE 'Asia/Bangkok')::date AS sale_day
     FROM orders WHERE ` + closedStatuses + `
 )
 SELECT
        o.id,
-       to_char(o.sale_day, 'YYYY-MM') AS col_key,
+       ` + matrixColExpr("o.sale_day", grain) + ` AS col_key,
        ` + rowKey + ` AS row_key,
        oi.line_price_satang::bigint
 FROM order_items oi
@@ -218,8 +240,8 @@ func matrixLineCells(lines []matrixLine) []matrixCell {
 // matrixCellsFromLines runs the line query and folds its lines into cells. The
 // fold is where an order is counted once, so it happens in Go where it is
 // testable without a database.
-func (s *salesService) matrixCellsFromLines(ctx context.Context, rowKey string, from, to any) ([]matrixCell, error) {
-	lines, err := collectRows(ctx, s.pool, matrixLineQuery(rowKey), []any{from, to},
+func (s *salesService) matrixCellsFromLines(ctx context.Context, rowKey, grain string, from, to any) ([]matrixCell, error) {
+	lines, err := collectRows(ctx, s.pool, matrixLineQuery(rowKey, grain), []any{from, to},
 		func(row pgx.Rows) (matrixLine, error) {
 			var line matrixLine
 			err := row.Scan(&line.OrderID, &line.Col, &line.Row, &line.LinePriceSatang)
@@ -232,9 +254,16 @@ func (s *salesService) matrixCellsFromLines(ctx context.Context, rowKey string, 
 }
 
 func (s *salesService) ReportMatrix(ctx context.Context, window dateRange, dimension string) (*matrixPayload, error) {
+	return s.ReportMatrixGrain(ctx, window, dimension, "month")
+}
+
+func (s *salesService) ReportMatrixGrain(ctx context.Context, window dateRange, dimension, grain string) (*matrixPayload, error) {
 	spec, ok := matrixDimensions[dimension]
 	if !ok {
 		return nil, fmt.Errorf("unknown matrix dimension %q", dimension)
+	}
+	if !isValidMatrixGrain(grain) {
+		grain = "month"
 	}
 
 	from, to := window.bounds()
@@ -243,9 +272,9 @@ func (s *salesService) ReportMatrix(ctx context.Context, window dateRange, dimen
 	var cells []matrixCell
 	var err error
 	if spec.unit == matrixUnitOrderLines {
-		cells, err = s.matrixCellsFromLines(ctx, rowKey, from, to)
+		cells, err = s.matrixCellsFromLines(ctx, rowKey, grain, from, to)
 	} else {
-		cells, err = collectRows(ctx, s.pool, matrixOrderQuery(rowKey), []any{from, to},
+		cells, err = collectRows(ctx, s.pool, matrixOrderQuery(rowKey, grain), []any{from, to},
 			func(row pgx.Rows) (matrixCell, error) {
 				var cell matrixCell
 				err := row.Scan(&cell.Row, &cell.Col, &cell.OrdersCount, &cell.RevenueSatang)
@@ -261,7 +290,7 @@ func (s *salesService) ReportMatrix(ctx context.Context, window dateRange, dimen
 		return nil, err
 	}
 
-	cols, err := collectRows(ctx, s.pool, `SELECT DISTINCT to_char(sale_day, 'YYYY-MM')
+	cols, err := collectRows(ctx, s.pool, `SELECT DISTINCT `+matrixColExpr("sale_day", grain)+`
 FROM v_order_360
 WHERE `+closedStatuses+`
   AND ($1::date IS NULL OR sale_day >= $1::date)
@@ -626,7 +655,17 @@ func (s *Server) handleReportMatrix(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	payload, err := s.sales.ReportMatrix(r.Context(), window, dimension)
+	grain := r.URL.Query().Get("grain")
+	if grain == "" {
+		grain = "month"
+	}
+	if !isValidMatrixGrain(grain) {
+		writeError(w, http.StatusBadRequest, apiCodeInvalidCode,
+			"grain must be one of: day, week, month, year")
+		return
+	}
+
+	payload, err := s.sales.ReportMatrixGrain(r.Context(), window, dimension, grain)
 	if err != nil {
 		s.salesFailure(w, "report matrix", err)
 		return

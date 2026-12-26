@@ -58,6 +58,9 @@ export type HeatmapMatrix = {
     orders_count: number;
     revenue_satang: number;
     label?: string;
+    from?: string;
+    to?: string;
+    weekday?: number;
   }[];
 };
 
@@ -70,6 +73,11 @@ export type HeatmapCellSelection = {
   revenue: number;
   weekFrom?: string;
   weekTo?: string;
+  weekday?: number;
+  channel?: string;
+  priceGrade?: string;
+  talkGrade?: string;
+  query?: string;
 };
 
 export type HeatmapCardProps = {
@@ -143,6 +151,7 @@ type GridCell = {
   to?: string;
   weekFrom?: string;
   weekTo?: string;
+  weekday?: number;
 };
 
 type Grid = {
@@ -359,6 +368,9 @@ function buildMatrixGrid(matrix: HeatmapMatrix | undefined): Grid {
         label: cell?.label ?? `${row.label} ${col.label}`,
         hasData: cell !== undefined,
         inRange: true,
+        from: cell?.from,
+        to: cell?.to,
+        weekday: cell?.weekday,
       });
     }
   }
@@ -713,6 +725,7 @@ export function HeatmapCard({
                                 revenue: cell.revenue,
                                 weekFrom: cell.weekFrom,
                                 weekTo: cell.weekTo,
+                                weekday: cell.weekday,
                               })
                             }
                             className={cellClassName}

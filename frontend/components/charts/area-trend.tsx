@@ -42,6 +42,7 @@ export type AreaTrendProps = {
   emptyMessage?: string;
   /** Area needs a real time axis and enough points to read as a shape. */
   minPoints?: number;
+  onSelect?: (label: string) => void;
 };
 
 /**
@@ -58,7 +59,9 @@ export function AreaTrend({
   compare,
   height = "md",
   emptyMessage = "ยังไม่มีข้อมูลในช่วงนี้",
+  /** Area needs a real time axis and enough points to read as a shape. */
   minPoints = 6,
+  onSelect,
 }: AreaTrendProps) {
   const data = useMemo<{ x: string; y: number; compare?: number }[]>(() => {
     if (!compare) {
@@ -137,7 +140,16 @@ export function AreaTrend({
           className={`${CHART_HEIGHTS[height]} w-full`}
           {...a11yProps(ariaLabel)}
         >
-          <AreaChart data={data} margin={{ left: 4, right: 12, top: 12, bottom: 4 }}>
+          <AreaChart
+            data={data}
+            margin={{ left: 4, right: 12, top: 12, bottom: 4 }}
+            className={onSelect ? "cursor-pointer" : undefined}
+            onClick={(state) => {
+              if (onSelect && typeof state?.activeLabel === "string") {
+                onSelect(state.activeLabel);
+              }
+            }}
+          >
             <CartesianGrid vertical={false} />
             <XAxis
               dataKey="x"

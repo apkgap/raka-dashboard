@@ -47,6 +47,7 @@ export type ComboChartProps = {
   lineKind?: ValueKind;
   height?: ChartHeight;
   emptyMessage?: string;
+  onSelect?: (label: string) => void;
 };
 
 const AXIS_LABEL_STYLE = { fontSize: 10, fill: CHART_AXIS };
@@ -66,6 +67,7 @@ export function ComboChart({
   lineKind = "percent",
   height = "md",
   emptyMessage = "ยังไม่มีข้อมูลในช่วงนี้",
+  onSelect,
 }: ComboChartProps) {
   const data = useMemo(
     () =>
@@ -126,7 +128,16 @@ export function ComboChart({
           className={`${CHART_HEIGHTS[height]} w-full`}
           {...a11yProps(ariaLabel)}
         >
-          <ComposedChart data={data} margin={{ left: 8, right: 8, top: 12, bottom: 4 }}>
+          <ComposedChart
+            data={data}
+            margin={{ left: 8, right: 8, top: 12, bottom: 4 }}
+            className={onSelect ? "cursor-pointer" : undefined}
+            onClick={(state) => {
+              if (onSelect && typeof state?.activeLabel === "string") {
+                onSelect(state.activeLabel);
+              }
+            }}
+          >
             <CartesianGrid vertical={false} />
             <XAxis
               dataKey="x"

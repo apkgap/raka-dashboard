@@ -393,7 +393,7 @@ export default function QuickQrPage() {
                     className="tabular-nums"
                     onClick={() => setAmountInput(String(preset))}
                   >
-                    {preset.toLocaleString("th-TH")} ฿
+                    {preset.toLocaleString("th-TH")} บาท
                   </Button>
                 ))}
               </div>

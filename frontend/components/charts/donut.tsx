@@ -33,6 +33,7 @@ export type DonutShareProps = {
   valueKind?: ValueKind;
   height?: "sm" | "md" | "lg";
   emptyMessage?: string;
+  onSelect?: (label: string) => void;
 };
 
 const DONUT_HEIGHTS = {
@@ -54,6 +55,7 @@ export function DonutShare({
   valueKind = "count",
   height = "sm",
   emptyMessage = "ยังไม่มีข้อมูลในช่วงนี้",
+  onSelect,
 }: DonutShareProps) {
   const { data, total, mergedCount } = useMemo(() => {
     const positive = rows
@@ -139,6 +141,12 @@ export function DonutShare({
                 innerRadius="55%"
                 outerRadius="88%"
                 strokeWidth={2}
+                className={onSelect ? "cursor-pointer" : undefined}
+                onClick={(entry: { label?: string }) => {
+                  if (onSelect && typeof entry?.label === "string") {
+                    onSelect(entry.label);
+                  }
+                }}
               >
                 {data.map((entry, index) => (
                   <Cell
@@ -166,9 +174,19 @@ export function DonutShare({
                         : seriesColor(index),
                   }}
                 />
-                <span id={`charts-donut-span-2-${row.label}`} data-testid="charts-donut-span-2" className="min-w-0 flex-1 truncate text-muted-foreground">
-                  {row.label}
-                </span>
+                {onSelect ? (
+                  <button data-testid="charts-donut-button-1" id={`charts-donut-button-1-${row.label}`}
+                    type="button"
+                    onClick={() => onSelect(row.label)}
+                    className="min-w-0 flex-1 truncate text-left text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                  >
+                    {row.label}
+                  </button>
+                ) : (
+                  <span id={`charts-donut-span-2-${row.label}`} data-testid="charts-donut-span-2" className="min-w-0 flex-1 truncate text-muted-foreground">
+                    {row.label}
+                  </span>
+                )}
                 <span id={`charts-donut-span-3-${row.label}`} data-testid="charts-donut-span-3" className="tabular-nums">
                   {formatValue(valueKind, row.value)}
                 </span>

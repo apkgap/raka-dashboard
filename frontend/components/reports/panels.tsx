@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { RiCalendarScheduleLine, RiCalendarLine, RiGridLine } from "@remixicon/react";
 
 import { AreaTrend } from "@/components/charts/area-trend";
@@ -59,7 +59,9 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatCount, formatMargin, formatMonth, formatTHB } from "@/lib/format";
+import { getMatrixReport, type MatrixGrain } from "@/lib/api/analytics";
+import type { MatrixDimension } from "@/types/analytics";
+import { formatCount, formatMargin, formatMonth, formatShortDate, formatTHB } from "@/lib/format";
 import type {
   ActivityDayPoint,
   ActivityReport,
@@ -229,11 +231,6 @@ const COST_REVENUE_QUESTION = {
   description: "เทียบต้นทุนกับรายได้ของสินค้าแต่ละชิ้น",
 };
 
-const CALENDAR_QUESTION = {
-  title: "ปฏิทินยอดขาย",
-  description: "จุดต่อวัน = จำนวนออเดอร์หรือรายได้ ยิ่งเข้มยิ่งมาก",
-};
-
 const WEEKDAY_HOUR_QUESTION = {
   title: "วัน × ชั่วโมง",
   description: "จุดต่อชั่วโมง = จำนวนออเดอร์ ยิ่งเข้มยิ่งมาก",
@@ -241,32 +238,17 @@ const WEEKDAY_HOUR_QUESTION = {
 
 const WEEKDAY_LABELS = ["จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส.", "อา."];
 
-/** A matrix heatmap is pinned to months: the switch stays, disabled. */
 const MATRIX_GRAIN = [
-  {
-    id: "month",
-    label: "Month",
-    disabled: true,
-    reason: "เมทริกซ์นี้ตรึงที่เดือน",
-  },
-];
-
-/** The sales card's grains. วันในสัปดาห์ is covered by the calendar's rows. */
-const SALES_GRAINS = [
   { id: "day", label: "Day" },
-  {
-    id: "weekday",
-    label: "Weekday",
-    disabled: true,
-    reason:
-      "ปฏิทินรายวันแสดงวันในสัปดาห์เป็นแถวอยู่แล้ว — ไม่มีกริดแยกให้สลับ",
-  },
+  { id: "week", label: "Week" },
   { id: "month", label: "Month" },
   { id: "year", label: "Year" },
 ];
 
-const CALENDAR_GRAINS = [
+/** The sales card's grains. */
+const SALES_GRAINS = [
   { id: "day", label: "Day" },
+  { id: "weekday", label: "Weekday" },
   { id: "month", label: "Month" },
   { id: "year", label: "Year" },
 ];
@@ -378,7 +360,6 @@ function matrixStackOption({
   title: string;
   description: string;
 }): ChartSectionOption {
-  const stack = matrixStack(report);
   return {
     id: "stacked",
     label: "Stacked",
@@ -386,20 +367,206 @@ function matrixStackOption({
       withDataset(
         state,
         stateLabel,
-        <StackedBars
+        <DrilldownStackedBars
+          report={report}
           title={title}
           description={description}
-          rows={stack.rows}
-          series={stack.series}
-          labelWidth={64}
-          height="lg"
-          emptyMessage="ยังไม่มีข้อมูลพอสำหรับแท่งซ้อน"
         />,
       ),
   };
 }
 
 /** A matrix as (row × month) for the standard heatmap card. */
+function DrilldownStackedBars({
+  report,
+  title,
+  description,
+}: {
+  report: MatrixReport | null;
+  title: string;
+  description: string;
+}) {
+  const openDrilldown = useReportDrilldown();
+  const stack = matrixStack(report);
+  const monthMap = buildMonthLabelMap(
+    matrixGrid(report).cols.map((col) => col.key),
+  );
+  return (
+    <StackedBars
+      title={title}
+      description={description}
+      rows={stack.rows}
+      series={stack.series}
+      labelWidth={64}
+      height="lg"
+      emptyMessage="ยังไม่มีข้อมูลพอสำหรับแท่งซ้อน"
+      onSelect={(label) => {
+        const target = monthMap.get(label);
+        if (target && openDrilldown) {
+          openDrilldown({
+            key: target.from,
+            label: target.label,
+            from: target.from,
+            to: target.to,
+            orders: 0,
+            revenue: 0,
+          });
+        }
+      }}
+    />
+  );
+}
+
+function colBoundsForGrain(
+  colKey: string,
+  grain: MatrixGrain,
+): { from: string; to: string } | null {
+  if (grain === "day" && /^\d{4}-\d{2}-\d{2}$/.test(colKey)) {
+    return { from: colKey, to: colKey };
+  }
+  if (grain === "week" && /^\d{4}-\d{2}-\d{2}$/.test(colKey)) {
+    const start = new Date(`${colKey}T00:00:00`);
+    const end = new Date(start);
+    end.setDate(end.getDate() + 6);
+    const pad = (n: number) => String(n).padStart(2, "0");
+    return {
+      from: colKey,
+      to: `${end.getFullYear()}-${pad(end.getMonth() + 1)}-${pad(end.getDate())}`,
+    };
+  }
+  if (grain === "year" && /^\d{4}$/.test(colKey)) {
+    return { from: `${colKey}-01-01`, to: `${colKey}-12-31` };
+  }
+  return monthKeyBounds(colKey);
+}
+
+function colLabelForGrain(colKey: string, grain: MatrixGrain): string {
+  if (grain === "day" && /^\d{4}-\d{2}-\d{2}$/.test(colKey)) {
+    return formatShortDate(colKey);
+  }
+  if (grain === "week" && /^\d{4}-\d{2}-\d{2}$/.test(colKey)) {
+    return `สัปดาห์ ${formatShortDate(colKey)}`;
+  }
+  if (grain === "year" && /^\d{4}$/.test(colKey)) {
+    return colKey;
+  }
+  return formatMonth(colKey);
+}
+
+function DrilldownMatrixHeatmap({
+  report,
+  title,
+  description,
+}: {
+  report: MatrixReport | null;
+  title: string;
+  description: string;
+}) {
+  const drillCtx = useContext(ReportDrilldownContext);
+  const openDrilldown = drillCtx?.open ?? null;
+  const activeRange = drillCtx?.range;
+  const [grain, setGrain] = useState<MatrixGrain>("month");
+  const [grainReport, setGrainReport] = useState<MatrixReport | null>(null);
+  const [grainLoading, setGrainLoading] = useState(false);
+  const cacheRef = useRef(new Map<string, MatrixReport>());
+
+  const dimension = report?.dimension as MatrixDimension | undefined;
+  const rangeFrom = activeRange?.from ?? "";
+  const rangeTo = activeRange?.to ?? "";
+
+  useEffect(() => {
+    cacheRef.current.clear();
+    setGrainReport(null);
+  }, [dimension, rangeFrom, rangeTo]);
+
+  useEffect(() => {
+    if (grain === "month" || !dimension) {
+      setGrainReport(null);
+      setGrainLoading(false);
+      return;
+    }
+    const cacheKey = `${dimension}|${grain}|${rangeFrom}|${rangeTo}`;
+    const cached = cacheRef.current.get(cacheKey);
+    if (cached) {
+      setGrainReport(cached);
+      setGrainLoading(false);
+      return;
+    }
+    const controller = new AbortController();
+    setGrainLoading(true);
+    getMatrixReport(
+      dimension,
+      { from: rangeFrom || undefined, to: rangeTo || undefined },
+      controller.signal,
+      grain,
+    )
+      .then((result) => {
+        if (!controller.signal.aborted) {
+          cacheRef.current.set(cacheKey, result);
+          setGrainReport(result);
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setGrainReport(null);
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setGrainLoading(false);
+        }
+      });
+    return () => controller.abort();
+  }, [dimension, grain, rangeFrom, rangeTo]);
+
+  const activeReport = grain === "month" ? report : grainReport;
+  const baseGrid = matrixGrid(activeReport);
+  const enrichedMatrix: HeatmapMatrix = {
+    rows: baseGrid.rows,
+    cols: baseGrid.cols.map((col) => ({
+      key: col.key,
+      label: colLabelForGrain(col.key, grain),
+    })),
+    cells: baseGrid.cells.map((cell) => {
+      const bounds = colBoundsForGrain(cell.col, grain);
+      const rowLabel = baseGrid.rows.find((row) => row.key === cell.row)?.label;
+      const colLabel = colLabelForGrain(cell.col, grain);
+      return {
+        ...cell,
+        label: rowLabel ? `${rowLabel} (${colLabel})` : colLabel,
+        from: bounds?.from,
+        to: bounds?.to,
+      };
+    }),
+  };
+  const periodNoun =
+    grain === "day"
+      ? "วัน"
+      : grain === "week"
+        ? "สัปดาห์"
+        : grain === "year"
+          ? "ปี"
+          : "เดือน";
+
+  return (
+    <HeatmapCard
+      title={title}
+      description={description}
+      icon={<RiGridLine className="h-4 w-4" />}
+      layout="matrix"
+      matrix={enrichedMatrix}
+      grainOptions={MATRIX_GRAIN}
+      grain={grain}
+      onGrainChange={(next) => setGrain(next as MatrixGrain)}
+      periodNoun={periodNoun}
+      onCellClick={openDrilldown ?? undefined}
+      emptyMessage={
+        grainLoading ? "กำลังโหลดข้อมูล..." : "ยังไม่มีข้อมูลพอสำหรับเมทริกซ์"
+      }
+    />
+  );
+}
+
 function matrixHeatmap({
   report,
   state,
@@ -420,16 +587,10 @@ function matrixHeatmap({
       withDataset(
         state,
         stateLabel,
-        <HeatmapCard
+        <DrilldownMatrixHeatmap
+          report={report}
           title={title}
           description={description}
-          icon={<RiGridLine className="h-4 w-4" />}
-          layout="matrix"
-          matrix={matrixGrid(report)}
-          grainOptions={MATRIX_GRAIN}
-          grain="month"
-          periodNoun="เดือน"
-          emptyMessage="ยังไม่มีข้อมูลพอสำหรับเมทริกซ์"
         />,
       ),
   };
@@ -595,13 +756,103 @@ function salesHeatmapBars(
  * รายเดือน / รายปี). Changing the grain asks the page for that grain; the card
  * lays it out.
  */
-function SalesTimeSection({ heatmap }: { heatmap: SalesHeatmapForPanels }) {
+function buildMonthWeekdayMatrix(
+  days: ActivityDayPoint[],
+): HeatmapMatrix | undefined {
+  if (days.length === 0) {
+    return undefined;
+  }
+  const monthSet = new Set<string>();
+  const buckets = new Map<
+    string,
+    { month: string; weekday: number; orders: number; revenue: number }
+  >();
+
+  for (const point of days) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(point.day)) {
+      continue;
+    }
+    const month = point.day.slice(0, 7);
+    const weekday = (new Date(`${point.day}T00:00:00`).getDay() + 6) % 7;
+    monthSet.add(month);
+    const key = `${month}|${weekday}`;
+    const existing = buckets.get(key);
+    if (existing) {
+      existing.orders += point.orders_count;
+      existing.revenue += point.revenue_satang;
+    } else {
+      buckets.set(key, {
+        month,
+        weekday,
+        orders: point.orders_count,
+        revenue: point.revenue_satang,
+      });
+    }
+  }
+
+  const months = [...monthSet].sort();
+  if (months.length === 0) {
+    return undefined;
+  }
+
+  return {
+    rows: months.map((month) => ({ key: month, label: formatMonth(month) })),
+    cols: WEEKDAY_LABELS.map((label, index) => ({
+      key: String(index),
+      label,
+    })),
+    cells: [...buckets.values()].map((bucket) => {
+      const [y, m] = bucket.month.split("-").map(Number);
+      const lastDay = new Date(y, m, 0).getDate();
+      return {
+        row: bucket.month,
+        col: String(bucket.weekday),
+        orders_count: bucket.orders,
+        revenue_satang: bucket.revenue,
+        label: `${WEEKDAY_LABELS[bucket.weekday]} (${formatMonth(bucket.month)})`,
+        from: `${bucket.month}-01`,
+        to: `${bucket.month}-${String(lastDay).padStart(2, "0")}`,
+        weekday: bucket.weekday,
+      };
+    }),
+  };
+}
+
+function SalesTimeSection({
+  heatmap,
+  activityDays,
+}: {
+  heatmap: SalesHeatmapForPanels;
+  activityDays?: ActivityDayPoint[];
+}) {
   const { grain, state, report, onGrainChange, range } = heatmap;
   const [selectedCell, setSelectedCell] = useState<HeatmapCellSelection | null>(
     null,
   );
   const periods = salesPeriods(report, grain);
   const bars = salesHeatmapBars(report, grain);
+  const weekdayMatrix: HeatmapMatrix | undefined =
+    grain === "weekday"
+      ? (buildMonthWeekdayMatrix(activityDays ?? []) ?? {
+          rows: [{ key: "weekday", label: "รวม" }],
+          cols: WEEKDAY_LABELS.map((label, index) => ({
+            key: String(index),
+            label,
+          })),
+          cells: (report?.cells ?? [])
+            .filter((cell) => typeof cell.weekday === "number")
+            .map((cell) => ({
+              row: "weekday",
+              col: String(cell.weekday),
+              orders_count: cell.orders_count,
+              revenue_satang: cell.revenue_satang,
+              label: cell.label ?? WEEKDAY_LABELS[cell.weekday ?? 0],
+              from: range?.from,
+              to: range?.to,
+              weekday: cell.weekday,
+            })),
+        })
+      : undefined;
   const notReady = state.status === "error" && state.notReady === true;
   const emptyMessage = notReady
     ? "endpoint ยังไม่พร้อม"
@@ -609,6 +860,48 @@ function SalesTimeSection({ heatmap }: { heatmap: SalesHeatmapForPanels }) {
   const caveat = notReady
     ? "/reports/sales-heatmap ยังไม่พร้อมใน backend — การ์ดนี้จะแสดงทันทีเมื่อ endpoint พร้อม"
     : undefined;
+
+  const barSelections = new Map<string, HeatmapCellSelection>();
+  for (const cell of report?.cells ?? []) {
+    if (grain === "weekday" && typeof cell.weekday === "number" && range?.from && range?.to) {
+      const label = cell.label ?? WEEKDAY_LABELS[cell.weekday];
+      barSelections.set(label, {
+        key: `weekday-${cell.weekday}`,
+        label,
+        from: range.from,
+        to: range.to,
+        orders: cell.orders_count,
+        revenue: cell.revenue_satang,
+        weekday: cell.weekday,
+      });
+    } else if (grain === "month") {
+      const key =
+        cell.label ??
+        `${cell.year ?? ""}-${String(cell.month ?? 0).padStart(2, "0")}`;
+      const [y, m] = key.split("-").map(Number);
+      if (y && m) {
+        const lastDay = new Date(y, m, 0).getDate();
+        barSelections.set(formatMonth(key), {
+          key,
+          label: formatMonth(key),
+          from: `${key}-01`,
+          to: `${key}-${String(lastDay).padStart(2, "0")}`,
+          orders: cell.orders_count,
+          revenue: cell.revenue_satang,
+        });
+      }
+    } else if (grain === "year" && cell.year) {
+      const label = String(cell.year);
+      barSelections.set(label, {
+        key: label,
+        label,
+        from: `${label}-01-01`,
+        to: `${label}-12-31`,
+        orders: cell.orders_count,
+        revenue: cell.revenue_satang,
+      });
+    }
+  }
 
   const options: ChartSectionOption[] = [
     {
@@ -623,9 +916,16 @@ function SalesTimeSection({ heatmap }: { heatmap: SalesHeatmapForPanels }) {
             description="จุดต่อวัน = จำนวนออเดอร์หรือรายได้ ยิ่งเข้มยิ่งมาก"
             icon={<RiCalendarLine className="h-4 w-4" />}
             layout={
-              grain === "day" ? "day" : grain === "year" ? "year" : "month"
+              grain === "day"
+                ? "day"
+                : grain === "year"
+                  ? "year"
+                  : grain === "weekday"
+                    ? "matrix"
+                    : "month"
             }
-            periods={periods}
+            periods={grain === "weekday" ? undefined : periods}
+            matrix={weekdayMatrix}
             periodGrain={grain === "day" ? "day" : grain === "year" ? "year" : "month"}
             grainOptions={SALES_GRAINS}
             grain={grain}
@@ -661,6 +961,12 @@ function SalesTimeSection({ heatmap }: { heatmap: SalesHeatmapForPanels }) {
                 sort="none"
                 height="lg"
                 emptyMessage={emptyMessage}
+                onRowClick={(label) => {
+                  const target = barSelections.get(label);
+                  if (target) {
+                    setSelectedCell(target);
+                  }
+                }}
               />,
             ),
         },
@@ -798,6 +1104,21 @@ function SummaryFallback() {
 
 function OverviewPanel({ base, extras, states, view }: ReportsPanelProps) {
   const canSeeMargin = useCanSeeMargin();
+  const openDrilldown = useReportDrilldown();
+  const monthMap = buildMonthLabelMap(base.monthly.map((row) => row.month));
+  const selectMonth = (label: string) => {
+    const target = monthMap.get(label);
+    if (target && openDrilldown) {
+      openDrilldown({
+        key: target.from,
+        label: target.label,
+        from: target.from,
+        to: target.to,
+        orders: 0,
+        revenue: 0,
+      });
+    }
+  };
   const monthlyOptions: ChartSectionOption[] = [
     {
       id: "area",
@@ -813,6 +1134,7 @@ function OverviewPanel({ base, extras, states, view }: ReportsPanelProps) {
           label="รายได้"
           valueKind="baht"
           height="lg"
+          onSelect={selectMonth}
         />
       ),
     },
@@ -830,6 +1152,7 @@ function OverviewPanel({ base, extras, states, view }: ReportsPanelProps) {
           label="รายได้"
           valueKind="baht"
           height="lg"
+          onSelect={selectMonth}
         />
       ),
     },
@@ -850,6 +1173,7 @@ function OverviewPanel({ base, extras, states, view }: ReportsPanelProps) {
           barKind="baht"
           lineKind="percent"
           height="lg"
+          onSelect={selectMonth}
         />
       ),
     },
@@ -869,6 +1193,7 @@ function OverviewPanel({ base, extras, states, view }: ReportsPanelProps) {
           ]}
           sort="none"
           height="lg"
+          onRowClick={(label) => selectMonth(label)}
         />
       ),
     },
@@ -962,6 +1287,21 @@ function OverviewPanel({ base, extras, states, view }: ReportsPanelProps) {
 
 function SalesPanel({ base, extras, states, view, salesHeatmap }: ReportsPanelProps) {
   const canSeeMargin = useCanSeeMargin();
+  const openDrilldown = useReportDrilldown();
+  const monthMap = buildMonthLabelMap(base.monthly.map((row) => row.month));
+  const selectMonth = (label: string) => {
+    const target = monthMap.get(label);
+    if (target && openDrilldown) {
+      openDrilldown({
+        key: target.from,
+        label: target.label,
+        from: target.from,
+        to: target.to,
+        orders: 0,
+        revenue: 0,
+      });
+    }
+  };
   const days = extras.activity?.by_day ?? [];
   const cumulative = cumulativePoints(days);
 
@@ -980,6 +1320,7 @@ function SalesPanel({ base, extras, states, view, salesHeatmap }: ReportsPanelPr
             valueKind="baht"
             height="lg"
             minPoints={6}
+            onSelect={selectMonth}
           />,
         ),
     },
@@ -996,6 +1337,7 @@ function SalesPanel({ base, extras, states, view, salesHeatmap }: ReportsPanelPr
             label="รายได้สะสม"
             valueKind="baht"
             height="lg"
+            onSelect={selectMonth}
           />,
         ),
     },
@@ -1019,6 +1361,7 @@ function SalesPanel({ base, extras, states, view, salesHeatmap }: ReportsPanelPr
           barKind="baht"
           lineKind="percent"
           height="lg"
+          onSelect={selectMonth}
         />
       ),
     },
@@ -1033,6 +1376,7 @@ function SalesPanel({ base, extras, states, view, salesHeatmap }: ReportsPanelPr
           label="Margin %"
           valueKind="bp"
           height="lg"
+          onSelect={selectMonth}
         />
       ),
     },
@@ -1045,7 +1389,7 @@ function SalesPanel({ base, extras, states, view, salesHeatmap }: ReportsPanelPr
   if (view === "time") {
     return (
       <>
-        <SalesTimeSection heatmap={salesHeatmap} />
+        <SalesTimeSection heatmap={salesHeatmap} activityDays={extras.activity?.by_day} />
         <TimePanel
           base={base}
           extras={extras}
@@ -1081,7 +1425,7 @@ function SalesPanel({ base, extras, states, view, salesHeatmap }: ReportsPanelPr
         options={[histogramOption(extras.histogram, states.histogram)]}
       />
 
-      <SalesTimeSection heatmap={salesHeatmap} />
+      <SalesTimeSection heatmap={salesHeatmap} activityDays={extras.activity?.by_day} />
     </>
   );
 }
@@ -1671,40 +2015,9 @@ function weekdayHourMatrix(buckets: WeekdayHourPoint[]): HeatmapMatrix {
 
 function TimePanel({ extras, states }: ReportsPanelProps) {
   const activity = extras.activity;
-  const days: HeatmapPeriod[] = (activity?.by_day ?? []).map((day) => ({
-    key: day.day,
-    orders_count: day.orders_count,
-    revenue_satang: day.revenue_satang,
-  }));
 
   return (
     <>
-      <DatasetBoundary state={states.activity} label="ปฏิทินยอดขาย">
-        {activity ? (
-          <ChartSection
-            title={CALENDAR_QUESTION.title}
-            description={CALENDAR_QUESTION.description}
-            options={[
-              {
-                id: "heatmap",
-                label: "Heatmap",
-                render: () => (
-                  <HeatmapCard
-                    title={CALENDAR_QUESTION.title}
-                    description={CALENDAR_QUESTION.description}
-                    icon={<RiCalendarLine className="h-4 w-4" />}
-                    periods={days}
-                    periodGrain="day"
-                    grainOptions={CALENDAR_GRAINS}
-                    emptyMessage="ยังไม่มีข้อมูลรายวันในช่วงนี้"
-                  />
-                ),
-              },
-            ]}
-          />
-        ) : null}
-      </DatasetBoundary>
-
       <DatasetBoundary state={states.activity} label="ช่วงเวลาที่ปิดการขาย">
         {activity ? (
           activity.has_time_data ? (
@@ -1766,22 +2079,76 @@ function TimePanel({ extras, states }: ReportsPanelProps) {
   );
 }
 
+const ReportDrilldownContext = createContext<{
+  open: (selection: HeatmapCellSelection) => void;
+  range?: { from?: string; to?: string };
+} | null>(null);
+
+function useReportDrilldown() {
+  return useContext(ReportDrilldownContext)?.open ?? null;
+}
+
+function monthKeyBounds(monthKey: string): { from: string; to: string } | null {
+  const match = /^(\d{4})-(\d{2})/.exec(monthKey);
+  if (!match) {
+    return null;
+  }
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const lastDay = new Date(year, month, 0).getDate();
+  return {
+    from: `${year}-${String(month).padStart(2, "0")}-01`,
+    to: `${year}-${String(month).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`,
+  };
+}
+
+function buildMonthLabelMap(
+  months: string[],
+): Map<string, { from: string; to: string; label: string }> {
+  const map = new Map<string, { from: string; to: string; label: string }>();
+  for (const month of months) {
+    const bounds = monthKeyBounds(month);
+    if (!bounds) {
+      continue;
+    }
+    const label = formatMonth(month);
+    map.set(label, { ...bounds, label });
+  }
+  return map;
+}
+
 export function ReportsPanel({
   tab,
   ...props
 }: ReportsPanelProps & { tab: ReportsTabId }) {
-  switch (tab) {
-    case "overview":
-      return <OverviewPanel {...props} />;
-    case "sales":
-      return <SalesPanel {...props} />;
-    case "products":
-      return <ProductsPanel {...props} />;
-    case "customers":
-      return <CustomersPanel {...props} />;
-    case "channels":
-      return <ChannelsPanel {...props} />;
-    default:
-      return <OverviewPanel {...props} />;
-  }
+  const [drilldown, setDrilldown] = useState<HeatmapCellSelection | null>(null);
+
+  const content = (() => {
+    switch (tab) {
+      case "overview":
+        return <OverviewPanel {...props} />;
+      case "sales":
+        return <SalesPanel {...props} />;
+      case "products":
+        return <ProductsPanel {...props} />;
+      case "customers":
+        return <CustomersPanel {...props} />;
+      case "channels":
+        return <ChannelsPanel {...props} />;
+      default:
+        return <OverviewPanel {...props} />;
+    }
+  })();
+
+  return (
+    <ReportDrilldownContext.Provider
+      value={{ open: setDrilldown, range: props.salesHeatmap.range }}
+    >
+      {content}
+      <HeatmapOrdersSheet
+        selection={drilldown}
+        onClose={() => setDrilldown(null)}
+      />
+    </ReportDrilldownContext.Provider>
+  );
 }

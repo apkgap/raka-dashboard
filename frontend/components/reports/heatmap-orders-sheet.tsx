@@ -67,13 +67,30 @@ export function HeatmapOrdersSheet({
       {
         from: activeFrom,
         to: activeTo,
+        channel: selection.channel,
+        price_grade: selection.priceGrade,
+        talk_grade: selection.talkGrade,
+        query: selection.query,
         page: 1,
-        limit: 50,
+        limit: selection.weekday !== undefined ? 100 : 50,
       },
       controller.signal,
     )
       .then((result) => {
-        if (!controller.signal.aborted) {
+        if (controller.signal.aborted) {
+          return;
+        }
+        if (selection.weekday !== undefined) {
+          const filtered = result.items.filter((order) => {
+            const day = new Date(`${order.sale_day}T00:00:00`).getDay();
+            return (day + 6) % 7 === selection.weekday;
+          });
+          setData({
+            ...result,
+            items: filtered,
+            total: filtered.length,
+          });
+        } else {
           setData(result);
         }
       })
@@ -98,14 +115,24 @@ export function HeatmapOrdersSheet({
   const title =
     scope === "week" && activeFrom && activeTo
       ? `ออเดอร์สัปดาห์ ${formatShortDate(activeFrom)} – ${formatShortDate(activeTo)}`
-      : selection
-        ? `ออเดอร์ ${selection.label}`
-        : "รายการออเดอร์";
+      : selection?.weekday !== undefined
+        ? `ออเดอร์ทุกวัน${selection.label}`
+        : selection
+          ? `ออเดอร์ ${selection.label}`
+          : "รายการออเดอร์";
 
-  const ordersHref =
-    activeFrom && activeTo
-      ? `/orders?from=${encodeURIComponent(activeFrom)}&to=${encodeURIComponent(activeTo)}`
-      : "/orders";
+  const ordersParams = new URLSearchParams();
+  if (activeFrom && activeTo) {
+    ordersParams.set("from", activeFrom);
+    ordersParams.set("to", activeTo);
+  }
+  if (selection?.channel) ordersParams.set("channel", selection.channel);
+  if (selection?.priceGrade) ordersParams.set("price_grade", selection.priceGrade);
+  if (selection?.talkGrade) ordersParams.set("talk_grade", selection.talkGrade);
+  if (selection?.query) ordersParams.set("query", selection.query);
+  const ordersHref = ordersParams.toString()
+    ? `/orders?${ordersParams.toString()}`
+    : "/orders";
 
   return (
     <EntitySheet

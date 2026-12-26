@@ -43,6 +43,7 @@ export type LineChartTrendProps = {
   emptyMessage?: string;
   /** Minimum points for a line; below it the chart falls back to bars. */
   minPoints?: number;
+  onSelect?: (label: string) => void;
 };
 
 /**
@@ -60,6 +61,7 @@ export function LineChartTrend({
   height = "md",
   emptyMessage = "ยังไม่มีข้อมูลในช่วงนี้",
   minPoints = 3,
+  onSelect,
 }: LineChartTrendProps) {
   const data = useMemo<{ x: string; y: number; compare?: number }[]>(() => {
     if (!compare) {
@@ -124,6 +126,7 @@ export function LineChartTrend({
         series={[{ label, valueKind }]}
         height={height}
         emptyMessage={emptyMessage}
+        onRowClick={onSelect ? (rowLabel) => onSelect(rowLabel) : undefined}
       />
     );
   }
@@ -144,7 +147,16 @@ export function LineChartTrend({
           className={`${CHART_HEIGHTS[height]} w-full`}
           {...a11yProps(ariaLabel)}
         >
-          <LineChart data={data} margin={{ left: 4, right: 12, top: 12, bottom: 4 }}>
+          <LineChart
+            data={data}
+            margin={{ left: 4, right: 12, top: 12, bottom: 4 }}
+            className={onSelect ? "cursor-pointer" : undefined}
+            onClick={(state) => {
+              if (onSelect && typeof state?.activeLabel === "string") {
+                onSelect(state.activeLabel);
+              }
+            }}
+          >
             <CartesianGrid vertical={false} />
             <XAxis
               dataKey="x"

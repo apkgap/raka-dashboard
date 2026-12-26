@@ -46,6 +46,7 @@ export type StackedBarsProps = {
   height?: ChartHeight;
   emptyMessage?: string;
   labelWidth?: number;
+  onSelect?: (label: string) => void;
 };
 
 /**
@@ -61,6 +62,7 @@ export function StackedBars({
   height = "md",
   emptyMessage = "ยังไม่มีข้อมูลในช่วงนี้",
   labelWidth = 64,
+  onSelect,
 }: StackedBarsProps) {
   const { effectiveSeries, effectiveRows, mergedCount } = useMemo(() => {
     if (series.length <= MAX_STACK_SERIES) {
@@ -200,7 +202,16 @@ export function StackedBars({
           className={`${CHART_HEIGHTS[height]} w-full`}
           {...a11yProps(ariaLabel)}
         >
-          <BarChart data={data} margin={{ left: 4, right: 8, top: 8, bottom: 4 }}>
+          <BarChart
+            data={data}
+            margin={{ left: 4, right: 8, top: 8, bottom: 4 }}
+            className={onSelect ? "cursor-pointer" : undefined}
+            onClick={(state) => {
+              if (onSelect && typeof state?.activeLabel === "string") {
+                onSelect(state.activeLabel);
+              }
+            }}
+          >
             <CartesianGrid vertical={false} />
             <XAxis
               dataKey="label"

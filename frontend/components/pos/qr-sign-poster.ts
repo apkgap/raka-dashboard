@@ -15,15 +15,11 @@ const ACCENT_RED = "#FF263D";
 const FONT_DISPLAY = '"Kanit", "Tahoma", sans-serif';
 const FONT_THAI = '"Kanit", "Tahoma", sans-serif';
 
-function formatBahtTwoDecimals(satang: number): string {
-  const baht = satang / 100;
-  return (
-    "฿" +
-    baht.toLocaleString("th-TH", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    })
-  );
+function formatBahtAmount(satang: number): string {
+  return `${(satang / 100).toLocaleString("th-TH", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  })} บาท`;
 }
 
 function drawRoundedRect(
@@ -252,7 +248,7 @@ export async function downloadQrSignPoster(
   // Amount
   y += 58;
   const labelText = "ยอดชำระ ";
-  const amountText = formatBahtTwoDecimals(data.amountSatang);
+  const amountText = formatBahtAmount(data.amountSatang);
   ctx.font = `300 32px ${FONT_THAI}`;
   const labelWidth = ctx.measureText(labelText).width;
   ctx.font = `500 46px ${FONT_DISPLAY}`;

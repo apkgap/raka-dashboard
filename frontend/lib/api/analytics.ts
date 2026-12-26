@@ -18,13 +18,16 @@ export type AnalyticsRange = {
   to?: string;
 };
 
+export type MatrixGrain = "day" | "week" | "month" | "year";
+
 export async function getMatrixReport(
   dimension: MatrixDimension,
   range: AnalyticsRange,
   signal?: AbortSignal,
+  grain?: MatrixGrain,
 ): Promise<MatrixReport> {
   return apiFetch<MatrixReport>(
-    `/reports/matrix?${toQuery({ ...range, rows: dimension })}`,
+    `/reports/matrix?${toQuery({ ...range, rows: dimension, grain })}`,
     { signal },
   );
 }

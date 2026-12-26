@@ -52,6 +52,7 @@ export type BarsChartProps = {
   height?: ChartHeight;
   labelWidth?: number;
   emptyMessage?: string;
+  onRowClick?: (label: string, index: number) => void;
 };
 
 function total(row: BarRow): number {
@@ -73,6 +74,7 @@ export function BarsChart({
   height = "md",
   labelWidth = 96,
   emptyMessage = "ยังไม่มีข้อมูลในช่วงนี้",
+  onRowClick,
 }: BarsChartProps) {
   const kinds = useMemo(() => {
     const map: Record<string, ValueKind> = {};
@@ -197,6 +199,21 @@ export function BarsChart({
                   dataKey={`v${index}`}
                   fill={seriesColor(index)}
                   radius={[0, 4, 4, 0]}
+                  className={onRowClick ? "cursor-pointer" : undefined}
+                  onClick={(datum, barIndex) => {
+                    if (!onRowClick) {
+                      return;
+                    }
+                    const payload = (datum as { payload?: { label?: unknown } })
+                      ?.payload;
+                    const label =
+                      typeof payload?.label === "string"
+                        ? payload.label
+                        : String(data[barIndex]?.label ?? "");
+                    if (label) {
+                      onRowClick(label, barIndex);
+                    }
+                  }}
                 />
               ))}
             </BarChart>
@@ -238,6 +255,21 @@ export function BarsChart({
                   dataKey={`v${index}`}
                   fill={seriesColor(index)}
                   radius={[3, 3, 0, 0]}
+                  className={onRowClick ? "cursor-pointer" : undefined}
+                  onClick={(datum, barIndex) => {
+                    if (!onRowClick) {
+                      return;
+                    }
+                    const payload = (datum as { payload?: { label?: unknown } })
+                      ?.payload;
+                    const label =
+                      typeof payload?.label === "string"
+                        ? payload.label
+                        : String(data[barIndex]?.label ?? "");
+                    if (label) {
+                      onRowClick(label, barIndex);
+                    }
+                  }}
                 />
               ))}
             </BarChart>
