@@ -590,7 +590,7 @@ export function HeatmapCard({
       <CardHeader data-testid="charts-heatmap-card-CardHeader-1" id="charts-heatmap-card-CardHeader-1" className="charts-heatmap-card-CardHeader-1">
         <div id="charts-heatmap-card-div-2" data-testid="charts-heatmap-card-div-2" className="flex flex-wrap items-start justify-between gap-3">
           <div id="charts-heatmap-card-div-3" data-testid="charts-heatmap-card-div-3" className="flex min-w-0 gap-2">
-            <span id="charts-heatmap-card-span-1" data-testid="charts-heatmap-card-span-1" className="mt-0.5 rounded-md border bg-muted/40 p-1.5 text-muted-foreground">
+            <span id="charts-heatmap-card-span-1" data-testid="charts-heatmap-card-span-1" className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center self-start rounded-md border bg-muted/40 text-muted-foreground">
               {icon ?? <RiCalendarLine data-testid="charts-heatmap-card-RiCalendarLine-1" id="charts-heatmap-card-RiCalendarLine-1" className="h-4 w-4" />}
             </span>
             <div id="charts-heatmap-card-div-4" data-testid="charts-heatmap-card-div-4" className="min-w-0 space-y-1">
