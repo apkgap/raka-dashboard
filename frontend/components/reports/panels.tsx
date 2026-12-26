@@ -1403,6 +1403,8 @@ function SalesPanel({ base, extras, states, view, salesHeatmap }: ReportsPanelPr
 
   return (
     <>
+      <SalesTimeSection heatmap={salesHeatmap} activityDays={extras.activity?.by_day} />
+
       <ChartSection
         title={CUMULATIVE_QUESTION.title}
         description={CUMULATIVE_QUESTION.description}
@@ -1424,8 +1426,6 @@ function SalesPanel({ base, extras, states, view, salesHeatmap }: ReportsPanelPr
         description={ORDER_SIZE_QUESTION.description}
         options={[histogramOption(extras.histogram, states.histogram)]}
       />
-
-      <SalesTimeSection heatmap={salesHeatmap} activityDays={extras.activity?.by_day} />
     </>
   );
 }
