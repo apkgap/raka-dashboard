@@ -55,6 +55,7 @@ export default function QuickQrPage() {
 
   const [amountInput, setAmountInput] = useState("");
   const [buyerName, setBuyerName] = useState("");
+  const [itemName, setItemName] = useState("");
   const [reference, setReference] = useState("");
   const [correlationRef, setCorrelationRef] = useState(() => buildQuickRef());
 
@@ -227,6 +228,7 @@ export default function QuickQrPage() {
         promptPayPhone: settings.promptpay_id.trim() || "-",
         bankName: settings.bank_name.trim() || "-",
         buyerName: buyerName.trim() || undefined,
+        itemName: itemName.trim() || undefined,
         amountSatang,
         qrCanvas: canvas,
       });
@@ -256,6 +258,7 @@ export default function QuickQrPage() {
         amountSatang,
         qrCanvas: qrHiResCanvasRef.current ?? qrCanvasRef.current,
         buyerName: buyerName.trim() || null,
+        itemName: itemName.trim() || null,
         bankName: configured ? settings.bank_name : null,
         accountNumber: configured ? settings.bank_account : null,
         accountOwner: configured ? settings.bank_owner : null,
@@ -414,6 +417,18 @@ export default function QuickQrPage() {
               />
             </div>
 
+            <div data-testid="qr-div-15" id="qr-div-15" className="space-y-1.5">
+              <Label data-testid="qr-Label-4" id="qr-Label-4" className="qr-Label-4" htmlFor="quick-qr-item">
+                ชื่อสินค้า (ไม่บังคับ)
+              </Label>
+              <Input data-testid="qr-Input-4" className="qr-Input-4"
+                id="quick-qr-item"
+                placeholder="เช่น ipi flash 75 pro สีดำ"
+                value={itemName}
+                onChange={(event) => setItemName(event.target.value)}
+              />
+            </div>
+
             <div data-testid="qr-div-6" id="qr-div-6" className="space-y-1.5">
               <Label data-testid="qr-Label-2" id="qr-Label-2" className="qr-Label-2" htmlFor="quick-qr-reference">
                 หมายเหตุ / เลขอ้างอิง (ไม่บังคับ)
@@ -558,6 +573,7 @@ export default function QuickQrPage() {
               promptPayPhone={promptPayDisplay}
               bankName={bankDisplay}
               buyerName={buyerName.trim() || undefined}
+              itemName={itemName.trim() || undefined}
               loading={settingsLoading}
               promptPayConfigured={promptPayConfigured}
             />

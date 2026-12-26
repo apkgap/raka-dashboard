@@ -19,6 +19,7 @@ export type QrSignCardProps = {
   promptPayPhone: string;
   bankName: string;
   buyerName?: string;
+  itemName?: string;
   loading?: boolean;
   promptPayConfigured?: boolean;
   emptyLabel?: string;
@@ -33,6 +34,7 @@ export function QrSignCard({
   promptPayPhone,
   bankName,
   buyerName,
+  itemName,
   loading = false,
   promptPayConfigured = true,
   emptyLabel,
@@ -154,10 +156,12 @@ export function QrSignCard({
             <dt data-testid="pos-qr-sign-card-dt-3" id="pos-qr-sign-card-dt-3" className="font-light text-zinc-300">ธนาคาร:</dt>
             <dd data-testid="pos-qr-sign-card-dd-3" id="pos-qr-sign-card-dd-3" className="font-medium text-white">{bankName || "-"}</dd>
           </div>
-          {buyerName && (
+          {(buyerName || itemName) && (
             <div data-testid="pos-qr-sign-card-div-13" id="pos-qr-sign-card-div-13" className="flex flex-wrap justify-center gap-x-1.5 break-words">
               <dt data-testid="pos-qr-sign-card-dt-4" id="pos-qr-sign-card-dt-4" className="font-light text-zinc-300">ผู้ซื้อ:</dt>
-              <dd data-testid="pos-qr-sign-card-dd-4" id="pos-qr-sign-card-dd-4" className="font-medium text-white">{buyerName}</dd>
+              <dd data-testid="pos-qr-sign-card-dd-4" id="pos-qr-sign-card-dd-4" className="font-medium text-white">
+                {[buyerName, itemName].filter(Boolean).join(" · ")}
+              </dd>
             </div>
           )}
         </dl>

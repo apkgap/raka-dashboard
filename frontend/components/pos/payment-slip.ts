@@ -16,6 +16,7 @@ export type PaymentSlipData = {
   saleDate: string;
   reference: string | null;
   buyerName?: string | null;
+  itemName?: string | null;
 };
 
 const WIDTH = 720;
@@ -204,8 +205,11 @@ export async function downloadPaymentSlip(data: PaymentSlipData): Promise<void> 
   );
   drawDetail(ctx, "วันที่", displayDate(data.saleDate), rightX, row3, columnWidth);
 
-  if (data.buyerName && data.buyerName.trim() !== "") {
-    drawDetail(ctx, "ผู้ซื้อ", data.buyerName.trim(), leftX, 970, columnWidth);
+  const buyerLine = [data.buyerName?.trim(), data.itemName?.trim()]
+    .filter(Boolean)
+    .join(" · ");
+  if (buyerLine !== "") {
+    drawDetail(ctx, "ผู้ซื้อ / สินค้า", buyerLine, leftX, 970, columnWidth);
     if (data.reference && data.reference !== "") {
       drawDetail(ctx, "เลขอ้างอิง", data.reference, rightX, 970, columnWidth);
     }

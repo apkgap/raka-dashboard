@@ -34,7 +34,10 @@ export function OrderSlipSheet({
   detail: OrderDetailResponse;
   deliveryChannelLabel: string;
 }) {
-  const { order } = detail;
+  const { order, items } = detail;
+  const itemSummary = items
+    .map((item) => (item.qty > 1 ? `${item.name} ×${item.qty}` : item.name))
+    .join(", ");
   const orderTotalSatang = order.revenue_satang + order.shipping_paid_satang;
   const targetAmountSatang =
     order.due_total_satang > 0 ? order.due_total_satang : orderTotalSatang;
@@ -181,6 +184,7 @@ export function OrderSlipSheet({
         promptPayPhone: promptPayDisplay,
         bankName: bankDisplay,
         buyerName: order.customer_name,
+        itemName: itemSummary || undefined,
         amountSatang,
         qrCanvas: canvas,
       });
@@ -217,6 +221,7 @@ export function OrderSlipSheet({
         saleDate: order.sale_day || toDateInput(new Date()),
         reference: order.order_no,
         buyerName: order.customer_name,
+        itemName: itemSummary || null,
       });
     } catch (err: unknown) {
       setDownloadError(
@@ -311,6 +316,7 @@ export function OrderSlipSheet({
         promptPayPhone={promptPayDisplay}
         bankName={bankDisplay}
         buyerName={order.customer_name}
+        itemName={itemSummary || undefined}
         loading={settingsLoading || qrLoading}
         promptPayConfigured={promptPayConfigured}
       />
