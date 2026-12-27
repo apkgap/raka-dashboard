@@ -1,13 +1,12 @@
 "use client";
 
-import { Badge } from "@/components/ui/badge";
 import type { MembershipTierCode } from "@/types/analytics";
 
 const TIER_STYLES: Record<MembershipTierCode, string> = {
-  vip: "border-amber-500/50 bg-amber-500/15 text-amber-700 dark:text-amber-300",
-  gold: "border-yellow-500/50 bg-yellow-500/15 text-yellow-700 dark:text-yellow-300",
-  silver: "border-slate-400/50 bg-slate-400/15 text-slate-700 dark:text-slate-300",
-  member: "border-border bg-muted/50 text-muted-foreground",
+  vip: "border-[#1F3123] bg-[#1F3123] text-[#F0E3C2] dark:border-amber-500/50 dark:bg-amber-500/15 dark:text-amber-300",
+  gold: "border-[#9B6E29] bg-[#9B6E29] text-[#FCF7EE] dark:border-yellow-500/50 dark:bg-yellow-500/15 dark:text-yellow-300",
+  silver: "border-[#6D675E] bg-[#6D675E] text-[#F6F4EF] dark:border-slate-400/50 dark:bg-slate-400/15 dark:text-slate-300",
+  member: "border-border bg-muted text-muted-foreground dark:bg-muted/50",
 };
 
 const TIER_LABELS: Record<MembershipTierCode, string> = {
@@ -19,25 +18,33 @@ const TIER_LABELS: Record<MembershipTierCode, string> = {
 
 export function MembershipTierBadge({ tier }: { tier: MembershipTierCode }) {
   return (
-    <Badge data-testid="customers-membership-badge-Badge-1" id="customers-membership-badge-Badge-1" variant="outline" className={TIER_STYLES[tier] ?? TIER_STYLES.member}>
+    <span
+      data-testid="customers-membership-badge-Badge-1"
+      id="customers-membership-badge-Badge-1"
+      className={`inline-flex items-center whitespace-nowrap rounded-md border px-2.5 py-0.5 text-xs font-light transition-colors ${TIER_STYLES[tier] ?? TIER_STYLES.member}`}
+    >
       {TIER_LABELS[tier] ?? tier}
-    </Badge>
+    </span>
   );
 }
 
 export function MembershipScoreBadge({ score }: { score: number }) {
   const tone =
     score >= 80
-      ? "border-emerald-500/50 text-emerald-700 dark:text-emerald-300"
+      ? "border-[#284231] bg-[#284231] text-[#F0E3C2] dark:border-emerald-500/50 dark:bg-transparent dark:text-emerald-300"
       : score >= 60
-        ? "border-sky-500/50 text-sky-700 dark:text-sky-300"
+        ? "border-[#35526B] bg-[#35526B] text-[#F0F4F8] dark:border-sky-500/50 dark:bg-transparent dark:text-sky-300"
         : score >= 40
-          ? "border-amber-500/50 text-amber-700 dark:text-amber-300"
-          : "border-destructive/50 text-destructive";
+          ? "border-[#9B6E29] bg-[#9B6E29] text-[#FCF7EE] dark:border-amber-500/50 dark:bg-transparent dark:text-amber-300"
+          : "border-[#8B3A35] bg-[#8B3A35] text-[#FBF2F1] dark:border-destructive/50 dark:bg-transparent dark:text-destructive";
 
   return (
-    <Badge data-testid="customers-membership-badge-Badge-2" id="customers-membership-badge-Badge-2" variant="outline" className={`tabular-nums ${tone}`}>
+    <span
+      data-testid="customers-membership-badge-Badge-2"
+      id="customers-membership-badge-Badge-2"
+      className={`inline-flex items-center whitespace-nowrap rounded-md border px-2.5 py-0.5 text-xs font-light tabular-nums transition-colors ${tone}`}
+    >
       {score}/100
-    </Badge>
+    </span>
   );
 }

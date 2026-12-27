@@ -285,7 +285,7 @@ export function OrderCalendar({
               style={hasData ? heatCellStyle(level) : undefined}
               className={cn(
                 "flex min-h-[52px] flex-col items-start justify-between rounded-md border p-1.5 text-left transition hover:ring-2 hover:ring-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-[68px] sm:p-2",
-                hasData ? "border-emerald-700/40" : "border-border/60 bg-muted/20",
+                hasData ? "border-[#38574A]/35 dark:border-emerald-700/40" : "border-border/60 bg-muted/20",
               )}
             >
               <span data-testid="stats-order-calendar-span-2" id={`stats-order-calendar-span-2-${cell.key}`}

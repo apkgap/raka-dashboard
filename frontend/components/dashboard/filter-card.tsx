@@ -102,7 +102,7 @@ export function FilterCard({
                 id="dashboard-filter-card-Badge-2"
                 data-testid="dashboard-filter-card-Badge-2"
                 variant="outline"
-                className="border-emerald-600/50 bg-emerald-500/10 text-emerald-700 dark:border-emerald-400/50 dark:bg-emerald-500/15 dark:text-emerald-200"
+                className="border-[#1F3123] bg-[#1F3123] font-light text-[#F0E3C2] dark:border-emerald-400/50 dark:bg-emerald-500/15 dark:text-emerald-200"
               >
                 กำลังกรอง {activeCount} เงื่อนไข
               </Badge>
@@ -197,7 +197,7 @@ export function FilterCard({
               <span
                 id="dashboard-filter-card-dirty-hint"
                 data-testid="dashboard-filter-card-dirty-hint"
-                className="mr-auto text-xs text-amber-600 dark:text-amber-400"
+                className="mr-auto text-xs text-[#8C6D37] dark:text-amber-400"
               >
                 มีการเปลี่ยนตัวกรอง — กด &ldquo;{applyLabel}&rdquo; เพื่อแสดงผลใหม่
               </span>

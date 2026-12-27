@@ -54,15 +54,14 @@ export function CustomerFlagBadge({
   }
 
   return (
-    <Badge data-testid="customers-customer-flag-Badge-3" id="customers-customer-flag-Badge-3"
-      variant="outline"
+    <span data-testid="customers-customer-flag-Badge-3" id="customers-customer-flag-Badge-3"
       className={
         className
-          ? `border-amber-500/50 text-amber-700 dark:text-amber-300 ${className}`
-          : "border-amber-500/50 text-amber-700 dark:text-amber-300"
+          ? `inline-flex items-center whitespace-nowrap rounded-md border border-[#9B6E29] bg-[#9B6E29] px-2.5 py-0.5 text-xs font-light text-[#FCF7EE] dark:border-amber-500/50 dark:bg-transparent dark:text-amber-300 ${className}`
+          : "inline-flex items-center whitespace-nowrap rounded-md border border-[#9B6E29] bg-[#9B6E29] px-2.5 py-0.5 text-xs font-light text-[#FCF7EE] dark:border-amber-500/50 dark:bg-transparent dark:text-amber-300"
       }
     >
       {customerFlagLabel(flag)}
-    </Badge>
+    </span>
   );
 }

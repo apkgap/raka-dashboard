@@ -27,15 +27,15 @@ function buildOption(rows: MonthlyReportRow[]): EChartsOption {
     typeof document !== "undefined" &&
     document.documentElement.classList.contains("dark");
 
-  const axisColor = isDark ? "#a1a1aa" : "#71717a";
-  const gridColor = isDark ? "#27272a" : "#e4e4e7";
-  const tooltipBg = isDark ? "#18181b" : "#ffffff";
-  const tooltipText = isDark ? "#fafafa" : "#18181b";
+  const axisColor = isDark ? "#a1a1aa" : "#5B615A";
+  const gridColor = isDark ? "#27272a" : "#DDD8CC";
+  const tooltipBg = isDark ? "#18181b" : "#FCFBF8";
+  const tooltipText = isDark ? "#fafafa" : "#18241B";
 
-  const revColor = "#3b82f6";
-  const costColor = "#f59e0b";
-  const profitPos = "#22c55e";
-  const profitNeg = "#ef4444";
+  const revColor = isDark ? "#3b82f6" : "#35526B";
+  const costColor = isDark ? "#f59e0b" : "#9B6E29";
+  const profitPos = isDark ? "#22c55e" : "#284231";
+  const profitNeg = isDark ? "#ef4444" : "#8B3A35";
 
   return {
     animationDuration: 250,

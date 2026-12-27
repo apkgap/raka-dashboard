@@ -38,15 +38,15 @@ function buildOption(data: SalesPoint[], mode: SalesChartMode): EChartsOption {
     typeof document !== "undefined" &&
     document.documentElement.classList.contains("dark");
 
-  const lineColor = isDark ? "#e4e4e7" : "#18181b";
-  const areaColor = isDark ? "rgba(228,228,231,0.10)" : "rgba(24,24,27,0.08)";
-  const barColor = isDark ? "#22c55e" : "#16a34a";
-  const axisColor = isDark ? "#71717a" : "#a1a1aa";
-  const gridColor = isDark ? "#27272a" : "#e4e4e7";
-  const tooltipBackground = isDark ? "#18181b" : "#ffffff";
-  const tooltipText = isDark ? "#fafafa" : "#18181b";
-  const heatEmpty = isDark ? "#18181b" : "#f4f4f5";
-  const heatMax = isDark ? "#22c55e" : "#16a34a";
+  const lineColor = isDark ? "#e4e4e7" : "#1F3123";
+  const areaColor = isDark ? "rgba(228,228,231,0.10)" : "rgba(31,49,35,0.10)";
+  const barColor = isDark ? "#22c55e" : "#284231";
+  const axisColor = isDark ? "#71717a" : "#5B615A";
+  const gridColor = isDark ? "#27272a" : "#DDD8CC";
+  const tooltipBackground = isDark ? "#18181b" : "#FCFBF8";
+  const tooltipText = isDark ? "#fafafa" : "#18241B";
+  const heatEmpty = isDark ? "#18181b" : "#E8E4DA";
+  const heatMax = isDark ? "#22c55e" : "#1F3123";
   const maxRevenue = Math.max(
     1,
     ...data.map((point) => point.revenue_satang / 100),
@@ -112,7 +112,7 @@ function buildOption(data: SalesPoint[], mode: SalesChartMode): EChartsOption {
         inRange: {
           color: isDark
             ? [heatEmpty, "#14532d", "#15803d", heatMax]
-            : [heatEmpty, "#bbf7d0", "#4ade80", heatMax],
+            : [heatEmpty, "#B8CAB9", "#6F8E75", "#38574A", heatMax],
         },
       },
       series: [
@@ -121,13 +121,13 @@ function buildOption(data: SalesPoint[], mode: SalesChartMode): EChartsOption {
           type: "heatmap",
           data: heatData,
           itemStyle: {
-            borderColor: isDark ? "#09090b" : "#ffffff",
+            borderColor: isDark ? "#09090b" : "#FCFBF8",
             borderWidth: 3,
             borderRadius: 6,
           },
           label: {
             show: data.length <= 14,
-            color: isDark ? "#fafafa" : "#18181b",
+            color: isDark ? "#fafafa" : "#18241B",
             fontSize: 11,
             formatter: (params: unknown) => {
               const idx =
@@ -141,7 +141,7 @@ function buildOption(data: SalesPoint[], mode: SalesChartMode): EChartsOption {
           },
           emphasis: {
             itemStyle: {
-              borderColor: isDark ? "#fafafa" : "#18181b",
+              borderColor: isDark ? "#fafafa" : "#A67C3B",
               borderWidth: 2,
             },
           },

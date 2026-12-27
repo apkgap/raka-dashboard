@@ -202,7 +202,7 @@ export function AppSidebar() {
         )}
       >
         <SidebarBrand collapsed={collapsed} />
-        <div id="layout-app-sidebar-div-1" data-testid="layout-app-sidebar-div-1" className="flex-1 overflow-y-auto py-4">
+        <div id="layout-app-sidebar-div-1" data-testid="layout-app-sidebar-div-1" className="sidebar-scroll flex-1 overflow-y-auto py-4">
           <NavList collapsed={collapsed} />
         </div>
         <div id="layout-app-sidebar-div-2" data-testid="layout-app-sidebar-div-2" className="shrink-0 border-t border-sidebar-border p-3.5">
@@ -228,7 +228,7 @@ export function AppSidebar() {
       </aside>
 
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-        <SheetContent data-testid="layout-app-sidebar-SheetContent-1" id="layout-app-sidebar-SheetContent-1" side="left" className="w-72 overflow-y-auto p-0">
+        <SheetContent data-testid="layout-app-sidebar-SheetContent-1" id="layout-app-sidebar-SheetContent-1" side="left" className="sidebar-scroll w-72 overflow-y-auto p-0">
           <SidebarBrand collapsed={false} />
           <div id="layout-app-sidebar-div-3" data-testid="layout-app-sidebar-div-3" className="py-3">
             <NavList collapsed={false} onNavigate={() => setMobileOpen(false)} />
