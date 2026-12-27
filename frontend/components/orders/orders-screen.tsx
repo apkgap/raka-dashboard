@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { RiErrorWarningLine, RiRefreshLine } from "@remixicon/react";
+import { RiArrowRightSLine, RiErrorWarningLine, RiRefreshLine } from "@remixicon/react";
 
 import { getDimensions } from "@/lib/api/dimensions";
 import { getOrders, orderStatusValues } from "@/lib/api/orders";
@@ -14,6 +14,7 @@ import type {
   Dimensions,
   OrderListResponse,
   OrderStatus,
+  OrderSummary,
 } from "@/types/api";
 import {
   DateRangeFilter,
@@ -25,7 +26,7 @@ import { OverallGradeBadge } from "@/components/dashboard/grade-badges";
 import { useCanSeeMargin } from "@/hooks/use-can-see-margin";
 import { LoadError } from "@/components/dashboard/load-error";
 import { NoAccess } from "@/components/dashboard/no-access";
-import { orderStatusLabels, OrderStatusBadge } from "@/components/dashboard/order-status";
+import { orderStatusLabels, OrderStatusBadge, PaymentStatusBadge } from "@/components/dashboard/order-status";
 import { Pagination } from "@/components/dashboard/pagination";
 import { SearchInput } from "@/components/dashboard/search-input";
 import { PageHeader } from "@/components/layout/page-header";
@@ -37,6 +38,7 @@ import {
   AlertTitle,
 } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { EntitySheet } from "@/components/ui/entity-sheet";
 import {
   Card,
   CardContent,
@@ -158,6 +160,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const [selectedOrder, setSelectedOrder] = useState<OrderSummary | null>(null);
 
   const debouncedQuery = useDebouncedValue(query);
   const customInvalid = isRangeInvalid(preset, customFrom, customTo);
@@ -484,6 +487,168 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
           </CardDescription>
         </CardHeader>
         <CardContent data-testid="orders-orders-screen-CardContent-2" id="orders-orders-screen-CardContent-2" className="space-y-4">
+          {/* Mobile & Tablet cards (tap to open popup) */}
+          <div id="orders-mobile-list" data-testid="orders-mobile-list" className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:hidden">
+            {loading &&
+              !data &&
+              Array.from({ length: 6 }).map((_, index) => (
+                <Skeleton
+                  id={`orders-mobile-skel-${index}`}
+                  data-testid="orders-mobile-skel"
+                  key={`m-skel-${index}`}
+                  className="h-16 w-full rounded-xl"
+                />
+              ))}
+
+            {!loading && !error && items.length === 0 && (
+              <p id="orders-mobile-empty" data-testid="orders-mobile-empty" className="py-10 text-center text-sm text-muted-foreground sm:col-span-2">
+                ไม่พบออเดอร์ที่ตรงกับเงื่อนไข
+              </p>
+            )}
+
+            {items.map((order) => (
+              <button
+                id={`orders-card-toggle-${order.id}`}
+                data-testid="orders-card-toggle"
+                key={order.id}
+                type="button"
+                onClick={() => setSelectedOrder(order)}
+                className="flex w-full min-w-0 items-center justify-between gap-2 overflow-hidden rounded-xl border border-border bg-muted/40 p-3 text-left shadow-sm transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-zinc-700 dark:bg-zinc-900"
+              >
+                <div id={`orders-card-main-${order.id}`} data-testid="orders-card-main" className="min-w-0 flex-1 space-y-1">
+                  <div id={`orders-card-top-${order.id}`} data-testid="orders-card-top" className="flex items-center justify-between gap-2">
+                    <span id={`orders-card-no-${order.id}`} data-testid="orders-card-no" className="truncate text-sm font-medium text-foreground">
+                      {order.order_no}
+                    </span>
+                    <span id={`orders-card-rev-${order.id}`} data-testid="orders-card-rev" className="shrink-0 whitespace-nowrap text-xs font-semibold tabular-nums text-foreground">
+                      {formatTHB(order.revenue_satang)}
+                    </span>
+                  </div>
+                  <p id={`orders-card-meta-${order.id}`} data-testid="orders-card-meta" className="truncate text-xs text-muted-foreground">
+                    {formatShortDate(order.sale_day)} · {order.customer_name}
+                  </p>
+                </div>
+                <RiArrowRightSLine
+                  id={`orders-card-chevron-${order.id}`}
+                  data-testid="orders-card-chevron"
+                  className="h-4 w-4 shrink-0 text-muted-foreground"
+                  aria-hidden="true"
+                />
+              </button>
+            ))}
+          </div>
+
+          <EntitySheet
+            open={selectedOrder !== null}
+            onOpenChange={(open) => {
+              if (!open) setSelectedOrder(null);
+            }}
+            title={selectedOrder?.order_no ?? "รายละเอียดออเดอร์"}
+            description={
+              selectedOrder
+                ? `${formatShortDate(selectedOrder.sale_day)} · ${selectedOrder.customer_name}`
+                : undefined
+            }
+            size="md"
+            desktopCentered
+            footer={{
+              cancelLabel: "ปิด",
+              secondary: selectedOrder ? (
+                <Button
+                  id="orders-sheet-open-btn"
+                  data-testid="orders-sheet-open-btn"
+                  asChild
+                  className="w-full sm:w-auto"
+                >
+                  <Link
+                    id="orders-sheet-open-link"
+                    data-testid="orders-sheet-open-link"
+                    href={`/orders/${selectedOrder.order_no}`}
+                  >
+                    เปิดดูออเดอร์
+                  </Link>
+                </Button>
+              ) : undefined,
+            }}
+          >
+            {selectedOrder && (
+              <div id="orders-sheet-body" data-testid="orders-sheet-body" className="space-y-4">
+                <div id="orders-sheet-badges" data-testid="orders-sheet-badges" className="flex flex-wrap items-center gap-2">
+                  <OrderStatusBadge status={selectedOrder.status} />
+                  <PaymentStatusBadge status={selectedOrder.payment_status} />
+                  <OverallGradeBadge
+                    id="orders-sheet-overall-grade"
+                    grade={selectedOrder.overall_grade}
+                    score={selectedOrder.overall_score}
+                    note={selectedOrder.overall_note}
+                    priceCode={selectedOrder.price_grade_code}
+                    talkCode={selectedOrder.talk_grade_code}
+                    urgencyCode={selectedOrder.urgency_grade_code}
+                  />
+                </div>
+
+                <div id="orders-sheet-grid" data-testid="orders-sheet-grid" className="grid grid-cols-2 gap-3 rounded-xl border border-border/80 bg-muted/30 p-3 text-xs dark:border-zinc-700 dark:bg-zinc-900">
+                  <div id="orders-sheet-cust" data-testid="orders-sheet-cust" className="col-span-2">
+                    <span id="orders-sheet-cust-lbl" data-testid="orders-sheet-cust-lbl" className="block text-muted-foreground">ลูกค้า / แชท</span>
+                    <Link
+                      id="orders-sheet-cust-link"
+                      data-testid="orders-sheet-cust-link"
+                      href={`/customers/${selectedOrder.customer_slug}`}
+                      className="font-medium text-foreground underline-offset-4 hover:underline"
+                    >
+                      {selectedOrder.customer_name}
+                    </Link>
+                    {selectedOrder.chat_name ? (
+                      <span id="orders-sheet-chat" data-testid="orders-sheet-chat" className="ml-1.5 text-muted-foreground">
+                        ({selectedOrder.chat_name})
+                      </span>
+                    ) : null}
+                  </div>
+                  <div className="orders-sheet-channel" id="orders-sheet-channel" data-testid="orders-sheet-channel">
+                    <span id="orders-sheet-channel-lbl" data-testid="orders-sheet-channel-lbl" className="block text-muted-foreground">ช่องทางส่ง</span>
+                    <span id="orders-sheet-channel-val" data-testid="orders-sheet-channel-val" className="font-medium text-foreground">
+                      {selectedOrder.delivery_channel_label ?? "-"}
+                    </span>
+                  </div>
+                  <div className="orders-sheet-qty" id="orders-sheet-qty" data-testid="orders-sheet-qty">
+                    <span id="orders-sheet-qty-lbl" data-testid="orders-sheet-qty-lbl" className="block text-muted-foreground">จำนวน</span>
+                    <span id="orders-sheet-qty-val" data-testid="orders-sheet-qty-val" className="font-medium tabular-nums text-foreground">
+                      {formatCount(selectedOrder.qty_total)} ชิ้น
+                    </span>
+                  </div>
+                  <div className="orders-sheet-rev" id="orders-sheet-rev" data-testid="orders-sheet-rev">
+                    <span id="orders-sheet-rev-lbl" data-testid="orders-sheet-rev-lbl" className="block text-muted-foreground">รายได้</span>
+                    <span id="orders-sheet-rev-val" data-testid="orders-sheet-rev-val" className="text-sm font-semibold tabular-nums text-foreground">
+                      {formatTHB(selectedOrder.revenue_satang)}
+                    </span>
+                  </div>
+                  {canSeeMargin ? (
+                    <div className="orders-sheet-profit" id="orders-sheet-profit" data-testid="orders-sheet-profit">
+                      <span id="orders-sheet-profit-lbl" data-testid="orders-sheet-profit-lbl" className="block text-muted-foreground">กำไร</span>
+                      <span id="orders-sheet-profit-val" data-testid="orders-sheet-profit-val" className="text-sm font-semibold tabular-nums text-foreground">
+                        {formatTHB(selectedOrder.profit_satang)}
+                      </span>
+                    </div>
+                  ) : null}
+                  <div className="orders-sheet-pay" id="orders-sheet-pay" data-testid="orders-sheet-pay">
+                    <span id="orders-sheet-pay-lbl" data-testid="orders-sheet-pay-lbl" className="block text-muted-foreground">วิธีชำระ</span>
+                    <span id="orders-sheet-pay-val" data-testid="orders-sheet-pay-val" className="font-medium text-foreground">
+                      {selectedOrder.payment_method_label ?? "-"}
+                    </span>
+                  </div>
+                  <div className="orders-sheet-src" id="orders-sheet-src" data-testid="orders-sheet-src">
+                    <span id="orders-sheet-src-lbl" data-testid="orders-sheet-src-lbl" className="block text-muted-foreground">แหล่งที่มา</span>
+                    <span id="orders-sheet-src-val" data-testid="orders-sheet-src-val" className="font-medium text-foreground">
+                      {selectedOrder.source_label ?? "-"}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
+          </EntitySheet>
+
+          {/* Desktop table */}
+          <div id="orders-desktop-table" data-testid="orders-desktop-table" className="hidden lg:block">
           <Table data-testid="orders-orders-screen-Table-1" id="orders-orders-screen-Table-1" className="min-w-[880px]">
             <TableHeader data-testid="orders-orders-screen-TableHeader-1" id="orders-orders-screen-TableHeader-1" className="orders-orders-screen-TableHeader-1">
               <TableRow data-testid="orders-orders-screen-TableRow-1" id="orders-orders-screen-TableRow-1" className="orders-orders-screen-TableRow-1">
@@ -571,13 +736,14 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
                       {formatTHB(order.profit_satang)}
                     </TableCell>
                   ) : null}
-                  <TableCell data-testid="orders-orders-screen-TableCell-13" id={`orders-orders-screen-TableCell-13-${order.id}`} className="orders-orders-screen-TableCell-13">
+                  <TableCell data-testid="orders-orders-screen-TableCell-13" id={`orders-orders-screen-TableCell-13-${order.id}`} className="whitespace-nowrap">
                     <OrderStatusBadge status={order.status} />
                   </TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
+          </div>
 
           <Pagination
             page={page}
