@@ -46,7 +46,7 @@ export function FilterCard({
       data-testid="dashboard-filter-card-section-1"
       aria-label={title}
       className={cn(
-        "overflow-hidden rounded-xl border border-border/90 bg-muted/35 shadow-sm dark:border-zinc-700/80 dark:bg-zinc-900/85",
+        "overflow-hidden rounded-xl border border-border/90 bg-card shadow-sm dark:border-zinc-700/80 dark:bg-zinc-900/85",
         className,
       )}
     >
