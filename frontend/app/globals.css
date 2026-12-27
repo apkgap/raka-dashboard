@@ -4,42 +4,49 @@
 
 @layer base {
   :root {
-    /* Calm warm-stone Light Mode (anti-glare paper hierarchy; Dark Mode untouched) */
-    --background: 40 18% 93%;
-    --foreground: 36 10% 12%;
-    --card: 40 25% 97%;
-    --card-foreground: 36 10% 12%;
-    --popover: 40 25% 97%;
-    --popover-foreground: 36 10% 12%;
-    --primary: 36 12% 14%;
-    --primary-foreground: 40 25% 97%;
-    --secondary: 40 14% 89%;
-    --secondary-foreground: 36 10% 14%;
-    --muted: 40 13% 89%;
-    --muted-foreground: 36 6% 37%;
-    --accent: 40 15% 87%;
-    --accent-foreground: 36 10% 12%;
-    --destructive: 0 72% 48%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 38 13% 80%;
-    --input: 38 13% 78%;
-    --ring: 36 10% 24%;
+    /* Rich Flat Warm-Pastel Light Mode (warm cream/sand/espresso — zero shadows; Dark Mode untouched) */
+    --background: 38 35% 89%;
+    --foreground: 32 18% 15%;
+    --card: 40 42% 95%;
+    --card-foreground: 32 18% 15%;
+    --popover: 40 42% 95%;
+    --popover-foreground: 32 18% 15%;
+    --primary: 28 32% 22%;
+    --primary-foreground: 40 42% 95%;
+    --secondary: 36 30% 85%;
+    --secondary-foreground: 32 18% 16%;
+    --muted: 38 26% 86%;
+    --muted-foreground: 34 12% 35%;
+    --accent: 32 38% 82%;
+    --accent-foreground: 32 18% 14%;
+    --destructive: 4 62% 48%;
+    --destructive-foreground: 40 42% 97%;
+    --border: 34 24% 74%;
+    --input: 34 24% 72%;
+    --ring: 32 24% 30%;
     --radius: 0.5rem;
-    --sidebar: 40 14% 89%;
-    --sidebar-foreground: 36 8% 22%;
-    --sidebar-accent: 40 15% 84%;
-    --sidebar-accent-foreground: 36 10% 12%;
-    --sidebar-border: 38 12% 79%;
-    --chart-1: 36 12% 16%;
-    --chart-2: 36 6% 38%;
-    --chart-3: 36 8% 26%;
-    /* Heat ramp tuned for warm ivory cards: empty cells settle softly, dense cells pop green. */
-    --heat-0: 40 12% 88%;
-    --heat-1: 140 35% 86%;
-    --heat-2: 141 44% 74%;
-    --heat-3: 142 52% 60%;
-    --heat-4: 142 60% 46%;
-    --heat-5: 143 68% 34%;
+    --sidebar: 36 32% 84%;
+    --sidebar-foreground: 32 16% 20%;
+    --sidebar-accent: 32 36% 79%;
+    --sidebar-accent-foreground: 32 18% 14%;
+    --sidebar-border: 34 22% 73%;
+    --chart-1: 28 34% 26%;
+    --chart-2: 34 18% 42%;
+    --chart-3: 32 24% 32%;
+    /* Warm sage-green heat ramp tuned for flat cream cards. */
+    --heat-0: 36 22% 85%;
+    --heat-1: 142 32% 80%;
+    --heat-2: 142 40% 68%;
+    --heat-3: 142 46% 54%;
+    --heat-4: 142 54% 42%;
+    --heat-5: 143 62% 31%;
+  }
+
+  /* Flat design in Light Mode: remove all box shadows while leaving Dark Mode intact. */
+  html:not(.dark) *,
+  html:not(.dark) *::before,
+  html:not(.dark) *::after {
+    box-shadow: none !important;
   }
 
   .dark {
