@@ -251,19 +251,34 @@ export default function CustomerMembershipPage() {
             : "ระดับสมาชิก คะแนนคุณภาพ ความถี่ในการซื้อ และความชอบหมวดสินค้า"
         }
         actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <Button asChild variant="outline" size="sm">
+          <div
+            id="customers-membership-header-actions"
+            data-testid="customers-membership-header-actions"
+            className="grid w-full grid-cols-[minmax(0,1fr)_auto] gap-2 sm:flex sm:w-auto sm:items-center"
+          >
+            <Button
+              id="customers-membership-header-list-btn"
+              data-testid="customers-membership-header-list-btn"
+              asChild
+              variant="outline"
+              size="sm"
+              className="w-full sm:w-auto"
+            >
               <Link href="/customers">รายชื่อลูกค้า</Link>
             </Button>
             <Button
+              id="customers-membership-header-refresh-btn"
+              data-testid="customers-membership-header-refresh-btn"
               type="button"
               variant="outline"
               size="sm"
+              className="shrink-0"
               disabled={loading}
               onClick={() => setReloadKey((v) => v + 1)}
             >
               <RiRefreshLine
-                className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"}
+                data-icon="inline-start"
+                className={loading ? "animate-spin" : undefined}
               />
               รีเฟรช
             </Button>

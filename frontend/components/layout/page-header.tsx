@@ -19,7 +19,7 @@ export function PageHeader({
           <p id="layout-page-header-p-1" data-testid="layout-page-header-p-1" className="mt-1 text-sm text-muted-foreground">{description}</p>
         )}
       </div>
-      {actions && <div id="layout-page-header-div-3" data-testid="layout-page-header-div-3" className="flex flex-wrap items-center gap-2 sm:shrink-0">{actions}</div>}
+      {actions && <div id="layout-page-header-div-3" data-testid="layout-page-header-div-3" className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:shrink-0">{actions}</div>}
     </div>
   );
 }
