@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { RiRefreshLine } from "@remixicon/react";
+import { RiArrowRightSLine, RiRefreshLine } from "@remixicon/react";
 
 import { ApiError } from "@/lib/api/client";
 import { getCustomers } from "@/lib/api/customers";
@@ -15,6 +15,7 @@ import {
 } from "@/lib/format";
 import { useAuthStore } from "@/stores/auth";
 import type {
+  CustomerListItem,
   CustomerListResponse,
   CustomerSort,
   Dimensions,
@@ -23,7 +24,10 @@ import { CustomerCreateSheet } from "@/components/customers/customer-create-shee
 import { CustomerFlagBadge } from "@/components/customers/customer-flag";
 import { FilterCard } from "@/components/dashboard/filter-card";
 import { FilterSelect } from "@/components/dashboard/filter-select";
-import { GradeBadge } from "@/components/dashboard/grade-badges";
+import {
+  GradeBadge,
+  OverallGradeBadge,
+} from "@/components/dashboard/grade-badges";
 import { LoadError } from "@/components/dashboard/load-error";
 import { NoAccess } from "@/components/dashboard/no-access";
 import { Pagination } from "@/components/dashboard/pagination";
@@ -32,6 +36,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { CustomerStatsPanel } from "@/components/stats/customer-stats";
 import { StatsPanel } from "@/components/stats/stats-panel";
 import { Button } from "@/components/ui/button";
+import { EntitySheet } from "@/components/ui/entity-sheet";
 import {
   Card,
   CardContent,
@@ -98,6 +103,7 @@ export default function CustomersPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const [selectedCustomer, setSelectedCustomer] = useState<CustomerListItem | null>(null);
 
   const debouncedQuery = useDebouncedValue(query);
 
@@ -383,6 +389,212 @@ export default function CustomersPage() {
           </CardDescription>
         </CardHeader>
         <CardContent data-testid="customers-CardContent-2" id="customers-CardContent-2" className="space-y-4">
+          {/* Mobile & Tablet cards (tap to open popup) */}
+          <div id="customers-mobile-list" data-testid="customers-mobile-list" className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:hidden">
+            {loading &&
+              !data &&
+              Array.from({ length: 6 }).map((_, index) => (
+                <Skeleton
+                  id={`customers-mobile-skel-${index}`}
+                  data-testid="customers-mobile-skel"
+                  key={`m-skel-${index}`}
+                  className="h-16 w-full rounded-xl"
+                />
+              ))}
+
+            {!loading && !error && items.length === 0 && (
+              <p id="customers-mobile-empty" data-testid="customers-mobile-empty" className="py-10 text-center text-sm text-muted-foreground sm:col-span-2">
+                ไม่พบลูกค้าที่ตรงกับเงื่อนไข
+              </p>
+            )}
+
+            {items.map((customer) => (
+              <button
+                id={`customers-card-toggle-${customer.id}`}
+                data-testid="customers-card-toggle"
+                key={customer.id}
+                type="button"
+                onClick={() => setSelectedCustomer(customer)}
+                className="flex w-full min-w-0 items-center justify-between gap-2 overflow-hidden rounded-xl border border-border bg-muted/40 p-3 text-left shadow-sm transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-zinc-700 dark:bg-zinc-900"
+              >
+                <div id={`customers-card-main-${customer.id}`} data-testid="customers-card-main" className="min-w-0 flex-1 space-y-1.5">
+                  <div id={`customers-card-top-${customer.id}`} data-testid="customers-card-top" className="flex items-center justify-between gap-2">
+                    <span id={`customers-card-name-${customer.id}`} data-testid="customers-card-name" className="truncate text-sm font-medium text-foreground">
+                      {customer.name}
+                    </span>
+                    <span id={`customers-card-orders-${customer.id}`} data-testid="customers-card-orders" className="shrink-0 whitespace-nowrap text-xs font-medium tabular-nums text-muted-foreground">
+                      {formatCount(customer.orders_count)} ออเดอร์
+                    </span>
+                  </div>
+                  <div id={`customers-card-grades-${customer.id}`} data-testid="customers-card-grades" className="flex flex-wrap items-center gap-1.5">
+                    <span id={`customers-card-price-wrap-${customer.id}`} data-testid="customers-card-price-wrap" className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+                      ต่อรอง
+                      <GradeBadge
+                        kind="price"
+                        id={`customers-card-grade-price-${customer.id}`}
+                        value={{
+                          code: customer.price_grade_code,
+                          label: customer.price_grade_label,
+                        }}
+                      />
+                    </span>
+                    <span id={`customers-card-talk-wrap-${customer.id}`} data-testid="customers-card-talk-wrap" className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+                      คุย
+                      <GradeBadge
+                        kind="talk"
+                        id={`customers-card-grade-talk-${customer.id}`}
+                        value={{
+                          code: customer.talk_grade_code,
+                          label: customer.talk_grade_label,
+                        }}
+                      />
+                    </span>
+                    <span id={`customers-card-urgency-wrap-${customer.id}`} data-testid="customers-card-urgency-wrap" className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+                      ด่วน
+                      <GradeBadge
+                        kind="urgency"
+                        id={`customers-card-grade-urgency-${customer.id}`}
+                        value={{
+                          code: customer.urgency_grade_code,
+                          label: customer.urgency_grade_label,
+                        }}
+                      />
+                    </span>
+                  </div>
+                </div>
+                <RiArrowRightSLine
+                  id={`customers-card-chevron-${customer.id}`}
+                  data-testid="customers-card-chevron"
+                  className="h-4 w-4 shrink-0 text-muted-foreground"
+                  aria-hidden="true"
+                />
+              </button>
+            ))}
+          </div>
+
+          <EntitySheet
+            open={selectedCustomer !== null}
+            onOpenChange={(open) => {
+              if (!open) setSelectedCustomer(null);
+            }}
+            title={selectedCustomer?.name ?? "รายละเอียดลูกค้า"}
+            description={
+              selectedCustomer
+                ? selectedCustomer.phone ?? selectedCustomer.gender_label ?? "ยังไม่มีข้อมูลติดต่อ"
+                : undefined
+            }
+            size="md"
+            desktopCentered
+            footer={{
+              cancelLabel: "ปิด",
+              secondary: selectedCustomer ? (
+                <Button
+                  id="customers-sheet-open-btn"
+                  data-testid="customers-sheet-open-btn"
+                  asChild
+                  className="w-full sm:w-auto"
+                >
+                  <Link
+                    id="customers-sheet-open-link"
+                    data-testid="customers-sheet-open-link"
+                    href={`/customers/${selectedCustomer.slug}`}
+                  >
+                    เปิดดูลูกค้า
+                  </Link>
+                </Button>
+              ) : undefined,
+            }}
+          >
+            {selectedCustomer && (
+              <div id="customers-sheet-body" data-testid="customers-sheet-body" className="space-y-4">
+                <div id="customers-sheet-badges" data-testid="customers-sheet-badges" className="flex flex-wrap items-center gap-2">
+                  {selectedCustomer.flag && (
+                    <CustomerFlagBadge flag={selectedCustomer.flag} />
+                  )}
+                  <OverallGradeBadge
+                    id="customers-sheet-overall-grade"
+                    grade={selectedCustomer.overall_grade}
+                    score={selectedCustomer.overall_score}
+                    note={selectedCustomer.overall_note}
+                    priceCode={selectedCustomer.price_grade_code}
+                    talkCode={selectedCustomer.talk_grade_code}
+                    urgencyCode={selectedCustomer.urgency_grade_code}
+                  />
+                </div>
+
+                <div id="customers-sheet-grid" data-testid="customers-sheet-grid" className="grid grid-cols-2 gap-3 rounded-xl border border-border/80 bg-muted/30 p-3 text-xs dark:border-zinc-700 dark:bg-zinc-900">
+                  <div className="customers-sheet-orders" id="customers-sheet-orders" data-testid="customers-sheet-orders">
+                    <span id="customers-sheet-orders-lbl" data-testid="customers-sheet-orders-lbl" className="block text-muted-foreground">ออเดอร์รวม</span>
+                    <span id="customers-sheet-orders-val" data-testid="customers-sheet-orders-val" className="text-sm font-semibold tabular-nums text-foreground">
+                      {formatCount(selectedCustomer.orders_count)} รายการ
+                    </span>
+                  </div>
+                  <div className="customers-sheet-rev" id="customers-sheet-rev" data-testid="customers-sheet-rev">
+                    <span id="customers-sheet-rev-lbl" data-testid="customers-sheet-rev-lbl" className="block text-muted-foreground">รายได้รวม</span>
+                    <span id="customers-sheet-rev-val" data-testid="customers-sheet-rev-val" className="text-sm font-semibold tabular-nums text-foreground">
+                      {formatTHB(selectedCustomer.revenue_satang)}
+                    </span>
+                  </div>
+                  <div className="customers-sheet-price" id="customers-sheet-price" data-testid="customers-sheet-price">
+                    <span id="customers-sheet-price-lbl" data-testid="customers-sheet-price-lbl" className="mb-1 block text-muted-foreground">การต่อรอง</span>
+                    <GradeBadge
+                      kind="price"
+                      id="customers-sheet-grade-price"
+                      value={{
+                        code: selectedCustomer.price_grade_code,
+                        label: selectedCustomer.price_grade_label,
+                      }}
+                    />
+                  </div>
+                  <div className="customers-sheet-talk" id="customers-sheet-talk" data-testid="customers-sheet-talk">
+                    <span id="customers-sheet-talk-lbl" data-testid="customers-sheet-talk-lbl" className="mb-1 block text-muted-foreground">การคุย</span>
+                    <GradeBadge
+                      kind="talk"
+                      id="customers-sheet-grade-talk"
+                      value={{
+                        code: selectedCustomer.talk_grade_code,
+                        label: selectedCustomer.talk_grade_label,
+                      }}
+                    />
+                  </div>
+                  <div className="customers-sheet-urgency" id="customers-sheet-urgency" data-testid="customers-sheet-urgency">
+                    <span id="customers-sheet-urgency-lbl" data-testid="customers-sheet-urgency-lbl" className="mb-1 block text-muted-foreground">ความด่วน</span>
+                    <GradeBadge
+                      kind="urgency"
+                      id="customers-sheet-grade-urgency"
+                      value={{
+                        code: selectedCustomer.urgency_grade_code,
+                        label: selectedCustomer.urgency_grade_label,
+                      }}
+                    />
+                  </div>
+                  <div className="customers-sheet-last" id="customers-sheet-last" data-testid="customers-sheet-last">
+                    <span id="customers-sheet-last-lbl" data-testid="customers-sheet-last-lbl" className="block text-muted-foreground">ซื้อล่าสุด</span>
+                    <span id="customers-sheet-last-val" data-testid="customers-sheet-last-val" className="font-medium text-foreground">
+                      {selectedCustomer.last_purchase_on
+                        ? formatShortDate(selectedCustomer.last_purchase_on)
+                        : "-"}
+                    </span>
+                  </div>
+                  <div className="customers-sheet-type" id="customers-sheet-type" data-testid="customers-sheet-type">
+                    <span id="customers-sheet-type-lbl" data-testid="customers-sheet-type-lbl" className="block text-muted-foreground">ประเภทลูกค้า</span>
+                    <span id="customers-sheet-type-val" data-testid="customers-sheet-type-val" className="font-medium text-foreground">
+                      {selectedCustomer.customer_type_label ?? "-"}
+                    </span>
+                  </div>
+                  <div className="customers-sheet-channel" id="customers-sheet-channel" data-testid="customers-sheet-channel">
+                    <span id="customers-sheet-channel-lbl" data-testid="customers-sheet-channel-lbl" className="block text-muted-foreground">ช่องทางประจำ</span>
+                    <span id="customers-sheet-channel-val" data-testid="customers-sheet-channel-val" className="font-medium text-foreground">
+                      {selectedCustomer.preferred_channel_label ?? "-"}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
+          </EntitySheet>
+
+          {/* Desktop table */}
+          <div id="customers-desktop-table" data-testid="customers-desktop-table" className="hidden lg:block">
           <Table data-testid="customers-Table-1" id="customers-Table-1" className="min-w-[760px]">
             <TableHeader data-testid="customers-TableHeader-1" id="customers-TableHeader-1" className="customers-TableHeader-1">
               <TableRow data-testid="customers-TableRow-1" id="customers-TableRow-1" className="customers-TableRow-1">
@@ -492,6 +704,7 @@ export default function CustomersPage() {
               ))}
             </TableBody>
           </Table>
+          </div>
 
           <Pagination
             page={page}
