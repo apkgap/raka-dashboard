@@ -3,7 +3,21 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { RiMoneyDollarCircleLine, RiCalendarLine, RiChat3Line, RiInboxLine, RiReceiptLine, RiRefreshLine, RiShoppingCartLine, RiLineChartLine, RiUser3Line, RiWalletLine } from "@remixicon/react";
+import {
+  RiArrowRightSLine,
+  RiAwardLine,
+  RiCalendarLine,
+  RiChat3Line,
+  RiFileList3Line,
+  RiInboxLine,
+  RiLineChartLine,
+  RiMoneyDollarCircleLine,
+  RiReceiptLine,
+  RiRefreshLine,
+  RiShoppingCartLine,
+  RiUser3Line,
+  RiWalletLine,
+} from "@remixicon/react";
 
 import { ApiError } from "@/lib/api/client";
 import { getCustomer } from "@/lib/api/customers";
@@ -40,6 +54,7 @@ import { CustomerDetailStats } from "@/components/stats/customer-detail-stats";
 import { CustomerPurchaseHeatmap } from "@/components/stats/customer-purchase-heatmap";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { EntitySheet } from "@/components/ui/entity-sheet";
 import {
   Card,
   CardContent,
@@ -111,6 +126,7 @@ export default function CustomerDetailPage() {
   const [error, setError] = useState<Error | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
   const [tab, setTab] = useState<CustomerTabId>("overview");
+  const [profileSheet, setProfileSheet] = useState<"info" | "meta" | "grade" | null>(null);
 
   useEffect(() => {
     const raw = new URLSearchParams(window.location.search).get("tab");
@@ -396,109 +412,219 @@ export default function CustomerDetailPage() {
           </div>
 
           {tab === "profile" && (
-            <div id="customers-id-panel-profile" data-testid="customers-id-panel-profile" className="space-y-4">
-          <CustomerEditForm
-            customer={customer}
-            canEdit={canEdit}
-            onSaved={handleCustomerSaved}
-          />
-
-          <CustomerMetaEditor
-            customer={customer}
-            fields={metaFields.fields}
-            loading={metaFields.loading}
-            error={metaFields.error}
-            canEdit={canEdit}
-            onRetry={metaFields.reload}
-            onSaved={handleCustomerSaved}
-          />
-
-          <Card data-testid="customers-id-Card-1" id="customers-id-Card-1" className="customers-id-Card-1">
-            <CardHeader data-testid="customers-id-CardHeader-1" id="customers-id-CardHeader-1" className="customers-id-CardHeader-1">
-              <div id="customers-id-div-6" data-testid="customers-id-div-6" className="flex flex-wrap items-center gap-2">
-                <CardTitle data-testid="customers-id-CardTitle-1" id="customers-id-CardTitle-1" className="customers-id-CardTitle-1">เงื่อนไขลูกค้า 7 ด้าน</CardTitle>
-                <Badge data-testid="customers-id-Badge-1" id="customers-id-Badge-1" className="customers-id-Badge-1" variant="secondary">
-                  ที่มา: {customer.traits_source ?? "ไม่มีข้อมูล"}
-                </Badge>
-                {customer.traits_updated_at && (
-                  <span id="customers-id-span-1" data-testid="customers-id-span-1" className="text-xs text-muted-foreground">
-                    อัปเดต {formatDateTime(customer.traits_updated_at)}
-                  </span>
-                )}
-              </div>
-              <CardDescription data-testid="customers-id-CardDescription-1" id="customers-id-CardDescription-1" className="customers-id-CardDescription-1">
-                แสดงชื่อเงื่อนไขพร้อมรหัสที่บันทึกไว้ในฐานข้อมูล
-              </CardDescription>
-            </CardHeader>
-            <CardContent data-testid="customers-id-CardContent-1" id="customers-id-CardContent-1" className="space-y-3">
-              {customer.overall_grade && (
-                <div
-                  id="customers-id-overall-grade"
-                  data-testid="customers-id-overall-grade"
-                  className="flex flex-wrap items-center gap-2 rounded-md border border-border/70 bg-muted/40 px-3 py-2 text-xs"
+            <div id="customers-id-panel-profile" data-testid="customers-id-panel-profile" className="space-y-3">
+              <div id="customers-id-profile-cta-grid" data-testid="customers-id-profile-cta-grid" className="grid gap-3">
+                <button
+                  id="customers-id-cta-info"
+                  data-testid="customers-id-cta-info"
+                  type="button"
+                  onClick={() => setProfileSheet("info")}
+                  className="flex w-full items-center gap-3 rounded-xl border border-border bg-card p-4 text-left shadow-sm transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <OverallGradeBadge
-                    id="customers-id-overall-grade-badge"
-                    grade={customer.overall_grade}
-                    score={customer.overall_score}
-                    note={customer.overall_note}
-                    priceCode={customer.price_grade_code}
-                    talkCode={customer.talk_grade_code}
-                    urgencyCode={customer.urgency_grade_code}
-                  />
-                  <span id="customers-id-overall-grade-note" data-testid="customers-id-overall-grade-note" className="text-muted-foreground">
-                    {customer.overall_note ??
-                      "เกรดรวมคิดจาก การต่อรอง 45% · การคุย 35% · ความด่วน 20%"}
+                  <span id="customers-id-cta-info-icon-wrap" data-testid="customers-id-cta-info-icon-wrap" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border bg-muted/50 text-foreground">
+                    <RiUser3Line id="customers-id-cta-info-icon" data-testid="customers-id-cta-info-icon" className="h-5 w-5" />
                   </span>
-                </div>
-              )}
-              <ConditionChips conditions={conditionItems} />
-              <Separator data-testid="customers-id-Separator-1" id="customers-id-Separator-1" className="customers-id-Separator-1" />
-              <div id="customers-id-div-7" data-testid="customers-id-div-7" className="grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
-                <p id="customers-id-p-1" className="customers-id-p-1" data-testid="customers-id-p-1">
-                  แชทที่เชื่อมไว้: {formatCount(customer.chat_threads_count)}{" "}
-                  รายการ
-                </p>
-                <p id="customers-id-p-2" className="customers-id-p-2" data-testid="customers-id-p-2">
-                  รายการปิดการขาย: {formatCount(customer.dispositions_count)}{" "}
-                  รายการ
-                </p>
-                {customer.flag_note && (
-                  <p id="customers-id-p-3" data-testid="customers-id-p-3" className="sm:col-span-2">
-                    หมายเหตุ flag: {customer.flag_note}
-                  </p>
-                )}
-                {customer.sales_channel && (
-                  <p id="customers-id-p-4" data-testid="customers-id-p-4" className="sm:col-span-2">
-                    ช่องทางที่ขาย: {customer.sales_channel}
-                  </p>
-                )}
-                {customer.notes && (
-                  <p id="customers-id-p-5" data-testid="customers-id-p-5" className="sm:col-span-2">บันทึก: {customer.notes}</p>
-                )}
-                {customer.social_url && (
-                  <p id="customers-id-p-6" data-testid="customers-id-p-6" className="sm:col-span-2">
-                    โซเชียล:{" "}
-                    <a id="customers-id-a-1" data-testid="customers-id-a-1"
-                      href={customer.social_url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="underline underline-offset-4"
-                    >
-                      {customer.social_name ?? customer.social_url}
-                    </a>
-                  </p>
-                )}
-              </div>
-            </CardContent>
-          </Card>
+                  <div id="customers-id-cta-info-body" data-testid="customers-id-cta-info-body" className="min-w-0 flex-1">
+                    <p id="customers-id-cta-info-title" data-testid="customers-id-cta-info-title" className="font-semibold text-foreground">
+                      ข้อมูลลูกค้า
+                    </p>
+                    <p id="customers-id-cta-info-desc" data-testid="customers-id-cta-info-desc" className="truncate text-xs text-muted-foreground">
+                      {[customer.name, customer.phone, customer.social_name].filter(Boolean).join(" · ") || "แตะเพื่อดูหรือแก้ไขข้อมูลติดต่อ"}
+                    </p>
+                  </div>
+                  <RiArrowRightSLine id="customers-id-cta-info-arrow" data-testid="customers-id-cta-info-arrow" className="h-5 w-5 shrink-0 text-muted-foreground" />
+                </button>
 
-          <TraitsEditor
-            customer={customer}
-            dimensions={dimensions}
-            canEdit={canEdit}
-            onSaved={handleTraitsSaved}
-          />
+                <button
+                  id="customers-id-cta-meta"
+                  data-testid="customers-id-cta-meta"
+                  type="button"
+                  onClick={() => setProfileSheet("meta")}
+                  className="flex w-full items-center gap-3 rounded-xl border border-border bg-card p-4 text-left shadow-sm transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <span id="customers-id-cta-meta-icon-wrap" data-testid="customers-id-cta-meta-icon-wrap" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border bg-muted/50 text-foreground">
+                    <RiFileList3Line id="customers-id-cta-meta-icon" data-testid="customers-id-cta-meta-icon" className="h-5 w-5" />
+                  </span>
+                  <div id="customers-id-cta-meta-body" data-testid="customers-id-cta-meta-body" className="min-w-0 flex-1">
+                    <p id="customers-id-cta-meta-title" data-testid="customers-id-cta-meta-title" className="font-semibold text-foreground">
+                      ข้อมูลเพิ่มเติม
+                    </p>
+                    <p id="customers-id-cta-meta-desc" data-testid="customers-id-cta-meta-desc" className="truncate text-xs text-muted-foreground">
+                      {metaFields.fields.length > 0
+                        ? `กรอกแล้ว ${customer.meta.length} / ${metaFields.fields.length} ช่อง`
+                        : "แตะเพื่อดูหรือแก้ไขข้อมูลเพิ่มเติม"}
+                    </p>
+                  </div>
+                  <RiArrowRightSLine id="customers-id-cta-meta-arrow" data-testid="customers-id-cta-meta-arrow" className="h-5 w-5 shrink-0 text-muted-foreground" />
+                </button>
+
+                <button
+                  id="customers-id-cta-grade"
+                  data-testid="customers-id-cta-grade"
+                  type="button"
+                  onClick={() => setProfileSheet("grade")}
+                  className="flex w-full items-center gap-3 rounded-xl border border-border bg-card p-4 text-left shadow-sm transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <span id="customers-id-cta-grade-icon-wrap" data-testid="customers-id-cta-grade-icon-wrap" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border bg-muted/50 text-foreground">
+                    <RiAwardLine id="customers-id-cta-grade-icon" data-testid="customers-id-cta-grade-icon" className="h-5 w-5" />
+                  </span>
+                  <div id="customers-id-cta-grade-body" data-testid="customers-id-cta-grade-body" className="min-w-0 flex-1">
+                    <p id="customers-id-cta-grade-title" data-testid="customers-id-cta-grade-title" className="font-semibold text-foreground">
+                      เกรดลูกค้า
+                    </p>
+                    <p id="customers-id-cta-grade-desc" data-testid="customers-id-cta-grade-desc" className="truncate text-xs text-muted-foreground">
+                      {customer.overall_note ?? "แตะเพื่อประเมินการต่อรอง การคุย และความด่วน"}
+                    </p>
+                  </div>
+                  {customer.overall_grade && (
+                    <Badge id="customers-id-cta-grade-badge" data-testid="customers-id-cta-grade-badge" variant="secondary" className="shrink-0 font-semibold">
+                      {customer.overall_grade}
+                    </Badge>
+                  )}
+                  <RiArrowRightSLine id="customers-id-cta-grade-arrow" data-testid="customers-id-cta-grade-arrow" className="h-5 w-5 shrink-0 text-muted-foreground" />
+                </button>
+              </div>
+
+              <EntitySheet
+                open={profileSheet === "info"}
+                onOpenChange={(open) => {
+                  if (!open) setProfileSheet(null);
+                }}
+                title="ข้อมูลลูกค้า"
+                description="แก้ไขชื่อ เบอร์โทร โซเชียล และหมายเหตุของลูกค้า"
+                size="lg"
+                desktopCentered
+                footer={{ cancelLabel: "ปิด" }}
+              >
+                <CustomerEditForm
+                  customer={customer}
+                  canEdit={canEdit}
+                  onSaved={handleCustomerSaved}
+                />
+              </EntitySheet>
+
+              <EntitySheet
+                open={profileSheet === "meta"}
+                onOpenChange={(open) => {
+                  if (!open) setProfileSheet(null);
+                }}
+                title="ข้อมูลเพิ่มเติม"
+                description="ฟิลด์เพิ่มเติมที่บันทึกไว้สำหรับลูกค้ารายนี้"
+                size="lg"
+                desktopCentered
+                footer={{ cancelLabel: "ปิด" }}
+              >
+                <CustomerMetaEditor
+                  customer={customer}
+                  fields={metaFields.fields}
+                  loading={metaFields.loading}
+                  error={metaFields.error}
+                  canEdit={canEdit}
+                  onRetry={metaFields.reload}
+                  onSaved={handleCustomerSaved}
+                />
+              </EntitySheet>
+
+              <EntitySheet
+                open={profileSheet === "grade"}
+                onOpenChange={(open) => {
+                  if (!open) setProfileSheet(null);
+                }}
+                title="เกรดลูกค้า"
+                description="เกรดรวมคิดจาก การต่อรอง 45% · การคุย 35% · ความด่วน 20%"
+                size="lg"
+                desktopCentered
+                footer={{ cancelLabel: "ปิด" }}
+              >
+                <div id="customers-id-sheet-grade-body" data-testid="customers-id-sheet-grade-body" className="space-y-4">
+                  <Card data-testid="customers-id-Card-1" id="customers-id-Card-1" className="customers-id-Card-1">
+                    <CardHeader data-testid="customers-id-CardHeader-1" id="customers-id-CardHeader-1" className="customers-id-CardHeader-1">
+                      <div id="customers-id-div-6" data-testid="customers-id-div-6" className="flex flex-wrap items-center gap-2">
+                        <CardTitle data-testid="customers-id-CardTitle-1" id="customers-id-CardTitle-1" className="customers-id-CardTitle-1">เงื่อนไขลูกค้า 7 ด้าน</CardTitle>
+                        <Badge data-testid="customers-id-Badge-1" id="customers-id-Badge-1" className="customers-id-Badge-1" variant="secondary">
+                          ที่มา: {customer.traits_source ?? "ไม่มีข้อมูล"}
+                        </Badge>
+                        {customer.traits_updated_at && (
+                          <span id="customers-id-span-1" data-testid="customers-id-span-1" className="text-xs text-muted-foreground">
+                            อัปเดต {formatDateTime(customer.traits_updated_at)}
+                          </span>
+                        )}
+                      </div>
+                      <CardDescription data-testid="customers-id-CardDescription-1" id="customers-id-CardDescription-1" className="customers-id-CardDescription-1">
+                        แสดงชื่อเงื่อนไขพร้อมรหัสที่บันทึกไว้ในฐานข้อมูล
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent data-testid="customers-id-CardContent-1" id="customers-id-CardContent-1" className="space-y-3">
+                      {customer.overall_grade && (
+                        <div
+                          id="customers-id-overall-grade"
+                          data-testid="customers-id-overall-grade"
+                          className="flex flex-wrap items-center gap-2 rounded-md border border-border/70 bg-muted/40 px-3 py-2 text-xs"
+                        >
+                          <OverallGradeBadge
+                            id="customers-id-overall-grade-badge"
+                            grade={customer.overall_grade}
+                            score={customer.overall_score}
+                            note={customer.overall_note}
+                            priceCode={customer.price_grade_code}
+                            talkCode={customer.talk_grade_code}
+                            urgencyCode={customer.urgency_grade_code}
+                          />
+                          <span id="customers-id-overall-grade-note" data-testid="customers-id-overall-grade-note" className="text-muted-foreground">
+                            {customer.overall_note ??
+                              "เกรดรวมคิดจาก การต่อรอง 45% · การคุย 35% · ความด่วน 20%"}
+                          </span>
+                        </div>
+                      )}
+                      <ConditionChips conditions={conditionItems} />
+                      <Separator data-testid="customers-id-Separator-1" id="customers-id-Separator-1" className="customers-id-Separator-1" />
+                      <div id="customers-id-div-7" data-testid="customers-id-div-7" className="grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
+                        <p id="customers-id-p-1" className="customers-id-p-1" data-testid="customers-id-p-1">
+                          แชทที่เชื่อมไว้: {formatCount(customer.chat_threads_count)}{" "}
+                          รายการ
+                        </p>
+                        <p id="customers-id-p-2" className="customers-id-p-2" data-testid="customers-id-p-2">
+                          รายการปิดการขาย: {formatCount(customer.dispositions_count)}{" "}
+                          รายการ
+                        </p>
+                        {customer.flag_note && (
+                          <p id="customers-id-p-3" data-testid="customers-id-p-3" className="sm:col-span-2">
+                            หมายเหตุ flag: {customer.flag_note}
+                          </p>
+                        )}
+                        {customer.sales_channel && (
+                          <p id="customers-id-p-4" data-testid="customers-id-p-4" className="sm:col-span-2">
+                            ช่องทางที่ขาย: {customer.sales_channel}
+                          </p>
+                        )}
+                        {customer.notes && (
+                          <p id="customers-id-p-5" data-testid="customers-id-p-5" className="sm:col-span-2">บันทึก: {customer.notes}</p>
+                        )}
+                        {customer.social_url && (
+                          <p id="customers-id-p-6" data-testid="customers-id-p-6" className="sm:col-span-2">
+                            โซเชียล:{" "}
+                            <a id="customers-id-a-1" data-testid="customers-id-a-1"
+                              href={customer.social_url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="underline underline-offset-4"
+                            >
+                              {customer.social_name ?? customer.social_url}
+                            </a>
+                          </p>
+                        )}
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <TraitsEditor
+                    customer={customer}
+                    dimensions={dimensions}
+                    canEdit={canEdit}
+                    onSaved={handleTraitsSaved}
+                  />
+                </div>
+              </EntitySheet>
             </div>
           )}
 
