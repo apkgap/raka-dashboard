@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
+  RiArrowDownSLine,
   RiArrowRightSLine,
   RiAwardLine,
   RiCalendarLine,
@@ -127,6 +128,7 @@ export default function CustomerDetailPage() {
   const [reloadKey, setReloadKey] = useState(0);
   const [tab, setTab] = useState<CustomerTabId>("overview");
   const [profileSheet, setProfileSheet] = useState<"info" | "meta" | "grade" | null>(null);
+  const [openOrderId, setOpenOrderId] = useState<number | null>(null);
 
   useEffect(() => {
     const raw = new URLSearchParams(window.location.search).get("tab");
@@ -696,78 +698,124 @@ export default function CustomerDetailPage() {
                     ยังไม่มีออเดอร์ของลูกค้ารายนี้
                   </p>
                 ) : (
-                  orderHistory.map((order) => (
+                  orderHistory.map((order) => {
+                    const isOpen = openOrderId === order.id;
+                    return (
                     <div
                       id={`customers-id-order-card-${order.id}`}
                       data-testid="customers-id-order-card"
                       key={order.id}
-                      className="space-y-2.5 rounded-lg border border-border/80 bg-muted/20 p-3"
+                      className="overflow-hidden rounded-lg border border-border/80 bg-muted/20"
                     >
-                      <div id={`customers-id-order-card-head-${order.id}`} data-testid="customers-id-order-card-head" className="flex items-start justify-between gap-2">
-                        <div id={`customers-id-order-card-meta-${order.id}`} data-testid="customers-id-order-card-meta" className="min-w-0">
-                          <Link
-                            id={`customers-id-order-card-link-${order.id}`}
-                            data-testid="customers-id-order-card-link"
-                            href={`/orders/${order.order_no}`}
-                            className="block truncate font-medium text-foreground underline-offset-4 hover:underline"
-                          >
-                            {order.order_no}
-                          </Link>
-                          <p id={`customers-id-order-card-date-${order.id}`} data-testid="customers-id-order-card-date" className="text-xs text-muted-foreground">
-                            {formatShortDate(order.sale_day)}
-                            {order.chat_name ? ` · ${order.chat_name}` : ""}
+                      <button
+                        id={`customers-id-order-card-toggle-${order.id}`}
+                        data-testid="customers-id-order-card-toggle"
+                        type="button"
+                        aria-expanded={isOpen}
+                        onClick={() => setOpenOrderId(isOpen ? null : order.id)}
+                        className="flex w-full items-center justify-between gap-2 p-3 text-left transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        <div id={`customers-id-order-card-meta-${order.id}`} data-testid="customers-id-order-card-meta" className="min-w-0 flex-1">
+                          <div id={`customers-id-order-card-top-${order.id}`} data-testid="customers-id-order-card-top" className="flex items-center gap-2">
+                            <span
+                              id={`customers-id-order-card-link-${order.id}`}
+                              data-testid="customers-id-order-card-link"
+                              className="truncate text-sm font-medium text-foreground"
+                            >
+                              {order.order_no}
+                            </span>
+                            <span id={`customers-id-order-card-status-${order.id}`} data-testid="customers-id-order-card-status" className="shrink-0 whitespace-nowrap">
+                              <OrderStatusBadge status={order.status} />
+                            </span>
+                          </div>
+                          <p id={`customers-id-order-card-date-${order.id}`} data-testid="customers-id-order-card-date" className="mt-0.5 truncate text-xs text-muted-foreground">
+                            {formatShortDate(order.sale_day)} · {formatCount(order.qty_total)} ชิ้น · {formatTHB(order.revenue_satang)}
                           </p>
                         </div>
-                        <div id={`customers-id-order-card-status-${order.id}`} data-testid="customers-id-order-card-status" className="shrink-0 whitespace-nowrap">
-                          <OrderStatusBadge status={order.status} />
-                        </div>
-                      </div>
+                        <RiArrowDownSLine
+                          id={`customers-id-order-card-chevron-${order.id}`}
+                          data-testid="customers-id-order-card-chevron"
+                          className={cn(
+                            "h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200",
+                            isOpen && "rotate-180",
+                          )}
+                          aria-hidden="true"
+                        />
+                      </button>
 
-                      {order.items && order.items.length > 0 ? (
-                        <ul id={`customers-id-order-card-items-${order.id}`} data-testid="customers-id-order-card-items" className="space-y-1 border-t border-border/60 pt-2 text-xs">
-                          {order.items.map((item) => (
-                            <li id={`customers-id-order-card-item-${item.id}`} data-testid="customers-id-order-card-item" key={item.id} className="leading-snug">
-                              {item.product_slug ? (
-                                <Link
-                                  id={`customers-id-order-card-item-link-${item.id}`}
-                                  data-testid="customers-id-order-card-item-link"
-                                  href={`/products/${item.product_slug}`}
-                                  className="font-medium text-foreground underline-offset-4 hover:underline"
-                                >
-                                  {item.name}
-                                </Link>
-                              ) : (
-                                <span id={`customers-id-order-card-item-name-${item.id}`} data-testid="customers-id-order-card-item-name" className="font-medium text-foreground">
-                                  {item.name}
-                                </span>
-                              )}
-                              <span id={`customers-id-order-card-item-price-${item.id}`} data-testid="customers-id-order-card-item-price" className="ml-1.5 whitespace-nowrap text-muted-foreground tabular-nums">
-                                ×{formatCount(item.qty)} · {formatTHB(item.line_price_satang)}
-                                {canSeeMargin ? ` (ทุน ${formatTHB(item.line_cost_satang)})` : ""}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      ) : null}
+                      {isOpen && (
+                        <div id={`customers-id-order-card-body-${order.id}`} data-testid="customers-id-order-card-body" className="space-y-2.5 border-t border-border/60 px-3 pb-3 pt-2.5">
+                          {order.chat_name ? (
+                            <p id={`customers-id-order-card-chat-${order.id}`} data-testid="customers-id-order-card-chat" className="text-xs text-muted-foreground">
+                              แชท: {order.chat_name}
+                            </p>
+                          ) : null}
 
-                      <div id={`customers-id-order-card-stats-${order.id}`} data-testid="customers-id-order-card-stats" className={cn("grid gap-2 border-t border-border/60 pt-2 text-xs", canSeeMargin ? "grid-cols-3" : "grid-cols-2")}>
-                        <div className="customers-id-order-card-qty" id={`customers-id-order-card-qty-${order.id}`} data-testid="customers-id-order-card-qty">
-                          <span id={`customers-id-order-card-qty-lbl-${order.id}`} data-testid="customers-id-order-card-qty-lbl" className="block text-muted-foreground">จำนวน</span>
-                          <span id={`customers-id-order-card-qty-val-${order.id}`} data-testid="customers-id-order-card-qty-val" className="font-medium tabular-nums">{formatCount(order.qty_total)}</span>
-                        </div>
-                        <div className="customers-id-order-card-rev" id={`customers-id-order-card-rev-${order.id}`} data-testid="customers-id-order-card-rev">
-                          <span id={`customers-id-order-card-rev-lbl-${order.id}`} data-testid="customers-id-order-card-rev-lbl" className="block text-muted-foreground">รายได้</span>
-                          <span id={`customers-id-order-card-rev-val-${order.id}`} data-testid="customers-id-order-card-rev-val" className="font-medium tabular-nums">{formatTHB(order.revenue_satang)}</span>
-                        </div>
-                        {canSeeMargin ? (
-                          <div className="customers-id-order-card-profit" id={`customers-id-order-card-profit-${order.id}`} data-testid="customers-id-order-card-profit">
-                            <span id={`customers-id-order-card-profit-lbl-${order.id}`} data-testid="customers-id-order-card-profit-lbl" className="block text-muted-foreground">กำไร</span>
-                            <span id={`customers-id-order-card-profit-val-${order.id}`} data-testid="customers-id-order-card-profit-val" className="font-medium tabular-nums">{formatTHB(order.profit_satang)}</span>
+                          {order.items && order.items.length > 0 ? (
+                            <ul id={`customers-id-order-card-items-${order.id}`} data-testid="customers-id-order-card-items" className="space-y-1 text-xs">
+                              {order.items.map((item) => (
+                                <li id={`customers-id-order-card-item-${item.id}`} data-testid="customers-id-order-card-item" key={item.id} className="leading-snug">
+                                  {item.product_slug ? (
+                                    <Link
+                                      id={`customers-id-order-card-item-link-${item.id}`}
+                                      data-testid="customers-id-order-card-item-link"
+                                      href={`/products/${item.product_slug}`}
+                                      className="font-medium text-foreground underline-offset-4 hover:underline"
+                                    >
+                                      {item.name}
+                                    </Link>
+                                  ) : (
+                                    <span id={`customers-id-order-card-item-name-${item.id}`} data-testid="customers-id-order-card-item-name" className="font-medium text-foreground">
+                                      {item.name}
+                                    </span>
+                                  )}
+                                  <span id={`customers-id-order-card-item-price-${item.id}`} data-testid="customers-id-order-card-item-price" className="ml-1.5 whitespace-nowrap text-muted-foreground tabular-nums">
+                                    ×{formatCount(item.qty)} · {formatTHB(item.line_price_satang)}
+                                    {canSeeMargin ? ` (ทุน ${formatTHB(item.line_cost_satang)})` : ""}
+                                  </span>
+                                </li>
+                              ))}
+                            </ul>
+                          ) : null}
+
+                          <div id={`customers-id-order-card-stats-${order.id}`} data-testid="customers-id-order-card-stats" className={cn("grid gap-2 border-t border-border/60 pt-2 text-xs", canSeeMargin ? "grid-cols-3" : "grid-cols-2")}>
+                            <div className="customers-id-order-card-qty" id={`customers-id-order-card-qty-${order.id}`} data-testid="customers-id-order-card-qty">
+                              <span id={`customers-id-order-card-qty-lbl-${order.id}`} data-testid="customers-id-order-card-qty-lbl" className="block text-muted-foreground">จำนวน</span>
+                              <span id={`customers-id-order-card-qty-val-${order.id}`} data-testid="customers-id-order-card-qty-val" className="font-medium tabular-nums">{formatCount(order.qty_total)}</span>
+                            </div>
+                            <div className="customers-id-order-card-rev" id={`customers-id-order-card-rev-${order.id}`} data-testid="customers-id-order-card-rev">
+                              <span id={`customers-id-order-card-rev-lbl-${order.id}`} data-testid="customers-id-order-card-rev-lbl" className="block text-muted-foreground">รายได้</span>
+                              <span id={`customers-id-order-card-rev-val-${order.id}`} data-testid="customers-id-order-card-rev-val" className="font-medium tabular-nums">{formatTHB(order.revenue_satang)}</span>
+                            </div>
+                            {canSeeMargin ? (
+                              <div className="customers-id-order-card-profit" id={`customers-id-order-card-profit-${order.id}`} data-testid="customers-id-order-card-profit">
+                                <span id={`customers-id-order-card-profit-lbl-${order.id}`} data-testid="customers-id-order-card-profit-lbl" className="block text-muted-foreground">กำไร</span>
+                                <span id={`customers-id-order-card-profit-val-${order.id}`} data-testid="customers-id-order-card-profit-val" className="font-medium tabular-nums">{formatTHB(order.profit_satang)}</span>
+                              </div>
+                            ) : null}
                           </div>
-                        ) : null}
-                      </div>
+
+                          <Button
+                            id={`customers-id-order-card-open-${order.id}`}
+                            data-testid="customers-id-order-card-open"
+                            asChild
+                            variant="outline"
+                            size="sm"
+                            className="w-full"
+                          >
+                            <Link className="customers-id-order-card-open-link"
+                              id={`customers-id-order-card-open-link-${order.id}`}
+                              data-testid="customers-id-order-card-open-link"
+                              href={`/orders/${order.order_no}`}
+                            >
+                              เปิดดูออเดอร์
+                            </Link>
+                          </Button>
+                        </div>
+                      )}
                     </div>
-                  ))
+                    );
+                  })
                 )}
               </div>
 
