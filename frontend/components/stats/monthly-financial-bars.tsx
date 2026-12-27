@@ -167,8 +167,17 @@ export function MonthlyFinancialBars({
       resizeObserver.observe(containerRef.current);
     });
 
+    const themeObserver = new MutationObserver(() => {
+      chartRef.current?.setOption(buildOption(rows), { notMerge: true });
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+
     return () => {
       disposed = true;
+      themeObserver.disconnect();
       resizeObserver?.disconnect();
       chartRef.current?.dispose();
       chartRef.current = null;

@@ -247,8 +247,17 @@ export function SalesChart({
       resizeObserver.observe(containerRef.current);
     });
 
+    const themeObserver = new MutationObserver(() => {
+      chartRef.current?.setOption(buildOption(data, mode), { notMerge: true });
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+
     return () => {
       disposed = true;
+      themeObserver.disconnect();
       resizeObserver?.disconnect();
       chartRef.current?.dispose();
       chartRef.current = null;
