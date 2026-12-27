@@ -93,13 +93,37 @@ export default function DispositionsPage() {
   const [reloadKey, setReloadKey] = useState(0);
 
   const customInvalid = isRangeInvalid(preset, customFrom, customTo);
+  const [applied, setApplied] = useState(() => ({
+    type: "",
+    preset: "year" as RangePreset,
+    customFrom: toDateInput(daysAgo(364)),
+    customTo: toDateInput(new Date()),
+  }));
+
+  const appliedCustomInvalid = isRangeInvalid(
+    applied.preset,
+    applied.customFrom,
+    applied.customTo,
+  );
 
   const range = useMemo(() => {
-    if (customInvalid) {
+    if (appliedCustomInvalid) {
       return null;
     }
-    return resolveRange(preset, customFrom, customTo);
-  }, [customFrom, customInvalid, customTo, preset]);
+    return resolveRange(applied.preset, applied.customFrom, applied.customTo);
+  }, [applied.customFrom, applied.customTo, applied.preset, appliedCustomInvalid]);
+
+  const filterDirty =
+    type !== applied.type ||
+    preset !== applied.preset ||
+    (preset === "custom" &&
+      (customFrom !== applied.customFrom || customTo !== applied.customTo));
+
+  function applyFilters() {
+    if (customInvalid) return;
+    setApplied({ type, preset, customFrom, customTo });
+    setPage(1);
+  }
 
   useEffect(() => {
     if (!allowed) {
@@ -135,7 +159,7 @@ export default function DispositionsPage() {
 
     getDispositions(
       {
-        type,
+        type: applied.type,
         from: range.from,
         to: range.to,
         sort,
@@ -172,7 +196,7 @@ export default function DispositionsPage() {
       });
 
     return () => controller.abort();
-  }, [allowed, limit, page, range, reloadKey, sort, sortDir, type]);
+  }, [allowed, applied, limit, page, range, reloadKey, sort, sortDir]);
 
   if (!allowed) {
     return (
@@ -220,9 +244,19 @@ export default function DispositionsPage() {
         title="ตัวกรอง"
         description='บางรายการเป็นช่วงเวลา (เช่น "ต.ค. 2026") แทนวันที่เจาะจง'
         countLabel={data ? `${formatCount(total)} รายการ` : undefined}
-        activeCount={type ? 1 : 0}
+        loading={loading}
+        dirty={filterDirty}
+        onApply={applyFilters}
+        activeCount={applied.type ? 1 : 0}
         onReset={() => {
           setType("");
+          setPreset("year");
+          setApplied({
+            type: "",
+            preset: "year",
+            customFrom: toDateInput(daysAgo(364)),
+            customTo: toDateInput(new Date()),
+          });
           resetPage();
         }}
       >

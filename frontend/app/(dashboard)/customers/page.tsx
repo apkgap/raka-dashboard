@@ -7,7 +7,6 @@ import { RiArrowRightSLine, RiRefreshLine } from "@remixicon/react";
 import { ApiError } from "@/lib/api/client";
 import { getCustomers } from "@/lib/api/customers";
 import { getDimensions } from "@/lib/api/dimensions";
-import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import {
   formatCount,
   formatShortDate,
@@ -105,7 +104,34 @@ export default function CustomersPage() {
   const [reloadKey, setReloadKey] = useState(0);
   const [selectedCustomer, setSelectedCustomer] = useState<CustomerListItem | null>(null);
 
-  const debouncedQuery = useDebouncedValue(query);
+  const [applied, setApplied] = useState({
+    query: "",
+    priceGrade: "",
+    talkGrade: "",
+    urgencyGrade: "",
+    customerType: "",
+    channel: "",
+  });
+
+  const filterDirty =
+    query.trim() !== applied.query.trim() ||
+    priceGrade !== applied.priceGrade ||
+    talkGrade !== applied.talkGrade ||
+    urgencyGrade !== applied.urgencyGrade ||
+    customerType !== applied.customerType ||
+    channel !== applied.channel;
+
+  function applyFilters() {
+    setApplied({
+      query,
+      priceGrade,
+      talkGrade,
+      urgencyGrade,
+      customerType,
+      channel,
+    });
+    setPage(1);
+  }
 
   useEffect(() => {
     if (!allowed) {
@@ -143,12 +169,12 @@ export default function CustomersPage() {
 
     getCustomers(
       {
-        query: debouncedQuery,
-        price_grade: priceGrade,
-        talk_grade: talkGrade,
-        urgency_grade: urgencyGrade,
-        type: customerType,
-        channel,
+        query: applied.query,
+        price_grade: applied.priceGrade,
+        talk_grade: applied.talkGrade,
+        urgency_grade: applied.urgencyGrade,
+        type: applied.customerType,
+        channel: applied.channel,
         sort,
         dir: sortDir,
         page,
@@ -185,17 +211,12 @@ export default function CustomersPage() {
     return () => controller.abort();
   }, [
     allowed,
-    channel,
-    customerType,
-    debouncedQuery,
+    applied,
     limit,
     page,
-    priceGrade,
     reloadKey,
     sort,
     sortDir,
-    talkGrade,
-    urgencyGrade,
   ]);
 
   const notReady =
@@ -253,10 +274,18 @@ export default function CustomersPage() {
         title="ตัวกรอง"
         description="กรองตามเงื่อนไขที่บันทึกไว้ในฐานข้อมูล เกรดเป็นรหัสจากสมุดงานเดิม"
         countLabel={data ? `${formatCount(total)} ราย` : undefined}
+        loading={loading}
+        dirty={filterDirty}
+        onApply={applyFilters}
         activeCount={
-          [query.trim(), priceGrade, talkGrade, urgencyGrade, customerType, channel].filter(
-            Boolean,
-          ).length
+          [
+            applied.query.trim(),
+            applied.priceGrade,
+            applied.talkGrade,
+            applied.urgencyGrade,
+            applied.customerType,
+            applied.channel,
+          ].filter(Boolean).length
         }
         onReset={() => {
           setQuery("");
@@ -265,6 +294,14 @@ export default function CustomersPage() {
           setUrgencyGrade("");
           setCustomerType("");
           setChannel("");
+          setApplied({
+            query: "",
+            priceGrade: "",
+            talkGrade: "",
+            urgencyGrade: "",
+            customerType: "",
+            channel: "",
+          });
           resetPage();
         }}
       >

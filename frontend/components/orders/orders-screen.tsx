@@ -7,7 +7,6 @@ import { RiArrowRightSLine, RiErrorWarningLine, RiRefreshLine } from "@remixicon
 import { getDimensions } from "@/lib/api/dimensions";
 import { getOrders, orderStatusValues } from "@/lib/api/orders";
 import { isRangeInvalid, resolveRange } from "@/lib/date-range";
-import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { daysAgo, formatCount, formatDate, formatShortDate, formatTHB, toDateInput } from "@/lib/format";
 import { useAuthStore } from "@/stores/auth";
 import type {
@@ -89,6 +88,19 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
   const [customFrom, setCustomFrom] = useState(toDateInput(daysAgo(29)));
   const [customTo, setCustomTo] = useState(toDateInput(new Date()));
 
+  const [applied, setApplied] = useState(() => ({
+    query: "",
+    priceGrade: "",
+    talkGrade: "",
+    urgencyGrade: "",
+    channel: "",
+    source: "",
+    status: "" as OrderStatus | "",
+    preset: "30d" as RangePreset,
+    customFrom: toDateInput(daysAgo(29)),
+    customTo: toDateInput(new Date()),
+  }));
+
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const fromParam = params.get("from");
@@ -129,6 +141,20 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
       changed = true;
     }
     if (changed) {
+      setApplied((prev) => ({
+        ...prev,
+        ...(scope === "range" &&
+        fromParam &&
+        toParam &&
+        isoRe.test(fromParam) &&
+        isoRe.test(toParam)
+          ? { preset: "custom" as RangePreset, customFrom: fromParam, customTo: toParam }
+          : {}),
+        ...(channelParam ? { channel: channelParam } : {}),
+        ...(priceGradeParam ? { priceGrade: priceGradeParam } : {}),
+        ...(talkGradeParam ? { talkGrade: talkGradeParam } : {}),
+        ...(queryParam ? { query: queryParam } : {}),
+      }));
       setPage(1);
     }
   }, [scope]);
@@ -162,15 +188,48 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
   const [reloadKey, setReloadKey] = useState(0);
   const [selectedOrder, setSelectedOrder] = useState<OrderSummary | null>(null);
 
-  const debouncedQuery = useDebouncedValue(query);
   const customInvalid = isRangeInvalid(preset, customFrom, customTo);
+  const appliedCustomInvalid = isRangeInvalid(
+    applied.preset,
+    applied.customFrom,
+    applied.customTo,
+  );
 
   const range = useMemo(() => {
-    if (customInvalid) {
+    if (appliedCustomInvalid) {
       return null;
     }
-    return resolveRange(preset, customFrom, customTo);
-  }, [customFrom, customInvalid, customTo, preset]);
+    return resolveRange(applied.preset, applied.customFrom, applied.customTo);
+  }, [applied.customFrom, applied.customTo, applied.preset, appliedCustomInvalid]);
+
+  const filterDirty =
+    query.trim() !== applied.query.trim() ||
+    priceGrade !== applied.priceGrade ||
+    talkGrade !== applied.talkGrade ||
+    urgencyGrade !== applied.urgencyGrade ||
+    channel !== applied.channel ||
+    source !== applied.source ||
+    status !== applied.status ||
+    preset !== applied.preset ||
+    (preset === "custom" &&
+      (customFrom !== applied.customFrom || customTo !== applied.customTo));
+
+  function applyFilters() {
+    if (customInvalid) return;
+    setApplied({
+      query,
+      priceGrade,
+      talkGrade,
+      urgencyGrade,
+      channel,
+      source,
+      status,
+      preset,
+      customFrom,
+      customTo,
+    });
+    setPage(1);
+  }
 
   useEffect(() => {
     if (!allowed) {
@@ -206,15 +265,15 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
 
     getOrders(
       {
-        query: debouncedQuery,
+        query: applied.query,
         from: scope === "all" ? undefined : range.from,
         to: scope === "all" ? undefined : range.to,
-        price_grade: priceGrade,
-        talk_grade: talkGrade,
-        urgency_grade: urgencyGrade,
-        channel,
-        source,
-        status,
+        price_grade: applied.priceGrade,
+        talk_grade: applied.talkGrade,
+        urgency_grade: applied.urgencyGrade,
+        channel: applied.channel,
+        source: applied.source,
+        status: applied.status,
         sort,
         dir: sortDir,
         page,
@@ -251,20 +310,14 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
     return () => controller.abort();
   }, [
     allowed,
-    channel,
-    debouncedQuery,
+    applied,
     scope,
     limit,
     page,
-    priceGrade,
     range,
     reloadKey,
     sort,
     sortDir,
-    source,
-    status,
-    talkGrade,
-    urgencyGrade,
   ]);
 
   if (!allowed) {
@@ -314,15 +367,18 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
         title="ตัวกรอง"
         description="วันที่อ้างอิงจากวันขาย และยอดขายเป็นยอดหลังต่อรองแล้ว"
         countLabel={data ? `${formatCount(total)} ออเดอร์` : undefined}
+        loading={loading}
+        dirty={filterDirty}
+        onApply={applyFilters}
         activeCount={
           [
-            query.trim(),
-            status,
-            priceGrade,
-            talkGrade,
-            urgencyGrade,
-            channel,
-            source,
+            applied.query.trim(),
+            applied.status,
+            applied.priceGrade,
+            applied.talkGrade,
+            applied.urgencyGrade,
+            applied.channel,
+            applied.source,
           ].filter(Boolean).length
         }
         onReset={() => {
@@ -333,6 +389,19 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
           setUrgencyGrade("");
           setChannel("");
           setSource("");
+          setPreset("30d");
+          setApplied({
+            query: "",
+            status: "",
+            priceGrade: "",
+            talkGrade: "",
+            urgencyGrade: "",
+            channel: "",
+            source: "",
+            preset: "30d",
+            customFrom: toDateInput(daysAgo(29)),
+            customTo: toDateInput(new Date()),
+          });
           resetPage();
         }}
       >

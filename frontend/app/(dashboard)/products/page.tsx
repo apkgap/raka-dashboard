@@ -6,7 +6,6 @@ import { RiArrowRightSLine, RiRefreshLine } from "@remixicon/react";
 
 import { ApiError } from "@/lib/api/client";
 import { getProductFacets, getProducts } from "@/lib/api/products";
-import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { formatCount, formatMargin, formatTHB } from "@/lib/format";
 import { productCategoryLabel } from "@/lib/product-categories";
 import { useAuthStore } from "@/stores/auth";
@@ -118,7 +117,31 @@ export default function ProductsPage() {
   const [reloadKey, setReloadKey] = useState(0);
   const [selectedProduct, setSelectedProduct] = useState<ProductListItem | null>(null);
 
-  const debouncedQuery = useDebouncedValue(query);
+  const [applied, setApplied] = useState({
+    query: "",
+    status: "" as ProductStatus | "",
+    category: "",
+    brand: "",
+    stock: "" as ProductStockFilter | "",
+  });
+
+  const filterDirty =
+    query.trim() !== applied.query.trim() ||
+    status !== applied.status ||
+    category !== applied.category ||
+    brand !== applied.brand ||
+    stock !== applied.stock;
+
+  function applyFilters() {
+    setApplied({
+      query,
+      status,
+      category,
+      brand,
+      stock,
+    });
+    setPage(1);
+  }
 
   useEffect(() => {
     if (!allowed) {
@@ -156,11 +179,11 @@ export default function ProductsPage() {
 
     getProducts(
       {
-        query: debouncedQuery,
-        status,
-        category,
-        brand,
-        stock,
+        query: applied.query,
+        status: applied.status,
+        category: applied.category,
+        brand: applied.brand,
+        stock: applied.stock,
         sort,
         dir: sortDir,
         page,
@@ -197,16 +220,12 @@ export default function ProductsPage() {
     return () => controller.abort();
   }, [
     allowed,
-    brand,
-    category,
-    debouncedQuery,
+    applied,
     limit,
     page,
     reloadKey,
     sort,
     sortDir,
-    status,
-    stock,
   ]);
 
   const notReady =
@@ -264,8 +283,17 @@ export default function ProductsPage() {
         title="ตัวกรอง"
         description="หมวดหมู่และแบรนด์ดึงจากข้อมูลจริงในฐานข้อมูล ตัวเลขในวงเล็บคือจำนวนสินค้าในตัวเลือกนั้น"
         countLabel={data ? `${formatCount(total)} รายการ` : undefined}
+        loading={loading}
+        dirty={filterDirty}
+        onApply={applyFilters}
         activeCount={
-          [query.trim(), status, category, brand, stock].filter(Boolean).length
+          [
+            applied.query.trim(),
+            applied.status,
+            applied.category,
+            applied.brand,
+            applied.stock,
+          ].filter(Boolean).length
         }
         onReset={() => {
           setQuery("");
@@ -273,6 +301,13 @@ export default function ProductsPage() {
           setCategory("");
           setBrand("");
           setStock("");
+          setApplied({
+            query: "",
+            status: "",
+            category: "",
+            brand: "",
+            stock: "",
+          });
           resetPage();
         }}
       >

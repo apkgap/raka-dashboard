@@ -138,13 +138,39 @@ export default function PaymentsPage() {
   const [reloadKey, setReloadKey] = useState(0);
 
   const customInvalid = isRangeInvalid(preset, customFrom, customTo);
+  const [applied, setApplied] = useState(() => ({
+    direction: "" as PaymentDirection | "",
+    method: "",
+    preset: "30d" as RangePreset,
+    customFrom: toDateInput(daysAgo(29)),
+    customTo: toDateInput(new Date()),
+  }));
+
+  const appliedCustomInvalid = isRangeInvalid(
+    applied.preset,
+    applied.customFrom,
+    applied.customTo,
+  );
 
   const range = useMemo(() => {
-    if (customInvalid) {
+    if (appliedCustomInvalid) {
       return null;
     }
-    return resolveRange(preset, customFrom, customTo);
-  }, [customFrom, customInvalid, customTo, preset]);
+    return resolveRange(applied.preset, applied.customFrom, applied.customTo);
+  }, [applied.customFrom, applied.customTo, applied.preset, appliedCustomInvalid]);
+
+  const filterDirty =
+    direction !== applied.direction ||
+    method !== applied.method ||
+    preset !== applied.preset ||
+    (preset === "custom" &&
+      (customFrom !== applied.customFrom || customTo !== applied.customTo));
+
+  function applyFilters() {
+    if (customInvalid) return;
+    setApplied({ direction, method, preset, customFrom, customTo });
+    setPage(1);
+  }
 
   const methodOptions = useMemo(() => {
     const fromDimensions = (dimensions?.payment_methods ?? [])
@@ -193,8 +219,8 @@ export default function PaymentsPage() {
       {
         from: range.from,
         to: range.to,
-        method,
-        direction,
+        method: applied.method,
+        direction: applied.direction,
         sort,
         dir: sortDir,
         page,
@@ -229,7 +255,7 @@ export default function PaymentsPage() {
       });
 
     return () => controller.abort();
-  }, [allowed, direction, limit, method, page, range, reloadKey, sort, sortDir]);
+  }, [allowed, applied, limit, page, range, reloadKey, sort, sortDir]);
 
   useEffect(() => {
     if (!allowed || !range) {
@@ -309,10 +335,21 @@ export default function PaymentsPage() {
         title="ตัวกรอง"
         description="กรองตามวันที่ชำระ ทิศทาง และวิธีชำระ ยอดสรุปด้านล่างใช้เฉพาะช่วงวันที่"
         countLabel={data ? `${formatCount(total)} รายการ` : undefined}
-        activeCount={[direction, method].filter(Boolean).length}
+        loading={loading}
+        dirty={filterDirty}
+        onApply={applyFilters}
+        activeCount={[applied.direction, applied.method].filter(Boolean).length}
         onReset={() => {
           setDirection("");
           setMethod("");
+          setPreset("30d");
+          setApplied({
+            direction: "",
+            method: "",
+            preset: "30d",
+            customFrom: toDateInput(daysAgo(29)),
+            customTo: toDateInput(new Date()),
+          });
           resetPage();
         }}
       >

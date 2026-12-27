@@ -1,7 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { RiArrowDownSLine, RiCloseLine, RiFilter3Line } from "@remixicon/react";
+import {
+  RiArrowDownSLine,
+  RiCloseLine,
+  RiFilter3Line,
+  RiLoader4Line,
+  RiSearchLine,
+} from "@remixicon/react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -13,6 +19,10 @@ export function FilterCard({
   countLabel,
   activeCount = 0,
   onReset,
+  onApply,
+  loading = false,
+  dirty = false,
+  applyLabel = "ค้นหา",
   className,
   children,
 }: {
@@ -21,6 +31,10 @@ export function FilterCard({
   countLabel?: string;
   activeCount?: number;
   onReset?: () => void;
+  onApply?: () => void;
+  loading?: boolean;
+  dirty?: boolean;
+  applyLabel?: string;
   className?: string;
   children: React.ReactNode;
 }) {
@@ -148,16 +162,64 @@ export function FilterCard({
         </div>
       </div>
 
-      <div
+      {loading && (
+        <div
+          id="dashboard-filter-card-loading-bar"
+          data-testid="dashboard-filter-card-loading-bar"
+          aria-hidden="true"
+          className="h-0.5 w-full overflow-hidden bg-muted"
+        >
+          <div data-testid="dashboard-filter-card-div-1" id="dashboard-filter-card-div-1" className="h-full w-1/3 animate-pulse bg-primary" />
+        </div>
+      )}
+
+      <form
         id="dashboard-filter-card-div-4"
         data-testid="dashboard-filter-card-div-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          onApply?.();
+        }}
         className={cn(
           "space-y-3 p-4 sm:p-5",
           mobileOpen ? "block" : "hidden md:block",
         )}
       >
         {children}
-      </div>
+
+        {onApply && (
+          <div
+            id="dashboard-filter-card-submit-row"
+            data-testid="dashboard-filter-card-submit-row"
+            className="flex flex-wrap items-center justify-end gap-2 border-t border-border/60 pt-3 dark:border-zinc-700/60"
+          >
+            {dirty && !loading && (
+              <span
+                id="dashboard-filter-card-dirty-hint"
+                data-testid="dashboard-filter-card-dirty-hint"
+                className="mr-auto text-xs text-amber-600 dark:text-amber-400"
+              >
+                มีการเปลี่ยนตัวกรอง — กด &ldquo;{applyLabel}&rdquo; เพื่อแสดงผลใหม่
+              </span>
+            )}
+            <Button
+              id="dashboard-filter-card-apply"
+              data-testid="dashboard-filter-card-apply"
+              type="submit"
+              size="sm"
+              disabled={loading}
+              className="h-9 w-full gap-1.5 px-4 text-xs sm:w-auto"
+            >
+              {loading ? (
+                <RiLoader4Line data-testid="dashboard-filter-card-RiLoader4Line-1" id="dashboard-filter-card-RiLoader4Line-1" className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <RiSearchLine data-testid="dashboard-filter-card-RiSearchLine-1" id="dashboard-filter-card-RiSearchLine-1" className="h-3.5 w-3.5" />
+              )}
+              {loading ? "กำลังค้นหา..." : applyLabel}
+            </Button>
+          </div>
+        )}
+      </form>
     </section>
   );
 }
