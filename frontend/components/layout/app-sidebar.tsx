@@ -63,10 +63,10 @@ function NavList({
 
   const linkClass = (active: boolean) =>
     cn(
-      "group flex h-9 items-center gap-3 rounded-md px-3 text-sm font-normal transition-colors",
+      "group flex h-11 items-center gap-3 rounded-md px-3.5 text-sm font-normal transition-colors",
       active
-        ? "bg-sidebar-accent text-sidebar-accent-foreground"
-        : "text-sidebar-foreground/80 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
+        ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground"
+        : "text-sidebar-foreground/85 hover:bg-sidebar-accent/65 hover:text-sidebar-accent-foreground",
       collapsed && "justify-center px-0",
     );
 
@@ -74,7 +74,7 @@ function NavList({
     <nav
       id="layout-app-sidebar-nav-1"
       data-testid="layout-app-sidebar-nav-1"
-      className="flex flex-col gap-1 px-2"
+      className="flex flex-col gap-1.5 px-2.5"
       aria-label="เมนูหลัก"
     >
       {items.map((item) => {
@@ -121,10 +121,10 @@ function NavList({
                 onClick={onNavigate}
                 aria-current={active && !childActive ? "page" : undefined}
                 className={cn(
-                  "flex h-9 flex-1 items-center gap-3 px-3 text-sm font-normal",
+                  "flex h-11 flex-1 items-center gap-3 px-3.5 text-sm font-normal",
                   active
-                    ? "text-sidebar-accent-foreground"
-                    : "text-sidebar-foreground/80 hover:text-sidebar-accent-foreground",
+                    ? "font-medium text-sidebar-accent-foreground"
+                    : "text-sidebar-foreground/85 hover:text-sidebar-accent-foreground",
                 )}
               >
                 <Icon className="h-4 w-4 shrink-0" />
@@ -146,7 +146,7 @@ function NavList({
             </div>
 
             {open && (
-              <ul id={`layout-app-sidebar-ul-1-${item.href}`} data-testid="layout-app-sidebar-ul-1" className="mb-1 ml-4 mt-0.5 flex flex-col gap-0.5 border-l pl-2">
+              <ul id={`layout-app-sidebar-ul-1-${item.href}`} data-testid="layout-app-sidebar-ul-1" className="mb-1.5 ml-4 mt-1 flex flex-col gap-1 border-l border-sidebar-border pl-2.5">
                 {children.map((child) => {
                   const childIsActive = child.href === activeHref;
                   return (
@@ -156,10 +156,10 @@ function NavList({
                         onClick={onNavigate}
                         aria-current={childIsActive ? "page" : undefined}
                         className={cn(
-                          "flex h-8 items-center rounded-md px-2 text-xs transition-colors",
+                          "flex h-9 items-center rounded-md px-3 text-[13px] transition-colors",
                           childIsActive
-                            ? "bg-sidebar-accent font-normal text-sidebar-accent-foreground"
-                            : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground",
+                            ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground"
+                            : "text-sidebar-foreground/75 hover:bg-sidebar-accent/55 hover:text-sidebar-accent-foreground",
                         )}
                       >
                         <span id={`layout-app-sidebar-span-2-${child.href}`} data-testid="layout-app-sidebar-span-2" className="min-w-0 truncate">{child.title}</span>
@@ -181,7 +181,7 @@ function SidebarBrand({ collapsed }: { collapsed: boolean }) {
     <Link data-testid="layout-app-sidebar-Link-4" id="layout-app-sidebar-Link-4"
       href="/"
       className={cn(
-        "flex h-14 items-center gap-3 border-b px-4 text-sidebar-foreground",
+        "flex h-16 shrink-0 items-center gap-3 border-b border-sidebar-border px-4 text-sidebar-foreground",
         collapsed && "justify-center px-0",
       )}
     >
@@ -197,24 +197,27 @@ export function AppSidebar() {
     <>
       <aside id="layout-app-sidebar-aside-1" data-testid="layout-app-sidebar-aside-1"
         className={cn(
-          "hidden shrink-0 flex-col border-r bg-sidebar md:flex",
+          "sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-sidebar-border bg-sidebar md:flex",
           collapsed ? "w-16" : "w-64",
         )}
       >
         <SidebarBrand collapsed={collapsed} />
-        <div id="layout-app-sidebar-div-1" data-testid="layout-app-sidebar-div-1" className="flex-1 overflow-y-auto py-3">
+        <div id="layout-app-sidebar-div-1" data-testid="layout-app-sidebar-div-1" className="flex-1 overflow-y-auto py-4">
           <NavList collapsed={collapsed} />
         </div>
-        <div id="layout-app-sidebar-div-2" data-testid="layout-app-sidebar-div-2" className="border-t p-3">
+        <div id="layout-app-sidebar-div-2" data-testid="layout-app-sidebar-div-2" className="shrink-0 border-t border-sidebar-border p-3.5">
           {!collapsed && (
-            <p id="layout-app-sidebar-p-1" data-testid="layout-app-sidebar-p-1" className="mb-2 px-1 text-xs leading-relaxed text-muted-foreground">
+            <p id="layout-app-sidebar-p-1" data-testid="layout-app-sidebar-p-1" className="mb-2.5 px-1 text-xs leading-relaxed text-sidebar-foreground/70">
               ระบบหลังบ้านแบบ Standalone
             </p>
           )}
           <Button data-testid="layout-app-sidebar-Button-1" id="layout-app-sidebar-Button-1"
             asChild
-            size={collapsed ? "icon" : "sm"}
-            className={cn("w-full", collapsed && "w-9")}
+            size={collapsed ? "icon" : "default"}
+            className={cn(
+              "h-11 w-full gap-2 text-sm font-medium bg-sidebar-foreground text-sidebar hover:bg-sidebar-accent-foreground dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary/90",
+              collapsed && "w-11",
+            )}
           >
             <Link data-testid="layout-app-sidebar-Link-5" id="layout-app-sidebar-Link-5" className="layout-app-sidebar-Link-5" href="/orders/new" title="สร้างออเดอร์">
               <RiAddCircleLine data-testid="layout-app-sidebar-RiAddCircleLine-1" id="layout-app-sidebar-RiAddCircleLine-1" className="h-4 w-4" />
