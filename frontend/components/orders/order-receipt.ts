@@ -481,14 +481,14 @@ export async function downloadOrderReceipt({
   ctx.fillText(`วันที่ ${dateText}`, (sMidX + bSplitX) / 2, bY + bH - 22);
 
   ctx.textAlign = "left";
-  ctx.font = `400 15px ${FONT}`;
+  ctx.font = `400 18px ${FONT}`;
   const terms = [
     "• กรรมสิทธิ์สินค้าเป็นของผู้ซื้อต่อเมื่อได้ชำระครบถ้วนเรียบร้อยแล้ว",
     "• เอกสารฉบับนี้ออกโดยระบบอัตโนมัติ",
     "• ขอบคุณที่อุดหนุนครับ",
   ];
   terms.forEach((line, idx) => {
-    ctx.fillText(line, bSplitX + 24, bY + 74 + idx * 38);
+    ctx.fillText(line, bSplitX + 24, bY + 68 + idx * 44);
   });
 
   const blob = await canvasToBlob(canvas);

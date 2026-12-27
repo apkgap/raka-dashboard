@@ -443,7 +443,7 @@ export function OrderReceiptSheet({
             </div>
           </div>
 
-          <div data-testid="orders-order-receipt-sheet-div-29" id="orders-order-receipt-sheet-div-29" className="flex flex-col justify-center space-y-1 p-3 text-[10px] leading-relaxed">
+          <div data-testid="orders-order-receipt-sheet-div-29" id="orders-order-receipt-sheet-div-29" className="flex flex-col justify-center space-y-2 p-3.5 text-xs leading-relaxed">
             <p data-testid="orders-order-receipt-sheet-p-30" id="orders-order-receipt-sheet-p-30" className="orders-order-receipt-sheet-p-30">• กรรมสิทธิ์สินค้าเป็นของผู้ซื้อต่อเมื่อได้ชำระครบถ้วนเรียบร้อยแล้ว</p>
             <p data-testid="orders-order-receipt-sheet-p-31" id="orders-order-receipt-sheet-p-31" className="orders-order-receipt-sheet-p-31">• เอกสารฉบับนี้ออกโดยระบบอัตโนมัติ</p>
             <p data-testid="orders-order-receipt-sheet-p-32" id="orders-order-receipt-sheet-p-32" className="orders-order-receipt-sheet-p-32">• ขอบคุณที่อุดหนุนครับ</p>
