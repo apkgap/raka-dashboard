@@ -1140,7 +1140,7 @@ function SummaryFallback() {
 // ภาพรวม
 // ---------------------------------------------------------------------------
 
-function OverviewPanel({ base, extras, states, view }: ReportsPanelProps) {
+function OverviewPanel({ base, view }: ReportsPanelProps) {
   const canSeeMargin = useCanSeeMargin();
   const openDrilldown = useReportDrilldown();
   const monthMap = buildMonthLabelMap(base.monthly.map((row) => row.month));
@@ -1238,13 +1238,6 @@ function OverviewPanel({ base, extras, states, view }: ReportsPanelProps) {
   ];
 
   const channelOptions: ChartSectionOption[] = [
-    matrixHeatmap({
-      report: extras.matrixChannel,
-      state: states.matrixChannel,
-      stateLabel: "เมทริกซ์ช่องทาง",
-      title: "ช่องทาง × เดือน",
-      description: "จุดต่อเดือน = จำนวนออเดอร์หรือรายได้ของช่องทางนั้น ยิ่งเข้มยิ่งมาก",
-    }),
     {
       id: "donut",
       label: "Donut",
@@ -1294,7 +1287,7 @@ function OverviewPanel({ base, extras, states, view }: ReportsPanelProps) {
         title={CHANNEL_MONTH_QUESTION.title}
         description={CHANNEL_MONTH_QUESTION.description}
         options={channelOptions}
-        defaultId="heatmap"
+        defaultId="donut"
       />
 
       {base.summary && canSeeMargin ? (
@@ -1493,14 +1486,6 @@ function SalesPanel({ base, extras, states, view, salesHeatmap }: ReportsPanelPr
 
 function ChannelsPanel({ base, extras, states, view }: ReportsPanelProps) {
   const channelMonthOptions: ChartSectionOption[] = [
-    matrixHeatmap({
-      report: extras.matrixChannel,
-      state: states.matrixChannel,
-      stateLabel: "เมทริกซ์ช่องทาง",
-      title: "ช่องทาง × เดือน",
-      description:
-        "จุดต่อเดือน = จำนวนออเดอร์หรือรายได้ของช่องทางนั้น ยิ่งเข้มยิ่งมาก",
-    }),
     matrixStackOption({
       report: extras.matrixChannel,
       state: states.matrixChannel,
@@ -1557,7 +1542,7 @@ function ChannelsPanel({ base, extras, states, view }: ReportsPanelProps) {
         title={CHANNEL_MONTH_QUESTION.title}
         description={CHANNEL_MONTH_QUESTION.description}
         options={channelMonthOptions}
-        defaultId="heatmap"
+        defaultId="stacked"
       />
 
       <ChartSection
