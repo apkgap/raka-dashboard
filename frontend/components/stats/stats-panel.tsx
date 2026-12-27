@@ -28,7 +28,7 @@ export function StatsPanel({
   const contentId = useId();
 
   return (
-    <section id="stats-stats-panel-section-1" data-testid="stats-stats-panel-section-1" className="rounded-xl border bg-card shadow-sm">
+    <section id="stats-stats-panel-section-1" data-testid="stats-stats-panel-section-1" className="overflow-hidden rounded-xl border bg-card shadow-sm">
       <div id="stats-stats-panel-div-1" data-testid="stats-stats-panel-div-1" className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
         <div id="stats-stats-panel-div-2" data-testid="stats-stats-panel-div-2" className="min-w-0 space-y-0.5">
           <h2 id="stats-stats-panel-h2-1" data-testid="stats-stats-panel-h2-1" className="flex items-center gap-2 text-base font-semibold">
@@ -58,7 +58,7 @@ export function StatsPanel({
       </div>
 
       {open ? (
-        <div data-testid="stats-stats-panel-div-3" id={contentId} className="border-t px-4 py-4">
+        <div data-testid="stats-stats-panel-div-3" id={contentId} className="min-w-0 overflow-hidden border-t px-3 py-3 sm:px-4 sm:py-4">
           {children}
         </div>
       ) : null}

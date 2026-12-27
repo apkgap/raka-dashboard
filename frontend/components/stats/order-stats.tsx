@@ -7,7 +7,6 @@ import { BarsChart } from "@/components/charts/bars";
 import { ComboChart } from "@/components/charts/combo";
 import { GridHeatmap, type HeatCell, type HeatKey } from "@/components/charts/heatmap";
 import { LineChartTrend } from "@/components/charts/line-trend";
-import { WaterfallChart } from "@/components/charts/waterfall";
 import { reasonText } from "@/components/stats/errors";
 import { HeatmapCard, type HeatmapPeriod } from "@/components/charts/heatmap-card";
 import { getSalesHeatmap } from "@/lib/api/analytics";
@@ -310,33 +309,37 @@ export function OrderStatsPanel({
 
   const waterfallOptions = useMemo<StatOption[]>(() => {
     const summary = stats.summary;
-    const steps = summary
+    const rows = summary
       ? [
-          { label: "รายได้", delta: summary.revenue_satang },
-          { label: "ค่าส่งที่เก็บลูกค้า", delta: summary.shipping_paid_satang ?? 0 },
-          { label: "ต้นทุน", delta: -summary.cost_satang },
-          { label: "ค่าส่งจริง", delta: -(summary.shipping_actual_satang ?? 0) },
-          { label: "ค่าธรรมเนียม", delta: -(summary.fees_satang ?? 0) },
-          { label: "กำไร", delta: 0, total: summary.profit_satang },
-        ]
+          { label: "รายได้รวม", values: [summary.revenue_satang] },
+          { label: "ต้นทุนสินค้า", values: [summary.cost_satang] },
+          { label: "ค่าส่งที่ลูกค้าจ่าย", values: [summary.shipping_paid_satang ?? 0] },
+          { label: "ค่าส่งจริง", values: [summary.shipping_actual_satang ?? 0] },
+          { label: "ค่าธรรมเนียม", values: [summary.fees_satang ?? 0] },
+          { label: "กำไรจริง", values: [summary.profit_satang] },
+        ].filter((row) => row.values[0] !== 0 || row.label === "กำไรจริง")
       : [];
 
     return [
       {
         value: "profit",
-        label: "Profit",
+        label: "สรุปเงิน",
         summary: summary
-          ? `กำไร ${formatTHB(summary.profit_satang)} · margin ${formatMargin(
+          ? `กำไร ${formatTHB(summary.profit_satang)} · กำไร ${formatMargin(
               summary.margin_bp,
             )} · รายได้ ${formatTHB(summary.revenue_satang)}`
           : undefined,
         state: loading ? "loading" : stats.summaryError ? "error" : "ready",
         error: stats.summaryError ?? undefined,
         chart: (
-          <WaterfallChart
-            title="จากรายได้ถึงกำไร"
-            description="ไล่บวก/ลบทีละขั้น: รายได้ → ค่าส่งที่เก็บลูกค้า → ต้นทุน → ค่าส่งจริง → ค่าธรรมเนียม → กำไร"
-            steps={steps}
+          <BarsChart
+            title="สรุปรายได้ ต้นทุน และกำไร"
+            description="แต่ละแท่งแสดงยอดเงินจริง (บาท) เทียบกันตรง ๆ"
+            rows={rows}
+            series={[{ label: "จำนวนเงิน", valueKind: "baht" }]}
+            orientation="horizontal"
+            sort="none"
+            labelWidth={112}
             height="sm"
             emptyMessage="ยังไม่มีข้อมูลกำไร"
           />
@@ -346,8 +349,8 @@ export function OrderStatsPanel({
   }, [loading, stats.summary, stats.summaryError]);
 
   return (
-    <div id="stats-order-stats-div-1" data-testid="stats-order-stats-div-1" className="grid gap-5 xl:grid-cols-2">
-      <div id="stats-order-stats-div-2" data-testid="stats-order-stats-div-2" className="xl:col-span-2">
+    <div id="stats-order-stats-div-1" data-testid="stats-order-stats-div-1" className="grid min-w-0 grid-cols-1 gap-5 xl:grid-cols-2">
+      <div id="stats-order-stats-div-2" data-testid="stats-order-stats-div-2" className="min-w-0 xl:col-span-2">
         {stats.heatmap ? (
           <HeatmapCard
             title="ออเดอร์รายวัน"
@@ -377,19 +380,21 @@ export function OrderStatsPanel({
         )}
       </div>
       <StatSection
-        className="xl:col-span-2"
+        className="min-w-0 xl:col-span-2"
         title="ยอดขายรายเดือน"
         options={monthlyOptions}
         onRetry={retry}
       />
       <StatSection
+        className="min-w-0"
         title="ช่วงเวลาที่ขายดี"
         options={activityOptions}
         onRetry={retry}
       />
       {canSeeMargin ? (
         <StatSection
-          title="จากรายได้ถึงกำไร"
+          className="min-w-0"
+          title="สรุปรายได้ ต้นทุน และกำไร"
           options={waterfallOptions}
           onRetry={retry}
         />
