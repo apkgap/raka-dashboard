@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { RiRefreshLine } from "@remixicon/react";
+import { RiArrowDownSLine, RiRefreshLine } from "@remixicon/react";
 
 import { getCustomerMembership } from "@/lib/api/analytics";
 import { formatCount, formatShortDate, formatTHB } from "@/lib/format";
@@ -98,6 +98,7 @@ export default function CustomerMembershipPage() {
   const [tierFilter, setTierFilter] = useState("");
   const [segmentFilter, setSegmentFilter] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
+  const [openMemberId, setOpenMemberId] = useState<number | null>(null);
 
   useEffect(() => {
     const initial = new URLSearchParams(window.location.search).get("view");
@@ -685,6 +686,99 @@ export default function CustomerMembershipPage() {
               />
             </div>
 
+            {/* Mobile accordion directory */}
+            <div id="customers-membership-dir-mobile" data-testid="customers-membership-dir-mobile" className="space-y-2.5 md:hidden">
+              {filteredDirectory.slice(0, 100).length === 0 ? (
+                <p id="customers-membership-dir-mobile-empty" data-testid="customers-membership-dir-mobile-empty" className="py-8 text-center text-sm text-muted-foreground">
+                  ไม่พบลูกค้าที่ตรงกับเงื่อนไข
+                </p>
+              ) : (
+                filteredDirectory.slice(0, 100).map((c) => {
+                  const isOpen = openMemberId === c.id;
+                  return (
+                    <div
+                      id={`customers-membership-member-card-${c.id}`}
+                      data-testid="customers-membership-member-card"
+                      key={c.id}
+                      className={
+                        isOpen
+                          ? "overflow-hidden rounded-xl border border-primary/50 bg-card shadow-md transition-colors dark:border-zinc-500 dark:bg-zinc-800/90"
+                          : "overflow-hidden rounded-xl border border-border bg-muted/40 shadow-sm transition-colors dark:border-zinc-700 dark:bg-zinc-900"
+                      }
+                    >
+                      <button
+                        id={`customers-membership-member-toggle-${c.id}`}
+                        data-testid="customers-membership-member-toggle"
+                        type="button"
+                        aria-expanded={isOpen}
+                        onClick={() => setOpenMemberId(isOpen ? null : c.id)}
+                        className="flex w-full min-w-0 items-center justify-between gap-2 p-3 text-left transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        <div id={`customers-membership-member-main-${c.id}`} data-testid="customers-membership-member-main" className="min-w-0 flex-1 space-y-1.5">
+                          <div id={`customers-membership-member-top-${c.id}`} data-testid="customers-membership-member-top" className="flex items-center justify-between gap-2">
+                            <span id={`customers-membership-member-name-${c.id}`} data-testid="customers-membership-member-name" className="truncate text-sm font-medium text-foreground">
+                              {c.name}
+                            </span>
+                            <span id={`customers-membership-member-rev-${c.id}`} data-testid="customers-membership-member-rev" className="shrink-0 whitespace-nowrap text-xs font-semibold tabular-nums text-foreground">
+                              {formatTHB(c.revenue_satang)}
+                            </span>
+                          </div>
+                          <div id={`customers-membership-member-badges-${c.id}`} data-testid="customers-membership-member-badges" className="flex flex-wrap items-center gap-1.5">
+                            <MembershipTierBadge tier={c.tier} />
+                            <MembershipScoreBadge score={c.score} />
+                          </div>
+                        </div>
+                        <RiArrowDownSLine
+                          id={`customers-membership-member-chevron-${c.id}`}
+                          data-testid="customers-membership-member-chevron"
+                          className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+                          aria-hidden="true"
+                        />
+                      </button>
+
+                      {isOpen && (
+                        <div id={`customers-membership-member-body-${c.id}`} data-testid="customers-membership-member-body" className="space-y-2.5 border-t border-border/80 bg-muted/30 px-3 pb-3 pt-2.5 text-xs dark:border-zinc-700 dark:bg-zinc-950/50">
+                          <div id={`customers-membership-member-grid-${c.id}`} data-testid="customers-membership-member-grid" className="grid grid-cols-2 gap-2">
+                            <div className="customers-membership-member-seg" id={`customers-membership-member-seg-${c.id}`} data-testid="customers-membership-member-seg">
+                              <span id={`customers-membership-member-seg-lbl-${c.id}`} data-testid="customers-membership-member-seg-lbl" className="block text-muted-foreground">กลุ่ม</span>
+                              <span id={`customers-membership-member-seg-val-${c.id}`} data-testid="customers-membership-member-seg-val" className="font-medium text-foreground">{c.segment || "-"}</span>
+                            </div>
+                            <div className="customers-membership-member-ord" id={`customers-membership-member-ord-${c.id}`} data-testid="customers-membership-member-ord">
+                              <span id={`customers-membership-member-ord-lbl-${c.id}`} data-testid="customers-membership-member-ord-lbl" className="block text-muted-foreground">ออเดอร์</span>
+                              <span id={`customers-membership-member-ord-val-${c.id}`} data-testid="customers-membership-member-ord-val" className="font-medium tabular-nums text-foreground">{formatCount(c.orders_count)} รายการ</span>
+                            </div>
+                            <div className="customers-membership-member-cat" id={`customers-membership-member-cat-${c.id}`} data-testid="customers-membership-member-cat">
+                              <span id={`customers-membership-member-cat-lbl-${c.id}`} data-testid="customers-membership-member-cat-lbl" className="block text-muted-foreground">หมวด / แบรนด์</span>
+                              <span id={`customers-membership-member-cat-val-${c.id}`} data-testid="customers-membership-member-cat-val" className="font-medium text-foreground">
+                                {c.top_category ? catLabel(c.top_category) : "-"}
+                                {c.top_brand ? ` · ${c.top_brand}` : ""}
+                              </span>
+                            </div>
+                            <div className="customers-membership-member-last" id={`customers-membership-member-last-${c.id}`} data-testid="customers-membership-member-last">
+                              <span id={`customers-membership-member-last-lbl-${c.id}`} data-testid="customers-membership-member-last-lbl" className="block text-muted-foreground">ซื้อล่าสุด</span>
+                              <span id={`customers-membership-member-last-val-${c.id}`} data-testid="customers-membership-member-last-val" className="font-medium text-foreground">{c.last_order_day ? formatShortDate(c.last_order_day) : "-"}</span>
+                            </div>
+                          </div>
+                          {c.due_satang > 0 && (
+                            <Badge id={`customers-membership-member-due-${c.id}`} data-testid="customers-membership-member-due" variant="destructive" className="text-[10px]">
+                              ค้างชำระ {formatTHB(c.due_satang)}
+                            </Badge>
+                          )}
+                          <Button id={`customers-membership-member-open-${c.id}`} data-testid="customers-membership-member-open" asChild variant="secondary" size="sm" className="w-full font-medium">
+                            <Link className="customers-membership-member-open-link" id={`customers-membership-member-open-link-${c.id}`} data-testid="customers-membership-member-open-link" href={`/customers/${c.slug}`}>
+                              เปิดดูลูกค้า
+                            </Link>
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })
+              )}
+            </div>
+
+            {/* Desktop table */}
+            <div id="customers-membership-dir-desktop" data-testid="customers-membership-dir-desktop" className="hidden md:block">
             <Table data-testid="customers-membership-Table-3" id="customers-membership-Table-3" className="customers-membership-Table-3">
               <TableHeader data-testid="customers-membership-TableHeader-3" id="customers-membership-TableHeader-3" className="customers-membership-TableHeader-3">
                 <TableRow data-testid="customers-membership-TableRow-5" id="customers-membership-TableRow-5" className="customers-membership-TableRow-5">
@@ -740,6 +834,7 @@ export default function CustomerMembershipPage() {
                 ))}
               </TableBody>
             </Table>
+            </div>
           </CardContent>
         </Card>
       )}
