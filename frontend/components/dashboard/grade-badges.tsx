@@ -133,6 +133,36 @@ function gradeEmoji(code: string | null | undefined): string {
   return GRADE_EMOJI[code.trim().toUpperCase().slice(0, 1)] ?? "—";
 }
 
+/** Non-interactive colored emoji pill matching OverallGradeBadge (safe inside buttons/links). */
+export function OverallGradePill({
+  id,
+  grade,
+}: {
+  id: string;
+  grade?: string | null;
+}) {
+  const code = (grade ?? "").trim().toUpperCase();
+  if (!code) return null;
+  const step = gradeStep(code);
+  return (
+    <span
+      id={id}
+      data-testid="dashboard-overall-grade-pill"
+      className={cn(
+        "inline-flex items-center gap-1 whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-semibold",
+        step?.tone ?? "text-muted-foreground",
+      )}
+    >
+      <span className="dashboard-overall-grade-pill-emoji" id={`${id}-emoji`} data-testid="dashboard-overall-grade-pill-emoji" aria-hidden="true">
+        {gradeEmoji(code)}
+      </span>
+      <span className="dashboard-overall-grade-pill-code" id={`${id}-code`} data-testid="dashboard-overall-grade-pill-code">
+        {code}
+      </span>
+    </span>
+  );
+}
+
 /**
  * Combined overall customer grade badge with hover/focus tooltip detailing
  * the 3 weighted sub-grades (price 45%, talk 35%, urgency 20%) and emojis.

@@ -45,7 +45,10 @@ import { CustomerMetaEditor } from "@/components/customers/customer-meta-editor"
 import { DeleteCustomerSheet } from "@/components/customers/delete-sheet";
 import { MergeCustomerSheet } from "@/components/customers/merge-sheet";
 import { TraitsEditor } from "@/components/customers/traits-editor";
-import { OverallGradeBadge } from "@/components/dashboard/grade-badges";
+import {
+  OverallGradeBadge,
+  OverallGradePill,
+} from "@/components/dashboard/grade-badges";
 import { LoadError } from "@/components/dashboard/load-error";
 import { NoAccess } from "@/components/dashboard/no-access";
 import { OrderStatusBadge } from "@/components/dashboard/order-status";
@@ -415,13 +418,13 @@ export default function CustomerDetailPage() {
 
           {tab === "profile" && (
             <div id="customers-id-panel-profile" data-testid="customers-id-panel-profile" className="space-y-3">
-              <div id="customers-id-profile-cta-grid" data-testid="customers-id-profile-cta-grid" className="grid gap-3">
+              <div id="customers-id-profile-cta-grid" data-testid="customers-id-profile-cta-grid" className="grid grid-cols-1 gap-3">
                 <button
                   id="customers-id-cta-info"
                   data-testid="customers-id-cta-info"
                   type="button"
                   onClick={() => setProfileSheet("info")}
-                  className="flex w-full items-center gap-3 rounded-xl border border-border bg-card p-4 text-left shadow-sm transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex w-full min-w-0 items-center gap-3 overflow-hidden rounded-xl border border-border bg-card p-4 text-left shadow-sm transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-zinc-700/80 dark:bg-zinc-900"
                 >
                   <span id="customers-id-cta-info-icon-wrap" data-testid="customers-id-cta-info-icon-wrap" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border bg-muted/50 text-foreground">
                     <RiUser3Line id="customers-id-cta-info-icon" data-testid="customers-id-cta-info-icon" className="h-5 w-5" />
@@ -442,7 +445,7 @@ export default function CustomerDetailPage() {
                   data-testid="customers-id-cta-meta"
                   type="button"
                   onClick={() => setProfileSheet("meta")}
-                  className="flex w-full items-center gap-3 rounded-xl border border-border bg-card p-4 text-left shadow-sm transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex w-full min-w-0 items-center gap-3 overflow-hidden rounded-xl border border-border bg-card p-4 text-left shadow-sm transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-zinc-700/80 dark:bg-zinc-900"
                 >
                   <span id="customers-id-cta-meta-icon-wrap" data-testid="customers-id-cta-meta-icon-wrap" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border bg-muted/50 text-foreground">
                     <RiFileList3Line id="customers-id-cta-meta-icon" data-testid="customers-id-cta-meta-icon" className="h-5 w-5" />
@@ -465,7 +468,7 @@ export default function CustomerDetailPage() {
                   data-testid="customers-id-cta-grade"
                   type="button"
                   onClick={() => setProfileSheet("grade")}
-                  className="flex w-full items-center gap-3 rounded-xl border border-border bg-card p-4 text-left shadow-sm transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex w-full min-w-0 items-center gap-3 overflow-hidden rounded-xl border border-border bg-card p-4 text-left shadow-sm transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-zinc-700/80 dark:bg-zinc-900"
                 >
                   <span id="customers-id-cta-grade-icon-wrap" data-testid="customers-id-cta-grade-icon-wrap" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border bg-muted/50 text-foreground">
                     <RiAwardLine id="customers-id-cta-grade-icon" data-testid="customers-id-cta-grade-icon" className="h-5 w-5" />
@@ -479,9 +482,12 @@ export default function CustomerDetailPage() {
                     </p>
                   </div>
                   {customer.overall_grade && (
-                    <Badge id="customers-id-cta-grade-badge" data-testid="customers-id-cta-grade-badge" variant="secondary" className="shrink-0 font-semibold">
-                      {customer.overall_grade}
-                    </Badge>
+                    <span id="customers-id-cta-grade-badge" data-testid="customers-id-cta-grade-badge" className="shrink-0">
+                      <OverallGradePill
+                        id="customers-id-cta-overall-grade"
+                        grade={customer.overall_grade}
+                      />
+                    </span>
                   )}
                   <RiArrowRightSLine id="customers-id-cta-grade-arrow" data-testid="customers-id-cta-grade-arrow" className="h-5 w-5 shrink-0 text-muted-foreground" />
                 </button>
