@@ -70,7 +70,7 @@ export function OrderStatsPanel({
   const [reloadKey, setReloadKey] = useState(0);
   const [dailyTab, setDailyTab] = useState<"day" | "week">("day");
   const [openDaily, setOpenDaily] = useState(true);
-  const [openMonthly, setOpenMonthly] = useState(true);
+  const [openMonthly, setOpenMonthly] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
