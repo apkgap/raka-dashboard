@@ -120,10 +120,10 @@ export function DonutShare({
       table={isEmpty ? undefined : table}
     >
       {!isEmpty ? (
-        <div id="charts-donut-div-1" data-testid="charts-donut-div-1" className="flex flex-col items-center gap-4 sm:flex-row">
+        <div id="charts-donut-div-1" data-testid="charts-donut-div-1" className="flex min-w-0 flex-col items-center gap-4 md:flex-row">
           <ChartContainer data-testid="charts-donut-ChartContainer-1" id="charts-donut-ChartContainer-1"
             config={{}}
-            className={`${DONUT_HEIGHTS[height]} shrink-0`}
+            className={`${DONUT_HEIGHTS[height]} aspect-square max-w-full shrink-0`}
             {...a11yProps(ariaLabel)}
           >
             <PieChart>
@@ -161,9 +161,9 @@ export function DonutShare({
               </Pie>
             </PieChart>
           </ChartContainer>
-          <ul id="charts-donut-ul-1" data-testid="charts-donut-ul-1" className="w-full space-y-1.5 text-sm">
+          <ul id="charts-donut-ul-1" data-testid="charts-donut-ul-1" className="flex w-full min-w-0 flex-col gap-1.5 text-sm">
             {data.map((row, index) => (
-              <li id={`charts-donut-li-1-${row.label}`} data-testid="charts-donut-li-1" key={row.label} className="flex items-center gap-2">
+              <li id={`charts-donut-li-1-${row.label}`} data-testid="charts-donut-li-1" key={row.label} className="flex min-w-0 items-center gap-2">
                 <span id={`charts-donut-span-1-${row.label}`} data-testid="charts-donut-span-1"
                   aria-hidden
                   className="h-2.5 w-2.5 shrink-0 rounded-[2px]"
@@ -187,10 +187,10 @@ export function DonutShare({
                     {row.label}
                   </span>
                 )}
-                <span id={`charts-donut-span-3-${row.label}`} data-testid="charts-donut-span-3" className="tabular-nums">
+                <span id={`charts-donut-span-3-${row.label}`} data-testid="charts-donut-span-3" className="shrink-0 whitespace-nowrap text-xs tabular-nums sm:text-sm">
                   {formatValue(valueKind, row.value)}
                 </span>
-                <span id={`charts-donut-span-4-${row.label}`} data-testid="charts-donut-span-4" className="w-14 text-right text-xs tabular-nums text-muted-foreground">
+                <span id={`charts-donut-span-4-${row.label}`} data-testid="charts-donut-span-4" className="w-11 shrink-0 text-right text-xs tabular-nums text-muted-foreground sm:w-14">
                   {total > 0 ? `${((row.value / total) * 100).toFixed(1)}%` : "-"}
                 </span>
               </li>
