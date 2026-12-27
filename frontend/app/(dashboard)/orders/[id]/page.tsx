@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { RiEditLine, RiExternalLinkLine, RiQrCodeLine, RiRefreshLine } from "@remixicon/react";
+import { RiEditLine, RiExternalLinkLine, RiFileList3Line, RiQrCodeLine, RiRefreshLine } from "@remixicon/react";
 
 import { getDimensions } from "@/lib/api/dimensions";
 import { getOrder } from "@/lib/api/orders";
@@ -25,6 +25,7 @@ import {
 } from "@/components/dashboard/order-status";
 import { PageHeader } from "@/components/layout/page-header";
 import { OrderEditSheet } from "@/components/orders/order-edit-sheet";
+import { OrderReceiptSheet } from "@/components/orders/order-receipt-sheet";
 import { OrderSlipSheet } from "@/components/orders/order-slip-sheet";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -88,6 +89,7 @@ export default function OrderDetailPage() {
   const [error, setError] = useState<Error | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
   const [slipOpen, setSlipOpen] = useState(false);
+  const [receiptOpen, setReceiptOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
 
   useEffect(() => {
@@ -247,15 +249,27 @@ export default function OrderDetailPage() {
               </Button>
             )}
             {detail && (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setSlipOpen(true)}
-              >
-                <RiQrCodeLine className="h-4 w-4" />
-                ดูสลิป / QR
-              </Button>
+              <>
+                <Button
+                  id="orders-id-receipt-btn"
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setReceiptOpen(true)}
+                >
+                  <RiFileList3Line className="h-4 w-4" />
+                  ใบเสร็จ
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setSlipOpen(true)}
+                >
+                  <RiQrCodeLine className="h-4 w-4" />
+                  ดูสลิป / QR
+                </Button>
+              </>
             )}
             <Button asChild variant="ghost" size="sm">
               <Link href="/orders">รายการออเดอร์</Link>
@@ -662,6 +676,12 @@ export default function OrderDetailPage() {
 
       {detail && (
         <>
+          <OrderReceiptSheet
+            open={receiptOpen}
+            onOpenChange={setReceiptOpen}
+            detail={detail}
+            deliveryChannelLabel={detail.order.delivery_channel_label ?? "-"}
+          />
           <OrderSlipSheet
             open={slipOpen}
             onOpenChange={setSlipOpen}
