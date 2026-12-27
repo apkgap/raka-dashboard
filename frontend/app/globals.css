@@ -4,40 +4,41 @@
 
 @layer base {
   :root {
-    /* Quiet-Luxury Real Estate / Asset Light Mode:
-       Deep patina forest sidebar (#1F3123) + alabaster canvas (#F4F2ED) + brushed brass accents.
-       Flat architectural design (zero shadows); Dark Mode & status badges untouched. */
-    --background: 40 20% 94%;
-    --foreground: 138 18% 13%;
-    --card: 40 28% 98%;
-    --card-foreground: 138 18% 13%;
-    --popover: 40 28% 99%;
-    --popover-foreground: 138 18% 13%;
+    /* Forest Heritage — Quiet-Luxury Light Mode (Sansiri / Private Club aesthetic).
+       Rule: On deep forest green (#1F3123), ALWAYS use crisp alabaster ivory text — NEVER gold.
+       Brass (#A67C3B) is reserved strictly for micro-accents (focus ring, chart series 2).
+       Flat design (zero shadows); Dark Mode & status badges untouched. */
+    --background: 42 21% 94%;
+    --foreground: 135 20% 12%;
+    --card: 45 40% 98%;
+    --card-foreground: 135 20% 12%;
+    --popover: 45 40% 98%;
+    --popover-foreground: 135 20% 12%;
     --primary: 133 22% 16%;
-    --primary-foreground: 40 30% 96%;
-    --secondary: 38 16% 89%;
-    --secondary-foreground: 133 20% 16%;
-    --muted: 38 15% 90%;
-    --muted-foreground: 135 8% 36%;
-    --accent: 36 28% 88%;
-    --accent-foreground: 133 22% 15%;
+    --primary-foreground: 42 33% 94%;
+    --secondary: 42 18% 89%;
+    --secondary-foreground: 135 20% 14%;
+    --muted: 43 22% 88%;
+    --muted-foreground: 132 6% 34%;
+    --accent: 41 18% 85%;
+    --accent-foreground: 135 20% 12%;
     --destructive: 4 64% 44%;
-    --destructive-foreground: 40 30% 97%;
-    --border: 36 16% 82%;
-    --input: 36 16% 80%;
-    --ring: 34 52% 44%;
+    --destructive-foreground: 42 33% 96%;
+    --border: 41 18% 83%;
+    --input: 41 18% 80%;
+    --ring: 36 48% 44%;
     --radius: 0.375rem;
-    /* Signature deep patina forest sidebar */
+    /* Deep patina forest sidebar — crisp alabaster text only, zero gold text */
     --sidebar: 133 22% 16%;
-    --sidebar-foreground: 38 28% 90%;
-    --sidebar-accent: 133 20% 23%;
-    --sidebar-accent-foreground: 38 40% 95%;
-    --sidebar-border: 133 18% 24%;
+    --sidebar-foreground: 42 33% 94%;
+    --sidebar-accent: 136 21% 22%;
+    --sidebar-accent-foreground: 40 40% 97%;
+    --sidebar-border: 135 20% 24%;
     --chart-1: 133 22% 18%;
-    --chart-2: 34 52% 44%;
-    --chart-3: 36 28% 58%;
+    --chart-2: 36 48% 44%;
+    --chart-3: 41 18% 58%;
     /* Patina sage heat ramp matching the forest sidebar. */
-    --heat-0: 38 14% 89%;
+    --heat-0: 42 16% 88%;
     --heat-1: 136 18% 76%;
     --heat-2: 135 20% 60%;
     --heat-3: 134 22% 44%;
