@@ -24,22 +24,22 @@ export const GRADE_KIND_LABELS: Record<GradeKind, string> = {
  */
 const GRADE_STEPS = [
   {
-    tone: "border-[#8EA395] bg-[#E4ECE5] text-[#1F3123] dark:border-emerald-700 dark:bg-emerald-950 dark:text-emerald-300",
+    tone: "border-[#1F3123] bg-[#1F3123] text-[#F2ECDC] dark:border-emerald-700 dark:bg-emerald-950 dark:text-emerald-300",
   },
   {
-    tone: "border-[#9BB0A8] bg-[#E8EFEC] text-[#244038] dark:border-teal-700 dark:bg-teal-950 dark:text-teal-300",
+    tone: "border-[#38574A] bg-[#38574A] text-[#F0F5F2] dark:border-teal-700 dark:bg-teal-950 dark:text-teal-300",
   },
   {
-    tone: "border-[#CDB88C] bg-[#F4EEE1] text-[#5E4A24] dark:border-amber-700 dark:bg-amber-950 dark:text-amber-300",
+    tone: "border-[#8C6D37] bg-[#8C6D37] text-[#FBF7EE] dark:border-amber-700 dark:bg-amber-950 dark:text-amber-300",
   },
   {
-    tone: "border-[#C9A072] bg-[#F4E9DC] text-[#694119] dark:border-orange-700 dark:bg-orange-950 dark:text-orange-300",
+    tone: "border-[#9E5B24] bg-[#9E5B24] text-[#FDF6EE] dark:border-orange-700 dark:bg-orange-950 dark:text-orange-300",
   },
   {
-    tone: "border-[#C6927E] bg-[#F3E6E0] text-[#6B3221] dark:border-rose-700 dark:bg-rose-950 dark:text-rose-300",
+    tone: "border-[#8C4332] bg-[#8C4332] text-[#FCF2F0] dark:border-rose-700 dark:bg-rose-950 dark:text-rose-300",
   },
   {
-    tone: "border-[#BA7E7E] bg-[#F1E1E1] text-[#5E1F1F] dark:border-red-700 dark:bg-red-950 dark:text-red-300",
+    tone: "border-[#6F2828] bg-[#6F2828] text-[#FAF0F0] dark:border-red-700 dark:bg-red-950 dark:text-red-300",
   },
 ];
 
