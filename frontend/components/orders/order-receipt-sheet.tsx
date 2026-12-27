@@ -80,6 +80,49 @@ export function OrderReceiptSheet({
     }
   }
 
+  function handlePrint() {
+    const el = document.getElementById("order-receipt-preview");
+    if (!el) return;
+    const printWin = window.open("", "_blank", "width=900,height=1100");
+    if (!printWin) {
+      window.print();
+      return;
+    }
+    const styles = Array.from(
+      document.querySelectorAll('link[rel="stylesheet"], style'),
+    )
+      .map((node) => node.outerHTML)
+      .join("\n");
+    printWin.document.open();
+    printWin.document.write(`<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <title>ใบเสร็จรับเงิน ${order.order_no}</title>
+  ${styles}
+  <style>
+    @page { size: A4 portrait; margin: 10mm; }
+    html, body { background: #fff !important; margin: 0; padding: 0; }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    #order-receipt-preview {
+      max-width: 100% !important;
+      width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      box-shadow: none !important;
+    }
+  </style>
+</head>
+<body>${el.outerHTML}</body>
+</html>`);
+    printWin.document.close();
+    printWin.focus();
+    window.setTimeout(() => {
+      printWin.print();
+      printWin.close();
+    }, 350);
+  }
+
   return (
     <EntitySheet
       open={open}
@@ -109,7 +152,7 @@ export function OrderReceiptSheet({
               id="order-receipt-print-btn"
               type="button"
               variant="outline"
-              onClick={() => window.print()}
+              onClick={handlePrint}
               className="flex-1 sm:flex-none"
             >
               <RiPrinterLine className="h-4 w-4" />
