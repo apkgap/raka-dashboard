@@ -518,12 +518,53 @@ function DrilldownMatrixHeatmap({
 
   const activeReport = grain === "month" ? report : grainReport;
   const baseGrid = matrixGrid(activeReport);
+
+  // Fill every consecutive calendar day so Day view shows full months (28-31 days)
+  // in exact chronological order instead of skipping days with zero orders.
+  const fullDayCols = (() => {
+    if (grain !== "day" || baseGrid.cols.length === 0) {
+      return null;
+    }
+    const isoRe = /^\d{4}-\d{2}-\d{2}$/;
+    const validKeys = baseGrid.cols
+      .map((col) => col.key)
+      .filter((key) => isoRe.test(key))
+      .sort();
+    if (validKeys.length === 0) {
+      return null;
+    }
+    const first = new Date(`${validKeys[0].slice(0, 7)}-01T00:00:00`);
+    const lastYM = validKeys[validKeys.length - 1].slice(0, 7);
+    const [lastY, lastM] = lastYM.split("-").map(Number);
+    const last = new Date(lastY, lastM, 0); // last calendar day of that month
+    const cols: { key: string; label: string; month: string }[] = [];
+    const cursor = new Date(first);
+    let prevMonth = "";
+    while (cursor <= last) {
+      const y = cursor.getFullYear();
+      const m = String(cursor.getMonth() + 1).padStart(2, "0");
+      const d = String(cursor.getDate()).padStart(2, "0");
+      const key = `${y}-${m}-${d}`;
+      const monthKey = `${y}-${m}`;
+      cols.push({
+        key,
+        label: monthKey !== prevMonth ? formatMonth(monthKey) : "",
+        month: monthKey,
+      });
+      prevMonth = monthKey;
+      cursor.setDate(cursor.getDate() + 1);
+    }
+    return cols;
+  })();
+
   const enrichedMatrix: HeatmapMatrix = {
     rows: baseGrid.rows,
-    cols: baseGrid.cols.map((col) => ({
-      key: col.key,
-      label: colLabelForGrain(col.key, grain),
-    })),
+    cols: fullDayCols
+      ? fullDayCols.map((col) => ({ key: col.key, label: col.label }))
+      : baseGrid.cols.map((col) => ({
+          key: col.key,
+          label: colLabelForGrain(col.key, grain),
+        })),
     cells: baseGrid.cells.map((cell) => {
       const bounds = colBoundsForGrain(cell.col, grain);
       const rowLabel = baseGrid.rows.find((row) => row.key === cell.row)?.label;

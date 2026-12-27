@@ -500,13 +500,15 @@ export function HeatmapCard({
   );
 
   const isWideMatrix = activeLayout === "matrix" && grid.cols.length > 20;
-  const colMinPx = isWideMatrix ? 18 : 14;
+  const hasSparseMonthLabels =
+    isWideMatrix && grid.cols.some((col) => !col.label);
+  const colMinPx = isWideMatrix ? 10 : 14;
   const labelWidthPx = activeLayout === "matrix" ? 132 : 56;
   const labelWidthCss = activeLayout === "matrix" ? "8.25rem" : "3.5rem";
 
   const columnLabels = useMemo(() => {
     const nodes: ReactNode[] = [];
-    if (isWideMatrix) {
+    if (isWideMatrix && !hasSparseMonthLabels) {
       // Skip labels so adjacent date ticks never collide or overlap.
       const step = Math.max(1, Math.ceil(44 / colMinPx));
       for (let index = 0; index < grid.cols.length; index += 1) {
@@ -563,7 +565,7 @@ export function HeatmapCard({
       );
     }
     return nodes;
-  }, [colMinPx, grid.cols, isWideMatrix]);
+  }, [colMinPx, grid.cols, hasSparseMonthLabels, isWideMatrix]);
 
   const labelPlusColumns = `${labelWidthCss} repeat(${Math.max(grid.cols.length, 1)}, minmax(${isWideMatrix ? `${colMinPx}px` : "0"}, 1fr))`;
   const cellHeightClass =
