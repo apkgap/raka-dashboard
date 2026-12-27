@@ -1,14 +1,5 @@
 "use client";
 
-import {
-  RiEmotionHappyLine,
-  RiEmotionLaughLine,
-  RiEmotionNormalLine,
-  RiEmotionSadLine,
-  RiEmotionUnhappyFill,
-  RiEmotionUnhappyLine,
-} from "@remixicon/react";
-
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
@@ -33,27 +24,21 @@ export const GRADE_KIND_LABELS: Record<GradeKind, string> = {
  */
 const GRADE_STEPS = [
   {
-    Face: RiEmotionLaughLine,
     tone: "border-emerald-300 bg-emerald-100 text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950 dark:text-emerald-300",
   },
   {
-    Face: RiEmotionHappyLine,
     tone: "border-teal-300 bg-teal-100 text-teal-800 dark:border-teal-700 dark:bg-teal-950 dark:text-teal-300",
   },
   {
-    Face: RiEmotionNormalLine,
     tone: "border-amber-300 bg-amber-100 text-amber-800 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-300",
   },
   {
-    Face: RiEmotionSadLine,
     tone: "border-orange-300 bg-orange-100 text-orange-800 dark:border-orange-700 dark:bg-orange-950 dark:text-orange-300",
   },
   {
-    Face: RiEmotionUnhappyLine,
     tone: "border-rose-300 bg-rose-100 text-rose-800 dark:border-rose-700 dark:bg-rose-950 dark:text-rose-300",
   },
   {
-    Face: RiEmotionUnhappyFill,
     tone: "border-red-400 bg-red-100 text-red-800 dark:border-red-700 dark:bg-red-950 dark:text-red-300",
   },
 ];
@@ -105,12 +90,14 @@ export function GradeBadge({
       title={value.label ?? `${GRADE_KIND_LABELS[kind]} ${code}`}
     >
       {step ? (
-        <step.Face
-          id={`${id}-icon`}
-          data-testid="dashboard-grade-badges-svg-1"
-          aria-hidden
-          className="h-3.5 w-3.5"
-        />
+        <span
+          id={`${id}-emoji`}
+          data-testid="dashboard-grade-badges-emoji"
+          aria-hidden="true"
+          className="leading-none"
+        >
+          {gradeEmoji(code)}
+        </span>
       ) : null}
       {code}
     </Badge>
