@@ -48,6 +48,12 @@ export function OrderReceiptSheet({
 
   const shopName =
     settings?.promptpay_name.trim() || settings?.bank_owner.trim() || "RAKA";
+  const subtotalSatang = Math.max(
+    order.items_subtotal_satang,
+    order.list_price_total_satang ?? 0,
+  );
+  const discountSatang = Math.max(0, subtotalSatang - order.revenue_satang);
+  const displaySubTotal = discountSatang > 0 ? subtotalSatang : order.revenue_satang;
   const grandTotal = order.revenue_satang + order.shipping_paid_satang;
   const displayDate = formatReceiptDate(order.sale_day);
 
@@ -281,28 +287,39 @@ export function OrderReceiptSheet({
             <div data-testid="orders-order-receipt-sheet-div-21" id="orders-order-receipt-sheet-div-21" className="divide-y divide-black">
               <div data-testid="orders-order-receipt-sheet-div-22" id="orders-order-receipt-sheet-div-22" className="flex items-center justify-between px-2.5 py-1.5">
                 <div data-testid="orders-order-receipt-sheet-div-23" id="orders-order-receipt-sheet-div-23" className="orders-order-receipt-sheet-div-23">
-                  <p data-testid="orders-order-receipt-sheet-p-24" id="orders-order-receipt-sheet-p-24" className="text-[10px] font-semibold">รวมเงิน</p>
+                  <p data-testid="orders-order-receipt-sheet-p-24" id="orders-order-receipt-sheet-p-24" className="text-[10px] font-medium">รวมเงิน</p>
                   <p data-testid="orders-order-receipt-sheet-p-25" id="orders-order-receipt-sheet-p-25" className="text-[9px] text-neutral-500">Sub Total</p>
                 </div>
-                <span data-testid="orders-order-receipt-sheet-span-7" id="orders-order-receipt-sheet-span-7" className="font-medium tabular-nums">
-                  {moneyPlain(order.revenue_satang)}
+                <span data-testid="orders-order-receipt-sheet-span-7" id="orders-order-receipt-sheet-span-7" className="font-normal tabular-nums">
+                  {moneyPlain(displaySubTotal)}
                 </span>
               </div>
+              {discountSatang > 0 && (
+                <div data-testid="orders-order-receipt-sheet-discount-row" id="orders-order-receipt-sheet-discount-row" className="flex items-center justify-between px-2.5 py-1.5">
+                  <div className="orders-order-receipt-sheet-discount-lbl" data-testid="orders-order-receipt-sheet-discount-lbl" id="orders-order-receipt-sheet-discount-lbl">
+                    <p data-testid="orders-order-receipt-sheet-discount-th" id="orders-order-receipt-sheet-discount-th" className="text-[10px] font-medium">ส่วนลด</p>
+                    <p data-testid="orders-order-receipt-sheet-discount-en" id="orders-order-receipt-sheet-discount-en" className="text-[9px] text-neutral-500">Discount</p>
+                  </div>
+                  <span data-testid="orders-order-receipt-sheet-discount-val" id="orders-order-receipt-sheet-discount-val" className="font-normal tabular-nums">
+                    -{moneyPlain(discountSatang)}
+                  </span>
+                </div>
+              )}
               <div data-testid="orders-order-receipt-sheet-div-24" id="orders-order-receipt-sheet-div-24" className="flex items-center justify-between px-2.5 py-1.5">
                 <div data-testid="orders-order-receipt-sheet-div-25" id="orders-order-receipt-sheet-div-25" className="orders-order-receipt-sheet-div-25">
-                  <p data-testid="orders-order-receipt-sheet-p-26" id="orders-order-receipt-sheet-p-26" className="text-[10px] font-semibold">ค่าจัดส่ง</p>
+                  <p data-testid="orders-order-receipt-sheet-p-26" id="orders-order-receipt-sheet-p-26" className="text-[10px] font-medium">ค่าจัดส่ง</p>
                   <p data-testid="orders-order-receipt-sheet-p-27" id="orders-order-receipt-sheet-p-27" className="text-[9px] text-neutral-500">Shipping</p>
                 </div>
-                <span data-testid="orders-order-receipt-sheet-span-8" id="orders-order-receipt-sheet-span-8" className="font-medium tabular-nums">
+                <span data-testid="orders-order-receipt-sheet-span-8" id="orders-order-receipt-sheet-span-8" className="font-normal tabular-nums">
                   {moneyPlain(order.shipping_paid_satang)}
                 </span>
               </div>
               <div data-testid="orders-order-receipt-sheet-div-26" id="orders-order-receipt-sheet-div-26" className="flex items-center justify-between px-2.5 py-2">
                 <div data-testid="orders-order-receipt-sheet-div-27" id="orders-order-receipt-sheet-div-27" className="orders-order-receipt-sheet-div-27">
-                  <p data-testid="orders-order-receipt-sheet-p-28" id="orders-order-receipt-sheet-p-28" className="text-[10px] font-bold">จำนวนเงินทั้งสิ้น</p>
+                  <p data-testid="orders-order-receipt-sheet-p-28" id="orders-order-receipt-sheet-p-28" className="text-[10px] font-semibold">จำนวนเงินทั้งสิ้น</p>
                   <p data-testid="orders-order-receipt-sheet-p-29" id="orders-order-receipt-sheet-p-29" className="text-[9px] text-neutral-500">Net Total</p>
                 </div>
-                <span data-testid="orders-order-receipt-sheet-span-9" id="orders-order-receipt-sheet-span-9" className="text-sm font-bold tabular-nums">
+                <span data-testid="orders-order-receipt-sheet-span-9" id="orders-order-receipt-sheet-span-9" className="text-sm font-semibold tabular-nums">
                   {moneyPlain(grandTotal)}
                 </span>
               </div>
@@ -323,32 +340,30 @@ export function OrderReceiptSheet({
                 <p data-testid="orders-order-receipt-sheet-p-30" id="orders-order-receipt-sheet-p-30" className="font-semibold">ผู้รับของ</p>
                 <p data-testid="orders-order-receipt-sheet-p-31" id="orders-order-receipt-sheet-p-31" className="text-[9px] text-neutral-600">Received By</p>
               </div>
-              <div data-testid="orders-order-receipt-sheet-div-33" id="orders-order-receipt-sheet-div-33" className="space-y-1 px-2 pb-2.5 pt-8 text-[9px] text-neutral-600">
+              <div data-testid="orders-order-receipt-sheet-div-33" id="orders-order-receipt-sheet-div-33" className="space-y-1.5 px-3 pb-2.5 pt-10 text-[9px] text-neutral-600">
                 <p data-testid="orders-order-receipt-sheet-p-32" id="orders-order-receipt-sheet-p-32" className="border-b border-dotted border-black" />
-                <p data-testid="orders-order-receipt-sheet-p-33" id="orders-order-receipt-sheet-p-33" className="orders-order-receipt-sheet-p-33">Date ....../....../......</p>
+                <p data-testid="orders-order-receipt-sheet-p-33" id="orders-order-receipt-sheet-p-33" className="orders-order-receipt-sheet-p-33">วันที่ {displayDate}</p>
               </div>
             </div>
             <div data-testid="orders-order-receipt-sheet-div-34" id="orders-order-receipt-sheet-div-34" className="flex flex-col justify-between text-center">
-              <div data-testid="orders-order-receipt-sheet-div-35" id="orders-order-receipt-sheet-div-35" className="border-b border-black px-2 py-1.5 text-[11px] font-bold">
+              <div data-testid="orders-order-receipt-sheet-div-35" id="orders-order-receipt-sheet-div-35" className="border-b border-black px-2 py-1.5 text-[11px] font-semibold">
                 {shopName}
               </div>
               <div data-testid="orders-order-receipt-sheet-div-36" id="orders-order-receipt-sheet-div-36" className="px-2 pt-2">
-                <p data-testid="orders-order-receipt-sheet-p-34" id="orders-order-receipt-sheet-p-34" className="font-semibold">ผู้รับเงิน / ผู้ขาย</p>
+                <p data-testid="orders-order-receipt-sheet-p-34" id="orders-order-receipt-sheet-p-34" className="font-medium">ผู้รับเงิน / ผู้ขาย</p>
                 <p data-testid="orders-order-receipt-sheet-p-35" id="orders-order-receipt-sheet-p-35" className="text-[9px] text-neutral-600">Authorized Signature</p>
               </div>
-              <div data-testid="orders-order-receipt-sheet-div-37" id="orders-order-receipt-sheet-div-37" className="space-y-1 px-2 pb-2.5 pt-8 text-[9px] text-neutral-600">
+              <div data-testid="orders-order-receipt-sheet-div-37" id="orders-order-receipt-sheet-div-37" className="space-y-1.5 px-3 pb-2.5 pt-10 text-[9px] text-neutral-600">
                 <p data-testid="orders-order-receipt-sheet-p-36" id="orders-order-receipt-sheet-p-36" className="border-b border-dotted border-black" />
-                <p data-testid="orders-order-receipt-sheet-p-37" id="orders-order-receipt-sheet-p-37" className="orders-order-receipt-sheet-p-37">Date ....../....../......</p>
+                <p data-testid="orders-order-receipt-sheet-p-37" id="orders-order-receipt-sheet-p-37" className="orders-order-receipt-sheet-p-37">วันที่ {displayDate}</p>
               </div>
             </div>
           </div>
 
-          <div data-testid="orders-order-receipt-sheet-div-38" id="orders-order-receipt-sheet-div-38" className="space-y-1.5 p-3 text-[10px] leading-relaxed">
-            <p data-testid="orders-order-receipt-sheet-p-38" id="orders-order-receipt-sheet-p-38" className="orders-order-receipt-sheet-p-38">• กรรมสิทธิ์สินค้าเป็นของผู้ซื้อต่อเมื่อได้ชำระเงินครบถ้วนเรียบร้อยแล้ว</p>
-            <p data-testid="orders-order-receipt-sheet-p-39" id="orders-order-receipt-sheet-p-39" className="orders-order-receipt-sheet-p-39">
-              • หากสินค้ามีปัญหาหรือชำรุด กรุณาแจ้งทางร้านพร้อมวิดีโอขณะแกะกล่องภายใน 7 วันหลังรับของ
-            </p>
-            <p data-testid="orders-order-receipt-sheet-p-40" id="orders-order-receipt-sheet-p-40" className="orders-order-receipt-sheet-p-40">• เอกสารฉบับนี้ออกโดยระบบอัตโนมัติ ขอบคุณที่อุดหนุนครับ 🙏</p>
+          <div data-testid="orders-order-receipt-sheet-div-38" id="orders-order-receipt-sheet-div-38" className="flex flex-col justify-center space-y-1.5 p-3 text-[10px] leading-relaxed">
+            <p data-testid="orders-order-receipt-sheet-p-38" id="orders-order-receipt-sheet-p-38" className="orders-order-receipt-sheet-p-38">• กรรมสิทธิ์สินค้าเป็นของผู้ซื้อต่อเมื่อได้ชำระครบถ้วนเรียบร้อยแล้ว</p>
+            <p data-testid="orders-order-receipt-sheet-p-39" id="orders-order-receipt-sheet-p-39" className="orders-order-receipt-sheet-p-39">• เอกสารฉบับนี้ออกโดยระบบอัตโนมัติ</p>
+            <p data-testid="orders-order-receipt-sheet-p-40" id="orders-order-receipt-sheet-p-40" className="orders-order-receipt-sheet-p-40">• ขอบคุณที่อุดหนุนครับ 🙏</p>
           </div>
         </div>
       </div>

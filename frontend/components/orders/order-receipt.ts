@@ -149,7 +149,14 @@ export async function downloadOrderReceipt({
 }): Promise<void> {
   await waitForFonts();
   const { order, items } = detail;
+  const subtotalSatang = Math.max(
+    order.items_subtotal_satang,
+    order.list_price_total_satang ?? 0,
+  );
+  const discountSatang = Math.max(0, subtotalSatang - order.revenue_satang);
+  const displaySubTotal = discountSatang > 0 ? subtotalSatang : order.revenue_satang;
   const grandTotal = order.revenue_satang + order.shipping_paid_satang;
+  const dateText = formatReceiptDate(order.sale_day);
 
   const canvas = document.createElement("canvas");
   canvas.width = WIDTH;
@@ -390,8 +397,11 @@ export async function downloadOrderReceipt({
   ctx.strokeStyle = BLACK;
   ctx.lineWidth = 1.5;
   const sSplitX = col[4];
-  const r1Y = sumTop + 66;
-  const r2Y = sumTop + 132;
+  const hasDiscount = discountSatang > 0;
+  const rowStep = hasDiscount ? 50 : 66;
+  const r1Y = sumTop + rowStep;
+  const r2Y = hasDiscount ? r1Y + rowStep : r1Y;
+  const r3Y = hasDiscount ? r2Y + rowStep : r1Y + rowStep;
 
   ctx.beginPath();
   ctx.moveTo(M, sumTop);
@@ -402,42 +412,51 @@ export async function downloadOrderReceipt({
   ctx.lineTo(col[5], tY + tH);
   ctx.moveTo(sSplitX, r1Y);
   ctx.lineTo(WIDTH - M, r1Y);
-  ctx.moveTo(M, r2Y);
-  ctx.lineTo(WIDTH - M, r2Y);
+  if (hasDiscount) {
+    ctx.moveTo(sSplitX, r2Y);
+    ctx.lineTo(WIDTH - M, r2Y);
+  }
+  ctx.moveTo(M, r3Y);
+  ctx.lineTo(WIDTH - M, r3Y);
   ctx.stroke();
 
   // Baht text centered in left big box
   ctx.textAlign = "center";
   ctx.fillStyle = BLACK;
-  ctx.font = `600 22px ${FONT}`;
-  ctx.fillText(`(${thaiBahtText(grandTotal)})`, (M + sSplitX) / 2, sumTop + 74);
+  ctx.font = `500 22px ${FONT}`;
+  ctx.fillText(`(${thaiBahtText(grandTotal)})`, (M + sSplitX) / 2, sumTop + (r3Y - sumTop) / 2 + 8);
 
   if (order.tracking_no) {
     ctx.textAlign = "left";
     ctx.fillStyle = GRAY;
     ctx.font = `400 17px ${FONT}`;
-    ctx.fillText(`เลขพัสดุ: ${order.tracking_no}`, M + 20, r2Y + 40);
+    ctx.fillText(`เลขพัสดุ: ${order.tracking_no}`, M + 20, r3Y + 38);
   }
 
   // Right totals rows
   const drawSumRow = (th: string, en: string, val: string, y: number, bold = false) => {
     ctx.textAlign = "left";
     ctx.fillStyle = BLACK;
-    ctx.font = `${bold ? 700 : 500} 17px ${FONT}`;
-    ctx.fillText(th, sSplitX + 12, y + 26);
-    ctx.font = `400 14px ${FONT}`;
+    ctx.font = `${bold ? 600 : 400} 16px ${FONT}`;
+    ctx.fillText(th, sSplitX + 12, y + 22);
+    ctx.font = `400 13px ${FONT}`;
     ctx.fillStyle = GRAY;
-    ctx.fillText(en, sSplitX + 12, y + 48);
+    ctx.fillText(en, sSplitX + 12, y + 40);
 
     ctx.textAlign = "right";
     ctx.fillStyle = BLACK;
-    ctx.font = `${bold ? 700 : 600} ${bold ? 22 : 19}px ${FONT}`;
-    ctx.fillText(val, col[6] - 16, y + 40);
+    ctx.font = `${bold ? 600 : 400} ${bold ? 21 : 18}px ${FONT}`;
+    ctx.fillText(val, col[6] - 16, y + 34);
   };
 
-  drawSumRow("รวมเงิน", "Sub Total", moneyPlain(order.revenue_satang), sumTop);
-  drawSumRow("ค่าจัดส่ง", "Shipping", moneyPlain(order.shipping_paid_satang), r1Y);
-  drawSumRow("จำนวนเงินทั้งสิ้น", "Net Total", moneyPlain(grandTotal), r2Y, true);
+  drawSumRow("รวมเงิน", "Sub Total", moneyPlain(displaySubTotal), sumTop);
+  if (hasDiscount) {
+    drawSumRow("ส่วนลด", "Discount", `-${moneyPlain(discountSatang)}`, r1Y);
+    drawSumRow("ค่าจัดส่ง", "Shipping", moneyPlain(order.shipping_paid_satang), r2Y);
+  } else {
+    drawSumRow("ค่าจัดส่ง", "Shipping", moneyPlain(order.shipping_paid_satang), r1Y);
+  }
+  drawSumRow("จำนวนเงินทั้งสิ้น", "Net Total", moneyPlain(grandTotal), r3Y, true);
 
   ctx.restore();
 
@@ -475,36 +494,51 @@ export async function downloadOrderReceipt({
   ctx.fillText("ได้รับสินค้าตามรายการข้างบนนี้", (M + sMidX) / 2, bY + 26);
   ctx.fillText("ในสภาพดีครบถ้วนเรียบร้อยแล้ว", (M + sMidX) / 2, bY + 48);
 
-  ctx.font = `700 22px ${FONT}`;
+  ctx.font = `600 20px ${FONT}`;
   ctx.fillText(shopName || "RAKA", (sMidX + bSplitX) / 2, bY + 40);
 
   ctx.font = `500 17px ${FONT}`;
-  ctx.fillText("ผู้รับของ", (M + sMidX) / 2, bY + 90);
-  ctx.fillText("Received By", (M + sMidX) / 2, bY + 114);
-  ctx.fillText("ผู้รับเงิน / ผู้ขาย", (sMidX + bSplitX) / 2, bY + 90);
-  ctx.fillText("Authorized Signature", (sMidX + bSplitX) / 2, bY + 114);
+  ctx.fillText("ผู้รับของ", (M + sMidX) / 2, bY + 94);
+  ctx.font = `400 14px ${FONT}`;
+  ctx.fillStyle = GRAY;
+  ctx.fillText("Received By", (M + sMidX) / 2, bY + 116);
 
-  // Dotted signature & date lines
+  ctx.fillStyle = BLACK;
+  ctx.font = `500 17px ${FONT}`;
+  ctx.fillText("ผู้รับเงิน / ผู้ขาย", (sMidX + bSplitX) / 2, bY + 94);
+  ctx.font = `400 14px ${FONT}`;
+  ctx.fillStyle = GRAY;
+  ctx.fillText("Authorized Signature", (sMidX + bSplitX) / 2, bY + 116);
+
+  // Clean dotted signature lines well below labels + filled Date
+  ctx.fillStyle = BLACK;
+  ctx.strokeStyle = "#64748b";
+  ctx.lineWidth = 1.2;
+  ctx.setLineDash([4, 4]);
+  const lineY = bY + bH - 64;
+  ctx.beginPath();
+  ctx.moveTo(M + 40, lineY);
+  ctx.lineTo(sMidX - 40, lineY);
+  ctx.moveTo(sMidX + 40, lineY);
+  ctx.lineTo(bSplitX - 40, lineY);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
   ctx.font = `400 16px ${FONT}`;
-  ctx.fillText("................................................", (M + sMidX) / 2, bY + bH - 68);
-  ctx.fillText("Date ........../........../..........", (M + sMidX) / 2, bY + bH - 28);
-  ctx.fillText("................................................", (sMidX + bSplitX) / 2, bY + bH - 68);
-  ctx.fillText("Date ........../........../..........", (sMidX + bSplitX) / 2, bY + bH - 28);
+  ctx.fillText(`วันที่ ${dateText}`, (M + sMidX) / 2, bY + bH - 28);
+  ctx.fillText(`วันที่ ${dateText}`, (sMidX + bSplitX) / 2, bY + bH - 28);
 
-  // Right terms box (individual seller wording)
+  // Right terms box (concise 3 lines — never overflows box)
   ctx.textAlign = "left";
   ctx.fillStyle = BLACK;
-  ctx.font = `400 17px ${FONT}`;
+  ctx.font = `400 16px ${FONT}`;
   const terms = [
-    "• กรรมสิทธิ์สินค้าเป็นของผู้ซื้อต่อเมื่อได้ชำระเงิน",
-    "  ครบถ้วนเรียบร้อยแล้ว",
-    "• หากสินค้ามีปัญหาหรือชำรุด กรุณาแจ้งทางร้าน",
-    "  พร้อมวิดีโอขณะแกะกล่องภายใน 7 วันหลังรับของ",
+    "• กรรมสิทธิ์สินค้าเป็นของผู้ซื้อต่อเมื่อได้ชำระครบถ้วนเรียบร้อยแล้ว",
     "• เอกสารฉบับนี้ออกโดยระบบอัตโนมัติ",
-    "  ขอบคุณที่อุดหนุนครับ 🙏",
+    "• ขอบคุณที่อุดหนุนครับ 🙏",
   ];
   terms.forEach((line, idx) => {
-    ctx.fillText(line, bSplitX + 24, bY + 52 + idx * 34);
+    ctx.fillText(line, bSplitX + 24, bY + 86 + idx * 42);
   });
 
   const blob = await canvasToBlob(canvas);
