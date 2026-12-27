@@ -130,10 +130,10 @@ export function OrderReceiptSheet({
       {/* Compact A4 preview — sharp square table corners & single table for exact line alignment */}
       <div data-testid="orders-order-receipt-sheet-div-1"
         id="order-receipt-preview"
-        className="mx-auto w-full max-w-[660px] space-y-2 rounded-sm bg-white p-3 text-black shadow-md sm:p-4"
+        className="mx-auto w-full max-w-[660px] space-y-2 rounded-none bg-white p-3 text-black shadow-md sm:p-4"
       >
         {/* 1. Top Header Box */}
-        <div data-testid="orders-order-receipt-sheet-div-2" id="orders-order-receipt-sheet-div-2" className="rounded-lg border border-black px-3 py-2.5 sm:px-4">
+        <div data-testid="orders-order-receipt-sheet-div-2" id="orders-order-receipt-sheet-div-2" className="rounded-none border border-black px-3 py-2.5 sm:px-4">
           <div data-testid="orders-order-receipt-sheet-div-3" id="orders-order-receipt-sheet-div-3" className="flex flex-wrap items-start justify-between gap-2">
             <div data-testid="orders-order-receipt-sheet-div-4" id="orders-order-receipt-sheet-div-4" className="flex items-start gap-2.5">
               <div data-testid="orders-order-receipt-sheet-div-5" id="orders-order-receipt-sheet-div-5" className="leading-none">
@@ -150,7 +150,7 @@ export function OrderReceiptSheet({
               </div>
             </div>
 
-            <div data-testid="orders-order-receipt-sheet-div-7" id="orders-order-receipt-sheet-div-7" className="rounded-md bg-black px-3 py-1.5 text-center text-white">
+            <div data-testid="orders-order-receipt-sheet-div-7" id="orders-order-receipt-sheet-div-7" className="rounded-none bg-black px-3 py-1.5 text-center text-white">
               <p data-testid="orders-order-receipt-sheet-p-5" id="orders-order-receipt-sheet-p-5" className="text-xs font-semibold leading-tight">ลูกค้า</p>
               <p data-testid="orders-order-receipt-sheet-p-6" id="orders-order-receipt-sheet-p-6" className="text-[9px] leading-tight text-neutral-200">
                 ต้นฉบับสำหรับผู้ซื้อ
@@ -169,7 +169,7 @@ export function OrderReceiptSheet({
         </div>
 
         {/* 2. Customer & Document Meta Box */}
-        <div data-testid="orders-order-receipt-sheet-div-9" id="orders-order-receipt-sheet-div-9" className="grid grid-cols-1 overflow-hidden rounded-lg border border-black sm:grid-cols-[1.05fr_1fr]">
+        <div data-testid="orders-order-receipt-sheet-div-9" id="orders-order-receipt-sheet-div-9" className="grid grid-cols-1 overflow-hidden rounded-none border border-black sm:grid-cols-[1.05fr_1fr]">
           <div data-testid="orders-order-receipt-sheet-div-10" id="orders-order-receipt-sheet-div-10" className="space-y-1 border-b border-black px-3 py-2 text-xs sm:border-b-0 sm:border-r">
             <div data-testid="orders-order-receipt-sheet-div-11" id="orders-order-receipt-sheet-div-11" className="orders-order-receipt-sheet-div-11">
               <p data-testid="orders-order-receipt-sheet-p-9" id="orders-order-receipt-sheet-p-9" className="text-[9px] font-medium text-neutral-600">
@@ -368,7 +368,7 @@ export function OrderReceiptSheet({
         </div>
 
         {/* 4. Bottom Signatures & Terms Box */}
-        <div data-testid="orders-order-receipt-sheet-div-19" id="orders-order-receipt-sheet-div-19" className="grid grid-cols-1 overflow-hidden rounded-lg border border-black text-[10px] sm:grid-cols-[1.25fr_1fr]">
+        <div data-testid="orders-order-receipt-sheet-div-19" id="orders-order-receipt-sheet-div-19" className="grid grid-cols-1 overflow-hidden rounded-none border border-black text-[10px] sm:grid-cols-[1.25fr_1fr]">
           <div data-testid="orders-order-receipt-sheet-div-20" id="orders-order-receipt-sheet-div-20" className="grid grid-cols-2 border-b border-black sm:border-b-0 sm:border-r">
             <div data-testid="orders-order-receipt-sheet-div-21" id="orders-order-receipt-sheet-div-21" className="flex flex-col justify-between border-r border-black text-center">
               <div data-testid="orders-order-receipt-sheet-div-22" id="orders-order-receipt-sheet-div-22" className="border-b border-black px-2 py-1 text-[9px] leading-tight">

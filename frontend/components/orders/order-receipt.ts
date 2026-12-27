@@ -84,27 +84,6 @@ export function receiptCustomerCode(slug: string | null | undefined): string {
   return `RK-${code}`;
 }
 
-function roundRect(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  r: number,
-) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.lineTo(x + w - r, y);
-  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-  ctx.lineTo(x + w, y + h - r);
-  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-  ctx.lineTo(x + r, y + h);
-  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-  ctx.lineTo(x, y + r);
-  ctx.quadraticCurveTo(x, y, x + r, y);
-  ctx.closePath();
-}
-
 function wrapLines(
   ctx: CanvasRenderingContext2D,
   text: string,
@@ -189,11 +168,10 @@ export async function downloadOrderReceipt({
   ctx.strokeStyle = BLACK;
   ctx.lineWidth = 1.5;
 
-  // 1. Header box (compact)
+  // 1. Header box (compact, sharp corners)
   const hY = 52;
   const hH = 186;
-  roundRect(ctx, M, hY, CW, hH, 16);
-  ctx.stroke();
+  ctx.strokeRect(M, hY, CW, hH);
 
   ctx.textAlign = "left";
   ctx.fillStyle = BLACK;
@@ -232,19 +210,17 @@ export async function downloadOrderReceipt({
   const pillX = WIDTH - M - pillW - 24;
   const pillY = hY + 84;
   ctx.fillStyle = BLACK;
-  roundRect(ctx, pillX, pillY, pillW, pillH, 12);
-  ctx.fill();
+  ctx.fillRect(pillX, pillY, pillW, pillH);
   ctx.fillStyle = "#ffffff";
   ctx.font = `600 26px ${FONT}`;
   ctx.fillText("ลูกค้า", pillX + pillW / 2, pillY + 38);
   ctx.font = `400 15px ${FONT}`;
   ctx.fillText("ต้นฉบับสำหรับผู้ซื้อ", pillX + pillW / 2, pillY + 62);
 
-  // 2. Customer & Meta box (compact)
+  // 2. Customer & Meta box (compact, sharp corners)
   const mY = hY + hH + 16;
   const mH = 166;
-  roundRect(ctx, M, mY, CW, mH, 16);
-  ctx.stroke();
+  ctx.strokeRect(M, mY, CW, mH);
 
   const splitX = M + Math.round(CW * 0.5);
   const rightMidX = splitX + Math.round((WIDTH - M - splitX) / 2);
@@ -448,11 +424,10 @@ export async function downloadOrderReceipt({
   sy += rowStep;
   drawSumRow("จำนวนเงินทั้งสิ้น", "Net Total", moneyPlain(grandTotal), sy, true);
 
-  // 4. Bottom Signature & Terms box
+  // 4. Bottom Signature & Terms box (sharp corners)
   const bY = tY + tH + footerGap;
   const bH = bottomBoxH;
-  roundRect(ctx, M, bY, CW, bH, 16);
-  ctx.stroke();
+  ctx.strokeRect(M, bY, CW, bH);
 
   const bSplitX = M + Math.round(CW * 0.56);
   const sMidX = M + Math.round((bSplitX - M) / 2);
