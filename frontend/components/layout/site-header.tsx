@@ -62,7 +62,7 @@ export function SiteHeader() {
       <Button data-testid="layout-site-header-Button-1" id="layout-site-header-Button-1"
         variant="ghost"
         size="icon"
-        className="md:hidden"
+        className="lg:hidden"
         onClick={() => setMobileOpen(true)}
         aria-label="เปิดเมนู"
       >
@@ -72,7 +72,7 @@ export function SiteHeader() {
       <Button data-testid="layout-site-header-Button-2" id="layout-site-header-Button-2"
         variant="ghost"
         size="icon"
-        className="hidden md:inline-flex"
+        className="hidden lg:inline-flex"
         onClick={toggleCollapsed}
         aria-label={collapsed ? "ขยายเมนู" : "ย่อเมนู"}
       >

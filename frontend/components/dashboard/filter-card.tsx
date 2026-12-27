@@ -98,14 +98,13 @@ export function FilterCard({
               </Badge>
             )}
             {activeCount > 0 && (
-              <Badge
+              <span
                 id="dashboard-filter-card-Badge-2"
                 data-testid="dashboard-filter-card-Badge-2"
-                variant="outline"
-                className="border-[#1F3123] bg-[#1F3123] font-light text-[#F0E3C2] dark:border-emerald-400/50 dark:bg-emerald-500/15 dark:text-emerald-200"
+                className="inline-flex items-center whitespace-nowrap rounded-md border border-[#1F3123] bg-[#1F3123] px-2.5 py-0.5 text-xs font-light text-[#F0E3C2] dark:border-emerald-400/50 dark:bg-emerald-500/15 dark:text-emerald-200"
               >
                 กำลังกรอง {activeCount} เงื่อนไข
-              </Badge>
+              </span>
             )}
           </div>
           {description && (

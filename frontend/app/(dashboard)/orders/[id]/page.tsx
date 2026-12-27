@@ -496,7 +496,7 @@ export default function OrderDetailPage() {
                               id={`orders-id-Link-3-${item.id}`}
                               data-testid="orders-id-Link-3"
                               href={`/products/${item.product_slug}`}
-                              className="inline-flex items-center gap-1 text-emerald-600 underline decoration-emerald-600/40 underline-offset-4 hover:text-emerald-500 dark:text-emerald-400 dark:decoration-emerald-400/50 dark:hover:text-emerald-300"
+                              className="inline-flex items-center gap-1 text-[#284231] underline decoration-[#284231]/40 underline-offset-4 hover:text-[#1F3123] dark:text-emerald-400 dark:decoration-emerald-400/50 dark:hover:text-emerald-300"
                             >
                               <span id={`orders-id-span-6-${item.id}`} data-testid="orders-id-span-6" className="truncate">{item.name}</span>
                               <RiExternalLinkLine id={`orders-id-RiExternalLinkLine-1-${item.id}`} data-testid="orders-id-RiExternalLinkLine-1" className="h-3.5 w-3.5 shrink-0" />
@@ -530,7 +530,7 @@ export default function OrderDetailPage() {
                               data-testid="orders-id-button-1"
                               type="button"
                               onClick={() => setEditOpen(true)}
-                              className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-medium text-emerald-600 underline decoration-emerald-600/40 underline-offset-4 hover:bg-emerald-500/10 dark:text-emerald-400 dark:decoration-emerald-400/50"
+                              className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-medium text-[#284231] underline decoration-[#284231]/40 underline-offset-4 hover:bg-[#284231]/10 dark:text-emerald-400 dark:decoration-emerald-400/50"
                               title="คลิกเพื่อแก้ไขราคาและต้นทุน"
                             >
                               {formatTHB(item.line_cost_satang)}
@@ -550,9 +550,9 @@ export default function OrderDetailPage() {
                                 data-testid="orders-id-span-8"
                                 className={
                                   lineProfit > 0
-                                    ? "text-emerald-600 dark:text-emerald-400"
+                                    ? "text-[#284231] dark:text-emerald-400"
                                     : lineProfit < 0
-                                      ? "text-rose-600 dark:text-rose-400"
+                                      ? "text-[#8B3A35] dark:text-rose-400"
                                       : "text-muted-foreground"
                                 }
                               >

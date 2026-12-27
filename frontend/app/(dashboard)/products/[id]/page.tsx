@@ -84,7 +84,7 @@ function headerLine(product: Product): string {
 
 function deltaClass(delta: number): string {
   if (delta > 0) {
-    return "text-emerald-600 dark:text-emerald-400";
+    return "text-[#284231] dark:text-emerald-400";
   }
   if (delta < 0) {
     return "text-destructive";

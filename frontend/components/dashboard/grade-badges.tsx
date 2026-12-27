@@ -255,12 +255,12 @@ export function OverallGradeBadge({
 }
 
 const GRADE_BAR_COLORS = [
-  "bg-emerald-500",
-  "bg-teal-500",
-  "bg-amber-500",
-  "bg-orange-500",
-  "bg-rose-500",
-  "bg-red-500",
+  "bg-[#1F3123] dark:bg-emerald-500",
+  "bg-[#38574A] dark:bg-teal-500",
+  "bg-[#8C6D37] dark:bg-amber-500",
+  "bg-[#9E5B24] dark:bg-orange-500",
+  "bg-[#8C4332] dark:bg-rose-500",
+  "bg-[#6F2828] dark:bg-red-500",
 ] as const;
 
 /**

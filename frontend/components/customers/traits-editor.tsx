@@ -329,15 +329,14 @@ export function TraitsEditor({
               แก้ไขแล้ว {changedKeys.length} ช่อง
             </Badge>
           ) : saved ? (
-            <Badge
+            <span
               id="customers-traits-editor-saved-badge"
               data-testid="customers-traits-editor-saved-badge"
-              variant="outline"
-              className="gap-1 border-emerald-500/40 text-emerald-700 dark:text-emerald-400"
+              className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-[#284231] bg-[#284231] px-2.5 py-0.5 text-xs font-light text-[#F0E3C2] dark:border-emerald-500/40 dark:bg-transparent dark:text-emerald-400"
             >
               <RiCheckLine data-testid="customers-traits-editor-RiCheckLine-1" id="customers-traits-editor-RiCheckLine-1" className="size-3" />
               บันทึกแล้ว
-            </Badge>
+            </span>
           ) : null}
         </div>
       </CardHeader>

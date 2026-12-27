@@ -553,7 +553,7 @@ export function OrderEditSheet({
           <div
             id="orders-edit-sheet-div-18"
             data-testid="orders-edit-sheet-div-18"
-            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-600/40 bg-emerald-500/10 px-3.5 py-2.5 text-sm dark:border-emerald-400/40 dark:bg-emerald-500/15"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#284231]/35 bg-[#284231]/10 px-3.5 py-2.5 text-sm dark:border-emerald-400/40 dark:bg-emerald-500/15"
           >
             <span
               id="orders-edit-sheet-span-2"
@@ -565,7 +565,7 @@ export function OrderEditSheet({
             <span
               id="orders-edit-sheet-span-3"
               data-testid="orders-edit-sheet-span-3"
-              className="font-semibold tabular-nums text-emerald-700 dark:text-emerald-300"
+              className="font-semibold tabular-nums text-[#284231] dark:text-emerald-300"
             >
               {formatTHB(preview.profit)}
             </span>

@@ -241,7 +241,7 @@ export function MonthlyFinancialBars({
                     <span data-testid="stats-monthly-financial-bars-span-2" id={`stats-monthly-financial-bars-span-2-${item.label}`}
                       className={
                         item.tone === "profit"
-                          ? "font-semibold tabular-nums text-emerald-600 dark:text-emerald-400"
+                          ? "font-semibold tabular-nums text-[#284231] dark:text-emerald-400"
                           : item.tone === "loss"
                             ? "font-semibold tabular-nums text-destructive"
                             : item.tone === "muted"
@@ -290,7 +290,7 @@ export function MonthlyFinancialBars({
                       <TableCell data-testid="stats-monthly-financial-bars-TableCell-5" id={`stats-monthly-financial-bars-TableCell-5-${row.month}`}
                         className={`text-right font-medium tabular-nums ${
                           (row.profit_satang ?? 0) >= 0
-                            ? "text-emerald-600 dark:text-emerald-400"
+                            ? "text-[#284231] dark:text-emerald-400"
                             : "text-destructive"
                         }`}
                       >
@@ -342,7 +342,7 @@ export function MonthlyFinancialBars({
                       <dd data-testid="stats-monthly-financial-bars-dd-3" id={`stats-monthly-financial-bars-dd-3-${row.month}`}
                         className={`font-medium tabular-nums ${
                           (row.profit_satang ?? 0) >= 0
-                            ? "text-emerald-600 dark:text-emerald-400"
+                            ? "text-[#284231] dark:text-emerald-400"
                             : "text-destructive"
                         }`}
                       >

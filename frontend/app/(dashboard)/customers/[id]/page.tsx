@@ -322,7 +322,7 @@ export default function CustomerDetailPage() {
                   customer.notes ||
                   "แอดมินกลุ่มกลาง (ผ่านกลาง ไม่ได้ซื้อของเอง)"
                 }
-                className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-violet-300 bg-violet-100 px-2 py-0.5 text-xs font-medium text-violet-800 dark:border-violet-700 dark:bg-violet-950 dark:text-violet-200"
+                className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-[#35526B] bg-[#35526B] px-2 py-0.5 text-xs font-light text-[#F0F4F8] dark:border-violet-700 dark:bg-violet-950 dark:text-violet-200"
               >
                 <span aria-hidden="true">🛡️</span>
                 แอดมินกลาง

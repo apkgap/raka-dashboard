@@ -127,8 +127,12 @@ function buildOption(data: SalesPoint[], mode: SalesChartMode): EChartsOption {
           },
           label: {
             show: data.length <= 14,
-            color: isDark ? "#fafafa" : "#18241B",
             fontSize: 11,
+            fontWeight: 500,
+            rich: {
+              light: { color: isDark ? "#fafafa" : "#F0E3C2", fontSize: 11, fontWeight: 500 },
+              dark: { color: isDark ? "#fafafa" : "#18241B", fontSize: 11, fontWeight: 500 },
+            },
             formatter: (params: unknown) => {
               const idx =
                 (params as { dataIndex?: number }).dataIndex ?? -1;
@@ -136,7 +140,13 @@ function buildOption(data: SalesPoint[], mode: SalesChartMode): EChartsOption {
               if (!point || point.revenue_satang <= 0) {
                 return "";
               }
-              return `${(point.revenue_satang / 100).toLocaleString("th-TH")}`;
+              const value = point.revenue_satang / 100;
+              const text = value.toLocaleString("th-TH");
+              if (isDark) {
+                return `{light|${text}}`;
+              }
+              const ratio = maxRevenue > 0 ? value / maxRevenue : 0;
+              return ratio >= 0.45 ? `{light|${text}}` : `{dark|${text}}`;
             },
           },
           emphasis: {
@@ -170,7 +180,7 @@ function buildOption(data: SalesPoint[], mode: SalesChartMode): EChartsOption {
     },
     grid: {
       left: 8,
-      right: 12,
+      right: 28,
       top: 16,
       bottom: 8,
       containLabel: true,

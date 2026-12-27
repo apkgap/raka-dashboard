@@ -123,13 +123,12 @@ export function PosProductPicker({
                   <span id={`pos-product-picker-span-2-${product.id}`} data-testid="pos-product-picker-span-2" className="flex flex-wrap items-center gap-2">
                     <span id={`pos-product-picker-span-3-${product.id}`} data-testid="pos-product-picker-span-3" className="font-medium">{product.name}</span>
                     {product.cost_source === "unknown" && (
-                      <Badge data-testid="pos-product-picker-Badge-1" id={`pos-product-picker-Badge-1-${product.id}`}
-                        variant="outline"
-                        className="border-amber-500/50 text-amber-700 dark:text-amber-300"
+                      <span data-testid="pos-product-picker-Badge-1" id={`pos-product-picker-Badge-1-${product.id}`}
+                        className="inline-flex items-center whitespace-nowrap rounded-md border border-[#9B6E29] bg-[#9B6E29] px-2.5 py-0.5 text-xs font-light text-[#FCF7EE] dark:border-amber-500/50 dark:bg-transparent dark:text-amber-300"
                         title="ยังไม่ทราบต้นทุนของสินค้านี้ กำไรจะไม่ถูกต้อง"
                       >
                         ไม่ทราบต้นทุน
-                      </Badge>
+                      </span>
                     )}
                   </span>
                   <span id={`pos-product-picker-span-4-${product.id}`} data-testid="pos-product-picker-span-4" className="block text-xs text-muted-foreground">

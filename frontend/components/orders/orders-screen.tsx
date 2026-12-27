@@ -659,18 +659,18 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
                 </div>
 
                 <div id="orders-sheet-grid" data-testid="orders-sheet-grid" className="grid grid-cols-2 gap-3 rounded-xl border border-border/80 bg-muted/30 p-3 text-xs dark:border-zinc-700 dark:bg-zinc-900">
-                  <div id="orders-sheet-cust" data-testid="orders-sheet-cust" className="col-span-2">
+                  <div id="orders-sheet-cust" data-testid="orders-sheet-cust" className="col-span-2 min-w-0 break-words">
                     <span id="orders-sheet-cust-lbl" data-testid="orders-sheet-cust-lbl" className="block text-muted-foreground">ลูกค้า / แชท</span>
                     <Link
                       id="orders-sheet-cust-link"
                       data-testid="orders-sheet-cust-link"
                       href={`/customers/${selectedOrder.customer_slug}`}
-                      className="font-medium text-foreground underline-offset-4 hover:underline"
+                      className="break-words font-medium text-foreground underline-offset-4 hover:underline"
                     >
                       {selectedOrder.customer_name}
                     </Link>
                     {selectedOrder.chat_name ? (
-                      <span id="orders-sheet-chat" data-testid="orders-sheet-chat" className="ml-1.5 text-muted-foreground">
+                      <span id="orders-sheet-chat" data-testid="orders-sheet-chat" className="ml-1.5 inline-block max-w-full break-words text-muted-foreground">
                         ({selectedOrder.chat_name})
                       </span>
                     ) : null}
