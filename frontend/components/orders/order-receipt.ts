@@ -152,7 +152,7 @@ const FONT = '"Kanit", "Tahoma", sans-serif';
 const BLACK = "#000000";
 const GRAY = "#4b5563";
 
-export async function downloadOrderReceipt({
+export async function renderOrderReceiptCanvas({
   detail,
   shopName,
   deliveryChannelLabel,
@@ -162,7 +162,7 @@ export async function downloadOrderReceipt({
   shopName: string;
   deliveryChannelLabel: string;
   settings?: PaymentSettings | null;
-}): Promise<void> {
+}): Promise<{ canvas: HTMLCanvasElement; docNo: string }> {
   await waitForFonts();
   const { order, items } = detail;
   const subtotalSatang = Math.max(
@@ -529,6 +529,16 @@ export async function downloadOrderReceipt({
     termY += 10;
   }
 
+  return { canvas, docNo };
+}
+
+export async function downloadOrderReceipt(params: {
+  detail: OrderDetailResponse;
+  shopName: string;
+  deliveryChannelLabel: string;
+  settings?: PaymentSettings | null;
+}): Promise<void> {
+  const { canvas, docNo } = await renderOrderReceiptCanvas(params);
   const blob = await canvasToBlob(canvas);
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
