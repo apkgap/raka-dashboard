@@ -262,7 +262,7 @@ export default function CustomerMembershipPage() {
               asChild
               variant="outline"
               size="sm"
-              className="h-10 w-full px-4 text-sm sm:h-8 sm:w-auto sm:px-3 sm:text-xs"
+              className="h-10 w-full px-4 text-sm sm:w-auto"
             >
               <Link href="/customers">รายชื่อลูกค้า</Link>
             </Button>
@@ -272,7 +272,7 @@ export default function CustomerMembershipPage() {
               type="button"
               variant="outline"
               size="sm"
-              className="h-10 shrink-0 px-4 text-sm sm:h-8 sm:px-3 sm:text-xs"
+              className="h-10 shrink-0 px-4 text-sm"
               disabled={loading}
               onClick={() => setReloadKey((v) => v + 1)}
             >
