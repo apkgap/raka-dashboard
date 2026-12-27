@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { RiGridLine, RiRefreshLine, RiVipCrownLine } from "@remixicon/react";
+import { RiRefreshLine } from "@remixicon/react";
 
 import { getCustomerMembership } from "@/lib/api/analytics";
 import { formatCount, formatShortDate, formatTHB } from "@/lib/format";
@@ -14,7 +14,7 @@ import type {
 } from "@/types/analytics";
 import { BarsChart } from "@/components/charts/bars";
 import { DonutShare } from "@/components/charts/donut";
-import { HeatmapCard, type HeatmapMatrix } from "@/components/charts/heatmap-card";
+import { StackedBars } from "@/components/charts/stacked-bars";
 import {
   MembershipScoreBadge,
   MembershipTierBadge,
@@ -180,8 +180,8 @@ export default function CustomerMembershipPage() {
     });
   }, [data, search, tierFilter, segmentFilter, categoryFilter]);
 
-  const tierCategoryMatrix = useMemo<HeatmapMatrix>(() => {
-    if (!data) return { rows: [], cols: [], cells: [] };
+  const tierCategoryStack = useMemo(() => {
+    if (!data) return { rows: [], series: [] };
     const tiers: { key: MembershipTierCode; label: string }[] = [
       { key: "vip", label: "VIP" },
       { key: "gold", label: "Gold" },
@@ -189,34 +189,34 @@ export default function CustomerMembershipPage() {
       { key: "member", label: "Member" },
     ];
     return {
-      rows: tiers,
-      cols: data.categories.map((cat) => ({ key: cat, label: catLabel(cat) })),
-      cells: data.tier_categories.map((cell) => ({
-        row: cell.row,
-        col: cell.col,
-        orders_count: cell.orders_count,
-        revenue_satang: cell.revenue_satang,
-        label: `${cell.row.toUpperCase()} · ${catLabel(cell.col)}`,
-        from: cell.row,
-        to: cell.col,
+      series: tiers.map((t) => ({ label: t.label, valueKind: "count" as const })),
+      rows: data.categories.map((cat) => ({
+        label: catLabel(cat),
+        values: tiers.map(
+          (t) =>
+            data.tier_categories.find((c) => c.row === t.key && c.col === cat)
+              ?.orders_count ?? 0,
+        ),
       })),
     };
   }, [data]);
 
-  const priceCategoryMatrix = useMemo<HeatmapMatrix>(() => {
-    if (!data) return { rows: [], cols: [], cells: [] };
+  const priceCategoryStack = useMemo(() => {
+    if (!data) return { rows: [], series: [] };
     const grades = ["A", "B", "C", "D", "E", "F"];
     return {
-      rows: grades.map((g) => ({ key: g, label: `เกรด ${g}` })),
-      cols: data.categories.map((cat) => ({ key: cat, label: catLabel(cat) })),
-      cells: data.price_grade_categories.map((cell) => ({
-        row: cell.row,
-        col: cell.col,
-        orders_count: cell.orders_count,
-        revenue_satang: cell.revenue_satang,
-        label: `เกรด ${cell.row} · ${catLabel(cell.col)}`,
-        from: cell.row,
-        to: cell.col,
+      series: grades.map((g) => ({
+        label: `เกรด ${g}`,
+        valueKind: "count" as const,
+      })),
+      rows: data.categories.map((cat) => ({
+        label: catLabel(cat),
+        values: grades.map(
+          (g) =>
+            data.price_grade_categories.find(
+              (c) => c.row === g && c.col === cat,
+            )?.orders_count ?? 0,
+        ),
       })),
     };
   }, [data]);
@@ -439,53 +439,40 @@ export default function CustomerMembershipPage() {
 
       {data && tab === "affinity" && (
         <div data-testid="customers-membership-div-8" id="customers-membership-div-8" className="space-y-4">
-          <HeatmapCard
-            title="ระดับสมาชิก × หมวดสินค้า"
-            description="ลูกค้าแต่ละระดับชอบซื้ออุปกรณ์ประเภทไหน — คลิกช่องเพื่อดูรายชื่อลูกค้า"
-            icon={<RiVipCrownLine className="h-4 w-4" />}
-            layout="matrix"
-            matrix={tierCategoryMatrix}
-            grainOptions={[]}
-            periodNoun="หมวด"
-            onCellClick={(cell) => {
-              const tierCode = cell.from;
-              const catCode = cell.to;
-              const list = data.customers.filter(
-                (c) => c.tier === tierCode && c.top_category === catCode,
-              );
-              const fallback = data.customers.filter((c) => c.tier === tierCode);
+          <StackedBars
+            title="ระดับสมาชิกแยกตามหมวดสินค้า"
+            description="แท่งสูง = ขายได้เยอะ · แยกสีตามระดับสมาชิก (VIP / Gold / Silver / Member) กดที่แท่งเพื่อดูรายชื่อลูกค้า"
+            rows={tierCategoryStack.rows}
+            series={tierCategoryStack.series}
+            height="lg"
+            onSelect={(label) => {
+              const catCode = data.categories.find((cat) => catLabel(cat) === label);
+              const list = catCode
+                ? data.customers.filter((c) => c.top_category === catCode)
+                : [];
               setDrilldown({
-                title: `${cell.label}`,
-                description:
-                  list.length > 0
-                    ? `ลูกค้าที่มีหมวดหลักเป็น ${catLabel(catCode)} (${formatCount(list.length)} คน)`
-                    : `ลูกค้าระดับ ${tierCode.toUpperCase()} ทั้งหมด (${formatCount(fallback.length)} คน)`,
-                customers: list.length > 0 ? list : fallback,
+                title: `ลูกค้าสาย${label}`,
+                description: `ลูกค้าที่มีหมวดหลักเป็น ${label} (${formatCount(list.length)} คน)`,
+                customers: list,
               });
             }}
           />
 
-          <HeatmapCard
-            title="เกรดราคา × หมวดสินค้า"
-            description="ดูว่าหมวดไหนลูกค้าจ่ายราคาเต็ม (เกรด A–B) และหมวดไหนชอบต่อหนัก (เกรด D–E)"
-            icon={<RiGridLine className="h-4 w-4" />}
-            layout="matrix"
-            matrix={priceCategoryMatrix}
-            grainOptions={[]}
-            periodNoun="หมวด"
-            onCellClick={(cell) => {
-              const grade = cell.from;
-              const catCode = cell.to;
-              const list = data.customers.filter(
-                (c) => c.price_grade === grade && c.top_category === catCode,
-              );
-              const fallback = data.customers.filter(
-                (c) => c.price_grade === grade,
-              );
+          <StackedBars
+            title="เกรดราคาแยกตามหมวดสินค้า"
+            description="ดูว่าหมวดไหนลูกค้าจ่ายเต็ม (A–B) และหมวดไหนชอบต่อราคา (D–E) — กดที่แท่งเพื่อดูรายชื่อลูกค้า"
+            rows={priceCategoryStack.rows}
+            series={priceCategoryStack.series}
+            height="lg"
+            onSelect={(label) => {
+              const catCode = data.categories.find((cat) => catLabel(cat) === label);
+              const list = catCode
+                ? data.customers.filter((c) => c.top_category === catCode)
+                : [];
               setDrilldown({
-                title: `${cell.label}`,
-                description: `ทั้งหมด ${formatCount((list.length > 0 ? list : fallback).length)} คน`,
-                customers: list.length > 0 ? list : fallback,
+                title: `ลูกค้าสาย${label}`,
+                description: `ลูกค้าที่มีหมวดหลักเป็น ${label} (${formatCount(list.length)} คน)`,
+                customers: list,
               });
             }}
           />
