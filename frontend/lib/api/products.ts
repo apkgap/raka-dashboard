@@ -22,6 +22,7 @@ export type ProductListParams = {
   brand?: string;
   stock?: ProductStockFilter | "";
   sort?: ProductSort;
+  dir?: "asc" | "desc";
   page: number;
   limit: number;
 };

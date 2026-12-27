@@ -336,13 +336,22 @@ func (s *productService) Products(ctx context.Context, params productListParams)
 		return nil, fmt.Errorf("count products: %w", err)
 	}
 
-	orderBy := "p.name ASC, p.id ASC"
+	orderBy := "p.name " + sqlDir(params.dir, "ASC") + ", p.id ASC"
 	switch params.sort {
+	case "brand":
+		orderBy = "COALESCE(p.brand, '') " + sqlDir(params.dir, "ASC") + ", p.name ASC, p.id ASC"
+	case "price":
+		orderBy = "p.price_satang " + sqlDir(params.dir, "DESC") + ", p.name ASC, p.id ASC"
+	case "cost":
+		orderBy = "p.cost_satang " + sqlDir(params.dir, "DESC") + ", p.name ASC, p.id ASC"
+	case "sold":
+		orderBy = "COALESCE(sales.qty_sold, 0) " + sqlDir(params.dir, "DESC") + ", p.name ASC, p.id ASC"
 	case "revenue":
-		orderBy = "COALESCE(sales.revenue_satang, 0) DESC, p.name ASC, p.id ASC"
+		orderBy = "COALESCE(sales.revenue_satang, 0) " + sqlDir(params.dir, "DESC") + ", p.name ASC, p.id ASC"
 	case "stock":
-		// Lowest stock first: the shop scans this list to restock.
-		orderBy = "p.stock_qty ASC, p.name ASC, p.id ASC"
+		orderBy = "p.stock_qty " + sqlDir(params.dir, "ASC") + ", p.name ASC, p.id ASC"
+	case "status":
+		orderBy = "p.status " + sqlDir(params.dir, "ASC") + ", p.name ASC, p.id ASC"
 	}
 
 	query := `SELECT ` + productListColumns + `

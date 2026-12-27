@@ -7,6 +7,8 @@ export type DispositionListParams = {
   type?: string;
   from?: string;
   to?: string;
+  sort?: "date" | "chat_name" | "customer" | "type" | "amount";
+  dir?: "asc" | "desc";
   page: number;
   limit: number;
 };

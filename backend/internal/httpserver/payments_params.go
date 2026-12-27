@@ -3,6 +3,7 @@ package httpserver
 import (
 	"net/http"
 	"net/url"
+	"strings"
 	"time"
 )
 
@@ -13,7 +14,10 @@ import (
 var paymentMethodCodes = []string{"cash", "transfer", "deposit", "installment", "legacy", "other"}
 
 // payments.direction CHECK values.
-var paymentDirectionCodes = []string{"in", "out"}
+var (
+	paymentDirectionCodes = []string{"in", "out"}
+	paymentSortOrders     = []string{"paid_at", "order_no", "customer", "direction", "method", "amount"}
+)
 
 // paymentFilter is the read filter shared by GET /payments and
 // GET /payments/summary: an optional Bangkok-day window on paid_at plus the two
@@ -26,6 +30,8 @@ type paymentFilter struct {
 
 type paymentListParams struct {
 	paymentFilter
+	sort  string
+	dir   string
 	page  int
 	limit int
 }
@@ -47,13 +53,22 @@ func parsePaymentFilter(values url.Values, loc *time.Location) (paymentFilter, *
 }
 
 func parsePaymentListParams(r *http.Request, loc *time.Location) (paymentListParams, *requestError) {
-	params := paymentListParams{}
+	params := paymentListParams{sort: "paid_at"}
 
 	filter, err := parsePaymentFilter(r.URL.Query(), loc)
 	if err != nil {
 		return params, err
 	}
 	params.paymentFilter = filter
+	if sort := strings.TrimSpace(r.URL.Query().Get("sort")); sort != "" {
+		if !containsCode(paymentSortOrders, sort) {
+			return params, invalidCode("sort", paymentSortOrders)
+		}
+		params.sort = sort
+	}
+	if params.dir, err = parseSortDir(r.URL.Query()); err != nil {
+		return params, err
+	}
 
 	if params.page, params.limit, err = paginationParameters(r); err != nil {
 		return params, err

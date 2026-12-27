@@ -46,6 +46,11 @@ import {
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
+  SortableHead,
+  nextSortState,
+  type SortDir,
+} from "@/components/ui/sortable-head";
+import {
   Table,
   TableBody,
   TableCell,
@@ -128,6 +133,26 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
 
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(DEFAULT_LIMIT);
+  const [sort, setSort] = useState<
+    | "order_no"
+    | "date"
+    | "customer"
+    | "price_grade"
+    | "talk_grade"
+    | "urgency_grade"
+    | "qty"
+    | "revenue"
+    | "profit"
+    | "status"
+  >("date");
+  const [sortDir, setSortDir] = useState<SortDir>("desc");
+
+  function handleSort(column: typeof sort, defaultDir: SortDir) {
+    const next = nextSortState(sort, sortDir, column, defaultDir);
+    setSort(next.sort);
+    setSortDir(next.dir);
+    setPage(1);
+  }
   const [data, setData] = useState<OrderListResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
@@ -186,6 +211,8 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
         channel,
         source,
         status,
+        sort,
+        dir: sortDir,
         page,
         limit,
       },
@@ -228,6 +255,8 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
     priceGrade,
     range,
     reloadKey,
+    sort,
+    sortDir,
     source,
     status,
     talkGrade,
@@ -457,19 +486,19 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
           <Table data-testid="orders-orders-screen-Table-1" id="orders-orders-screen-Table-1" className="min-w-[880px]">
             <TableHeader data-testid="orders-orders-screen-TableHeader-1" id="orders-orders-screen-TableHeader-1" className="orders-orders-screen-TableHeader-1">
               <TableRow data-testid="orders-orders-screen-TableRow-1" id="orders-orders-screen-TableRow-1" className="orders-orders-screen-TableRow-1">
-                <TableHead data-testid="orders-orders-screen-TableHead-1" id="orders-orders-screen-TableHead-1" className="orders-orders-screen-TableHead-1">เลขออเดอร์</TableHead>
-                <TableHead data-testid="orders-orders-screen-TableHead-2" id="orders-orders-screen-TableHead-2" className="hidden md:table-cell">วันที่ขาย</TableHead>
-                <TableHead data-testid="orders-orders-screen-TableHead-3" id="orders-orders-screen-TableHead-3" className="orders-orders-screen-TableHead-3">ลูกค้า / แชท</TableHead>
-                <TableHead data-testid="orders-orders-screen-TableHead-4" id="orders-orders-screen-TableHead-4" className="whitespace-nowrap">การต่อรอง</TableHead>
-                <TableHead data-testid="orders-orders-screen-TableHead-5" id="orders-orders-screen-TableHead-5" className="whitespace-nowrap">การคุย</TableHead>
-                <TableHead data-testid="orders-orders-screen-TableHead-6" id="orders-orders-screen-TableHead-6" className="whitespace-nowrap">ความด่วน</TableHead>
+                <SortableHead id="orders-orders-screen-TableHead-1" label="เลขออเดอร์" active={sort === "order_no"} dir={sortDir} onSort={() => handleSort("order_no", "desc")} />
+                <SortableHead id="orders-orders-screen-TableHead-2" label="วันที่ขาย" active={sort === "date"} dir={sortDir} onSort={() => handleSort("date", "desc")} className="hidden md:table-cell" />
+                <SortableHead id="orders-orders-screen-TableHead-3" label="ลูกค้า / แชท" active={sort === "customer"} dir={sortDir} onSort={() => handleSort("customer", "asc")} />
+                <SortableHead id="orders-orders-screen-TableHead-4" label="การต่อรอง" active={sort === "price_grade"} dir={sortDir} onSort={() => handleSort("price_grade", "asc")} className="whitespace-nowrap" />
+                <SortableHead id="orders-orders-screen-TableHead-5" label="การคุย" active={sort === "talk_grade"} dir={sortDir} onSort={() => handleSort("talk_grade", "asc")} className="whitespace-nowrap" />
+                <SortableHead id="orders-orders-screen-TableHead-6" label="ความด่วน" active={sort === "urgency_grade"} dir={sortDir} onSort={() => handleSort("urgency_grade", "asc")} className="whitespace-nowrap" />
                 <TableHead data-testid="orders-orders-screen-TableHead-7" id="orders-orders-screen-TableHead-7" className="hidden lg:table-cell">ช่องทางส่ง</TableHead>
-                <TableHead data-testid="orders-orders-screen-TableHead-8" id="orders-orders-screen-TableHead-8" className="text-right">จำนวน</TableHead>
-                <TableHead data-testid="orders-orders-screen-TableHead-9" id="orders-orders-screen-TableHead-9" className="text-right">รายได้</TableHead>
+                <SortableHead id="orders-orders-screen-TableHead-8" label="จำนวน" align="right" active={sort === "qty"} dir={sortDir} onSort={() => handleSort("qty", "desc")} />
+                <SortableHead id="orders-orders-screen-TableHead-9" label="รายได้" align="right" active={sort === "revenue"} dir={sortDir} onSort={() => handleSort("revenue", "desc")} />
                 {canSeeMargin ? (
-                  <TableHead data-testid="orders-orders-screen-TableHead-10" id="orders-orders-screen-TableHead-10" className="text-right">กำไร</TableHead>
+                  <SortableHead id="orders-orders-screen-TableHead-10" label="กำไร" align="right" active={sort === "profit"} dir={sortDir} onSort={() => handleSort("profit", "desc")} />
                 ) : null}
-                <TableHead data-testid="orders-orders-screen-TableHead-11" id="orders-orders-screen-TableHead-11" className="orders-orders-screen-TableHead-11">สถานะ</TableHead>
+                <SortableHead id="orders-orders-screen-TableHead-11" label="สถานะ" active={sort === "status"} dir={sortDir} onSort={() => handleSort("status", "asc")} />
               </TableRow>
             </TableHeader>
             <TableBody data-testid="orders-orders-screen-TableBody-1" id="orders-orders-screen-TableBody-1" className="orders-orders-screen-TableBody-1">

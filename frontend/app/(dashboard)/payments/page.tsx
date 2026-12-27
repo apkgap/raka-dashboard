@@ -51,6 +51,11 @@ import {
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
+  SortableHead,
+  nextSortState,
+  type SortDir,
+} from "@/components/ui/sortable-head";
+import {
   Table,
   TableBody,
   TableCell,
@@ -111,6 +116,17 @@ export default function PaymentsPage() {
 
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(DEFAULT_LIMIT);
+  const [sort, setSort] = useState<
+    "paid_at" | "order_no" | "customer" | "direction" | "method" | "amount"
+  >("paid_at");
+  const [sortDir, setSortDir] = useState<SortDir>("desc");
+
+  function handleSort(column: typeof sort, defaultDir: SortDir) {
+    const next = nextSortState(sort, sortDir, column, defaultDir);
+    setSort(next.sort);
+    setSortDir(next.dir);
+    setPage(1);
+  }
   const [data, setData] = useState<PaymentListResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
@@ -179,6 +195,8 @@ export default function PaymentsPage() {
         to: range.to,
         method,
         direction,
+        sort,
+        dir: sortDir,
         page,
         limit,
       },
@@ -211,7 +229,7 @@ export default function PaymentsPage() {
       });
 
     return () => controller.abort();
-  }, [allowed, direction, limit, method, page, range, reloadKey]);
+  }, [allowed, direction, limit, method, page, range, reloadKey, sort, sortDir]);
 
   useEffect(() => {
     if (!allowed || !range) {
@@ -401,12 +419,12 @@ export default function PaymentsPage() {
           <Table data-testid="payments-Table-1" id="payments-Table-1" className="payments-Table-1">
             <TableHeader data-testid="payments-TableHeader-1" id="payments-TableHeader-1" className="payments-TableHeader-1">
               <TableRow data-testid="payments-TableRow-1" id="payments-TableRow-1" className="payments-TableRow-1">
-                <TableHead data-testid="payments-TableHead-1" id="payments-TableHead-1" className="payments-TableHead-1">วันที่ชำระ</TableHead>
-                <TableHead data-testid="payments-TableHead-2" id="payments-TableHead-2" className="payments-TableHead-2">ออเดอร์</TableHead>
-                <TableHead data-testid="payments-TableHead-3" id="payments-TableHead-3" className="payments-TableHead-3">ลูกค้า</TableHead>
-                <TableHead data-testid="payments-TableHead-4" id="payments-TableHead-4" className="payments-TableHead-4">ทิศทาง</TableHead>
-                <TableHead data-testid="payments-TableHead-5" id="payments-TableHead-5" className="payments-TableHead-5">วิธีชำระ</TableHead>
-                <TableHead data-testid="payments-TableHead-6" id="payments-TableHead-6" className="text-right">จำนวน</TableHead>
+                <SortableHead id="payments-TableHead-1" label="วันที่ชำระ" active={sort === "paid_at"} dir={sortDir} onSort={() => handleSort("paid_at", "desc")} />
+                <SortableHead id="payments-TableHead-2" label="ออเดอร์" active={sort === "order_no"} dir={sortDir} onSort={() => handleSort("order_no", "desc")} />
+                <SortableHead id="payments-TableHead-3" label="ลูกค้า" active={sort === "customer"} dir={sortDir} onSort={() => handleSort("customer", "asc")} />
+                <SortableHead id="payments-TableHead-4" label="ทิศทาง" active={sort === "direction"} dir={sortDir} onSort={() => handleSort("direction", "asc")} />
+                <SortableHead id="payments-TableHead-5" label="วิธีชำระ" active={sort === "method"} dir={sortDir} onSort={() => handleSort("method", "asc")} />
+                <SortableHead id="payments-TableHead-6" label="จำนวน" align="right" active={sort === "amount"} dir={sortDir} onSort={() => handleSort("amount", "desc")} />
                 <TableHead data-testid="payments-TableHead-7" id="payments-TableHead-7" className="hidden md:table-cell">อ้างอิง</TableHead>
               </TableRow>
             </TableHeader>

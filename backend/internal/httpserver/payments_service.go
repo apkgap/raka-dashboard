@@ -98,8 +98,22 @@ func (s *salesService) Payments(ctx context.Context, params paymentListParams) (
 		return nil, fmt.Errorf("count payments: %w", err)
 	}
 
+	orderBy := "p.paid_at " + sqlDir(params.dir, "DESC") + ", p.id DESC"
+	switch params.sort {
+	case "order_no":
+		orderBy = "o.order_no " + sqlDir(params.dir, "DESC") + ", p.id DESC"
+	case "customer":
+		orderBy = "c.name " + sqlDir(params.dir, "ASC") + ", p.paid_at DESC, p.id DESC"
+	case "direction":
+		orderBy = "p.direction " + sqlDir(params.dir, "ASC") + ", p.paid_at DESC, p.id DESC"
+	case "method":
+		orderBy = "COALESCE(pm.label_th, p.method) " + sqlDir(params.dir, "ASC") + ", p.paid_at DESC, p.id DESC"
+	case "amount":
+		orderBy = "p.amount_satang " + sqlDir(params.dir, "DESC") + ", p.paid_at DESC, p.id DESC"
+	}
+
 	query := paymentSelect + where +
-		fmt.Sprintf(" ORDER BY p.paid_at DESC, p.id DESC LIMIT $%d OFFSET $%d", len(args)+1, len(args)+2)
+		fmt.Sprintf(" ORDER BY %s LIMIT $%d OFFSET $%d", orderBy, len(args)+1, len(args)+2)
 	pageArgs := append(append([]any{}, args...), params.limit, (params.page-1)*params.limit)
 
 	items, err := collectRows(ctx, s.pool, query, pageArgs, func(row pgx.Rows) (paymentLedgerItem, error) {

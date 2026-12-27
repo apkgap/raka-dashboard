@@ -51,9 +51,33 @@ var (
 		"bargain_failed", "blocked", "forward_group", "seller_as_buyer", "used_goods",
 		"admin_chat", "personal_chat",
 	}
-	orderStatusCodes   = []string{"pending", "paid", "shipped", "refunded", "cancelled"}
-	customerSortOrders = []string{"revenue", "recent", "name"}
+	orderStatusCodes     = []string{"pending", "paid", "shipped", "refunded", "cancelled"}
+	customerSortOrders   = []string{"revenue", "orders", "recent", "name", "price_grade", "talk_grade", "urgency_grade"}
+	orderSortOrders      = []string{"order_no", "date", "customer", "price_grade", "talk_grade", "urgency_grade", "qty", "revenue", "profit", "status"}
+	dispositionSortOrder = []string{"date", "chat_name", "customer", "type", "amount"}
+	sortDirections       = []string{"asc", "desc"}
 )
+
+func parseSortDir(values url.Values) (string, *requestError) {
+	dir := strings.ToLower(strings.TrimSpace(values.Get("dir")))
+	if dir == "" {
+		return "", nil
+	}
+	if !containsCode(sortDirections, dir) {
+		return "", invalidCode("dir", sortDirections)
+	}
+	return dir, nil
+}
+
+func sqlDir(dir, fallback string) string {
+	if dir == "asc" {
+		return "ASC"
+	}
+	if dir == "desc" {
+		return "DESC"
+	}
+	return fallback
+}
 
 func containsCode(allowed []string, code string) bool {
 	for _, candidate := range allowed {
@@ -144,6 +168,7 @@ type customerListParams struct {
 	customerType string
 	channel      string
 	sort         string
+	dir          string
 	page         int
 	limit        int
 }
@@ -177,6 +202,9 @@ func parseCustomerListParams(r *http.Request) (customerListParams, *requestError
 		}
 		params.sort = sort
 	}
+	if params.dir, err = parseSortDir(values); err != nil {
+		return params, err
+	}
 	if params.page, params.limit, err = paginationParameters(r); err != nil {
 		return params, err
 	}
@@ -193,13 +221,15 @@ type orderListParams struct {
 	channel      string
 	source       string
 	status       string
+	sort         string
+	dir          string
 	page         int
 	limit        int
 }
 
 func parseOrderListParams(r *http.Request, loc *time.Location) (orderListParams, *requestError) {
 	values := r.URL.Query()
-	params := orderListParams{query: strings.TrimSpace(values.Get("query"))}
+	params := orderListParams{query: strings.TrimSpace(values.Get("query")), sort: "date"}
 
 	var err *requestError
 	if params.window, err = parseDateRange(values, loc); err != nil {
@@ -223,6 +253,15 @@ func parseOrderListParams(r *http.Request, loc *time.Location) (orderListParams,
 	if params.status, err = codeParameter(values, "status", orderStatusCodes); err != nil {
 		return params, err
 	}
+	if sort := strings.TrimSpace(values.Get("sort")); sort != "" {
+		if !containsCode(orderSortOrders, sort) {
+			return params, invalidCode("sort", orderSortOrders)
+		}
+		params.sort = sort
+	}
+	if params.dir, err = parseSortDir(values); err != nil {
+		return params, err
+	}
 	if params.page, params.limit, err = paginationParameters(r); err != nil {
 		return params, err
 	}
@@ -233,19 +272,30 @@ func parseOrderListParams(r *http.Request, loc *time.Location) (orderListParams,
 type dispositionListParams struct {
 	dispositionType string
 	window          dateRange
+	sort            string
+	dir             string
 	page            int
 	limit           int
 }
 
 func parseDispositionListParams(r *http.Request, loc *time.Location) (dispositionListParams, *requestError) {
 	values := r.URL.Query()
-	params := dispositionListParams{}
+	params := dispositionListParams{sort: "date"}
 
 	var err *requestError
 	if params.dispositionType, err = codeParameter(values, "type", dispositionTypeCodes); err != nil {
 		return params, err
 	}
 	if params.window, err = parseDateRange(values, loc); err != nil {
+		return params, err
+	}
+	if sort := strings.TrimSpace(values.Get("sort")); sort != "" {
+		if !containsCode(dispositionSortOrder, sort) {
+			return params, invalidCode("sort", dispositionSortOrder)
+		}
+		params.sort = sort
+	}
+	if params.dir, err = parseSortDir(values); err != nil {
 		return params, err
 	}
 	if params.page, params.limit, err = paginationParameters(r); err != nil {

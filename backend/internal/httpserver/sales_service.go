@@ -600,12 +600,20 @@ func (s *salesService) Customers(ctx context.Context, params customerListParams)
 		return nil, fmt.Errorf("count customers: %w", err)
 	}
 
-	orderBy := "v.revenue_satang DESC, v.name ASC, v.id ASC"
+	orderBy := "v.revenue_satang " + sqlDir(params.dir, "DESC") + ", v.name ASC, v.id ASC"
 	switch params.sort {
+	case "orders":
+		orderBy = "v.orders_count " + sqlDir(params.dir, "DESC") + ", v.revenue_satang DESC, v.id ASC"
 	case "recent":
-		orderBy = "v.last_purchase_on DESC NULLS LAST, v.name ASC, v.id ASC"
+		orderBy = "v.last_purchase_on " + sqlDir(params.dir, "DESC") + " NULLS LAST, v.name ASC, v.id ASC"
 	case "name":
-		orderBy = "v.name ASC, v.id ASC"
+		orderBy = "v.name " + sqlDir(params.dir, "ASC") + ", v.id ASC"
+	case "price_grade":
+		orderBy = "v.price_grade_code " + sqlDir(params.dir, "ASC") + " NULLS LAST, v.revenue_satang DESC, v.id ASC"
+	case "talk_grade":
+		orderBy = "v.talk_grade_code " + sqlDir(params.dir, "ASC") + " NULLS LAST, v.revenue_satang DESC, v.id ASC"
+	case "urgency_grade":
+		orderBy = "v.urgency_grade_code " + sqlDir(params.dir, "ASC") + " NULLS LAST, v.revenue_satang DESC, v.id ASC"
 	}
 
 	query := `SELECT v.id, c.slug, v.name, v.phone, v.gender_label,

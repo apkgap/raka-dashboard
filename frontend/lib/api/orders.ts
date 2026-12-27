@@ -19,6 +19,18 @@ export type OrderListParams = {
   channel?: string;
   source?: string;
   status?: OrderStatus | "";
+  sort?:
+    | "order_no"
+    | "date"
+    | "customer"
+    | "price_grade"
+    | "talk_grade"
+    | "urgency_grade"
+    | "qty"
+    | "revenue"
+    | "profit"
+    | "status";
+  dir?: "asc" | "desc";
   page: number;
   limit: number;
 };

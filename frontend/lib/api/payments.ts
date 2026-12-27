@@ -17,6 +17,8 @@ export type PaymentListParams = {
   /** Payment method code from /dimensions (for example `kbank`). */
   method?: string;
   direction?: PaymentDirection | "";
+  sort?: "paid_at" | "order_no" | "customer" | "direction" | "method" | "amount";
+  dir?: "asc" | "desc";
   page: number;
   limit: number;
 };

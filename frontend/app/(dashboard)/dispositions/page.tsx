@@ -43,6 +43,11 @@ import {
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
+  SortableHead,
+  nextSortState,
+  type SortDir,
+} from "@/components/ui/sortable-head";
+import {
   Table,
   TableBody,
   TableCell,
@@ -73,6 +78,17 @@ export default function DispositionsPage() {
   const [limit, setLimit] = useState(DEFAULT_LIMIT);
   const [data, setData] = useState<DispositionListResponse | null>(null);
   const [loading, setLoading] = useState(true);
+  const [sort, setSort] = useState<
+    "date" | "chat_name" | "customer" | "type" | "amount"
+  >("date");
+  const [sortDir, setSortDir] = useState<SortDir>("desc");
+
+  function handleSort(column: typeof sort, defaultDir: SortDir) {
+    const next = nextSortState(sort, sortDir, column, defaultDir);
+    setSort(next.sort);
+    setSortDir(next.dir);
+    setPage(1);
+  }
   const [error, setError] = useState<Error | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
 
@@ -122,6 +138,8 @@ export default function DispositionsPage() {
         type,
         from: range.from,
         to: range.to,
+        sort,
+        dir: sortDir,
         page,
         limit,
       },
@@ -154,7 +172,7 @@ export default function DispositionsPage() {
       });
 
     return () => controller.abort();
-  }, [allowed, limit, page, range, reloadKey, type]);
+  }, [allowed, limit, page, range, reloadKey, sort, sortDir, type]);
 
   if (!allowed) {
     return (
@@ -278,12 +296,12 @@ export default function DispositionsPage() {
           <Table data-testid="dispositions-Table-1" id="dispositions-Table-1" className="dispositions-Table-1">
             <TableHeader data-testid="dispositions-TableHeader-1" id="dispositions-TableHeader-1" className="dispositions-TableHeader-1">
               <TableRow data-testid="dispositions-TableRow-1" id="dispositions-TableRow-1" className="dispositions-TableRow-1">
-                <TableHead data-testid="dispositions-TableHead-1" id="dispositions-TableHead-1" className="dispositions-TableHead-1">วันที่</TableHead>
-                <TableHead data-testid="dispositions-TableHead-2" id="dispositions-TableHead-2" className="dispositions-TableHead-2">ชื่อแชท</TableHead>
-                <TableHead data-testid="dispositions-TableHead-3" id="dispositions-TableHead-3" className="dispositions-TableHead-3">ลูกค้า</TableHead>
-                <TableHead data-testid="dispositions-TableHead-4" id="dispositions-TableHead-4" className="dispositions-TableHead-4">ประเภท</TableHead>
+                <SortableHead id="dispositions-TableHead-1" label="วันที่" active={sort === "date"} dir={sortDir} onSort={() => handleSort("date", "desc")} />
+                <SortableHead id="dispositions-TableHead-2" label="ชื่อแชท" active={sort === "chat_name"} dir={sortDir} onSort={() => handleSort("chat_name", "asc")} />
+                <SortableHead id="dispositions-TableHead-3" label="ลูกค้า" active={sort === "customer"} dir={sortDir} onSort={() => handleSort("customer", "asc")} />
+                <SortableHead id="dispositions-TableHead-4" label="ประเภท" active={sort === "type"} dir={sortDir} onSort={() => handleSort("type", "asc")} />
                 <TableHead data-testid="dispositions-TableHead-5" id="dispositions-TableHead-5" className="dispositions-TableHead-5">รายละเอียด</TableHead>
-                <TableHead data-testid="dispositions-TableHead-6" id="dispositions-TableHead-6" className="text-right">จำนวนเงิน</TableHead>
+                <SortableHead id="dispositions-TableHead-6" label="จำนวนเงิน" align="right" active={sort === "amount"} dir={sortDir} onSort={() => handleSort("amount", "desc")} />
               </TableRow>
             </TableHeader>
             <TableBody data-testid="dispositions-TableBody-1" id="dispositions-TableBody-1" className="dispositions-TableBody-1">

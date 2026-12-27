@@ -21,7 +21,7 @@ const (
 var (
 	productStatusCodes  = []string{"active", "archived"}
 	productStockFilters = []string{"low", "out"}
-	productSortOrders   = []string{"name", "revenue", "stock"}
+	productSortOrders   = []string{"name", "brand", "price", "cost", "stock", "sold", "revenue", "status"}
 )
 
 type productListParams struct {
@@ -31,6 +31,7 @@ type productListParams struct {
 	brand    string
 	stock    string
 	sort     string
+	dir      string
 	page     int
 	limit    int
 }
@@ -56,6 +57,9 @@ func parseProductListParams(r *http.Request) (productListParams, *requestError) 
 			return params, invalidCode("sort", productSortOrders)
 		}
 		params.sort = sort
+	}
+	if params.dir, err = parseSortDir(values); err != nil {
+		return params, err
 	}
 	if params.page, params.limit, err = paginationParameters(r); err != nil {
 		return params, err

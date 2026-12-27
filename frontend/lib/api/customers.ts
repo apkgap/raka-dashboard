@@ -23,6 +23,7 @@ export type CustomerListParams = {
   type?: string;
   channel?: string;
   sort?: CustomerSort;
+  dir?: "asc" | "desc";
   page: number;
   limit: number;
 };

@@ -155,7 +155,14 @@ export type Dimensions = {
   disposition_types: DispositionTypeOption[];
 };
 
-export type CustomerSort = "revenue" | "recent" | "name";
+export type CustomerSort =
+  | "revenue"
+  | "orders"
+  | "recent"
+  | "name"
+  | "price_grade"
+  | "talk_grade"
+  | "urgency_grade";
 
 export type CustomerListItem = {
   id: number;
@@ -723,7 +730,15 @@ export type DataQualityResponse = {
 
 export type ProductStatus = "active" | "archived";
 
-export type ProductSort = "name" | "revenue" | "stock";
+export type ProductSort =
+  | "name"
+  | "brand"
+  | "price"
+  | "cost"
+  | "stock"
+  | "sold"
+  | "revenue"
+  | "status";
 
 export type ProductStockFilter = "low" | "out";
 

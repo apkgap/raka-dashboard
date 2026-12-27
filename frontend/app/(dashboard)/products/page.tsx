@@ -46,6 +46,11 @@ import {
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
+  SortableHead,
+  nextSortState,
+  type SortDir,
+} from "@/components/ui/sortable-head";
+import {
   Table,
   TableBody,
   TableCell,
@@ -94,6 +99,14 @@ export default function ProductsPage() {
   const [brand, setBrand] = useState("");
   const [stock, setStock] = useState<ProductStockFilter | "">("");
   const [sort, setSort] = useState<ProductSort>("name");
+  const [sortDir, setSortDir] = useState<SortDir>("asc");
+
+  function handleSort(column: ProductSort, defaultDir: SortDir) {
+    const next = nextSortState(sort, sortDir, column, defaultDir);
+    setSort(next.sort);
+    setSortDir(next.dir);
+    setPage(1);
+  }
 
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(DEFAULT_LIMIT);
@@ -146,6 +159,7 @@ export default function ProductsPage() {
         brand,
         stock,
         sort,
+        dir: sortDir,
         page,
         limit,
       },
@@ -187,6 +201,7 @@ export default function ProductsPage() {
     page,
     reloadKey,
     sort,
+    sortDir,
     status,
     stock,
   ]);
@@ -365,20 +380,20 @@ export default function ProductsPage() {
           <Table data-testid="products-Table-1" id="products-Table-1" className="products-Table-1">
             <TableHeader data-testid="products-TableHeader-1" id="products-TableHeader-1" className="products-TableHeader-1">
               <TableRow data-testid="products-TableRow-1" id="products-TableRow-1" className="products-TableRow-1">
-                <TableHead data-testid="products-TableHead-1" id="products-TableHead-1" className="products-TableHead-1">สินค้า</TableHead>
-                <TableHead data-testid="products-TableHead-2" id="products-TableHead-2" className="hidden md:table-cell">แบรนด์</TableHead>
-                <TableHead data-testid="products-TableHead-3" id="products-TableHead-3" className="text-right">ราคา</TableHead>
+                <SortableHead id="products-TableHead-1" label="สินค้า" active={sort === "name"} dir={sortDir} onSort={() => handleSort("name", "asc")} />
+                <SortableHead id="products-TableHead-2" label="แบรนด์" active={sort === "brand"} dir={sortDir} onSort={() => handleSort("brand", "asc")} className="hidden md:table-cell" />
+                <SortableHead id="products-TableHead-3" label="ราคา" align="right" active={sort === "price"} dir={sortDir} onSort={() => handleSort("price", "desc")} />
                 {canSeeMargin ? (
                   <>
-                    <TableHead data-testid="products-TableHead-4" id="products-TableHead-4" className="text-right">ต้นทุน</TableHead>
+                    <SortableHead id="products-TableHead-4" label="ต้นทุน" align="right" active={sort === "cost"} dir={sortDir} onSort={() => handleSort("cost", "desc")} />
                     <TableHead data-testid="products-TableHead-5" id="products-TableHead-5" className="hidden text-right lg:table-cell">
                       Margin
                     </TableHead>
                   </>
                 ) : null}
-                <TableHead data-testid="products-TableHead-6" id="products-TableHead-6" className="text-right">สต็อก</TableHead>
-                <TableHead data-testid="products-TableHead-7" id="products-TableHead-7" className="text-right">ขายแล้ว</TableHead>
-                <TableHead data-testid="products-TableHead-8" id="products-TableHead-8" className="products-TableHead-8">สถานะ</TableHead>
+                <SortableHead id="products-TableHead-6" label="สต็อก" align="right" active={sort === "stock"} dir={sortDir} onSort={() => handleSort("stock", "asc")} />
+                <SortableHead id="products-TableHead-7" label="ขายแล้ว" align="right" active={sort === "sold"} dir={sortDir} onSort={() => handleSort("sold", "desc")} />
+                <SortableHead id="products-TableHead-8" label="สถานะ" active={sort === "status"} dir={sortDir} onSort={() => handleSort("status", "asc")} />
                 <TableHead data-testid="products-TableHead-9" id="products-TableHead-9" className="text-right">รายละเอียด</TableHead>
               </TableRow>
             </TableHeader>

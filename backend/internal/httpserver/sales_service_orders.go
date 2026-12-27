@@ -170,8 +170,30 @@ func (s *salesService) Orders(ctx context.Context, params orderListParams) (*pag
 		return nil, fmt.Errorf("count orders: %w", err)
 	}
 
+	orderBy := "v.sale_date " + sqlDir(params.dir, "DESC") + ", v.id DESC"
+	switch params.sort {
+	case "order_no":
+		orderBy = "v.order_no " + sqlDir(params.dir, "DESC") + ", v.id DESC"
+	case "customer":
+		orderBy = "v.customer_name " + sqlDir(params.dir, "ASC") + ", v.sale_date DESC, v.id DESC"
+	case "price_grade":
+		orderBy = "v.price_grade_code " + sqlDir(params.dir, "ASC") + " NULLS LAST, v.sale_date DESC, v.id DESC"
+	case "talk_grade":
+		orderBy = "v.talk_grade_code " + sqlDir(params.dir, "ASC") + " NULLS LAST, v.sale_date DESC, v.id DESC"
+	case "urgency_grade":
+		orderBy = "v.urgency_grade_code " + sqlDir(params.dir, "ASC") + " NULLS LAST, v.sale_date DESC, v.id DESC"
+	case "qty":
+		orderBy = "v.qty_total " + sqlDir(params.dir, "DESC") + ", v.sale_date DESC, v.id DESC"
+	case "revenue":
+		orderBy = "v.bargained_total_satang " + sqlDir(params.dir, "DESC") + ", v.sale_date DESC, v.id DESC"
+	case "profit":
+		orderBy = "v.profit_satang " + sqlDir(params.dir, "DESC") + ", v.sale_date DESC, v.id DESC"
+	case "status":
+		orderBy = "v.status " + sqlDir(params.dir, "ASC") + ", v.sale_date DESC, v.id DESC"
+	}
+
 	query := orderSummarySelect + where +
-		fmt.Sprintf(" ORDER BY v.sale_date DESC, v.id DESC LIMIT $%d OFFSET $%d", len(args)+1, len(args)+2)
+		fmt.Sprintf(" ORDER BY %s LIMIT $%d OFFSET $%d", orderBy, len(args)+1, len(args)+2)
 	pageArgs := append(append([]any{}, args...), params.limit, (params.page-1)*params.limit)
 
 	items, err := collectRows(ctx, s.pool, query, pageArgs, s.scanOrderSummary)
@@ -348,9 +370,20 @@ func (s *salesService) Dispositions(ctx context.Context, params dispositionListP
 		return nil, fmt.Errorf("count dispositions: %w", err)
 	}
 
+	orderBy := "d.occurred_on " + sqlDir(params.dir, "DESC") + " NULLS LAST, d.id DESC"
+	switch params.sort {
+	case "chat_name":
+		orderBy = "d.raw_chat_name " + sqlDir(params.dir, "ASC") + ", d.id DESC"
+	case "customer":
+		orderBy = "c.name " + sqlDir(params.dir, "ASC") + " NULLS LAST, d.id DESC"
+	case "type":
+		orderBy = "dt.label_th " + sqlDir(params.dir, "ASC") + ", d.id DESC"
+	case "amount":
+		orderBy = "d.amount_satang " + sqlDir(params.dir, "DESC") + " NULLS LAST, d.id DESC"
+	}
+
 	query := dispositionSelect + where +
-		fmt.Sprintf(" ORDER BY d.occurred_on DESC NULLS LAST, d.id DESC LIMIT $%d OFFSET $%d",
-			len(args)+1, len(args)+2)
+		fmt.Sprintf(" ORDER BY %s LIMIT $%d OFFSET $%d", orderBy, len(args)+1, len(args)+2)
 	pageArgs := append(append([]any{}, args...), params.limit, (params.page-1)*params.limit)
 
 	items, err := collectRows(ctx, s.pool, query, pageArgs, scanDisposition)

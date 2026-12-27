@@ -41,6 +41,11 @@ import {
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
+  SortableHead,
+  nextSortState,
+  type SortDir,
+} from "@/components/ui/sortable-head";
+import {
   Table,
   TableBody,
   TableCell,
@@ -78,6 +83,14 @@ export default function CustomersPage() {
   const [customerType, setCustomerType] = useState("");
   const [channel, setChannel] = useState("");
   const [sort, setSort] = useState<CustomerSort>("revenue");
+  const [sortDir, setSortDir] = useState<SortDir>("desc");
+
+  function handleSort(column: CustomerSort, defaultDir: SortDir) {
+    const next = nextSortState(sort, sortDir, column, defaultDir);
+    setSort(next.sort);
+    setSortDir(next.dir);
+    setPage(1);
+  }
 
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(DEFAULT_LIMIT);
@@ -131,6 +144,7 @@ export default function CustomersPage() {
         type: customerType,
         channel,
         sort,
+        dir: sortDir,
         page,
         limit,
       },
@@ -173,6 +187,7 @@ export default function CustomersPage() {
     priceGrade,
     reloadKey,
     sort,
+    sortDir,
     talkGrade,
     urgencyGrade,
   ]);
@@ -371,15 +386,13 @@ export default function CustomersPage() {
           <Table data-testid="customers-Table-1" id="customers-Table-1" className="min-w-[760px]">
             <TableHeader data-testid="customers-TableHeader-1" id="customers-TableHeader-1" className="customers-TableHeader-1">
               <TableRow data-testid="customers-TableRow-1" id="customers-TableRow-1" className="customers-TableRow-1">
-                <TableHead data-testid="customers-TableHead-1" id="customers-TableHead-1" className="customers-TableHead-1">ลูกค้า</TableHead>
-                <TableHead data-testid="customers-TableHead-2" id="customers-TableHead-2" className="whitespace-nowrap">การต่อรอง</TableHead>
-                <TableHead data-testid="customers-TableHead-3" id="customers-TableHead-3" className="whitespace-nowrap">การคุย</TableHead>
-                <TableHead data-testid="customers-TableHead-4" id="customers-TableHead-4" className="whitespace-nowrap">ความด่วน</TableHead>
-                <TableHead data-testid="customers-TableHead-5" id="customers-TableHead-5" className="text-right">ออเดอร์</TableHead>
-                <TableHead data-testid="customers-TableHead-6" id="customers-TableHead-6" className="text-right">รายได้</TableHead>
-                <TableHead data-testid="customers-TableHead-7" id="customers-TableHead-7" className="hidden md:table-cell">
-                  ซื้อล่าสุด
-                </TableHead>
+                <SortableHead id="customers-TableHead-1" label="ลูกค้า" active={sort === "name"} dir={sortDir} onSort={() => handleSort("name", "asc")} />
+                <SortableHead id="customers-TableHead-2" label="การต่อรอง" active={sort === "price_grade"} dir={sortDir} onSort={() => handleSort("price_grade", "asc")} className="whitespace-nowrap" />
+                <SortableHead id="customers-TableHead-3" label="การคุย" active={sort === "talk_grade"} dir={sortDir} onSort={() => handleSort("talk_grade", "asc")} className="whitespace-nowrap" />
+                <SortableHead id="customers-TableHead-4" label="ความด่วน" active={sort === "urgency_grade"} dir={sortDir} onSort={() => handleSort("urgency_grade", "asc")} className="whitespace-nowrap" />
+                <SortableHead id="customers-TableHead-5" label="ออเดอร์" align="right" active={sort === "orders"} dir={sortDir} onSort={() => handleSort("orders", "desc")} />
+                <SortableHead id="customers-TableHead-6" label="รายได้" align="right" active={sort === "revenue"} dir={sortDir} onSort={() => handleSort("revenue", "desc")} />
+                <SortableHead id="customers-TableHead-7" label="ซื้อล่าสุด" active={sort === "recent"} dir={sortDir} onSort={() => handleSort("recent", "desc")} className="hidden md:table-cell" />
                 <TableHead data-testid="customers-TableHead-8" id="customers-TableHead-8" className="text-right">รายละเอียด</TableHead>
               </TableRow>
             </TableHeader>
