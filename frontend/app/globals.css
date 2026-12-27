@@ -54,41 +54,41 @@
   }
 
   .dark {
-    --background: 240 10% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 240 10% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 240 10% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 240 5.9% 10%;
-    --secondary: 240 3.7% 15.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
-    --accent: 240 3.7% 15.9%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --ring: 240 4.9% 83.9%;
-    --sidebar: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --chart-1: 0 0% 98%;
-    --chart-2: 240 5% 64.9%;
-    --chart-3: 240 4.9% 83.9%;
-    /* Dark mode inverts the ramp: an empty bucket sits at the card colour and
-       the dense end is a bright green that still reads on a dark card. */
-    --heat-0: 240 4% 18%;
-    --heat-1: 145 25% 20%;
-    --heat-2: 143 35% 27%;
-    --heat-3: 142 45% 34%;
-    --heat-4: 142 55% 45%;
-    --heat-5: 142 70% 58%;
+    /* Smoked Charcoal & Brass — Quiet-Luxury Dark Mode (Leica / Swiss-watch neutral charcoal). */
+    --background: 60 3% 7%;
+    --foreground: 44 26% 92%;
+    --card: 60 4% 9%;
+    --card-foreground: 44 26% 92%;
+    --popover: 60 4% 9%;
+    --popover-foreground: 44 26% 92%;
+    --primary: 41 54% 85%;
+    --primary-foreground: 60 3% 7%;
+    --secondary: 45 7% 11%;
+    --secondary-foreground: 44 26% 92%;
+    --muted: 45 7% 11%;
+    --muted-foreground: 42 7% 57%;
+    --accent: 43 9% 15%;
+    --accent-foreground: 41 54% 88%;
+    --destructive: 2 35% 38%;
+    --destructive-foreground: 44 26% 94%;
+    --border: 45 5% 16%;
+    --input: 45 5% 18%;
+    --ring: 37 48% 44%;
+    --sidebar: 60 4% 5%;
+    --sidebar-foreground: 41 54% 85%;
+    --sidebar-accent: 48 8% 13%;
+    --sidebar-accent-foreground: 41 62% 90%;
+    --sidebar-border: 45 5% 14%;
+    --chart-1: 41 54% 85%;
+    --chart-2: 37 48% 44%;
+    --chart-3: 138 14% 49%;
+    /* Charcoal → muted sage → champagne ivory ramp, zero neon. */
+    --heat-0: 45 7% 11%;
+    --heat-1: 136 11% 21%;
+    --heat-2: 137 12% 30%;
+    --heat-3: 134 12% 40%;
+    --heat-4: 132 12% 52%;
+    --heat-5: 41 54% 85%;
   }
 
   * {
@@ -154,10 +154,10 @@
   }
 
   .dark .sidebar-scroll::-webkit-scrollbar-button:single-button:vertical:decrement {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 2.5L9 7.5H1Z' fill='%23A1A1AA'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 2.5L9 7.5H1Z' fill='%23EDE0C4'/%3E%3C/svg%3E");
   }
 
   .dark .sidebar-scroll::-webkit-scrollbar-button:single-button:vertical:increment {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 7.5L1 2.5H9Z' fill='%23A1A1AA'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 7.5L1 2.5H9Z' fill='%23EDE0C4'/%3E%3C/svg%3E");
   }
 }

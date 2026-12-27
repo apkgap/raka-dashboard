@@ -245,7 +245,7 @@ export function OrderEditSheet({
                 id={`orders-edit-sheet-div-4-${item.id}`}
                 data-testid="orders-edit-sheet-div-4"
                 key={item.id}
-                className="space-y-2 rounded-lg border border-border/80 bg-muted/30 p-3 dark:border-zinc-700/80 dark:bg-zinc-900/70"
+                className="space-y-2 rounded-lg border border-border/80 bg-muted/30 p-3 dark:border-border dark:bg-card"
               >
                 <p
                   id={`orders-edit-sheet-p-1-${item.id}`}
@@ -553,7 +553,7 @@ export function OrderEditSheet({
           <div
             id="orders-edit-sheet-div-18"
             data-testid="orders-edit-sheet-div-18"
-            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#284231]/35 bg-[#284231]/10 px-3.5 py-2.5 text-sm dark:border-emerald-400/40 dark:bg-emerald-500/15"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#284231]/35 bg-[#284231]/10 px-3.5 py-2.5 text-sm dark:border-[#3A5243]/70 dark:bg-[#223027]/60"
           >
             <span
               id="orders-edit-sheet-span-2"
@@ -565,7 +565,7 @@ export function OrderEditSheet({
             <span
               id="orders-edit-sheet-span-3"
               data-testid="orders-edit-sheet-span-3"
-              className="font-semibold tabular-nums text-[#284231] dark:text-emerald-300"
+              className="font-semibold tabular-nums text-[#284231] dark:text-[#8FB098]"
             >
               {formatTHB(preview.profit)}
             </span>

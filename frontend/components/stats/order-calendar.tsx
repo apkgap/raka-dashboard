@@ -251,6 +251,7 @@ export function OrderCalendar({
           const hasData = orders > 0;
           const level = hasData ? heatLevel(value, maxValue) : 0;
           const darkCell = hasData && level >= 3;
+          const brightTopCell = hasData && level === 5;
 
           return (
             <button data-testid="stats-order-calendar-button-2"
@@ -294,14 +295,16 @@ export function OrderCalendar({
               style={hasData ? heatCellStyle(level) : undefined}
               className={cn(
                 "flex min-h-[52px] flex-col items-start justify-between rounded-md border p-1.5 text-left transition hover:ring-2 hover:ring-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-[68px] sm:p-2",
-                hasData ? "border-[#38574A]/35 dark:border-emerald-700/40" : "border-border/60 bg-muted/20",
+                hasData ? "border-[#38574A]/35 dark:border-[#3A5243]/70" : "border-border/60 bg-muted/20",
               )}
             >
               <span data-testid="stats-order-calendar-span-2" id={`stats-order-calendar-span-2-${cell.key}`}
                 className={cn(
                   "text-[11px] font-medium leading-none tabular-nums",
                   darkCell
-                    ? "text-[#F0E3C2]"
+                    ? brightTopCell
+                      ? "text-[#F0E3C2] dark:text-[#121211]"
+                      : "text-[#F0E3C2]"
                     : hasData
                       ? "text-foreground"
                       : "text-muted-foreground",
@@ -312,14 +315,14 @@ export function OrderCalendar({
 
               {hasData && (
                 <div data-testid="stats-order-calendar-div-14" id={`stats-order-calendar-div-14-${cell.key}`} className="mt-auto w-full space-y-0.5 text-right">
-                  <p data-testid="stats-order-calendar-p-9" id={`stats-order-calendar-p-9-${cell.key}`} className={cn("text-[11px] font-medium leading-none tabular-nums", darkCell ? "text-[#F0E3C2]" : "text-foreground")}>
+                  <p data-testid="stats-order-calendar-p-9" id={`stats-order-calendar-p-9-${cell.key}`} className={cn("text-[11px] font-medium leading-none tabular-nums", darkCell ? (brightTopCell ? "text-[#F0E3C2] dark:text-[#121211]" : "text-[#F0E3C2]") : "text-foreground")}>
                     {formatCount(orders)}
-                    <span data-testid="stats-order-calendar-span-3" id={`stats-order-calendar-span-3-${cell.key}`} className={cn("hidden text-[10px] font-light sm:inline", darkCell ? "text-[#F0E3C2]/85" : "text-foreground/80")}>
+                    <span data-testid="stats-order-calendar-span-3" id={`stats-order-calendar-span-3-${cell.key}`} className={cn("hidden text-[10px] font-light sm:inline", darkCell ? (brightTopCell ? "text-[#F0E3C2]/85 dark:text-[#121211]/80" : "text-[#F0E3C2]/85") : "text-foreground/80")}>
                       {" "}
                       ออเดอร์
                     </span>
                   </p>
-                  <p data-testid="stats-order-calendar-p-10" id={`stats-order-calendar-p-10-${cell.key}`} className={cn("hidden truncate text-[10px] font-light leading-none tabular-nums sm:block", darkCell ? "text-[#F0E3C2]/90" : "text-foreground/85")}>
+                  <p data-testid="stats-order-calendar-p-10" id={`stats-order-calendar-p-10-${cell.key}`} className={cn("hidden truncate text-[10px] font-light leading-none tabular-nums sm:block", darkCell ? (brightTopCell ? "text-[#F0E3C2]/90 dark:text-[#121211]/90" : "text-[#F0E3C2]/90") : "text-foreground/85")}>
                     {formatTHB(revenue)}
                   </p>
                 </div>

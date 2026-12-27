@@ -27,15 +27,15 @@ function buildOption(rows: MonthlyReportRow[]): EChartsOption {
     typeof document !== "undefined" &&
     document.documentElement.classList.contains("dark");
 
-  const axisColor = isDark ? "#a1a1aa" : "#5B615A";
-  const gridColor = isDark ? "#27272a" : "#DDD8CC";
-  const tooltipBg = isDark ? "#18181b" : "#FCFBF8";
-  const tooltipText = isDark ? "#fafafa" : "#18241B";
+  const axisColor = isDark ? "#9B968A" : "#5B615A";
+  const gridColor = isDark ? "#2A2926" : "#DDD8CC";
+  const tooltipBg = isDark ? "#191917" : "#FCFBF8";
+  const tooltipText = isDark ? "#EFECE4" : "#18241B";
 
-  const revColor = isDark ? "#3b82f6" : "#35526B";
-  const costColor = isDark ? "#f59e0b" : "#9B6E29";
-  const profitPos = isDark ? "#22c55e" : "#284231";
-  const profitNeg = isDark ? "#ef4444" : "#8B3A35";
+  const revColor = isDark ? "#6B839B" : "#35526B";
+  const costColor = isDark ? "#B38A4C" : "#9B6E29";
+  const profitPos = isDark ? "#6D8C76" : "#284231";
+  const profitNeg = isDark ? "#A85E58" : "#8B3A35";
 
   return {
     animationDuration: 250,
@@ -241,7 +241,7 @@ export function MonthlyFinancialBars({
                     <span data-testid="stats-monthly-financial-bars-span-2" id={`stats-monthly-financial-bars-span-2-${item.label}`}
                       className={
                         item.tone === "profit"
-                          ? "font-semibold tabular-nums text-[#284231] dark:text-emerald-400"
+                          ? "font-semibold tabular-nums text-[#284231] dark:text-[#8FB098]"
                           : item.tone === "loss"
                             ? "font-semibold tabular-nums text-destructive"
                             : item.tone === "muted"
@@ -290,7 +290,7 @@ export function MonthlyFinancialBars({
                       <TableCell data-testid="stats-monthly-financial-bars-TableCell-5" id={`stats-monthly-financial-bars-TableCell-5-${row.month}`}
                         className={`text-right font-medium tabular-nums ${
                           (row.profit_satang ?? 0) >= 0
-                            ? "text-[#284231] dark:text-emerald-400"
+                            ? "text-[#284231] dark:text-[#8FB098]"
                             : "text-destructive"
                         }`}
                       >
@@ -342,7 +342,7 @@ export function MonthlyFinancialBars({
                       <dd data-testid="stats-monthly-financial-bars-dd-3" id={`stats-monthly-financial-bars-dd-3-${row.month}`}
                         className={`font-medium tabular-nums ${
                           (row.profit_satang ?? 0) >= 0
-                            ? "text-[#284231] dark:text-emerald-400"
+                            ? "text-[#284231] dark:text-[#8FB098]"
                             : "text-destructive"
                         }`}
                       >

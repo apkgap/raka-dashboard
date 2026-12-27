@@ -440,7 +440,7 @@ export default function ProductsPage() {
                 key={product.id}
                 type="button"
                 onClick={() => setSelectedProduct(product)}
-                className="flex w-full min-w-0 items-center gap-3 overflow-hidden rounded-xl border border-border bg-muted/40 p-3 text-left shadow-sm transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-zinc-700 dark:bg-zinc-900"
+                className="flex w-full min-w-0 items-center gap-3 overflow-hidden rounded-xl border border-border bg-muted/40 p-3 text-left shadow-sm transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-border dark:bg-card"
               >
                 <ProductThumb path={product.image_path} name={product.name} />
                 <div id={`products-card-main-${product.id}`} data-testid="products-card-main" className="min-w-0 flex-1 space-y-1">
@@ -535,7 +535,7 @@ export default function ProductsPage() {
                   </div>
                 </div>
 
-                <div id="products-sheet-grid" data-testid="products-sheet-grid" className="grid grid-cols-2 gap-3 rounded-xl border border-border/80 bg-muted/30 p-3 text-xs dark:border-zinc-700 dark:bg-zinc-900">
+                <div id="products-sheet-grid" data-testid="products-sheet-grid" className="grid grid-cols-2 gap-3 rounded-xl border border-border/80 bg-muted/30 p-3 text-xs dark:border-border dark:bg-card">
                   <div className="products-sheet-price" id="products-sheet-price" data-testid="products-sheet-price">
                     <span id="products-sheet-price-lbl" data-testid="products-sheet-price-lbl" className="block text-muted-foreground">ราคาตั้ง</span>
                     <span id="products-sheet-price-val" data-testid="products-sheet-price-val" className="text-sm font-semibold tabular-nums text-foreground">

@@ -565,7 +565,7 @@ export default function NewOrderPage() {
                   hint="รูปแบบ YYYY-MM-DD"
                   error={fieldErrors.rest.sale_date}
                 >
-                  <Input data-testid="orders-new-Input-1" className="orders-new-Input-1 h-11 border-0 bg-muted dark:border dark:border-zinc-700 dark:bg-zinc-950/90"
+                  <Input data-testid="orders-new-Input-1" className="orders-new-Input-1 h-11 border-0 bg-muted dark:border dark:border-border dark:bg-background/90"
                     id="pos-sale-date"
                     type="date"
                     value={saleDate}
@@ -603,7 +603,7 @@ export default function NewOrderPage() {
                 hint="ไม่บังคับ เช่น เงื่อนไขพิเศษที่ตกลงกับลูกค้า"
                 error={fieldErrors.rest.notes}
               >
-                <Input data-testid="orders-new-Input-2" className="orders-new-Input-2 h-11 border-0 bg-muted dark:border dark:border-zinc-700 dark:bg-zinc-950/90"
+                <Input data-testid="orders-new-Input-2" className="orders-new-Input-2 h-11 border-0 bg-muted dark:border dark:border-border dark:bg-background/90"
                   id="pos-notes"
                   value={notes}
                   disabled={saving}

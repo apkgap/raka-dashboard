@@ -14,7 +14,7 @@ export function RakaMark({ className }: { className?: string }) {
       id="layout-raka-logo-mark-frame"
       data-testid="layout-raka-logo-mark-frame"
       className={cn(
-        "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#1F3123] ring-1 ring-[#F0E3C2]/25 dark:ring-zinc-700",
+        "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#1F3123] ring-1 ring-[#F0E3C2]/25 dark:ring-[#A67C3B]/45",
         className,
       )}
     >

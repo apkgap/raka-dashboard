@@ -46,7 +46,7 @@ export function FilterCard({
       data-testid="dashboard-filter-card-section-1"
       aria-label={title}
       className={cn(
-        "overflow-hidden rounded-xl border border-border/90 bg-card shadow-sm dark:border-zinc-700/80 dark:bg-zinc-900/85",
+        "overflow-hidden rounded-xl border border-border/90 bg-card shadow-sm dark:border-border dark:bg-card",
         className,
       )}
     >
@@ -54,9 +54,9 @@ export function FilterCard({
         id="dashboard-filter-card-div-1"
         data-testid="dashboard-filter-card-div-1"
         className={cn(
-          "flex flex-wrap items-center justify-between gap-2 bg-muted/50 px-4 py-3 sm:px-5 dark:bg-zinc-800/70",
+          "flex flex-wrap items-center justify-between gap-2 bg-muted/50 px-4 py-3 sm:px-5 dark:bg-muted",
           (mobileOpen ? "border-b" : "border-b-0 md:border-b"),
-          "border-border/70 dark:border-zinc-700/70",
+          "border-border/70 dark:border-border",
         )}
       >
         <div
@@ -72,7 +72,7 @@ export function FilterCard({
             <span
               id="dashboard-filter-card-span-1"
               data-testid="dashboard-filter-card-span-1"
-              className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-border/80 bg-background text-foreground shadow-xs dark:border-zinc-600 dark:bg-zinc-900"
+              className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-border/80 bg-background text-foreground shadow-xs dark:border-border dark:bg-card"
             >
               <RiFilter3Line
                 id="dashboard-filter-card-RiFilter3Line-1"
@@ -92,7 +92,7 @@ export function FilterCard({
                 id="dashboard-filter-card-Badge-1"
                 data-testid="dashboard-filter-card-Badge-1"
                 variant="secondary"
-                className="border border-border/70 bg-background/80 font-medium tabular-nums dark:border-zinc-600 dark:bg-zinc-900/90"
+                className="border border-border/70 bg-background/80 font-medium tabular-nums dark:border-border dark:bg-card"
               >
                 {countLabel}
               </Badge>
@@ -101,7 +101,7 @@ export function FilterCard({
               <span
                 id="dashboard-filter-card-Badge-2"
                 data-testid="dashboard-filter-card-Badge-2"
-                className="inline-flex items-center whitespace-nowrap rounded-md border border-[#1F3123] bg-[#1F3123] px-2.5 py-0.5 text-xs font-light text-[#F0E3C2] dark:border-emerald-400/50 dark:bg-emerald-500/15 dark:text-emerald-200"
+                className="inline-flex items-center whitespace-nowrap rounded-md border border-[#1F3123] bg-[#1F3123] px-2.5 py-0.5 text-xs font-light text-[#F0E3C2] dark:border-[#A67C3B]/60 dark:bg-[#262116] dark:text-[#EDE0C4]"
               >
                 กำลังกรอง {activeCount} เงื่อนไข
               </span>
@@ -127,7 +127,7 @@ export function FilterCard({
               variant="outline"
               size="sm"
               onClick={onReset}
-              className="h-8 gap-1 border-border/80 bg-background text-xs hover:bg-destructive/10 hover:text-destructive dark:border-zinc-600 dark:bg-zinc-900 dark:hover:border-destructive/50"
+              className="h-8 gap-1 border-border/80 bg-background text-xs hover:bg-destructive/10 hover:text-destructive dark:border-border dark:bg-card dark:hover:border-destructive/50"
             >
               <RiCloseLine
                 id="dashboard-filter-card-RiCloseLine-1"
@@ -145,7 +145,7 @@ export function FilterCard({
             size="sm"
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="h-8 gap-1 border-border/80 bg-background text-xs md:hidden dark:border-zinc-600 dark:bg-zinc-900"
+            className="h-8 gap-1 border-border/80 bg-background text-xs md:hidden dark:border-border dark:bg-card"
           >
             {mobileOpen ? "ซ่อนตัวกรอง" : "เปิดตัวกรอง"}
             <RiArrowDownSLine
@@ -190,13 +190,13 @@ export function FilterCard({
           <div
             id="dashboard-filter-card-submit-row"
             data-testid="dashboard-filter-card-submit-row"
-            className="flex flex-wrap items-center justify-end gap-2 border-t border-border/60 pt-3 dark:border-zinc-700/60"
+            className="flex flex-wrap items-center justify-end gap-2 border-t border-border/60 pt-3 dark:border-border"
           >
             {dirty && !loading && (
               <span
                 id="dashboard-filter-card-dirty-hint"
                 data-testid="dashboard-filter-card-dirty-hint"
-                className="mr-auto text-xs text-[#8C6D37] dark:text-amber-400"
+                className="mr-auto text-xs text-[#8C6D37] dark:text-[#C9A461]"
               >
                 มีการเปลี่ยนตัวกรอง — กด &ldquo;{applyLabel}&rdquo; เพื่อแสดงผลใหม่
               </span>

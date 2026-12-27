@@ -50,10 +50,10 @@ export function FilterSelect({
         className={cn(
           "h-11 w-full transition-colors sm:w-auto sm:min-w-[168px]",
           isActive
-            ? "border-[#1F3123] bg-[#1F3123] font-medium text-[#F0E3C2] hover:bg-[#284231] dark:border-emerald-400/60 dark:bg-emerald-500/15 dark:text-emerald-200 dark:hover:bg-emerald-500/20"
+            ? "border-[#1F3123] bg-[#1F3123] font-medium text-[#F0E3C2] hover:bg-[#284231] dark:border-[#A67C3B]/60 dark:bg-[#262116] dark:text-[#EDE0C4] dark:hover:bg-[#30291B]"
             : !allowEmpty
-              ? "border-border bg-secondary/70 font-medium text-foreground hover:bg-secondary dark:border-zinc-600 dark:bg-zinc-800/90 dark:hover:bg-zinc-800"
-              : "border-0 bg-muted text-foreground hover:bg-accent dark:border dark:border-zinc-700 dark:bg-zinc-950/90 dark:text-foreground/90 dark:hover:border-zinc-500 dark:hover:bg-zinc-800/80",
+              ? "border-border bg-secondary/70 font-medium text-foreground hover:bg-secondary dark:border-border dark:bg-muted dark:hover:bg-accent"
+              : "border-0 bg-muted text-foreground hover:bg-accent dark:border dark:border-border dark:bg-background/90 dark:text-foreground/90 dark:hover:border-ring/60 dark:hover:bg-accent",
           className,
         )}
       >

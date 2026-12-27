@@ -95,7 +95,7 @@ export function PosOrderLines({
                     <span
                       id={`pos-order-lines-card-badge-cost-${line.key}`}
                       data-testid="pos-order-lines-card-badge-cost"
-                      className="inline-flex items-center whitespace-nowrap rounded-md border border-[#9B6E29] bg-[#9B6E29] px-2.5 py-0.5 text-xs font-light text-[#FCF7EE] dark:border-amber-500/50 dark:bg-transparent dark:text-amber-300"
+                      className="inline-flex items-center whitespace-nowrap rounded-md border border-[#9B6E29] bg-[#9B6E29] px-2.5 py-0.5 text-xs font-light text-[#FCF7EE] dark:border-[#7A5E2E] dark:bg-[#332919] dark:text-[#F0E1BE]"
                     >
                       ไม่ทราบต้นทุน
                     </span>
@@ -207,7 +207,7 @@ export function PosOrderLines({
                     <span data-testid="pos-order-lines-span-3" id={`pos-order-lines-span-3-${line.key}`}
                       className={
                         margin >= 0
-                          ? "font-medium tabular-nums text-[#284231] dark:text-emerald-300"
+                          ? "font-medium tabular-nums text-[#284231] dark:text-[#8FB098]"
                           : "font-medium tabular-nums text-destructive"
                       }
                     >
@@ -281,7 +281,7 @@ export function PosOrderLines({
                 <div id={`pos-order-lines-div-1-${line.key}`} data-testid="pos-order-lines-div-1" className="mt-1 flex flex-wrap gap-1">
                   {cost === null && (
                     <span data-testid="pos-order-lines-Badge-1" id={`pos-order-lines-Badge-1-${line.key}`}
-                      className="inline-flex items-center whitespace-nowrap rounded-md border border-[#9B6E29] bg-[#9B6E29] px-2.5 py-0.5 text-xs font-light text-[#FCF7EE] dark:border-amber-500/50 dark:bg-transparent dark:text-amber-300"
+                      className="inline-flex items-center whitespace-nowrap rounded-md border border-[#9B6E29] bg-[#9B6E29] px-2.5 py-0.5 text-xs font-light text-[#FCF7EE] dark:border-[#7A5E2E] dark:bg-[#332919] dark:text-[#F0E1BE]"
                       title="ยังไม่ทราบต้นทุนของสินค้านี้ กำไรจะไม่ถูกต้อง"
                     >
                       ไม่ทราบต้นทุน
@@ -376,7 +376,7 @@ export function PosOrderLines({
                     <span id={`pos-order-lines-span-1-${line.key}`} data-testid="pos-order-lines-span-1"
                       className={
                         margin >= 0
-                          ? "block font-medium text-[#284231] dark:text-emerald-300"
+                          ? "block font-medium text-[#284231] dark:text-[#8FB098]"
                           : "block font-medium text-destructive"
                       }
                     >

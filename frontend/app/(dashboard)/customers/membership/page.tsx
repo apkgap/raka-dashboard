@@ -660,7 +660,7 @@ export default function CustomerMembershipPage() {
             </CardDescription>
           </CardHeader>
           <CardContent data-testid="customers-membership-CardContent-3" id="customers-membership-CardContent-3" className="space-y-4">
-            <div data-testid="customers-membership-div-11" id="customers-membership-div-11" className="grid gap-2.5 rounded-lg border border-border/80 bg-muted/35 p-3 sm:grid-cols-2 lg:grid-cols-4 dark:border-zinc-700/80 dark:bg-zinc-900/85">
+            <div data-testid="customers-membership-div-11" id="customers-membership-div-11" className="grid gap-2.5 rounded-lg border border-border/80 bg-muted/35 p-3 sm:grid-cols-2 lg:grid-cols-4 dark:border-border dark:bg-card">
               <SearchInput
                 value={search}
                 onChange={setSearch}
@@ -710,8 +710,8 @@ export default function CustomerMembershipPage() {
                       key={c.id}
                       className={
                         isOpen
-                          ? "overflow-hidden rounded-xl border border-primary/50 bg-card shadow-md transition-colors dark:border-zinc-500 dark:bg-zinc-800/90"
-                          : "overflow-hidden rounded-xl border border-border bg-muted/40 shadow-sm transition-colors dark:border-zinc-700 dark:bg-zinc-900"
+                          ? "overflow-hidden rounded-xl border border-primary/50 bg-card shadow-md transition-colors dark:border-border dark:bg-muted"
+                          : "overflow-hidden rounded-xl border border-border bg-muted/40 shadow-sm transition-colors dark:border-border dark:bg-card"
                       }
                     >
                       <button
@@ -745,7 +745,7 @@ export default function CustomerMembershipPage() {
                       </button>
 
                       {isOpen && (
-                        <div id={`customers-membership-member-body-${c.id}`} data-testid="customers-membership-member-body" className="space-y-2.5 border-t border-border/80 bg-muted/30 px-3 pb-3 pt-2.5 text-xs dark:border-zinc-700 dark:bg-zinc-950/50">
+                        <div id={`customers-membership-member-body-${c.id}`} data-testid="customers-membership-member-body" className="space-y-2.5 border-t border-border/80 bg-muted/30 px-3 pb-3 pt-2.5 text-xs dark:border-border dark:bg-background/60">
                           <div id={`customers-membership-member-grid-${c.id}`} data-testid="customers-membership-member-grid" className="grid grid-cols-2 gap-2">
                             <div className="customers-membership-member-seg" id={`customers-membership-member-seg-${c.id}`} data-testid="customers-membership-member-seg">
                               <span id={`customers-membership-member-seg-lbl-${c.id}`} data-testid="customers-membership-member-seg-lbl" className="block text-muted-foreground">กลุ่ม</span>

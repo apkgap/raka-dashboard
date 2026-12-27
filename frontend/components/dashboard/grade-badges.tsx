@@ -23,22 +23,22 @@ export const GRADE_KIND_LABELS: Record<GradeKind, string> = {
  */
 const GRADE_STEPS = [
   {
-    tone: "border-[#1F3123] bg-[#1F3123] text-[#F0E3C2] dark:border-emerald-700 dark:bg-emerald-950 dark:text-emerald-300",
+    tone: "border-[#1F3123] bg-[#1F3123] text-[#F0E3C2] dark:border-[#3A5243] dark:bg-[#223027] dark:text-[#DCE8DF]",
   },
   {
-    tone: "border-[#38574A] bg-[#38574A] text-[#F0E3C2] dark:border-teal-700 dark:bg-teal-950 dark:text-teal-300",
+    tone: "border-[#38574A] bg-[#38574A] text-[#F0E3C2] dark:border-[#3C4E5E] dark:bg-[#232D36] dark:text-[#D7E2EC]",
   },
   {
-    tone: "border-[#8C6D37] bg-[#8C6D37] text-[#FCF6EA] dark:border-amber-700 dark:bg-amber-950 dark:text-amber-300",
+    tone: "border-[#8C6D37] bg-[#8C6D37] text-[#FCF6EA] dark:border-[#7A5E2E] dark:bg-[#332919] dark:text-[#F0E1BE]",
   },
   {
-    tone: "border-[#9E5B24] bg-[#9E5B24] text-[#FDF6EE] dark:border-orange-700 dark:bg-orange-950 dark:text-orange-300",
+    tone: "border-[#9E5B24] bg-[#9E5B24] text-[#FDF6EE] dark:border-[#85532A] dark:bg-[#362417] dark:text-[#F0D9C4]",
   },
   {
-    tone: "border-[#8C4332] bg-[#8C4332] text-[#FCF2F0] dark:border-rose-700 dark:bg-rose-950 dark:text-rose-300",
+    tone: "border-[#8C4332] bg-[#8C4332] text-[#FCF2F0] dark:border-[#7D4438] dark:bg-[#35201B] dark:text-[#EED3CD]",
   },
   {
-    tone: "border-[#6F2828] bg-[#6F2828] text-[#FAF0F0] dark:border-red-700 dark:bg-red-950 dark:text-red-300",
+    tone: "border-[#6F2828] bg-[#6F2828] text-[#FAF0F0] dark:border-[#783B3B] dark:bg-[#341C1C] dark:text-[#EED1D1]",
   },
 ];
 
@@ -255,12 +255,12 @@ export function OverallGradeBadge({
 }
 
 const GRADE_BAR_COLORS = [
-  "bg-[#1F3123] dark:bg-emerald-500",
-  "bg-[#38574A] dark:bg-teal-500",
-  "bg-[#8C6D37] dark:bg-amber-500",
-  "bg-[#9E5B24] dark:bg-orange-500",
-  "bg-[#8C4332] dark:bg-rose-500",
-  "bg-[#6F2828] dark:bg-red-500",
+  "bg-[#1F3123] dark:bg-[#4A6B54]",
+  "bg-[#38574A] dark:bg-[#4D6375]",
+  "bg-[#8C6D37] dark:bg-[#A67C3B]",
+  "bg-[#9E5B24] dark:bg-[#9C6639]",
+  "bg-[#8C4332] dark:bg-[#91564A]",
+  "bg-[#6F2828] dark:bg-[#8C4B4B]",
 ] as const;
 
 /**

@@ -451,7 +451,7 @@ export default function CustomersPage() {
                 key={customer.id}
                 type="button"
                 onClick={() => setSelectedCustomer(customer)}
-                className="flex w-full min-w-0 items-center justify-between gap-2 overflow-hidden rounded-xl border border-border bg-muted/40 p-3 text-left shadow-sm transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-zinc-700 dark:bg-zinc-900"
+                className="flex w-full min-w-0 items-center justify-between gap-2 overflow-hidden rounded-xl border border-border bg-muted/40 p-3 text-left shadow-sm transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-border dark:bg-card"
               >
                 <div id={`customers-card-main-${customer.id}`} data-testid="customers-card-main" className="min-w-0 flex-1 space-y-1.5">
                   <div id={`customers-card-top-${customer.id}`} data-testid="customers-card-top" className="flex items-center justify-between gap-2">
@@ -558,7 +558,7 @@ export default function CustomersPage() {
                   />
                 </div>
 
-                <div id="customers-sheet-grid" data-testid="customers-sheet-grid" className="grid grid-cols-2 gap-3 rounded-xl border border-border/80 bg-muted/30 p-3 text-xs dark:border-zinc-700 dark:bg-zinc-900">
+                <div id="customers-sheet-grid" data-testid="customers-sheet-grid" className="grid grid-cols-2 gap-3 rounded-xl border border-border/80 bg-muted/30 p-3 text-xs dark:border-border dark:bg-card">
                   <div className="customers-sheet-orders" id="customers-sheet-orders" data-testid="customers-sheet-orders">
                     <span id="customers-sheet-orders-lbl" data-testid="customers-sheet-orders-lbl" className="block text-muted-foreground">ออเดอร์รวม</span>
                     <span id="customers-sheet-orders-val" data-testid="customers-sheet-orders-val" className="text-sm font-semibold tabular-nums text-foreground">

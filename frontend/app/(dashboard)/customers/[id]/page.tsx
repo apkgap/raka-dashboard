@@ -322,7 +322,7 @@ export default function CustomerDetailPage() {
                   customer.notes ||
                   "แอดมินกลุ่มกลาง (ผ่านกลาง ไม่ได้ซื้อของเอง)"
                 }
-                className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-[#35526B] bg-[#35526B] px-2 py-0.5 text-xs font-light text-[#F0F4F8] dark:border-violet-700 dark:bg-violet-950 dark:text-violet-200"
+                className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-[#35526B] bg-[#35526B] px-2 py-0.5 text-xs font-light text-[#F0F4F8] dark:border-[#3C4E5E] dark:bg-[#232D36] dark:text-[#D7E2EC]"
               >
                 <span aria-hidden="true">🛡️</span>
                 แอดมินกลาง
@@ -376,7 +376,7 @@ export default function CustomerDetailPage() {
             data-testid="customers-id-tabs-1"
             role="tablist"
             aria-label="หมวดหมู่ข้อมูลลูกค้า"
-            className="grid w-full grid-cols-2 gap-1.5 rounded-xl border border-border/80 bg-muted/40 p-1.5 sm:inline-flex sm:w-auto sm:flex-wrap dark:border-zinc-700/80 dark:bg-zinc-900/80"
+            className="grid w-full grid-cols-2 gap-1.5 rounded-xl border border-border/80 bg-muted/40 p-1.5 sm:inline-flex sm:w-auto sm:flex-wrap dark:border-border dark:bg-card"
           >
             {CUSTOMER_TABS.map((item) => {
               const active = tab === item.id;
@@ -398,8 +398,8 @@ export default function CustomerDetailPage() {
                   className={cn(
                     "inline-flex w-full items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors sm:w-auto sm:px-3.5 sm:text-sm",
                     active
-                      ? "bg-background text-foreground shadow-sm dark:bg-zinc-700"
-                      : "text-muted-foreground hover:bg-background/60 hover:text-foreground dark:hover:bg-zinc-800/80",
+                      ? "bg-background text-foreground shadow-sm dark:bg-accent"
+                      : "text-muted-foreground hover:bg-background/60 hover:text-foreground dark:hover:bg-accent",
                   )}
                 >
                   {item.label}
@@ -410,8 +410,8 @@ export default function CustomerDetailPage() {
                       className={cn(
                         "rounded-md px-1.5 py-0.5 text-[11px] tabular-nums",
                         active
-                          ? "bg-muted text-foreground dark:bg-zinc-900/70"
-                          : "bg-background/70 text-muted-foreground dark:bg-zinc-800",
+                          ? "bg-muted text-foreground dark:bg-card"
+                          : "bg-background/70 text-muted-foreground dark:bg-muted",
                       )}
                     >
                       {formatCount(badgeCount)}
@@ -430,7 +430,7 @@ export default function CustomerDetailPage() {
                   data-testid="customers-id-cta-info"
                   type="button"
                   onClick={() => setProfileSheet("info")}
-                  className="flex w-full min-w-0 items-center gap-3 overflow-hidden rounded-xl border border-border bg-card p-4 text-left shadow-sm transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-zinc-700/80 dark:bg-zinc-900"
+                  className="flex w-full min-w-0 items-center gap-3 overflow-hidden rounded-xl border border-border bg-card p-4 text-left shadow-sm transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-border dark:bg-card"
                 >
                   <span id="customers-id-cta-info-icon-wrap" data-testid="customers-id-cta-info-icon-wrap" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border bg-muted/50 text-foreground">
                     <RiUser3Line id="customers-id-cta-info-icon" data-testid="customers-id-cta-info-icon" className="h-5 w-5" />
@@ -451,7 +451,7 @@ export default function CustomerDetailPage() {
                   data-testid="customers-id-cta-meta"
                   type="button"
                   onClick={() => setProfileSheet("meta")}
-                  className="flex w-full min-w-0 items-center gap-3 overflow-hidden rounded-xl border border-border bg-card p-4 text-left shadow-sm transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-zinc-700/80 dark:bg-zinc-900"
+                  className="flex w-full min-w-0 items-center gap-3 overflow-hidden rounded-xl border border-border bg-card p-4 text-left shadow-sm transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-border dark:bg-card"
                 >
                   <span id="customers-id-cta-meta-icon-wrap" data-testid="customers-id-cta-meta-icon-wrap" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border bg-muted/50 text-foreground">
                     <RiFileList3Line id="customers-id-cta-meta-icon" data-testid="customers-id-cta-meta-icon" className="h-5 w-5" />
@@ -474,7 +474,7 @@ export default function CustomerDetailPage() {
                   data-testid="customers-id-cta-grade"
                   type="button"
                   onClick={() => setProfileSheet("grade")}
-                  className="flex w-full min-w-0 items-center gap-3 overflow-hidden rounded-xl border border-border bg-card p-4 text-left shadow-sm transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-zinc-700/80 dark:bg-zinc-900"
+                  className="flex w-full min-w-0 items-center gap-3 overflow-hidden rounded-xl border border-border bg-card p-4 text-left shadow-sm transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-border dark:bg-card"
                 >
                   <span id="customers-id-cta-grade-icon-wrap" data-testid="customers-id-cta-grade-icon-wrap" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border bg-muted/50 text-foreground">
                     <RiAwardLine id="customers-id-cta-grade-icon" data-testid="customers-id-cta-grade-icon" className="h-5 w-5" />
@@ -720,8 +720,8 @@ export default function CustomerDetailPage() {
                       className={cn(
                         "overflow-hidden rounded-xl border transition-colors",
                         isOpen
-                          ? "border-primary/50 bg-card shadow-md dark:border-zinc-500 dark:bg-zinc-800/90"
-                          : "border-border bg-muted/40 shadow-sm dark:border-zinc-700 dark:bg-zinc-900",
+                          ? "border-primary/50 bg-card shadow-md dark:border-border dark:bg-muted"
+                          : "border-border bg-muted/40 shadow-sm dark:border-border dark:bg-card",
                       )}
                     >
                       <button
@@ -761,7 +761,7 @@ export default function CustomerDetailPage() {
                       </button>
 
                       {isOpen && (
-                        <div id={`customers-id-order-card-body-${order.id}`} data-testid="customers-id-order-card-body" className="space-y-2.5 border-t border-border/80 bg-muted/30 px-3 pb-3 pt-2.5 dark:border-zinc-700 dark:bg-zinc-950/50">
+                        <div id={`customers-id-order-card-body-${order.id}`} data-testid="customers-id-order-card-body" className="space-y-2.5 border-t border-border/80 bg-muted/30 px-3 pb-3 pt-2.5 dark:border-border dark:bg-background/60">
                           {order.chat_name ? (
                             <p id={`customers-id-order-card-chat-${order.id}`} data-testid="customers-id-order-card-chat" className="text-xs text-muted-foreground">
                               แชท: {order.chat_name}

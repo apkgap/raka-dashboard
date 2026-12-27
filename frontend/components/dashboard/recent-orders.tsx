@@ -73,8 +73,8 @@ export function RecentOrdersTable({
                   className={cn(
                     "overflow-hidden rounded-xl border transition-colors",
                     isOpen
-                      ? "border-primary/50 bg-card shadow-md dark:border-zinc-500 dark:bg-zinc-800/90"
-                      : "border-border bg-muted/40 shadow-sm dark:border-zinc-700 dark:bg-zinc-900",
+                      ? "border-primary/50 bg-card shadow-md dark:border-border dark:bg-muted"
+                      : "border-border bg-muted/40 shadow-sm dark:border-border dark:bg-card",
                   )}
                 >
                   <button
@@ -110,7 +110,7 @@ export function RecentOrdersTable({
                   </button>
 
                   {isOpen && (
-                    <div id={`dashboard-recent-orders-body-${order.id}`} data-testid="dashboard-recent-orders-body" className="space-y-2.5 border-t border-border/80 bg-muted/30 px-3 pb-3 pt-2.5 text-xs dark:border-zinc-700 dark:bg-zinc-950/50">
+                    <div id={`dashboard-recent-orders-body-${order.id}`} data-testid="dashboard-recent-orders-body" className="space-y-2.5 border-t border-border/80 bg-muted/30 px-3 pb-3 pt-2.5 text-xs dark:border-border dark:bg-background/60">
                       <div id={`dashboard-recent-orders-grid-${order.id}`} data-testid="dashboard-recent-orders-grid" className="grid grid-cols-2 gap-2">
                         <div className="dashboard-recent-orders-date-wrap" id={`dashboard-recent-orders-date-wrap-${order.id}`} data-testid="dashboard-recent-orders-date-wrap">
                           <span id={`dashboard-recent-orders-date-lbl-${order.id}`} data-testid="dashboard-recent-orders-date-lbl" className="block text-muted-foreground">วันที่ขาย</span>

@@ -106,7 +106,7 @@ export function CustomerDetailStats({ orders }: { orders: OrderSummary[] }) {
           data-testid="stats-customer-detail-stats-div-4"
           role="group"
           aria-label="สลับมุมมองสถิติ"
-          className="grid w-full grid-cols-2 rounded-lg border border-border bg-muted/60 p-0.5 sm:inline-flex sm:w-auto dark:border-zinc-700 dark:bg-zinc-900"
+          className="grid w-full grid-cols-2 rounded-lg border border-border bg-muted/60 p-0.5 sm:inline-flex sm:w-auto dark:border-border dark:bg-card"
         >
           <button
             id="stats-customer-detail-stats-button-1"
@@ -116,7 +116,7 @@ export function CustomerDetailStats({ orders }: { orders: OrderSummary[] }) {
             className={cn(
               "inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
               mode === "text"
-                ? "bg-background text-foreground shadow-sm dark:bg-zinc-700"
+                ? "bg-background text-foreground shadow-sm dark:bg-accent"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
@@ -131,7 +131,7 @@ export function CustomerDetailStats({ orders }: { orders: OrderSummary[] }) {
             className={cn(
               "inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
               mode === "chart"
-                ? "bg-background text-foreground shadow-sm dark:bg-zinc-700"
+                ? "bg-background text-foreground shadow-sm dark:bg-accent"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
@@ -145,7 +145,7 @@ export function CustomerDetailStats({ orders }: { orders: OrderSummary[] }) {
         <Card id="stats-customer-detail-stats-Card-1" data-testid="stats-customer-detail-stats-Card-1" className="stats-customer-detail-stats-Card-1">
           <CardContent id="stats-customer-detail-stats-CardContent-1" data-testid="stats-customer-detail-stats-CardContent-1" className="space-y-4 pt-5">
             <div id="stats-customer-detail-stats-div-5" data-testid="stats-customer-detail-stats-div-5" className="grid gap-3 sm:grid-cols-3">
-              <div id="stats-customer-detail-stats-div-6" data-testid="stats-customer-detail-stats-div-6" className="rounded-lg border border-border/80 bg-muted/30 p-3 dark:border-zinc-700/70 dark:bg-zinc-900/60">
+              <div id="stats-customer-detail-stats-div-6" data-testid="stats-customer-detail-stats-div-6" className="rounded-lg border border-border/80 bg-muted/30 p-3 dark:border-border dark:bg-card">
                 <p id="stats-customer-detail-stats-p-2" data-testid="stats-customer-detail-stats-p-2" className="text-xs text-muted-foreground">ยอดซื้อสะสม</p>
                 <p id="stats-customer-detail-stats-p-3" data-testid="stats-customer-detail-stats-p-3" className="mt-1 text-xl font-semibold tabular-nums">
                   {formatTHB(totalRevenue)}
@@ -154,7 +154,7 @@ export function CustomerDetailStats({ orders }: { orders: OrderSummary[] }) {
                   {last ? `${formatCount(points.length)} เดือน · ถึง ${last.label}` : "ยังไม่มีออเดอร์"}
                 </p>
               </div>
-              <div id="stats-customer-detail-stats-div-7" data-testid="stats-customer-detail-stats-div-7" className="rounded-lg border border-border/80 bg-muted/30 p-3 dark:border-zinc-700/70 dark:bg-zinc-900/60">
+              <div id="stats-customer-detail-stats-div-7" data-testid="stats-customer-detail-stats-div-7" className="rounded-lg border border-border/80 bg-muted/30 p-3 dark:border-border dark:bg-card">
                 <p id="stats-customer-detail-stats-p-5" data-testid="stats-customer-detail-stats-p-5" className="text-xs text-muted-foreground">จำนวนออเดอร์รวม</p>
                 <p id="stats-customer-detail-stats-p-6" data-testid="stats-customer-detail-stats-p-6" className="mt-1 text-xl font-semibold tabular-nums">
                   {formatCount(totalOrders)} ออเดอร์
@@ -163,7 +163,7 @@ export function CustomerDetailStats({ orders }: { orders: OrderSummary[] }) {
                   เฉลี่ยเดือนละ {formatTHB(avgPerMonth)}
                 </p>
               </div>
-              <div id="stats-customer-detail-stats-div-8" data-testid="stats-customer-detail-stats-div-8" className="rounded-lg border border-border/80 bg-muted/30 p-3 dark:border-zinc-700/70 dark:bg-zinc-900/60">
+              <div id="stats-customer-detail-stats-div-8" data-testid="stats-customer-detail-stats-div-8" className="rounded-lg border border-border/80 bg-muted/30 p-3 dark:border-border dark:bg-card">
                 <p id="stats-customer-detail-stats-p-8" data-testid="stats-customer-detail-stats-p-8" className="text-xs text-muted-foreground">ความถี่ในการซื้อ</p>
                 <p id="stats-customer-detail-stats-p-9" data-testid="stats-customer-detail-stats-p-9" className="mt-1 text-xl font-semibold tabular-nums">
                   {avgGapDays !== null ? `ทุก ~${formatCount(avgGapDays)} วัน` : "-"}
@@ -179,11 +179,11 @@ export function CustomerDetailStats({ orders }: { orders: OrderSummary[] }) {
                 ยังไม่มีออเดอร์ที่ปิดการขาย
               </p>
             ) : (
-              <div id="stats-customer-detail-stats-div-9" data-testid="stats-customer-detail-stats-div-9" className="rounded-lg border border-border/80 px-4 py-3 text-sm dark:border-zinc-700/70">
+              <div id="stats-customer-detail-stats-div-9" data-testid="stats-customer-detail-stats-div-9" className="rounded-lg border border-border/80 px-4 py-3 text-sm dark:border-border">
                 <p id="stats-customer-detail-stats-p-12" data-testid="stats-customer-detail-stats-p-12" className="mb-2 text-xs font-medium text-muted-foreground">
                   สรุปแยกตามเดือน
                 </p>
-                <ul id="stats-customer-detail-stats-ul-1" data-testid="stats-customer-detail-stats-ul-1" className="divide-y divide-border/60 dark:divide-zinc-800">
+                <ul id="stats-customer-detail-stats-ul-1" data-testid="stats-customer-detail-stats-ul-1" className="divide-y divide-border/60 dark:divide-border">
                   {points.map((point) => (
                     <li
                       id={`stats-customer-detail-stats-li-1-${point.month}`}

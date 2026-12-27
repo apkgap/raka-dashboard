@@ -10,7 +10,7 @@ export const productStatusLabels: Record<ProductStatus, string> = {
 };
 
 const lowStockClassName =
-  "border-transparent bg-[#9B6E29] font-light text-[#FCF7EE] dark:bg-amber-900/40 dark:text-amber-200";
+  "border-transparent bg-[#9B6E29] font-light text-[#FCF7EE] dark:border-[#7A5E2E] dark:bg-[#332919] dark:text-[#F0E1BE]";
 
 export function ProductStatusBadge({ status }: { status: ProductStatus }) {
   return (

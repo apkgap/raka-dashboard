@@ -584,7 +584,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
                 key={order.id}
                 type="button"
                 onClick={() => setSelectedOrder(order)}
-                className="flex w-full min-w-0 items-center justify-between gap-2 overflow-hidden rounded-xl border border-border bg-muted/40 p-3 text-left shadow-sm transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-zinc-700 dark:bg-zinc-900"
+                className="flex w-full min-w-0 items-center justify-between gap-2 overflow-hidden rounded-xl border border-border bg-muted/40 p-3 text-left shadow-sm transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-border dark:bg-card"
               >
                 <div id={`orders-card-main-${order.id}`} data-testid="orders-card-main" className="min-w-0 flex-1 space-y-1">
                   <div id={`orders-card-top-${order.id}`} data-testid="orders-card-top" className="flex items-center justify-between gap-2">
@@ -658,7 +658,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
                   />
                 </div>
 
-                <div id="orders-sheet-grid" data-testid="orders-sheet-grid" className="grid grid-cols-2 gap-3 rounded-xl border border-border/80 bg-muted/30 p-3 text-xs dark:border-zinc-700 dark:bg-zinc-900">
+                <div id="orders-sheet-grid" data-testid="orders-sheet-grid" className="grid grid-cols-2 gap-3 rounded-xl border border-border/80 bg-muted/30 p-3 text-xs dark:border-border dark:bg-card">
                   <div id="orders-sheet-cust" data-testid="orders-sheet-cust" className="col-span-2 min-w-0 break-words">
                     <span id="orders-sheet-cust-lbl" data-testid="orders-sheet-cust-lbl" className="block text-muted-foreground">ลูกค้า / แชท</span>
                     <Link
