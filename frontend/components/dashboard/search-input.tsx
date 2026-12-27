@@ -23,7 +23,7 @@ export function SearchInput({
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
         aria-label={ariaLabel ?? placeholder}
-        className="h-11 border-2 border-primary/55 bg-white pl-10 pr-9 text-sm font-normal text-foreground placeholder:text-foreground/55 transition-colors hover:border-primary/80 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/25 dark:h-10 dark:border dark:border-zinc-700 dark:bg-zinc-950/90 dark:text-zinc-50 dark:placeholder:text-muted-foreground dark:hover:border-zinc-500"
+        className="h-11 border-0 bg-white pl-10 pr-9 text-sm font-normal text-foreground placeholder:text-foreground/55 transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25 dark:h-10 dark:border dark:border-zinc-700 dark:bg-zinc-950/90 dark:text-zinc-50 dark:placeholder:text-muted-foreground dark:hover:border-zinc-500"
       />
       {value.length > 0 && (
         <button

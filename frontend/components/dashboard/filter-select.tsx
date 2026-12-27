@@ -53,7 +53,7 @@ export function FilterSelect({
             ? "border-emerald-600/70 bg-emerald-500/10 font-medium text-emerald-700 hover:bg-emerald-500/15 dark:border-emerald-400/60 dark:bg-emerald-500/15 dark:text-emerald-200 dark:hover:bg-emerald-500/20"
             : !allowEmpty
               ? "border-border bg-secondary/70 font-medium text-foreground hover:bg-secondary dark:border-zinc-600 dark:bg-zinc-800/90 dark:hover:bg-zinc-800"
-              : "border-[1.5px] border-foreground/30 bg-white/95 text-foreground hover:border-foreground/50 hover:bg-white dark:border dark:border-zinc-700 dark:bg-zinc-950/90 dark:text-foreground/90 dark:hover:border-zinc-500 dark:hover:bg-zinc-800/80",
+              : "border-0 bg-white text-foreground hover:bg-white/90 dark:border dark:border-zinc-700 dark:bg-zinc-950/90 dark:text-foreground/90 dark:hover:border-zinc-500 dark:hover:bg-zinc-800/80",
           className,
         )}
       >
