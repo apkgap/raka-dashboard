@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { RiCloseLine, RiFilter3Line } from "@remixicon/react";
+import { RiArrowDownSLine, RiCloseLine, RiFilter3Line } from "@remixicon/react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -24,6 +24,8 @@ export function FilterCard({
   className?: string;
   children: React.ReactNode;
 }) {
+  const [mobileOpen, setMobileOpen] = React.useState(false);
+
   return (
     <section
       id="dashboard-filter-card-section-1"
@@ -37,7 +39,11 @@ export function FilterCard({
       <div
         id="dashboard-filter-card-div-1"
         data-testid="dashboard-filter-card-div-1"
-        className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 bg-muted/50 px-4 py-3 sm:px-5 dark:border-zinc-700/70 dark:bg-zinc-800/70"
+        className={cn(
+          "flex flex-wrap items-center justify-between gap-2 bg-muted/50 px-4 py-3 sm:px-5 dark:bg-zinc-800/70",
+          (mobileOpen ? "border-b" : "border-b-0 md:border-b"),
+          "border-border/70 dark:border-zinc-700/70",
+        )}
       >
         <div
           id="dashboard-filter-card-div-2"
@@ -99,30 +105,56 @@ export function FilterCard({
           )}
         </div>
 
-        {activeCount > 0 && onReset && (
+        <div id="dashboard-filter-card-actions" data-testid="dashboard-filter-card-actions" className="flex items-center gap-2">
+          {activeCount > 0 && onReset && (
+            <Button
+              id="dashboard-filter-card-Button-1"
+              data-testid="dashboard-filter-card-Button-1"
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={onReset}
+              className="h-8 gap-1 border-border/80 bg-background text-xs hover:bg-destructive/10 hover:text-destructive dark:border-zinc-600 dark:bg-zinc-900 dark:hover:border-destructive/50"
+            >
+              <RiCloseLine
+                id="dashboard-filter-card-RiCloseLine-1"
+                data-testid="dashboard-filter-card-RiCloseLine-1"
+                className="h-3.5 w-3.5"
+              />
+              ล้างตัวกรอง
+            </Button>
+          )}
           <Button
-            id="dashboard-filter-card-Button-1"
-            data-testid="dashboard-filter-card-Button-1"
+            id="dashboard-filter-card-toggle"
+            data-testid="dashboard-filter-card-toggle"
             type="button"
             variant="outline"
             size="sm"
-            onClick={onReset}
-            className="h-8 gap-1 border-border/80 bg-background text-xs hover:bg-destructive/10 hover:text-destructive dark:border-zinc-600 dark:bg-zinc-900 dark:hover:border-destructive/50"
+            aria-expanded={mobileOpen}
+            onClick={() => setMobileOpen((prev) => !prev)}
+            className="h-8 gap-1 border-border/80 bg-background text-xs md:hidden dark:border-zinc-600 dark:bg-zinc-900"
           >
-            <RiCloseLine
-              id="dashboard-filter-card-RiCloseLine-1"
-              data-testid="dashboard-filter-card-RiCloseLine-1"
-              className="h-3.5 w-3.5"
+            {mobileOpen ? "ซ่อนตัวกรอง" : "เปิดตัวกรอง"}
+            <RiArrowDownSLine
+              id="dashboard-filter-card-toggle-icon"
+              data-testid="dashboard-filter-card-toggle-icon"
+              className={cn(
+                "h-4 w-4 transition-transform duration-200",
+                mobileOpen && "rotate-180",
+              )}
+              aria-hidden="true"
             />
-            ล้างตัวกรอง
           </Button>
-        )}
+        </div>
       </div>
 
       <div
         id="dashboard-filter-card-div-4"
         data-testid="dashboard-filter-card-div-4"
-        className="space-y-3 p-4 sm:p-5"
+        className={cn(
+          "space-y-3 p-4 sm:p-5",
+          mobileOpen ? "block" : "hidden md:block",
+        )}
       >
         {children}
       </div>
