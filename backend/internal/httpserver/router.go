@@ -128,6 +128,7 @@ func (s *Server) routes() http.Handler {
 			// column in the browser would still ship the number.
 			r.Use(s.redactMargin)
 			r.Patch("/settings/payment", s.handlePaymentSettingsUpdate)
+			r.Post("/dimensions/{group}", s.handleDimensionCreate)
 			r.Patch("/customers/{id}/traits", s.handleCustomerTraits)
 			r.Post("/customers/merge", s.handleCustomerMerge)
 			r.Post("/customers", s.handleCustomerCreate)
