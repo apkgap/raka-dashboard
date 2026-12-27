@@ -333,7 +333,7 @@ export default function CustomerMembershipPage() {
 
       {data && tab === "overview" && (
         <div data-testid="customers-membership-div-5" id="customers-membership-div-5" className="space-y-4">
-          <div data-testid="customers-membership-div-6" id="customers-membership-div-6" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+          <div data-testid="customers-membership-div-6" id="customers-membership-div-6" className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-5">
             <StatCard
               label="ลูกค้าทั้งหมด"
               value={formatCount(data.total_customers)}
