@@ -20,7 +20,7 @@ export type PaymentSlipData = {
 };
 
 const WIDTH = 720;
-const HEIGHT = 1040;
+const HEIGHT = 1160;
 const FONT_FAMILY = '"Kanit", "Tahoma", sans-serif';
 
 function slipDay(saleDate: string): string {
@@ -205,16 +205,48 @@ export async function downloadPaymentSlip(data: PaymentSlipData): Promise<void> 
   );
   drawDetail(ctx, "วันที่", displayDate(data.saleDate), rightX, row3, columnWidth);
 
-  const buyerLine = [data.buyerName?.trim(), data.itemName?.trim()]
-    .filter(Boolean)
-    .join(" · ");
-  if (buyerLine !== "") {
-    drawDetail(ctx, "ผู้ซื้อ / สินค้า", buyerLine, leftX, 970, columnWidth);
-    if (data.reference && data.reference !== "") {
-      drawDetail(ctx, "เลขอ้างอิง", data.reference, rightX, 970, columnWidth);
+  const buyerText = data.buyerName?.trim() || "";
+  const itemText = data.itemName?.trim() || "";
+  const refText = data.reference?.trim() || "";
+
+  if (buyerText !== "" && refText !== "") {
+    drawDetail(ctx, "ผู้ซื้อ", buyerText, leftX, 970, columnWidth);
+    drawDetail(ctx, "เลขอ้างอิง", refText, rightX, 970, columnWidth);
+  } else if (buyerText !== "") {
+    drawDetail(ctx, "ผู้ซื้อ", buyerText, leftX, 970, WIDTH - 144);
+  } else if (refText !== "") {
+    drawDetail(ctx, "เลขอ้างอิง", refText, leftX, 970, WIDTH - 144);
+  }
+
+  if (itemText !== "") {
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#6b7280";
+    ctx.font = `400 18px ${FONT_FAMILY}`;
+    ctx.fillText("สินค้า", leftX, 1058);
+
+    ctx.fillStyle = "#111827";
+    ctx.font = `500 22px ${FONT_FAMILY}`;
+    const fullWidth = WIDTH - 144;
+    if (ctx.measureText(itemText).width <= fullWidth) {
+      ctx.fillText(itemText, leftX, 1088);
+    } else {
+      // Split cleanly into up to 2 lines so long product names never disappear.
+      const words = itemText.split(" ");
+      let line1 = "";
+      let line2 = "";
+      for (const word of words) {
+        const candidate = line1 ? `${line1} ${word}` : word;
+        if (!line2 && ctx.measureText(candidate).width <= fullWidth) {
+          line1 = candidate;
+        } else {
+          line2 = line2 ? `${line2} ${word}` : word;
+        }
+      }
+      ctx.fillText(line1 || fitText(ctx, itemText, fullWidth), leftX, 1088);
+      if (line2) {
+        ctx.fillText(fitText(ctx, line2, fullWidth), leftX, 1118);
+      }
     }
-  } else if (data.reference && data.reference !== "") {
-    drawDetail(ctx, "เลขอ้างอิง", data.reference, leftX, 970, WIDTH - 144);
   }
 
   const blob = await canvasToBlob(canvas);
