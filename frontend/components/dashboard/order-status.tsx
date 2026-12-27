@@ -75,7 +75,7 @@ export function OrderStatusBadge({ status }: { status: string }) {
       id="dashboard-order-status-Badge-1"
       variant={orderStatusVariant(status)}
       className={cn(
-        "whitespace-nowrap font-medium",
+        "whitespace-nowrap font-light",
         ORDER_STATUS_TONES[status],
       )}
     >
@@ -91,7 +91,7 @@ export function PaymentStatusBadge({ status }: { status: string }) {
       id="dashboard-order-status-Badge-2"
       variant={paymentStatusVariant(status)}
       className={cn(
-        "whitespace-nowrap font-medium",
+        "whitespace-nowrap font-light",
         PAYMENT_STATUS_TONES[status],
       )}
     >

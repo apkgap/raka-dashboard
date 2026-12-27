@@ -206,9 +206,9 @@ export function FilterCard({
               id="dashboard-filter-card-apply"
               data-testid="dashboard-filter-card-apply"
               type="submit"
-              size="sm"
+              size="default"
               disabled={loading}
-              className="h-9 w-full gap-1.5 px-4 text-xs sm:w-auto"
+              className="h-11 w-full gap-2 px-7 text-sm font-medium sm:w-auto"
             >
               {loading ? (
                 <RiLoader4Line data-testid="dashboard-filter-card-RiLoader4Line-1" id="dashboard-filter-card-RiLoader4Line-1" className="h-3.5 w-3.5 animate-spin" />

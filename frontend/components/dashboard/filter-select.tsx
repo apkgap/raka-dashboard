@@ -48,7 +48,7 @@ export function FilterSelect({
       <SelectTrigger data-testid="dashboard-filter-select-SelectTrigger-1"
         id={id}
         className={cn(
-          "h-9 w-full transition-colors sm:w-auto sm:min-w-[168px]",
+          "h-11 w-full transition-colors sm:w-auto sm:min-w-[168px]",
           isActive
             ? "border-emerald-600/70 bg-emerald-500/10 font-medium text-emerald-700 hover:bg-emerald-500/15 dark:border-emerald-400/60 dark:bg-emerald-500/15 dark:text-emerald-200 dark:hover:bg-emerald-500/20"
             : !allowEmpty

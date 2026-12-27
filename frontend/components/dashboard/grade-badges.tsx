@@ -84,7 +84,7 @@ export function GradeBadge({
       data-testid={`dashboard-grade-badges-${kind}`}
       variant="outline"
       className={cn(
-        "gap-1 whitespace-nowrap px-1.5 py-0 text-xs font-medium",
+        "gap-1 whitespace-nowrap px-1.5 py-0 text-xs font-light",
         step?.tone ?? "text-muted-foreground",
       )}
       title={value.label ?? `${GRADE_KIND_LABELS[kind]} ${code}`}
@@ -136,7 +136,7 @@ export function OverallGradePill({
       id={id}
       data-testid="dashboard-overall-grade-pill"
       className={cn(
-        "inline-flex items-center gap-1 whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-semibold",
+        "inline-flex items-center gap-1 whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-light",
         step?.tone ?? "text-muted-foreground",
       )}
     >
@@ -202,7 +202,7 @@ export function OverallGradeBadge({
         data-testid="dashboard-overall-grade-btn"
         type="button"
         className={cn(
-          "inline-flex cursor-help items-center gap-1 whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          "inline-flex cursor-help items-center gap-1 whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-light transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           step?.tone ?? "text-muted-foreground",
         )}
         aria-label={note ?? `เกรดรวม ${code}`}
