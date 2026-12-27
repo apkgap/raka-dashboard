@@ -705,7 +705,12 @@ export default function CustomerDetailPage() {
                       id={`customers-id-order-card-${order.id}`}
                       data-testid="customers-id-order-card"
                       key={order.id}
-                      className="overflow-hidden rounded-lg border border-border/80 bg-muted/20"
+                      className={cn(
+                        "overflow-hidden rounded-xl border transition-colors",
+                        isOpen
+                          ? "border-primary/50 bg-card shadow-md dark:border-zinc-500 dark:bg-zinc-800/90"
+                          : "border-border bg-muted/40 shadow-sm dark:border-zinc-700 dark:bg-zinc-900",
+                      )}
                     >
                       <button
                         id={`customers-id-order-card-toggle-${order.id}`}
@@ -744,7 +749,7 @@ export default function CustomerDetailPage() {
                       </button>
 
                       {isOpen && (
-                        <div id={`customers-id-order-card-body-${order.id}`} data-testid="customers-id-order-card-body" className="space-y-2.5 border-t border-border/60 px-3 pb-3 pt-2.5">
+                        <div id={`customers-id-order-card-body-${order.id}`} data-testid="customers-id-order-card-body" className="space-y-2.5 border-t border-border/80 bg-muted/30 px-3 pb-3 pt-2.5 dark:border-zinc-700 dark:bg-zinc-950/50">
                           {order.chat_name ? (
                             <p id={`customers-id-order-card-chat-${order.id}`} data-testid="customers-id-order-card-chat" className="text-xs text-muted-foreground">
                               แชท: {order.chat_name}
@@ -799,9 +804,9 @@ export default function CustomerDetailPage() {
                             id={`customers-id-order-card-open-${order.id}`}
                             data-testid="customers-id-order-card-open"
                             asChild
-                            variant="outline"
+                            variant="secondary"
                             size="sm"
-                            className="w-full"
+                            className="w-full font-medium"
                           >
                             <Link className="customers-id-order-card-open-link"
                               id={`customers-id-order-card-open-link-${order.id}`}
