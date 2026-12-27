@@ -719,21 +719,21 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
           </EntitySheet>
 
           {/* Desktop table */}
-          <div id="orders-desktop-table" data-testid="orders-desktop-table" className="hidden lg:block">
-          <Table data-testid="orders-orders-screen-Table-1" id="orders-orders-screen-Table-1" className="min-w-[880px]">
+          <div id="orders-desktop-table" data-testid="orders-desktop-table" className="hidden overflow-x-auto lg:block">
+          <Table data-testid="orders-orders-screen-Table-1" id="orders-orders-screen-Table-1" className="w-full">
             <TableHeader data-testid="orders-orders-screen-TableHeader-1" id="orders-orders-screen-TableHeader-1" className="orders-orders-screen-TableHeader-1">
               <TableRow data-testid="orders-orders-screen-TableRow-1" id="orders-orders-screen-TableRow-1" className="orders-orders-screen-TableRow-1">
                 <SortableHead loading={loading} id="orders-orders-screen-TableHead-1" label="เลขออเดอร์" active={sort === "order_no"} dir={sortDir} onSort={() => handleSort("order_no", "desc")} />
                 <SortableHead loading={loading} id="orders-orders-screen-TableHead-2" label="วันที่ขาย" active={sort === "date"} dir={sortDir} onSort={() => handleSort("date", "desc")} className="hidden md:table-cell" />
                 <SortableHead loading={loading} id="orders-orders-screen-TableHead-3" label="ลูกค้า / แชท" active={sort === "customer"} dir={sortDir} onSort={() => handleSort("customer", "asc")} />
                 <SortableHead loading={loading} id="orders-orders-screen-TableHead-4" label="เกรดรวม" active={sort === "overall_grade"} dir={sortDir} onSort={() => handleSort("overall_grade", "desc")} className="whitespace-nowrap" />
-                <TableHead data-testid="orders-orders-screen-TableHead-7" id="orders-orders-screen-TableHead-7" className="hidden lg:table-cell">ช่องทางส่ง</TableHead>
-                <SortableHead loading={loading} id="orders-orders-screen-TableHead-8" label="จำนวน" align="right" active={sort === "qty"} dir={sortDir} onSort={() => handleSort("qty", "desc")} />
-                <SortableHead loading={loading} id="orders-orders-screen-TableHead-9" label="รายได้" align="right" active={sort === "revenue"} dir={sortDir} onSort={() => handleSort("revenue", "desc")} />
+                <TableHead data-testid="orders-orders-screen-TableHead-7" id="orders-orders-screen-TableHead-7" className="hidden whitespace-nowrap 2xl:table-cell">ช่องทางส่ง</TableHead>
+                <SortableHead loading={loading} id="orders-orders-screen-TableHead-8" label="จำนวน" align="right" active={sort === "qty"} dir={sortDir} onSort={() => handleSort("qty", "desc")} className="whitespace-nowrap" />
+                <SortableHead loading={loading} id="orders-orders-screen-TableHead-9" label="รายได้" align="right" active={sort === "revenue"} dir={sortDir} onSort={() => handleSort("revenue", "desc")} className="whitespace-nowrap" />
                 {canSeeMargin ? (
-                  <SortableHead loading={loading} id="orders-orders-screen-TableHead-10" label="กำไร" align="right" active={sort === "profit"} dir={sortDir} onSort={() => handleSort("profit", "desc")} />
+                  <SortableHead loading={loading} id="orders-orders-screen-TableHead-10" label="กำไร" align="right" active={sort === "profit"} dir={sortDir} onSort={() => handleSort("profit", "desc")} className="whitespace-nowrap" />
                 ) : null}
-                <SortableHead loading={loading} id="orders-orders-screen-TableHead-11" label="สถานะ" active={sort === "status"} dir={sortDir} onSort={() => handleSort("status", "asc")} />
+                <SortableHead loading={loading} id="orders-orders-screen-TableHead-11" label="สถานะ" active={sort === "status"} dir={sortDir} onSort={() => handleSort("status", "asc")} className="whitespace-nowrap" />
               </TableRow>
             </TableHeader>
             <TableBody data-testid="orders-orders-screen-TableBody-1" id="orders-orders-screen-TableBody-1" className="orders-orders-screen-TableBody-1">
@@ -770,14 +770,14 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
                   <TableCell data-testid="orders-orders-screen-TableCell-4" id={`orders-orders-screen-TableCell-4-${order.id}`} className="hidden whitespace-nowrap text-muted-foreground md:table-cell">
                     {formatShortDate(order.sale_day)}
                   </TableCell>
-                  <TableCell data-testid="orders-orders-screen-TableCell-5" id={`orders-orders-screen-TableCell-5-${order.id}`} className="min-w-[200px]">
+                  <TableCell data-testid="orders-orders-screen-TableCell-5" id={`orders-orders-screen-TableCell-5-${order.id}`} className="max-w-[170px]">
                     <Link data-testid="orders-orders-screen-Link-2" id={`orders-orders-screen-Link-2-${order.id}`}
                       href={`/customers/${order.customer_slug}`}
-                      className="block max-w-[220px] truncate font-medium underline-offset-4 hover:underline"
+                      className="block max-w-[160px] truncate font-medium underline-offset-4 hover:underline"
                     >
                       {order.customer_name}
                     </Link>
-                    <span id={`orders-span-1-${order.id}`} data-testid="orders-span-1" className="block max-w-[220px] truncate text-xs text-muted-foreground">
+                    <span id={`orders-span-1-${order.id}`} data-testid="orders-span-1" className="block max-w-[160px] truncate text-xs text-muted-foreground">
                       {order.chat_name ?? "-"}
                     </span>
                   </TableCell>
@@ -792,7 +792,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
                       urgencyCode={order.urgency_grade_code}
                     />
                   </TableCell>
-                  <TableCell data-testid="orders-orders-screen-TableCell-9" id={`orders-orders-screen-TableCell-9-${order.id}`} className="hidden text-muted-foreground lg:table-cell">
+                  <TableCell data-testid="orders-orders-screen-TableCell-9" id={`orders-orders-screen-TableCell-9-${order.id}`} className="hidden whitespace-nowrap text-muted-foreground 2xl:table-cell">
                     {order.delivery_channel_label ?? "-"}
                   </TableCell>
                   <TableCell data-testid="orders-orders-screen-TableCell-10" id={`orders-orders-screen-TableCell-10-${order.id}`} className="text-right tabular-nums">

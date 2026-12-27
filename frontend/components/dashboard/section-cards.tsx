@@ -34,9 +34,9 @@ export function SectionCards({
         icon={RiShoppingCartLine}
       />
       <StatCard
-        label="ยอดเฉลี่ยต่อออเดอร์"
+        label="เฉลี่ยต่อออเดอร์"
         value={formatTHB(average)}
-        hint="ยอดขายรับรู้หารจำนวนออเดอร์"
+        hint="ยอดขายรับรู้ ÷ จำนวนออเดอร์"
         icon={RiReceiptLine}
       />
       <StatCard
