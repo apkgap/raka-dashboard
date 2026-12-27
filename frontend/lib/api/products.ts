@@ -61,12 +61,12 @@ export async function createProduct(
 }
 
 export async function updateProduct(
-  id: number,
+  ref: string,
   patch: ProductWriteInput,
   signal?: AbortSignal,
 ): Promise<ProductResponse> {
   await ensureCsrf();
-  return apiFetch<ProductResponse>(`/products/${id}`, {
+  return apiFetch<ProductResponse>(`/products/${encodeURIComponent(ref)}`, {
     method: "PATCH",
     body: JSON.stringify(patch),
     signal,
@@ -74,14 +74,17 @@ export async function updateProduct(
 }
 
 export async function adjustProductStock(
-  id: number,
+  ref: string,
   input: StockAdjustInput,
   signal?: AbortSignal,
 ): Promise<StockAdjustResponse> {
   await ensureCsrf();
-  return apiFetch<StockAdjustResponse>(`/products/${id}/stock`, {
-    method: "POST",
-    body: JSON.stringify(input),
-    signal,
-  });
+  return apiFetch<StockAdjustResponse>(
+    `/products/${encodeURIComponent(ref)}/stock`,
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+      signal,
+    },
+  );
 }

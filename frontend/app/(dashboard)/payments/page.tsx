@@ -454,7 +454,7 @@ export default function PaymentsPage() {
                   <TableCell data-testid="payments-TableCell-5" id={`payments-TableCell-5-${payment.id}`} className="min-w-[160px]">
                     {payment.customer_id && payment.customer_name ? (
                       <Link data-testid="payments-Link-2" id={`payments-Link-2-${payment.id}`}
-                        href={`/customers/${payment.customer_id}`}
+                        href={`/customers/${payment.customer_slug}`}
                         className="block max-w-[220px] truncate underline-offset-4 hover:underline"
                       >
                         {payment.customer_name}

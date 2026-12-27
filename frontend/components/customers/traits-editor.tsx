@@ -207,7 +207,7 @@ export function TraitsEditor({
     setError(null);
 
     try {
-      const updated = await updateCustomerTraits(customer.id, patch);
+      const updated = await updateCustomerTraits(customer.slug, patch);
       setSavedTraitsAt(updated.traits_updated_at);
       onSaved(updated);
     } catch (err: unknown) {

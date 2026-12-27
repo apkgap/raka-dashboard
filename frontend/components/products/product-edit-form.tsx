@@ -171,7 +171,7 @@ export function ProductEditForm({
     setFields({});
 
     try {
-      const result = await updateProduct(product.id, patch);
+      const result = await updateProduct(product.slug, patch);
       setSavedAt(result.product.updated_at);
       onSaved(result.product);
     } catch (err: unknown) {

@@ -321,7 +321,7 @@ export default function DispositionsPage() {
                   <TableCell data-testid="dispositions-TableCell-5" id={`dispositions-TableCell-5-${disposition.id}`} className="max-w-[180px] truncate">
                     {disposition.customer_id && disposition.customer_name ? (
                       <Link data-testid="dispositions-Link-1" id={`dispositions-Link-1-${disposition.id}`}
-                        href={`/customers/${disposition.customer_id}`}
+                        href={`/customers/${disposition.customer_slug}`}
                         className="underline-offset-4 hover:underline"
                       >
                         {disposition.customer_name}

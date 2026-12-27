@@ -57,6 +57,7 @@ type membershipBrandRow struct {
 
 type membershipCustomerRow struct {
 	ID                   int64   `json:"id"`
+	Slug                 string  `json:"slug"`
 	Name                 string  `json:"name"`
 	SocialName           string  `json:"social_name"`
 	Flag                 string  `json:"flag"`
@@ -167,6 +168,7 @@ func (s *salesService) ReportCustomerMembership(ctx context.Context) (*customerM
 	// 1. Load customers + aggregated order stats
 	type rawCust struct {
 		ID            int64
+		Slug          string
 		Name          string
 		SocialName    string
 		Flag          string
@@ -183,6 +185,7 @@ func (s *salesService) ReportCustomerMembership(ctx context.Context) (*customerM
 	rawCustomers, err := collectRows(ctx, s.pool, `
 SELECT
   c.id,
+  c.slug,
   c.name,
   COALESCE(c.social_name, ''),
   COALESCE(c.flag, ''),
@@ -216,7 +219,7 @@ ORDER BY COALESCE(o.revenue_satang, 0) DESC, c.id ASC
 `, nil, func(row pgx.Rows) (rawCust, error) {
 		var r rawCust
 		err := row.Scan(
-			&r.ID, &r.Name, &r.SocialName, &r.Flag,
+			&r.ID, &r.Slug, &r.Name, &r.SocialName, &r.Flag,
 			&r.PriceGrade, &r.TalkGrade, &r.UrgencyGrade, &r.CustomerType,
 			&r.OrdersCount, &r.RevenueSatang, &r.DueSatang, &r.CancelledCnt, &r.LastOrderDay,
 		)
@@ -592,6 +595,7 @@ ORDER BY customer_id, sale_date ASC
 
 		customers = append(customers, membershipCustomerRow{
 			ID:                   c.ID,
+			Slug:                 c.Slug,
 			Name:                 c.Name,
 			SocialName:           c.SocialName,
 			Flag:                 c.Flag,

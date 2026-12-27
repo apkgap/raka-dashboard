@@ -11,12 +11,12 @@ import { Button } from "@/components/ui/button";
 import { EntitySheet } from "@/components/ui/entity-sheet";
 
 export function DeleteCustomerSheet({
-  customerId,
+  customerSlug,
   customerName,
   ordersCount,
   disabled,
 }: {
-  customerId: number;
+  customerSlug: string;
   customerName: string;
   ordersCount: number;
   disabled?: boolean;
@@ -38,7 +38,7 @@ export function DeleteCustomerSheet({
     setError(null);
 
     try {
-      await deleteCustomer(customerId);
+      await deleteCustomer(customerSlug);
       setOpen(false);
       router.push("/customers");
       router.refresh();
@@ -71,7 +71,7 @@ export function DeleteCustomerSheet({
         open={open}
         onOpenChange={handleOpenChange}
         title="ยืนยันการลบลูกค้า"
-        description={`จะลบ "${customerName}" (id ${customerId}) ออกจากรายชื่อลูกค้า ข้อมูลติดต่อและข้อมูลเพิ่มเติมจะไม่แสดงอีก`}
+        description={`จะลบ "${customerName}" (${customerSlug}) ออกจากรายชื่อลูกค้า ข้อมูลติดต่อและข้อมูลเพิ่มเติมจะไม่แสดงอีก`}
         size="md"
         destructive
         busy={saving}

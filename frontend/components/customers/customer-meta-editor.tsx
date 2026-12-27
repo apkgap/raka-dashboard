@@ -164,7 +164,7 @@ function MetaForm({
     setFieldErrors({});
 
     try {
-      const updated = await updateCustomer(customer.id, patch);
+      const updated = await updateCustomer(customer.slug, patch);
       const merged: Customer = {
         ...updated,
         meta: updated.meta ?? mergeMetaValues(fields, answered, meta),

@@ -52,7 +52,7 @@ export function StockAdjustForm({
     setMessage(null);
 
     try {
-      const result = await adjustProductStock(product.id, {
+      const result = await adjustProductStock(product.slug, {
         qty_delta: delta,
         reason: reason.trim() === "" ? undefined : reason.trim(),
       });

@@ -19,6 +19,7 @@ type orderSummary struct {
 	OrderNo               string  `json:"order_no"`
 	SaleDay               *string `json:"sale_day"`
 	CustomerID            int64   `json:"customer_id"`
+	CustomerSlug          string  `json:"customer_slug"`
 	CustomerName          string  `json:"customer_name"`
 	ChatName              *string `json:"chat_name"`
 	PriceGradeCode        *string `json:"price_grade_code"`
@@ -65,6 +66,7 @@ type orderDetailPayload struct {
 type orderItemLine struct {
 	ID              int64   `json:"id"`
 	ProductID       *int64  `json:"product_id"`
+	ProductSlug     *string `json:"product_slug"`
 	Name            string  `json:"name"`
 	SKU             *string `json:"sku"`
 	Qty             int32   `json:"qty"`
@@ -88,17 +90,18 @@ type orderPayment struct {
 	Note               *string `json:"note"`
 }
 
-const orderSummarySelect = `SELECT id, order_no, to_char(sale_day, 'YYYY-MM-DD'), customer_id, customer_name,
-       chat_name, price_grade_code, talk_grade_code, urgency_grade_code,
-       delivery_channel_label, preferred_channel_code, preferred_channel_label,
-       payment_method_label, source_label,
-       qty_total, bargained_total_satang, paid_total_satang, cost_total_satang, profit_satang,
-       status, payment_status
-FROM v_order_360`
+const orderSummarySelect = `SELECT v.id, v.order_no, to_char(v.sale_day, 'YYYY-MM-DD'), v.customer_id, c.slug, v.customer_name,
+       v.chat_name, v.price_grade_code, v.talk_grade_code, v.urgency_grade_code,
+       v.delivery_channel_label, v.preferred_channel_code, v.preferred_channel_label,
+       v.payment_method_label, v.source_label,
+       v.qty_total, v.bargained_total_satang, v.paid_total_satang, v.cost_total_satang, v.profit_satang,
+       v.status, v.payment_status
+FROM v_order_360 v
+JOIN customers c ON c.id = v.customer_id`
 
 func (s *salesService) scanOrderSummary(row pgx.Rows) (orderSummary, error) {
 	var item orderSummary
-	err := row.Scan(&item.ID, &item.OrderNo, &item.SaleDay, &item.CustomerID, &item.CustomerName,
+	err := row.Scan(&item.ID, &item.OrderNo, &item.SaleDay, &item.CustomerID, &item.CustomerSlug, &item.CustomerName,
 		&item.ChatName, &item.PriceGradeCode, &item.TalkGradeCode, &item.UrgencyGradeCode,
 		&item.DeliveryChannelLabel, &item.PreferredChannelCode, &item.PreferredChannelLabel,
 		&item.PaymentMethodLabel, &item.SourceLabel,
@@ -168,7 +171,7 @@ func (s *salesService) Orders(ctx context.Context, params orderListParams) (*pag
 	}
 
 	query := orderSummarySelect + where +
-		fmt.Sprintf(" ORDER BY sale_date DESC, id DESC LIMIT $%d OFFSET $%d", len(args)+1, len(args)+2)
+		fmt.Sprintf(" ORDER BY v.sale_date DESC, v.id DESC LIMIT $%d OFFSET $%d", len(args)+1, len(args)+2)
 	pageArgs := append(append([]any{}, args...), params.limit, (params.page-1)*params.limit)
 
 	items, err := collectRows(ctx, s.pool, query, pageArgs, s.scanOrderSummary)
@@ -200,17 +203,19 @@ func (s *salesService) ResolveOrderID(ctx context.Context, ref string) (int64, e
 
 func (s *salesService) Order(ctx context.Context, id int64) (*orderDetailPayload, error) {
 	var detail orderDetail
-	err := s.pool.QueryRow(ctx, `SELECT id, order_no, to_char(sale_day, 'YYYY-MM-DD'), customer_id, customer_name,
-       chat_name, price_grade_code, talk_grade_code, urgency_grade_code,
-       delivery_channel_label, preferred_channel_code, preferred_channel_label,
-       payment_method_label, source_label,
-       qty_total, bargained_total_satang, paid_total_satang, cost_total_satang, profit_satang,
-       status, payment_status, tracking_no, settlement_note, notes, external_ref,
-       items_subtotal_satang, shipping_paid_satang, shipping_actual_satang, fees_satang,
-       due_total_satang, legacy_profit_satang, list_price_total_satang, list_profit_satang,
-       source_sheet, source_row
-FROM v_order_360 WHERE id = $1`, id).Scan(
-		&detail.ID, &detail.OrderNo, &detail.SaleDay, &detail.CustomerID, &detail.CustomerName,
+	err := s.pool.QueryRow(ctx, `SELECT v.id, v.order_no, to_char(v.sale_day, 'YYYY-MM-DD'), v.customer_id, c.slug, v.customer_name,
+       v.chat_name, v.price_grade_code, v.talk_grade_code, v.urgency_grade_code,
+       v.delivery_channel_label, v.preferred_channel_code, v.preferred_channel_label,
+       v.payment_method_label, v.source_label,
+       v.qty_total, v.bargained_total_satang, v.paid_total_satang, v.cost_total_satang, v.profit_satang,
+       v.status, v.payment_status, v.tracking_no, v.settlement_note, v.notes, v.external_ref,
+       v.items_subtotal_satang, v.shipping_paid_satang, v.shipping_actual_satang, v.fees_satang,
+       v.due_total_satang, v.legacy_profit_satang, v.list_price_total_satang, v.list_profit_satang,
+       v.source_sheet, v.source_row
+FROM v_order_360 v
+JOIN customers c ON c.id = v.customer_id
+WHERE v.id = $1`, id).Scan(
+		&detail.ID, &detail.OrderNo, &detail.SaleDay, &detail.CustomerID, &detail.CustomerSlug, &detail.CustomerName,
 		&detail.ChatName, &detail.PriceGradeCode, &detail.TalkGradeCode, &detail.UrgencyGradeCode,
 		&detail.DeliveryChannelLabel, &detail.PreferredChannelCode, &detail.PreferredChannelLabel,
 		&detail.PaymentMethodLabel, &detail.SourceLabel,
@@ -229,12 +234,15 @@ FROM v_order_360 WHERE id = $1`, id).Scan(
 	}
 
 	items, err := collectRows(ctx, s.pool,
-		`SELECT id, product_id, name_snapshot, sku_snapshot, qty, unit_price_satang, unit_cost_satang,
-		        line_price_satang, line_cost_satang, cost_source, notes
-		 FROM order_items WHERE order_id = $1 ORDER BY id`, []any{id},
+		`SELECT oi.id, oi.product_id, p.slug, oi.name_snapshot, oi.sku_snapshot, oi.qty,
+		        oi.unit_price_satang, oi.unit_cost_satang, oi.line_price_satang, oi.line_cost_satang,
+		        oi.cost_source, oi.notes
+		 FROM order_items oi
+		 LEFT JOIN products p ON p.id = oi.product_id
+		 WHERE oi.order_id = $1 ORDER BY oi.id`, []any{id},
 		func(row pgx.Rows) (orderItemLine, error) {
 			var item orderItemLine
-			err := row.Scan(&item.ID, &item.ProductID, &item.Name, &item.SKU, &item.Qty,
+			err := row.Scan(&item.ID, &item.ProductID, &item.ProductSlug, &item.Name, &item.SKU, &item.Qty,
 				&item.UnitPriceSatang, &item.UnitCostSatang, &item.LinePriceSatang, &item.LineCostSatang,
 				&item.CostSource, &item.Notes)
 			return item, err
@@ -277,6 +285,7 @@ type dispositionItem struct {
 	PeriodText    *string `json:"period_text"`
 	RawChatName   string  `json:"raw_chat_name"`
 	CustomerID    *int64  `json:"customer_id"`
+	CustomerSlug  *string `json:"customer_slug"`
 	CustomerName  *string `json:"customer_name"`
 	ChatThreadID  *int64  `json:"chat_thread_id"`
 	TypeCode      string  `json:"type_code"`
@@ -288,7 +297,7 @@ type dispositionItem struct {
 }
 
 const dispositionSelect = `SELECT d.id, to_char(d.occurred_on, 'YYYY-MM-DD'), d.period_text, d.raw_chat_name,
-       t.customer_id, c.name, d.chat_thread_id, dt.code, dt.label_th, d.detail,
+       t.customer_id, c.slug, c.name, d.chat_thread_id, dt.code, dt.label_th, d.detail,
        d.amount_satang, ss.label_th, d.linked_order_id
 FROM order_dispositions d
 JOIN disposition_types dt ON dt.id = d.disposition_type_id
@@ -299,7 +308,7 @@ LEFT JOIN customers c ON c.id = t.customer_id`
 func scanDisposition(row pgx.Rows) (dispositionItem, error) {
 	var item dispositionItem
 	err := row.Scan(&item.ID, &item.OccurredOn, &item.PeriodText, &item.RawChatName,
-		&item.CustomerID, &item.CustomerName, &item.ChatThreadID, &item.TypeCode, &item.TypeLabel,
+		&item.CustomerID, &item.CustomerSlug, &item.CustomerName, &item.ChatThreadID, &item.TypeCode, &item.TypeLabel,
 		&item.Detail, &item.AmountSatang, &item.SourceLabel, &item.LinkedOrderID)
 	return item, err
 }

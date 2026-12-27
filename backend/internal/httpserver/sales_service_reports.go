@@ -71,6 +71,7 @@ type gradePoint struct {
 
 type topCustomerPoint struct {
 	ID             int64   `json:"id"`
+	Slug           string  `json:"slug"`
 	Name           string  `json:"name"`
 	OrdersCount    int64   `json:"orders_count"`
 	RevenueSatang  int64   `json:"revenue_satang"`
@@ -285,15 +286,16 @@ func (s *salesService) ReportTopCustomers(ctx context.Context, window dateRange)
       AND ($2::date IS NULL OR sale_day <= $2::date)
     GROUP BY customer_id
 )
-SELECT c.id, c.name, s.orders_count, s.revenue_satang,
+SELECT c.id, cs.slug, c.name, s.orders_count, s.revenue_satang,
        c.price_grade_code, c.talk_grade_code, to_char(s.last_purchase_on, 'YYYY-MM-DD')
 FROM customer_stats s
 JOIN v_customer_360 c ON c.id = s.customer_id
+JOIN customers cs ON cs.id = c.id
 ORDER BY s.revenue_satang DESC, c.id
 LIMIT 10`, []any{from, to},
 		func(row pgx.Rows) (topCustomerPoint, error) {
 			var item topCustomerPoint
-			err := row.Scan(&item.ID, &item.Name, &item.OrdersCount, &item.RevenueSatang,
+			err := row.Scan(&item.ID, &item.Slug, &item.Name, &item.OrdersCount, &item.RevenueSatang,
 				&item.PriceGradeCode, &item.TalkGradeCode, &item.LastPurchaseOn)
 			return item, err
 		})

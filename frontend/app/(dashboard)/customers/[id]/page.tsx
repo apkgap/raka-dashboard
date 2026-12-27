@@ -97,8 +97,8 @@ function CustomerSkeleton() {
 export default function CustomerDetailPage() {
   const canSeeMargin = useCanSeeMargin();
   const params = useParams<{ id: string }>();
-  const customerId = Number(params.id);
-  const validId = Number.isInteger(customerId) && customerId > 0;
+  const customerRef = decodeURIComponent((params.id ?? "").toString()).trim();
+  const validId = customerRef.length > 0 && !/^\d+$/.test(customerRef);
 
   const role = useAuthStore((state) => state.user?.role);
   const allowed = !!role && READ_ROLES.includes(role);
@@ -141,7 +141,7 @@ export default function CustomerDetailPage() {
     setLoading(true);
     setError(null);
 
-    getCustomer(customerId, controller.signal)
+    getCustomer(customerRef, controller.signal)
       .then((result) => {
         if (!controller.signal.aborted) {
           setDetail(result);
@@ -161,7 +161,7 @@ export default function CustomerDetailPage() {
       });
 
     return () => controller.abort();
-  }, [allowed, customerId, reloadKey, validId]);
+  }, [allowed, customerRef, reloadKey, validId]);
 
   function applyCustomer(update: Customer) {
     setDetail((current) =>
@@ -290,7 +290,7 @@ export default function CustomerDetailPage() {
             )}
             {customer && (
               <DeleteCustomerSheet
-                customerId={customer.id}
+                customerSlug={customer.slug}
                 customerName={customer.name}
                 ordersCount={customer.orders_count}
                 disabled={!canEdit}
@@ -563,11 +563,11 @@ export default function CustomerDetailPage() {
                           <ul data-testid="customers-id-ul-1" id={`customers-id-ul-1-${order.id}`} className="space-y-1 text-xs">
                             {order.items.map((item) => (
                               <li data-testid="customers-id-li-1" id={`customers-id-li-1-${item.id}`} key={item.id} className="leading-snug">
-                                {item.product_id ? (
+                                {item.product_slug ? (
                                   <Link
                                     data-testid="customers-id-Link-5"
                                     id={`customers-id-Link-5-${item.id}`}
-                                    href={`/products/${item.product_id}`}
+                                    href={`/products/${item.product_slug}`}
                                     className="font-medium text-foreground underline-offset-4 hover:underline"
                                   >
                                     {item.name}

@@ -3,6 +3,8 @@ package httpserver
 import (
 	"errors"
 	"net/http"
+
+	"github.com/go-chi/chi/v5"
 )
 
 // customerFailure maps the customer sentinels onto the contract error table and
@@ -42,9 +44,9 @@ func (s *Server) handleCustomerCreate(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleCustomerUpdate(w http.ResponseWriter, r *http.Request) {
-	id, ok := pathIdentifier(r)
-	if !ok {
-		writeError(w, http.StatusNotFound, apiCodeCustomerNotFound, "customer not found")
+	id, err := s.sales.ResolveCustomerID(r.Context(), chi.URLParam(r, "id"))
+	if err != nil {
+		s.customerFailure(w, "resolve customer", err)
 		return
 	}
 
@@ -62,9 +64,9 @@ func (s *Server) handleCustomerUpdate(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleCustomerDelete(w http.ResponseWriter, r *http.Request) {
-	id, ok := pathIdentifier(r)
-	if !ok {
-		writeError(w, http.StatusNotFound, apiCodeCustomerNotFound, "customer not found")
+	id, err := s.sales.ResolveCustomerID(r.Context(), chi.URLParam(r, "id"))
+	if err != nil {
+		s.customerFailure(w, "resolve customer", err)
 		return
 	}
 

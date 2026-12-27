@@ -410,7 +410,7 @@ export default function CustomersPage() {
                   <TableCell data-testid="customers-TableCell-3" id={`customers-TableCell-3-${customer.id}`} className="min-w-[180px]">
                     <div id={`customers-div-5-${customer.id}`} data-testid="customers-div-5" className="flex flex-wrap items-center gap-2">
                       <Link data-testid="customers-Link-1" id={`customers-Link-1-${customer.id}`}
-                        href={`/customers/${customer.id}`}
+                        href={`/customers/${customer.slug}`}
                         className="max-w-[220px] truncate font-medium underline-offset-4 hover:underline"
                       >
                         {customer.name}
@@ -472,7 +472,7 @@ export default function CustomersPage() {
                   </TableCell>
                   <TableCell data-testid="customers-TableCell-10" id={`customers-TableCell-10-${customer.id}`} className="text-right">
                     <Button data-testid="customers-Button-1" id={`customers-Button-1-${customer.id}`} className="customers-Button-1" asChild variant="ghost" size="sm">
-                      <Link data-testid="customers-Link-2" id={`customers-Link-2-${customer.id}`} className="customers-Link-2" href={`/customers/${customer.id}`}>เปิด</Link>
+                      <Link data-testid="customers-Link-2" id={`customers-Link-2-${customer.id}`} className="customers-Link-2" href={`/customers/${customer.slug}`}>เปิด</Link>
                     </Button>
                   </TableCell>
                 </TableRow>

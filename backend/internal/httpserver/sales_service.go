@@ -243,6 +243,7 @@ type dispositionTypeDimension struct {
 
 type customerListItem struct {
 	ID                    int64   `json:"id"`
+	Slug                  string  `json:"slug"`
 	Name                  string  `json:"name"`
 	Phone                 *string `json:"phone"`
 	GenderLabel           *string `json:"gender_label"`
@@ -263,6 +264,7 @@ type customerListItem struct {
 
 type customerProfile struct {
 	ID                    int64   `json:"id"`
+	Slug                  string  `json:"slug"`
 	Name                  string  `json:"name"`
 	Phone                 *string `json:"phone"`
 	Email                 *string `json:"email"`
@@ -472,7 +474,7 @@ func (s *salesService) Dimensions(ctx context.Context) (*dimensionsPayload, erro
 // Customers
 // ---------------------------------------------------------------------------
 
-const customerProfileSelect = `SELECT v.id, v.name, v.phone, v.email::text, v.social_name, v.social_url,
+const customerProfileSelect = `SELECT v.id, c.slug, v.name, v.phone, v.email::text, v.social_name, v.social_url,
        c.sales_channel,
        v.flag, v.flag_note, v.notes, v.traits_source, v.traits_updated_at,
        v.gender_code, v.gender_label,
@@ -495,7 +497,7 @@ func (s *salesService) scanCustomerProfile(row pgx.Row) (*customerProfile, error
 	var createdAt, updatedAt time.Time
 
 	err := row.Scan(
-		&profile.ID, &profile.Name, &profile.Phone, &profile.Email, &profile.SocialName, &profile.SocialURL,
+		&profile.ID, &profile.Slug, &profile.Name, &profile.Phone, &profile.Email, &profile.SocialName, &profile.SocialURL,
 		&profile.SalesChannel,
 		&profile.Flag, &profile.FlagNote, &profile.Notes, &profile.TraitsSource, &traitsUpdatedAt,
 		&profile.GenderCode, &profile.GenderLabel,
@@ -518,6 +520,22 @@ func (s *salesService) scanCustomerProfile(row pgx.Row) (*customerProfile, error
 	profile.CreatedAt = s.formatTimestamp(&createdAt)
 	profile.UpdatedAt = s.formatTimestamp(&updatedAt)
 	return &profile, nil
+}
+
+func (s *salesService) ResolveCustomerID(ctx context.Context, ref string) (int64, error) {
+	ref = strings.TrimSpace(ref)
+	if ref == "" {
+		return 0, errCustomerNotFound
+	}
+	var id int64
+	err := s.pool.QueryRow(ctx, `SELECT id FROM customers WHERE slug = $1 AND deleted_at IS NULL`, ref).Scan(&id)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return 0, errCustomerNotFound
+	}
+	if err != nil {
+		return 0, fmt.Errorf("resolve customer slug %q: %w", ref, err)
+	}
+	return id, nil
 }
 
 func (s *salesService) customerProfileByID(ctx context.Context, db dbHandle, id int64) (*customerProfile, error) {
@@ -550,22 +568,22 @@ func (s *salesService) customerListWhere(params customerListParams) (string, []a
 	}
 
 	if params.query != "" {
-		add(`name ILIKE '%%' || $%d || '%%'`, params.query)
+		add(`v.name ILIKE '%%' || $%d || '%%'`, params.query)
 	}
 	if params.priceGrade != "" {
-		add(`price_grade_code = $%d`, params.priceGrade)
+		add(`v.price_grade_code = $%d`, params.priceGrade)
 	}
 	if params.talkGrade != "" {
-		add(`talk_grade_code = $%d`, params.talkGrade)
+		add(`v.talk_grade_code = $%d`, params.talkGrade)
 	}
 	if params.urgencyGrade != "" {
-		add(`urgency_grade_code = $%d`, params.urgencyGrade)
+		add(`v.urgency_grade_code = $%d`, params.urgencyGrade)
 	}
 	if params.customerType != "" {
-		add(`customer_type_code = $%d`, params.customerType)
+		add(`v.customer_type_code = $%d`, params.customerType)
 	}
 	if params.channel != "" {
-		add(`preferred_channel_code = $%d`, params.channel)
+		add(`v.preferred_channel_code = $%d`, params.channel)
 	}
 
 	if len(clauses) == 0 {
@@ -578,31 +596,32 @@ func (s *salesService) Customers(ctx context.Context, params customerListParams)
 	where, args := s.customerListWhere(params)
 
 	var total int64
-	if err := s.pool.QueryRow(ctx, `SELECT count(*) FROM v_customer_360`+where, args...).Scan(&total); err != nil {
+	if err := s.pool.QueryRow(ctx, `SELECT count(*) FROM v_customer_360 v`+where, args...).Scan(&total); err != nil {
 		return nil, fmt.Errorf("count customers: %w", err)
 	}
 
-	orderBy := "revenue_satang DESC, name ASC, id ASC"
+	orderBy := "v.revenue_satang DESC, v.name ASC, v.id ASC"
 	switch params.sort {
 	case "recent":
-		orderBy = "last_purchase_on DESC NULLS LAST, name ASC, id ASC"
+		orderBy = "v.last_purchase_on DESC NULLS LAST, v.name ASC, v.id ASC"
 	case "name":
-		orderBy = "name ASC, id ASC"
+		orderBy = "v.name ASC, v.id ASC"
 	}
 
-	query := `SELECT id, name, phone, gender_label,
-       price_grade_code, price_grade_label, talk_grade_code, talk_grade_label,
-       urgency_grade_code, urgency_grade_label, customer_type_label, preferred_channel_label,
-       orders_count, revenue_satang, to_char(last_purchase_on, 'YYYY-MM-DD'),
-       flag, dispositions_count
-FROM v_customer_360` + where + " ORDER BY " + orderBy +
+	query := `SELECT v.id, c.slug, v.name, v.phone, v.gender_label,
+       v.price_grade_code, v.price_grade_label, v.talk_grade_code, v.talk_grade_label,
+       v.urgency_grade_code, v.urgency_grade_label, v.customer_type_label, v.preferred_channel_label,
+       v.orders_count, v.revenue_satang, to_char(v.last_purchase_on, 'YYYY-MM-DD'),
+       v.flag, v.dispositions_count
+FROM v_customer_360 v
+JOIN customers c ON c.id = v.id` + where + " ORDER BY " + orderBy +
 		fmt.Sprintf(" LIMIT $%d OFFSET $%d", len(args)+1, len(args)+2)
 
 	pageArgs := append(append([]any{}, args...), params.limit, (params.page-1)*params.limit)
 
 	items, err := collectRows(ctx, s.pool, query, pageArgs, func(row pgx.Rows) (customerListItem, error) {
 		var item customerListItem
-		err := row.Scan(&item.ID, &item.Name, &item.Phone, &item.GenderLabel,
+		err := row.Scan(&item.ID, &item.Slug, &item.Name, &item.Phone, &item.GenderLabel,
 			&item.PriceGradeCode, &item.PriceGradeLabel, &item.TalkGradeCode, &item.TalkGradeLabel,
 			&item.UrgencyGradeCode, &item.UrgencyGradeLabel, &item.CustomerTypeLabel, &item.PreferredChannelLabel,
 			&item.OrdersCount, &item.RevenueSatang, &item.LastPurchaseOn,
@@ -648,12 +667,13 @@ func (s *salesService) Customer(ctx context.Context, id int64) (*customerDetailP
 
 	if len(orderIDs) > 0 {
 		itemRows, err := s.pool.Query(ctx, `
-			SELECT id, order_id, product_id, name_snapshot, sku_snapshot, qty,
-			       unit_price_satang, unit_cost_satang, line_price_satang, line_cost_satang,
-			       cost_source, notes
-			FROM order_items
-			WHERE order_id = ANY($1)
-			ORDER BY id
+			SELECT oi.id, oi.order_id, oi.product_id, p.slug, oi.name_snapshot, oi.sku_snapshot, oi.qty,
+			       oi.unit_price_satang, oi.unit_cost_satang, oi.line_price_satang, oi.line_cost_satang,
+			       oi.cost_source, oi.notes
+			FROM order_items oi
+			LEFT JOIN products p ON p.id = oi.product_id
+			WHERE oi.order_id = ANY($1)
+			ORDER BY oi.id
 		`, orderIDs)
 		if err != nil {
 			return nil, fmt.Errorf("customer %d order items: %w", id, err)
@@ -664,7 +684,7 @@ func (s *salesService) Customer(ctx context.Context, id int64) (*customerDetailP
 			var orderID int64
 			var item orderItemLine
 			if err := itemRows.Scan(
-				&item.ID, &orderID, &item.ProductID, &item.Name, &item.SKU, &item.Qty,
+				&item.ID, &orderID, &item.ProductID, &item.ProductSlug, &item.Name, &item.SKU, &item.Qty,
 				&item.UnitPriceSatang, &item.UnitCostSatang, &item.LinePriceSatang, &item.LineCostSatang,
 				&item.CostSource, &item.Notes,
 			); err != nil {

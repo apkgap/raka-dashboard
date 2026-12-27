@@ -21,6 +21,7 @@ type paymentLedgerItem struct {
 	OrderID            int64   `json:"order_id"`
 	OrderNo            string  `json:"order_no"`
 	CustomerID         int64   `json:"customer_id"`
+	CustomerSlug       string  `json:"customer_slug"`
 	CustomerName       string  `json:"customer_name"`
 	Direction          string  `json:"direction"`
 	AmountSatang       int64   `json:"amount_satang"`
@@ -50,7 +51,7 @@ type paymentsSummaryPayload struct {
 // Queries
 // ---------------------------------------------------------------------------
 
-const paymentSelect = `SELECT p.id, p.order_id, o.order_no, o.customer_id, c.name,
+const paymentSelect = `SELECT p.id, p.order_id, o.order_no, o.customer_id, c.slug, c.name,
        p.direction, p.amount_satang, p.method, pm.code, pm.label_th,
        p.paid_at, p.reference, p.note
 FROM payments p
@@ -104,7 +105,7 @@ func (s *salesService) Payments(ctx context.Context, params paymentListParams) (
 	items, err := collectRows(ctx, s.pool, query, pageArgs, func(row pgx.Rows) (paymentLedgerItem, error) {
 		var item paymentLedgerItem
 		var paidAt time.Time
-		err := row.Scan(&item.ID, &item.OrderID, &item.OrderNo, &item.CustomerID, &item.CustomerName,
+		err := row.Scan(&item.ID, &item.OrderID, &item.OrderNo, &item.CustomerID, &item.CustomerSlug, &item.CustomerName,
 			&item.Direction, &item.AmountSatang, &item.Method, &item.PaymentMethodCode,
 			&item.PaymentMethodLabel, &paidAt, &item.Reference, &item.Note)
 		if err != nil {

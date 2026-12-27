@@ -130,7 +130,7 @@ export function CustomerEditForm({
     setFields({});
 
     try {
-      const updated = await updateCustomer(customer.id, patch);
+      const updated = await updateCustomer(customer.slug, patch);
       const next: Draft = {
         ...draftFromCustomer(updated),
         salesChannel: draft.salesChannel.trim(),

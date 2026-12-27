@@ -573,7 +573,7 @@ export default function CustomerMembershipPage() {
                         <TableRow data-testid="customers-membership-TableRow-2" id={`customers-membership-TableRow-2-${c.id}`} className="customers-membership-TableRow-2" key={c.id}>
                           <TableCell data-testid="customers-membership-TableCell-1" id={`customers-membership-TableCell-1-${c.id}`} className="font-medium">
                             <Link data-testid="customers-membership-Link-1" id={`customers-membership-Link-1-${c.id}`}
-                              href={`/customers/${c.id}`}
+                              href={`/customers/${c.slug}`}
                               className="text-primary underline-offset-4 hover:underline"
                             >
                               {c.name}
@@ -627,7 +627,7 @@ export default function CustomerMembershipPage() {
                         <TableRow data-testid="customers-membership-TableRow-4" id={`customers-membership-TableRow-4-${c.id}`} className="customers-membership-TableRow-4" key={c.id}>
                           <TableCell data-testid="customers-membership-TableCell-5" id={`customers-membership-TableCell-5-${c.id}`} className="font-medium">
                             <Link data-testid="customers-membership-Link-2" id={`customers-membership-Link-2-${c.id}`}
-                              href={`/customers/${c.id}`}
+                              href={`/customers/${c.slug}`}
                               className="text-primary underline-offset-4 hover:underline"
                             >
                               {c.name}
@@ -716,7 +716,7 @@ export default function CustomerMembershipPage() {
                   <TableRow data-testid="customers-membership-TableRow-6" id={`customers-membership-TableRow-6-${c.id}`} className="customers-membership-TableRow-6" key={c.id}>
                     <TableCell data-testid="customers-membership-TableCell-8" id={`customers-membership-TableCell-8-${c.id}`} className="font-medium">
                       <Link data-testid="customers-membership-Link-3" id={`customers-membership-Link-3-${c.id}`}
-                        href={`/customers/${c.id}`}
+                        href={`/customers/${c.slug}`}
                         className="text-primary underline-offset-4 hover:underline"
                       >
                         {c.name}
@@ -789,7 +789,7 @@ export default function CustomerMembershipPage() {
                 <TableRow data-testid="customers-membership-TableRow-8" id={`customers-membership-TableRow-8-${c.id}`} className="customers-membership-TableRow-8" key={c.id}>
                   <TableCell data-testid="customers-membership-TableCell-16" id={`customers-membership-TableCell-16-${c.id}`} className="font-medium">
                     <Link data-testid="customers-membership-Link-4" id={`customers-membership-Link-4-${c.id}`}
-                      href={`/customers/${c.id}`}
+                      href={`/customers/${c.slug}`}
                       className="text-primary underline-offset-4 hover:underline"
                     >
                       {c.name}

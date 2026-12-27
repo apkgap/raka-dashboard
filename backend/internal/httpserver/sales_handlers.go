@@ -56,9 +56,13 @@ func (s *Server) handleCustomerList(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleCustomerDetail(w http.ResponseWriter, r *http.Request) {
-	id, ok := pathIdentifier(r)
-	if !ok {
-		writeError(w, http.StatusNotFound, apiCodeCustomerNotFound, "customer not found")
+	id, err := s.sales.ResolveCustomerID(r.Context(), chi.URLParam(r, "id"))
+	if err != nil {
+		if errors.Is(err, errCustomerNotFound) {
+			writeError(w, http.StatusNotFound, apiCodeCustomerNotFound, "customer not found")
+			return
+		}
+		s.salesFailure(w, "resolve customer", err)
 		return
 	}
 
@@ -75,9 +79,13 @@ func (s *Server) handleCustomerDetail(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleCustomerTraits(w http.ResponseWriter, r *http.Request) {
-	id, ok := pathIdentifier(r)
-	if !ok {
-		writeError(w, http.StatusNotFound, apiCodeCustomerNotFound, "customer not found")
+	id, err := s.sales.ResolveCustomerID(r.Context(), chi.URLParam(r, "id"))
+	if err != nil {
+		if errors.Is(err, errCustomerNotFound) {
+			writeError(w, http.StatusNotFound, apiCodeCustomerNotFound, "customer not found")
+			return
+		}
+		s.salesFailure(w, "resolve customer", err)
 		return
 	}
 

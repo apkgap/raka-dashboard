@@ -238,7 +238,7 @@ export function CustomerCreateSheet({
         }
       }
       if (Object.keys(traitPatch).length > 0) {
-        customer = await updateCustomerTraits(customer.id, traitPatch);
+        customer = await updateCustomerTraits(customer.slug, traitPatch);
       }
       onCreated(customer);
       handleOpenChange(false);

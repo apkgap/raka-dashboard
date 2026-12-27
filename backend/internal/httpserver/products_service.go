@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"strconv"
 	"strings"
 	"time"
 
@@ -415,9 +414,8 @@ ORDER BY count(*) DESC, ` + column + ` ASC`
 // Detail
 // ---------------------------------------------------------------------------
 
-// ProductByRef resolves either an id or a slug, then loads the full record.
-// The routes accept both so an old /products/52 link keeps working next to the
-// readable /products/atk-a9-air.
+// ProductByRef resolves a product slug, then loads the full record.
+// Raw numeric ids are rejected to prevent catalog enumeration.
 func (s *productService) ProductByRef(ctx context.Context, ref string) (*productDetailPayload, error) {
 	record, err := s.productRecordByRef(ctx, ref)
 	if err != nil {
@@ -426,12 +424,9 @@ func (s *productService) ProductByRef(ctx context.Context, ref string) (*product
 	return s.productDetail(ctx, *record)
 }
 
-// ResolveID maps an id or slug route parameter to the numeric id used by
-// mutation handlers.
+// ResolveID maps a product slug route parameter to the numeric id used by
+// mutation handlers. Raw numeric ids are rejected.
 func (s *productService) ResolveID(ctx context.Context, ref string) (int64, error) {
-	if id, err := strconv.ParseInt(ref, 10, 64); err == nil && id > 0 {
-		return id, nil
-	}
 	record, err := s.productRecordByRef(ctx, ref)
 	if err != nil {
 		return 0, err
@@ -857,11 +852,12 @@ func slugify(name string) string {
 	return slug
 }
 
-// productRecordByRef accepts either the numeric id or the slug, so an old link
-// keeps working after the readable URL ships.
+// productRecordByRef resolves a product by its slug only.
+// Raw numeric ids are rejected to prevent catalog enumeration.
 func (s *productService) productRecordByRef(ctx context.Context, ref string) (*productRecord, error) {
-	if id, err := strconv.ParseInt(ref, 10, 64); err == nil && id > 0 {
-		return s.productRecordByID(ctx, s.pool, id)
+	ref = strings.TrimSpace(ref)
+	if ref == "" {
+		return nil, errProductNotFound
 	}
 	query := `SELECT ` + productRecordColumns + `
 FROM products p` + productSalesAggregate + `

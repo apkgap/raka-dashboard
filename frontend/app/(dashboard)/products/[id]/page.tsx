@@ -114,10 +114,10 @@ function ProductSkeleton() {
 export default function ProductDetailPage() {
   const canSeeMargin = useCanSeeMargin();
   const params = useParams<{ id: string }>();
-  // The list links by slug (readable, not enumerable); the API accepts either,
-  // so both /products/atk-a9 and /products/52 work.
+  // Product URLs use slug only; raw numeric IDs are rejected to prevent
+  // catalog enumeration.
   const productRef = decodeURIComponent((params.id ?? "").toString()).trim();
-  const validId = productRef.length > 0;
+  const validId = productRef.length > 0 && !/^\d+$/.test(productRef);
 
   const role = useAuthStore((state) => state.user?.role);
   const allowed = !!role && READ_ROLES.includes(role);

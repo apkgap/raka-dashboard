@@ -164,6 +164,7 @@ export type MembershipBrandRow = {
 
 export type MembershipCustomerRow = {
   id: number;
+  slug: string;
   name: string;
   social_name: string;
   flag: string;

@@ -159,6 +159,7 @@ export type CustomerSort = "revenue" | "recent" | "name";
 
 export type CustomerListItem = {
   id: number;
+  slug: string;
   name: string;
   phone: string | null;
   email?: string | null;
@@ -187,6 +188,7 @@ export type CustomerListResponse = {
 
 export type Customer = {
   id: number;
+  slug: string;
   name: string;
   phone: string | null;
   email: string | null;
@@ -245,6 +247,7 @@ export type Disposition = {
   period_text: string | null;
   raw_chat_name: string;
   customer_id: number | null;
+  customer_slug: string | null;
   customer_name: string | null;
   chat_thread_id: number | null;
   type_code: string;
@@ -349,6 +352,7 @@ export type OrderSummary = {
   order_no: string;
   sale_day: string;
   customer_id: number;
+  customer_slug: string;
   customer_name: string;
   chat_name: string | null;
   price_grade_code: string | null;
@@ -395,6 +399,7 @@ export type Order360 = OrderSummary & {
 export type OrderItem = {
   id: number;
   product_id: number | null;
+  product_slug: string | null;
   name: string;
   sku: string | null;
   qty: number;
@@ -476,6 +481,7 @@ export type PaymentListItem = {
   order_id: number | null;
   order_no: string | null;
   customer_id: number | null;
+  customer_slug: string | null;
   customer_name: string | null;
   direction: PaymentDirection;
   amount_satang: number;
@@ -632,6 +638,7 @@ export type GradeReportResponse = {
 
 export type TopCustomerReportRow = {
   id: number;
+  slug: string;
   name: string;
   orders_count: number;
   revenue_satang: number;

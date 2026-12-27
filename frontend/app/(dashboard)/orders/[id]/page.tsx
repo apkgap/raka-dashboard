@@ -306,7 +306,7 @@ export default function OrderDetailPage() {
               <CardDescription data-testid="orders-id-CardDescription-1" id="orders-id-CardDescription-1" className="orders-id-CardDescription-1">
                 วันที่ขาย {formatShortDate(order.sale_day)} ·{" "}
                 <Link data-testid="orders-id-Link-2" id="orders-id-Link-2"
-                  href={`/customers/${order.customer_id}`}
+                  href={`/customers/${order.customer_slug}`}
                   className="underline underline-offset-4"
                 >
                   {order.customer_name}
@@ -466,11 +466,11 @@ export default function OrderDetailPage() {
                     <TableRow data-testid="orders-id-TableRow-5" id={`orders-id-TableRow-5-${item.id}`} className="orders-id-TableRow-5" key={item.id}>
                       <TableCell data-testid="orders-id-TableCell-4" id={`orders-id-TableCell-4-${item.id}`} className="orders-id-TableCell-4">
                         <p id={`orders-id-p-14-${item.id}`} data-testid="orders-id-p-14" className="max-w-[280px] font-medium">
-                          {item.product_id ? (
+                          {item.product_slug ? (
                             <Link
                               id={`orders-id-Link-3-${item.id}`}
                               data-testid="orders-id-Link-3"
-                              href={`/products/${item.product_id}`}
+                              href={`/products/${item.product_slug}`}
                               className="inline-flex items-center gap-1 text-emerald-600 underline decoration-emerald-600/40 underline-offset-4 hover:text-emerald-500 dark:text-emerald-400 dark:decoration-emerald-400/50 dark:hover:text-emerald-300"
                             >
                               <span id={`orders-id-span-6-${item.id}`} data-testid="orders-id-span-6" className="truncate">{item.name}</span>
@@ -566,7 +566,7 @@ export default function OrderDetailPage() {
                                 size="sm"
                                 className="h-7 gap-1 px-2 text-xs"
                               >
-                                <Link className="orders-id-Link-4" id={`orders-id-Link-4-${item.id}`} data-testid="orders-id-Link-4" href={`/products/${item.product_id}`}>
+                                <Link className="orders-id-Link-4" id={`orders-id-Link-4-${item.id}`} data-testid="orders-id-Link-4" href={`/products/${item.product_slug ?? ""}`}>
                                   สินค้า
                                   <RiExternalLinkLine id={`orders-id-RiExternalLinkLine-2-${item.id}`} data-testid="orders-id-RiExternalLinkLine-2" className="h-3 w-3" />
                                 </Link>

@@ -72,6 +72,7 @@ function makeDraftRef(): string {
 function customerToListItem(customer: Customer): CustomerListItem {
   return {
     id: customer.id,
+    slug: customer.slug,
     name: customer.name,
     phone: customer.phone,
     email: customer.email,

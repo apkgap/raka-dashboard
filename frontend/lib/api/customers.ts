@@ -41,12 +41,15 @@ export async function getCustomers(
 }
 
 export async function getCustomer(
-  id: number,
+  ref: string,
   signal?: AbortSignal,
 ): Promise<CustomerDetailResponse> {
-  const result = await apiFetch<CustomerDetailResponse>(`/customers/${id}`, {
-    signal,
-  });
+  const result = await apiFetch<CustomerDetailResponse>(
+    `/customers/${encodeURIComponent(ref)}`,
+    {
+      signal,
+    },
+  );
   return {
     ...result,
     customer: {
@@ -79,13 +82,13 @@ export async function createCustomer(
 }
 
 export async function updateCustomer(
-  id: number,
+  ref: string,
   patch: CustomerWriteInput,
   signal?: AbortSignal,
 ): Promise<Customer> {
   await ensureCsrf();
   const result = await apiFetch<Customer | CustomerResponse>(
-    `/customers/${id}`,
+    `/customers/${encodeURIComponent(ref)}`,
     {
       method: "PATCH",
       body: JSON.stringify(patch),
@@ -96,23 +99,23 @@ export async function updateCustomer(
 }
 
 export async function deleteCustomer(
-  id: number,
+  ref: string,
   signal?: AbortSignal,
 ): Promise<void> {
   await ensureCsrf();
-  await apiFetch<void>(`/customers/${id}`, {
+  await apiFetch<void>(`/customers/${encodeURIComponent(ref)}`, {
     method: "DELETE",
     signal,
   });
 }
 
 export async function updateCustomerTraits(
-  id: number,
+  ref: string,
   patch: CustomerTraitsPatch,
   signal?: AbortSignal,
 ): Promise<Customer> {
   await ensureCsrf();
-  return apiFetch<Customer>(`/customers/${id}/traits`, {
+  return apiFetch<Customer>(`/customers/${encodeURIComponent(ref)}/traits`, {
     method: "PATCH",
     body: JSON.stringify(patch),
     signal,

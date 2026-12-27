@@ -509,7 +509,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
                   </TableCell>
                   <TableCell data-testid="orders-orders-screen-TableCell-5" id={`orders-orders-screen-TableCell-5-${order.id}`} className="min-w-[200px]">
                     <Link data-testid="orders-orders-screen-Link-2" id={`orders-orders-screen-Link-2-${order.id}`}
-                      href={`/customers/${order.customer_id}`}
+                      href={`/customers/${order.customer_slug}`}
                       className="block max-w-[220px] truncate font-medium underline-offset-4 hover:underline"
                     >
                       {order.customer_name}

@@ -326,7 +326,7 @@ export function TopCustomersTable({
               <TableRow data-testid="reports-report-tables-TableRow-11" id={`reports-report-tables-TableRow-11-${row.id}`} className="reports-report-tables-TableRow-11" key={row.id}>
                 <TableCell data-testid="reports-report-tables-TableCell-24" id={`reports-report-tables-TableCell-24-${row.id}`} className="max-w-[220px] truncate font-medium">
                   <Link data-testid="reports-report-tables-Link-1" id={`reports-report-tables-Link-1-${row.id}`}
-                    href={`/customers/${row.id}`}
+                    href={`/customers/${row.slug}`}
                     className="underline-offset-4 hover:underline"
                   >
                     {row.name}
