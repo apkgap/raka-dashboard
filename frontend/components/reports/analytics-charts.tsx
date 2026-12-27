@@ -384,7 +384,7 @@ export function ProfitWaterfallChart({
       series={[{ label: "จำนวนเงิน", valueKind: "baht" }]}
       orientation="horizontal"
       sort="none"
-      labelWidth={130}
+      labelWidth={112}
     />
   );
 }

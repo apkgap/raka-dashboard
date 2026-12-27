@@ -202,7 +202,7 @@ export function OverallGradeBadge({
         id={`${id}-tooltip`}
         data-testid="dashboard-overall-grade-tooltip"
         role="tooltip"
-        className="pointer-events-none absolute left-1/2 top-full z-50 mt-1.5 hidden w-56 -translate-x-1/2 flex-col gap-1.5 rounded-lg border border-border bg-popover p-2.5 text-left text-xs text-popover-foreground shadow-lg group-hover:flex group-focus-within:flex"
+        className="pointer-events-none absolute left-0 top-full z-50 mt-1.5 hidden w-56 max-w-[calc(100vw-2rem)] flex-col gap-1.5 rounded-lg border border-border bg-popover p-2.5 text-left text-xs text-popover-foreground shadow-lg group-hover:flex group-focus-within:flex sm:left-1/2 sm:-translate-x-1/2"
       >
         <div id={`${id}-tooltip-head`} data-testid="dashboard-overall-grade-tooltip-head" className="flex items-center justify-between border-b border-border/60 pb-1 font-medium">
           <span className="dashboard-overall-grade-tooltip-title" id={`${id}-tooltip-title`} data-testid="dashboard-overall-grade-tooltip-title">
