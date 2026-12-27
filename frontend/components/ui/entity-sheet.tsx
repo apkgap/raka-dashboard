@@ -82,13 +82,13 @@ export function EntitySheet({
           // p-0 because the header, body and footer own their spacing; the
           // direct-child button is the primitive's built-in X, and the header
           // below is the one place that X is rendered.
-          "flex h-full w-full flex-col gap-0 overflow-hidden p-0 [&>button]:hidden",
+          "flex h-[100dvh] w-full max-w-none flex-col gap-0 overflow-hidden p-0 [&>button]:hidden",
           desktopCentered &&
             "md:inset-auto md:left-1/2 md:top-1/2 md:h-auto md:max-h-[85vh] md:w-full md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-lg md:border",
           sizeClass[size],
         )}
       >
-        <SheetHeader className="flex flex-row items-start gap-3 space-y-0 px-6 py-4 text-left">
+        <SheetHeader className="flex flex-row items-start gap-3 space-y-0 px-4 py-4 text-left sm:px-6">
           {destructive && (
             <span
               aria-hidden="true"
@@ -118,12 +118,12 @@ export function EntitySheet({
           </SheetClose>
         </SheetHeader>
 
-        <div className="max-h-[calc(100vh-10rem)] min-h-0 flex-1 space-y-4 overflow-y-auto px-6 py-4 sm:max-h-none">
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-6">
           {children}
         </div>
 
         {hasActions && (
-          <div className="flex flex-col-reverse gap-2 border-t px-6 py-4 sm:flex-row sm:justify-end">
+          <div className="flex flex-col-reverse gap-2 border-t px-4 py-3 sm:flex-row sm:justify-end sm:px-6 sm:py-4">
             {footer.secondary}
             {footer.cancelLabel !== undefined && (
               <Button
