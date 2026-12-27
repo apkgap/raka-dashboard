@@ -1,7 +1,9 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { RiArrowDownSLine, RiTableLine } from "@remixicon/react";
 
+import { Badge } from "@/components/ui/badge";
 import {
   Card,
   CardContent,
@@ -52,51 +54,116 @@ export function ChartCaveat({ children }: { children: ReactNode }) {
   );
 }
 
-/** The `<details>` copy of the numbers, so a chart is never the only source. */
+/** Collapsible accordion copy of the numbers, so a chart is never the only source. */
 export function ChartDataTable({ table }: { table: ChartTable }) {
+  const [open, setOpen] = useState(false);
+
   if (table.rows.length === 0) {
     return null;
   }
+
   return (
-    <details id="charts-chart-card-details-1" data-testid="charts-chart-card-details-1" className="mt-3 rounded-md border border-border bg-muted/20 px-2 py-1.5 text-xs">
-      <summary id="charts-chart-card-summary-1" data-testid="charts-chart-card-summary-1" className="cursor-pointer select-none font-medium text-muted-foreground">
-        ตารางข้อมูล ({table.rows.length} แถว)
-      </summary>
-      <div id="charts-chart-card-div-2" data-testid="charts-chart-card-div-2" className="mt-2 max-h-72 overflow-auto">
-        <table id="charts-chart-card-table-1" data-testid="charts-chart-card-table-1" className="w-full min-w-[280px] border-collapse text-left">
-          <thead id="charts-chart-card-thead-1" className="charts-chart-card-thead-1" data-testid="charts-chart-card-thead-1">
-            <tr id="charts-chart-card-tr-1" className="charts-chart-card-tr-1" data-testid="charts-chart-card-tr-1">
-              {table.columns.map((column) => (
-                <th id={`charts-chart-card-th-1-${column}`} data-testid="charts-chart-card-th-1"
-                  key={column}
-                  scope="col"
-                  className="whitespace-nowrap border-b border-border pb-1 pr-2 font-medium text-muted-foreground"
-                >
-                  {column}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody id="charts-chart-card-tbody-1" className="charts-chart-card-tbody-1" data-testid="charts-chart-card-tbody-1">
-            {table.rows.map((row, rowIndex) => (
-              <tr id={`charts-chart-card-tr-2-${rowIndex}`} className="charts-chart-card-tr-2" data-testid="charts-chart-card-tr-2" key={rowIndex}>
-                {row.map((cell, cellIndex) => (
-                  <td id={`charts-chart-card-td-1-${cellIndex}`} data-testid="charts-chart-card-td-1"
-                    key={cellIndex}
-                    className={cn(
-                      "whitespace-nowrap border-b border-border/40 py-1 pr-2",
-                      cellIndex === 0 ? "text-left" : "text-right tabular-nums",
-                    )}
+    <div
+      id="charts-chart-card-details-1"
+      data-testid="charts-chart-card-details-1"
+      className="mt-3 overflow-hidden rounded-lg border border-border bg-muted/20"
+    >
+      <button
+        id="charts-chart-card-summary-1"
+        data-testid="charts-chart-card-summary-1"
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((current) => !current)}
+        className={cn(
+          "flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-xs font-medium transition-colors",
+          "hover:bg-muted/60 active:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+          open ? "bg-muted/50 text-foreground" : "text-muted-foreground",
+        )}
+      >
+        <span data-testid="charts-chart-card-span-1" id="charts-chart-card-span-1" className="flex min-w-0 items-center gap-2">
+          <RiTableLine data-testid="charts-chart-card-RiTableLine-1" id="charts-chart-card-RiTableLine-1" className="size-3.5 shrink-0" />
+          <span data-testid="charts-chart-card-span-2" id="charts-chart-card-span-2" className="truncate">ตารางข้อมูล</span>
+          <Badge data-testid="charts-chart-card-Badge-1" id="charts-chart-card-Badge-1" variant="secondary" className="px-1.5 py-0 text-[10px] font-medium tabular-nums">
+            {table.rows.length} แถว
+          </Badge>
+        </span>
+        <span data-testid="charts-chart-card-span-3" id="charts-chart-card-span-3" className="flex shrink-0 items-center gap-1 text-[11px] font-normal text-muted-foreground">
+          {open ? "ซ่อน" : "ดูข้อมูล"}
+          <RiArrowDownSLine data-testid="charts-chart-card-RiArrowDownSLine-1" id="charts-chart-card-RiArrowDownSLine-1"
+            className={cn(
+              "size-4 shrink-0 transition-transform duration-200",
+              open && "rotate-180",
+            )}
+          />
+        </span>
+      </button>
+
+      {open && (
+        <div
+          id="charts-chart-card-div-2"
+          data-testid="charts-chart-card-div-2"
+          className="max-h-72 overflow-auto border-t border-border bg-background px-3 py-2 text-xs"
+        >
+          <table
+            id="charts-chart-card-table-1"
+            data-testid="charts-chart-card-table-1"
+            className="w-full min-w-[280px] border-collapse text-left"
+          >
+            <thead
+              id="charts-chart-card-thead-1"
+              className="charts-chart-card-thead-1"
+              data-testid="charts-chart-card-thead-1"
+            >
+              <tr
+                id="charts-chart-card-tr-1"
+                className="charts-chart-card-tr-1"
+                data-testid="charts-chart-card-tr-1"
+              >
+                {table.columns.map((column) => (
+                  <th
+                    id={`charts-chart-card-th-1-${column}`}
+                    data-testid="charts-chart-card-th-1"
+                    key={column}
+                    scope="col"
+                    className="whitespace-nowrap border-b border-border pb-1.5 pr-2 font-medium text-muted-foreground"
                   >
-                    {cell}
-                  </td>
+                    {column}
+                  </th>
                 ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </details>
+            </thead>
+            <tbody
+              id="charts-chart-card-tbody-1"
+              className="charts-chart-card-tbody-1"
+              data-testid="charts-chart-card-tbody-1"
+            >
+              {table.rows.map((row, rowIndex) => (
+                <tr
+                  id={`charts-chart-card-tr-2-${rowIndex}`}
+                  className="charts-chart-card-tr-2"
+                  data-testid="charts-chart-card-tr-2"
+                  key={rowIndex}
+                >
+                  {row.map((cell, cellIndex) => (
+                    <td
+                      id={`charts-chart-card-td-1-${cellIndex}`}
+                      data-testid="charts-chart-card-td-1"
+                      key={cellIndex}
+                      className={cn(
+                        "whitespace-nowrap border-b border-border/40 py-1.5 pr-2 last:border-b-0",
+                        cellIndex === 0 ? "text-left" : "text-right tabular-nums",
+                      )}
+                    >
+                      {cell}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
   );
 }
 
