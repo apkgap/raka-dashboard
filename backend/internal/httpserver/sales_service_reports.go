@@ -96,9 +96,9 @@ func (s *salesService) ReportSummary(ctx context.Context, window dateRange) (*re
        COALESCE(SUM(profit_satang), 0)::bigint,
        COALESCE(SUM(legacy_profit_satang), 0)::bigint,
        CASE WHEN COALESCE(SUM(bargained_total_satang), 0) = 0 THEN 0
-            ELSE (SUM(profit_satang) * 10000 / SUM(bargained_total_satang)) END::int,
+            ELSE (COALESCE(SUM(profit_satang), 0) * 10000 / SUM(bargained_total_satang)) END::int,
        CASE WHEN COALESCE(SUM(bargained_total_satang), 0) = 0 THEN 0
-            ELSE (SUM(legacy_profit_satang) * 10000 / SUM(bargained_total_satang)) END::int,
+            ELSE (COALESCE(SUM(legacy_profit_satang), 0) * 10000 / SUM(bargained_total_satang)) END::int,
        count(DISTINCT customer_id)::bigint
 FROM v_order_360
 WHERE `+closedStatuses+`
@@ -126,9 +126,9 @@ func (s *salesService) ReportMonthly(ctx context.Context, window dateRange) ([]m
        COALESCE(SUM(cost_total_satang), 0)::bigint,
        COALESCE(SUM(profit_satang), 0)::bigint,
        CASE WHEN COALESCE(SUM(bargained_total_satang), 0) = 0 THEN 0
-            ELSE (SUM(profit_satang) * 10000 / SUM(bargained_total_satang)) END::int,
+            ELSE (COALESCE(SUM(profit_satang), 0) * 10000 / SUM(bargained_total_satang)) END::int,
        CASE WHEN COALESCE(SUM(bargained_total_satang), 0) = 0 THEN 0
-            ELSE (SUM(legacy_profit_satang) * 10000 / SUM(bargained_total_satang)) END::int
+            ELSE (COALESCE(SUM(legacy_profit_satang), 0) * 10000 / SUM(bargained_total_satang)) END::int
 FROM v_order_360
 WHERE `+closedStatuses+`
   AND ($1::date IS NULL OR sale_day >= $1::date)
