@@ -7,7 +7,9 @@ import { BarsChart } from "@/components/charts/bars";
 import { ComboChart } from "@/components/charts/combo";
 import { GridHeatmap, type HeatCell, type HeatKey } from "@/components/charts/heatmap";
 import { LineChartTrend } from "@/components/charts/line-trend";
+import { MonthlyFinancialBars } from "@/components/stats/monthly-financial-bars";
 import { reasonText } from "@/components/stats/errors";
+import { useAuthStore } from "@/stores/auth";
 import { HeatmapCard, type HeatmapPeriod } from "@/components/charts/heatmap-card";
 import { getSalesHeatmap } from "@/lib/api/analytics";
 import { StatSection, type StatOption } from "@/components/stats/stat-section";
@@ -66,10 +68,15 @@ function averageOrderSatang(row: MonthlyReportRow): number {
  */
 export function OrderStatsPanel({
   range = {},
+  showFinancialBars = false,
 }: {
   range?: { from?: string; to?: string };
+  showFinancialBars?: boolean;
 } = {}) {
   const canSeeMargin = useCanSeeMargin();
+  const role = useAuthStore((state) => state.user?.role);
+  const canSeeCostProfitTable =
+    role === "owner" || role === "admin" || role === "manager";
   const [stats, setStats] = useState<OrderStats>(EMPTY_STATS);
   const [loading, setLoading] = useState(true);
   const [reloadKey, setReloadKey] = useState(0);
@@ -379,12 +386,46 @@ export function OrderStatsPanel({
           />
         )}
       </div>
-      <StatSection
-        className="min-w-0 xl:col-span-2"
-        title="ยอดขายรายเดือน"
-        options={monthlyOptions}
-        onRetry={retry}
-      />
+      {showFinancialBars && canSeeCostProfitTable ? (
+        <StatSection
+          className="min-w-0 xl:col-span-2"
+          title="สรุปรายรับ ต้นทุน กำไร รายเดือน"
+          options={[
+            {
+              value: "financial-bars",
+              label: "รายรับ / ต้นทุน / กำไร",
+              summary:
+                stats.monthly.length > 0
+                  ? `${formatCount(stats.monthly.length)} เดือน · ขายได้ ${formatCount(
+                      stats.monthly.reduce((sum, row) => sum + row.qty_total, 0),
+                    )} ชิ้น · รายรับ ${formatTHB(
+                      stats.monthly.reduce((sum, row) => sum + row.revenue_satang, 0),
+                    )} · ต้นทุน ${formatTHB(
+                      stats.monthly.reduce((sum, row) => sum + (row.cost_satang ?? 0), 0),
+                    )} · กำไร ${formatTHB(
+                      stats.monthly.reduce((sum, row) => sum + (row.profit_satang ?? 0), 0),
+                    )}`
+                  : undefined,
+              state: loading ? "loading" : stats.monthlyError ? "error" : "ready",
+              error: stats.monthlyError ?? undefined,
+              chart: (
+                <MonthlyFinancialBars
+                  rows={stats.monthly}
+                  showTable={canSeeCostProfitTable}
+                />
+              ),
+            },
+          ]}
+          onRetry={retry}
+        />
+      ) : (
+        <StatSection
+          className="min-w-0 xl:col-span-2"
+          title="ยอดขายรายเดือน"
+          options={monthlyOptions}
+          onRetry={retry}
+        />
+      )}
       <StatSection
         className="min-w-0"
         title="ช่วงเวลาที่ขายดี"

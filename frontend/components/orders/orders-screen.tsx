@@ -476,7 +476,10 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
         title="สถิติออเดอร์"
         description="ออเดอร์และรายได้รายเดือน ช่วงเวลาที่ขายดี และเส้นทางจากรายได้ถึงกำไร — โหลดเมื่อกดแสดงสถิติ"
       >
-        <OrderStatsPanel range={scope === "all" ? {} : (range ?? {})} />
+        <OrderStatsPanel
+          range={scope === "all" ? {} : (range ?? {})}
+          showFinancialBars={scope !== "all"}
+        />
       </StatsPanel>
 
       <Card data-testid="orders-orders-screen-Card-2" id="orders-orders-screen-Card-2" className="orders-orders-screen-Card-2">

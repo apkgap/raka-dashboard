@@ -73,6 +73,13 @@ func (s *Server) routes() http.Handler {
 		r.Group(func(r chi.Router) {
 			r.Use(s.requireAuth)
 			r.Use(s.requireRole("owner", "admin", "manager"))
+			// Monthly financial breakdown (qty, revenue, cost, profit) is visible to owner, admin, and manager.
+			r.Get("/reports/monthly", s.handleReportMonthly)
+		})
+
+		r.Group(func(r chi.Router) {
+			r.Use(s.requireAuth)
+			r.Use(s.requireRole("owner", "admin", "manager"))
 			// Cost and profit leave the API for the owner only: hiding the
 			// column in the browser would still ship the number.
 			r.Use(s.redactMargin)
@@ -96,7 +103,6 @@ func (s *Server) routes() http.Handler {
 			r.Get("/payments/series", s.handlePaymentSeries)
 			r.Get("/dispositions", s.handleDispositions)
 			r.Get("/reports/summary", s.handleReportSummary)
-			r.Get("/reports/monthly", s.handleReportMonthly)
 			r.Get("/reports/products", s.handleReportProducts)
 			r.Get("/reports/channels", s.handleReportChannels)
 			r.Get("/reports/grades", s.handleReportGrades)
@@ -119,6 +125,13 @@ func (s *Server) routes() http.Handler {
 			r.Get("/data-quality", s.handleDataQuality)
 			// Status only: the token itself is never exposed.
 			r.Get("/notifications/telegram", s.handleTelegramStatus)
+		})
+
+		r.Group(func(r chi.Router) {
+			r.Use(s.requireAuth)
+			r.Use(s.requireRole("owner", "admin", "manager"))
+			// Monthly financial breakdown (qty, revenue, cost, profit) is visible to owner, admin, and manager.
+			r.Get("/reports/monthly", s.handleReportMonthly)
 		})
 
 		r.Group(func(r chi.Router) {
