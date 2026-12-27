@@ -35,3 +35,14 @@ export async function createDimensionItem(
     body: JSON.stringify(payload),
   });
 }
+
+export async function updateDimensionItem(
+  group: DimensionGroupKey,
+  id: number,
+  payload: Omit<CreateDimensionPayload, "code">,
+): Promise<unknown> {
+  return apiFetch(`/dimensions/${encodeURIComponent(group)}/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}

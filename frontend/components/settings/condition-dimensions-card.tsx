@@ -4,12 +4,14 @@ import { useEffect, useState, type ReactNode } from "react";
 import {
   RiAddLine,
   RiArrowDownSLine,
+  RiPencilLine,
   RiRefreshLine,
 } from "@remixicon/react";
 
 import {
   createDimensionItem,
   getDimensions,
+  updateDimensionItem,
   type CreateDimensionPayload,
   type DimensionGroupKey,
 } from "@/lib/api/dimensions";
@@ -71,10 +73,46 @@ const GRADE_KEYS = new Set<DimensionGroupKey>([
   "talk_grades",
 ]);
 
+type DimensionFormState = {
+  code: string;
+  label_th: string;
+  min_margin_pct: string;
+  rounds_min: string;
+  rounds_max: string;
+  typical_discount_baht: string;
+  sla_hours: string;
+  risk_level: string;
+  requires_prepayment: boolean;
+  is_reseller: boolean;
+  is_repeat: boolean;
+  needs_tracking: boolean;
+  kind: string;
+  is_negative: boolean;
+};
+
+const EMPTY_FORM: DimensionFormState = {
+  code: "",
+  label_th: "",
+  min_margin_pct: "0",
+  rounds_min: "",
+  rounds_max: "",
+  typical_discount_baht: "",
+  sla_hours: "24",
+  risk_level: "none",
+  requires_prepayment: false,
+  is_reseller: false,
+  is_repeat: false,
+  needs_tracking: false,
+  kind: "bank",
+  is_negative: true,
+};
+
 type DimensionRow = {
+  id: number;
   code: string;
   label: string;
   values: ReactNode[];
+  form: DimensionFormState;
 };
 
 type DimensionGroup = {
@@ -114,6 +152,7 @@ function buildGroups(dimensions: Dimensions): DimensionGroup[] {
         "ตัวกรอง price_grade ใช้รหัสนี้ พร้อม margin ขั้นต่ำและส่วนลดที่พบปกติของแต่ละเกรด",
       headers: ["Margin ขั้นต่ำ", "ช่วงรอบต่อรอง", "ส่วนลดปกติ"],
       rows: dimensions.price_grades.map((grade) => ({
+        id: grade.id,
         code: grade.code,
         label: grade.label_th,
         values: [
@@ -125,6 +164,19 @@ function buildGroups(dimensions: Dimensions): DimensionGroup[] {
             ? "-"
             : formatTHB(grade.typical_discount_satang),
         ],
+        form: {
+          ...EMPTY_FORM,
+          code: grade.code,
+          label_th: grade.label_th,
+          min_margin_pct:
+            grade.min_margin_pct === null ? "0" : String(grade.min_margin_pct),
+          rounds_min: grade.rounds_min === null ? "" : String(grade.rounds_min),
+          rounds_max: grade.rounds_max === null ? "" : String(grade.rounds_max),
+          typical_discount_baht:
+            grade.typical_discount_satang === null
+              ? ""
+              : String(grade.typical_discount_satang / 100),
+        },
       })),
     },
     {
@@ -134,9 +186,16 @@ function buildGroups(dimensions: Dimensions): DimensionGroup[] {
         "ตัวกรอง urgency_grade — SLA คือชั่วโมงที่ควรตอบหรือส่งตามระดับความเร่งด่วน",
       headers: ["SLA (ชั่วโมง)"],
       rows: dimensions.urgency_grades.map((grade) => ({
+        id: grade.id,
         code: grade.code,
         label: grade.label_th,
         values: [grade.sla_hours],
+        form: {
+          ...EMPTY_FORM,
+          code: grade.code,
+          label_th: grade.label_th,
+          sla_hours: String(grade.sla_hours),
+        },
       })),
     },
     {
@@ -146,12 +205,20 @@ function buildGroups(dimensions: Dimensions): DimensionGroup[] {
         "ตัวกรอง talk_grade — ประเมินความเสี่ยงในการคุย และเงื่อนไขการเรียกเก็บเงินก่อน",
       headers: ["ความเสี่ยง", "ต้องโอนก่อน"],
       rows: dimensions.talk_grades.map((grade) => ({
+        id: grade.id,
         code: grade.code,
         label: grade.label_th,
         values: [
           riskLabels[grade.risk_level] ?? grade.risk_level,
           yesNo(grade.requires_prepayment),
         ],
+        form: {
+          ...EMPTY_FORM,
+          code: grade.code,
+          label_th: grade.label_th,
+          risk_level: grade.risk_level,
+          requires_prepayment: grade.requires_prepayment,
+        },
       })),
     },
     {
@@ -160,9 +227,17 @@ function buildGroups(dimensions: Dimensions): DimensionGroup[] {
       description: "ตัวกรอง type — บอกว่านับเป็นรีเซลหรือลูกค้าซื้อซ้ำ",
       headers: ["รีเซล", "ซื้อซ้ำ"],
       rows: dimensions.customer_types.map((type) => ({
+        id: type.id,
         code: type.code,
         label: type.label_th,
         values: [yesNo(type.is_reseller), yesNo(type.is_repeat)],
+        form: {
+          ...EMPTY_FORM,
+          code: type.code,
+          label_th: type.label_th,
+          is_reseller: type.is_reseller,
+          is_repeat: type.is_repeat,
+        },
       })),
     },
     {
@@ -171,9 +246,11 @@ function buildGroups(dimensions: Dimensions): DimensionGroup[] {
       description: "ความสัมพันธ์ระหว่างร้านกับลูกค้า (customers.relationship_code)",
       headers: [],
       rows: dimensions.relationship_types.map((type) => ({
+        id: type.id,
         code: type.code,
         label: type.label_th,
         values: [],
+        form: { ...EMPTY_FORM, code: type.code, label_th: type.label_th },
       })),
     },
     {
@@ -182,9 +259,16 @@ function buildGroups(dimensions: Dimensions): DimensionGroup[] {
       description: "ช่องทางจัดส่งที่บันทึกกับออเดอร์",
       headers: ["ต้องมีเลขพัสดุ"],
       rows: dimensions.delivery_channels.map((channel) => ({
+        id: channel.id,
         code: channel.code,
         label: channel.label_th,
         values: [yesNo(channel.needs_tracking)],
+        form: {
+          ...EMPTY_FORM,
+          code: channel.code,
+          label_th: channel.label_th,
+          needs_tracking: channel.needs_tracking,
+        },
       })),
     },
     {
@@ -193,9 +277,16 @@ function buildGroups(dimensions: Dimensions): DimensionGroup[] {
       description: "วิธีชำระเงินที่บันทึกกับการรับชำระ",
       headers: ["ประเภท"],
       rows: dimensions.payment_methods.map((method) => ({
+        id: method.id,
         code: method.code,
         label: method.label_th,
         values: [paymentKindLabels[method.kind] ?? method.kind],
+        form: {
+          ...EMPTY_FORM,
+          code: method.code,
+          label_th: method.label_th,
+          kind: method.kind,
+        },
       })),
     },
     {
@@ -204,9 +295,11 @@ function buildGroups(dimensions: Dimensions): DimensionGroup[] {
       description: "ที่มาของออเดอร์ (orders.sales_source_id)",
       headers: [],
       rows: dimensions.sales_sources.map((source) => ({
+        id: source.id,
         code: source.code,
         label: source.label_th,
         values: [],
+        form: { ...EMPTY_FORM, code: source.code, label_th: source.label_th },
       })),
     },
     {
@@ -215,9 +308,16 @@ function buildGroups(dimensions: Dimensions): DimensionGroup[] {
       description: "ใช้ในหน้า /dispositions — เชิงลบหมายถึงเสียโอกาสขาย",
       headers: ["เชิงลบ"],
       rows: dimensions.disposition_types.map((type) => ({
+        id: type.id,
         code: type.code,
         label: type.label_th,
         values: [yesNo(type.is_negative)],
+        form: {
+          ...EMPTY_FORM,
+          code: type.code,
+          label_th: type.label_th,
+          is_negative: type.is_negative,
+        },
       })),
     },
     {
@@ -226,9 +326,11 @@ function buildGroups(dimensions: Dimensions): DimensionGroup[] {
       description: "ใช้ในโปรไฟล์ลูกค้า (customers.gender_code)",
       headers: [],
       rows: dimensions.genders.map((gender) => ({
+        id: gender.id,
         code: gender.code,
         label: gender.label_th,
         values: [],
+        form: { ...EMPTY_FORM, code: gender.code, label_th: gender.label_th },
       })),
     },
   ];
@@ -238,10 +340,12 @@ function DimensionTable({
   groupKey,
   headers,
   rows,
+  onEdit,
 }: {
   groupKey: DimensionGroupKey;
   headers: string[];
   rows: DimensionRow[];
+  onEdit: (row: DimensionRow) => void;
 }) {
   if (rows.length === 0) {
     return (
@@ -263,6 +367,7 @@ function DimensionTable({
               {headers.map((header) => (
                 <TableHead data-testid="settings-condition-dimensions-card-TableHead-3" id={`settings-condition-dimensions-card-TableHead-3-${header}`} className="settings-condition-dimensions-card-TableHead-3" key={header}>{header}</TableHead>
               ))}
+              <TableHead data-testid="settings-condition-dimensions-card-TableHead-4" id="settings-condition-dimensions-card-TableHead-4" className="w-12 text-right">แก้</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody data-testid="settings-condition-dimensions-card-TableBody-1" id="settings-condition-dimensions-card-TableBody-1" className="settings-condition-dimensions-card-TableBody-1">
@@ -280,6 +385,20 @@ function DimensionTable({
                     {value}
                   </TableCell>
                 ))}
+                <TableCell data-testid="settings-condition-dimensions-card-TableCell-4" id={`settings-condition-dimensions-card-TableCell-4-${row.code}`} className="text-right">
+                  <Button data-testid="settings-condition-dimensions-card-Button-1"
+                    id={`settings-dim-edit-${groupKey}-${row.code}`}
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="h-7 w-7"
+                    aria-label={`แก้ไข ${row.label}`}
+                    title={`แก้ไข ${row.label}`}
+                    onClick={() => onEdit(row)}
+                  >
+                    <RiPencilLine data-testid="settings-condition-dimensions-card-RiPencilLine-1" id={`settings-condition-dimensions-card-RiPencilLine-1-${row.code}`} className="h-3.5 w-3.5" />
+                  </Button>
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -298,15 +417,30 @@ function DimensionTable({
             className="rounded-md border bg-muted/20 p-3 text-xs"
           >
             <div data-testid="settings-condition-dimensions-card-div-5" id={`settings-condition-dimensions-card-div-5-${row.code}`} className="flex items-start justify-between gap-2">
-              <span data-testid="settings-condition-dimensions-card-span-1" id={`settings-condition-dimensions-card-span-1-${row.code}`} className="font-medium text-foreground">{row.label}</span>
-              <Badge data-testid="settings-condition-dimensions-card-Badge-1" id={`settings-condition-dimensions-card-Badge-1-${row.code}`} variant="outline" className="shrink-0 font-mono text-[11px]">
-                {row.code}
-              </Badge>
+              <span data-testid="settings-condition-dimensions-card-span-1" id={`settings-condition-dimensions-card-span-1-${row.code}`} className="min-w-0 flex-1 font-medium text-foreground">
+                {row.label}
+              </span>
+              <div data-testid="settings-condition-dimensions-card-div-6" id={`settings-condition-dimensions-card-div-6-${row.code}`} className="flex shrink-0 items-center gap-1">
+                <Badge data-testid="settings-condition-dimensions-card-Badge-1" id={`settings-condition-dimensions-card-Badge-1-${row.code}`} variant="outline" className="font-mono text-[11px]">
+                  {row.code}
+                </Badge>
+                <Button data-testid="settings-condition-dimensions-card-Button-2"
+                  id={`settings-dim-edit-m-${groupKey}-${row.code}`}
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7"
+                  aria-label={`แก้ไข ${row.label}`}
+                  onClick={() => onEdit(row)}
+                >
+                  <RiPencilLine data-testid="settings-condition-dimensions-card-RiPencilLine-2" id={`settings-condition-dimensions-card-RiPencilLine-2-${row.code}`} className="h-3.5 w-3.5" />
+                </Button>
+              </div>
             </div>
             {headers.length > 0 && (
               <dl data-testid="settings-condition-dimensions-card-dl-1" id={`settings-condition-dimensions-card-dl-1-${row.code}`} className="mt-2 space-y-1 border-t pt-2">
                 {headers.map((header, index) => (
-                  <div data-testid="settings-condition-dimensions-card-div-6" id={`settings-condition-dimensions-card-div-6-${`${row.code}-m-${header}`}`}
+                  <div data-testid="settings-condition-dimensions-card-div-7" id={`settings-condition-dimensions-card-div-7-${`${row.code}-m-${header}`}`}
                     key={`${row.code}-m-${header}`}
                     className="flex items-center justify-between gap-2"
                   >
@@ -325,40 +459,6 @@ function DimensionTable({
   );
 }
 
-type AddDimensionFormState = {
-  code: string;
-  label_th: string;
-  min_margin_pct: string;
-  rounds_min: string;
-  rounds_max: string;
-  typical_discount_baht: string;
-  sla_hours: string;
-  risk_level: string;
-  requires_prepayment: boolean;
-  is_reseller: boolean;
-  is_repeat: boolean;
-  needs_tracking: boolean;
-  kind: string;
-  is_negative: boolean;
-};
-
-const EMPTY_FORM: AddDimensionFormState = {
-  code: "",
-  label_th: "",
-  min_margin_pct: "0",
-  rounds_min: "",
-  rounds_max: "",
-  typical_discount_baht: "",
-  sla_hours: "24",
-  risk_level: "none",
-  requires_prepayment: false,
-  is_reseller: false,
-  is_repeat: false,
-  needs_tracking: false,
-  kind: "bank",
-  is_negative: true,
-};
-
 function toError(error: unknown): Error {
   return error instanceof Error
     ? error
@@ -374,8 +474,10 @@ export function ConditionDimensionsCard() {
     price_grades: true,
   });
 
-  const [addingGroup, setAddingGroup] = useState<DimensionGroup | null>(null);
-  const [form, setForm] = useState<AddDimensionFormState>(EMPTY_FORM);
+  const [listPickerGroup, setListPickerGroup] = useState<DimensionGroup | null>(null);
+  const [activeGroup, setActiveGroup] = useState<DimensionGroup | null>(null);
+  const [editingRow, setEditingRow] = useState<DimensionRow | null>(null);
+  const [form, setForm] = useState<DimensionFormState>(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
@@ -413,16 +515,31 @@ export function ConditionDimensionsCard() {
   }
 
   function openAddSheet(group: DimensionGroup) {
-    setAddingGroup(group);
+    setActiveGroup(group);
+    setEditingRow(null);
     setForm(EMPTY_FORM);
     setSaveError(null);
   }
 
+  function openEditSheet(group: DimensionGroup, row: DimensionRow) {
+    setListPickerGroup(null);
+    setActiveGroup(group);
+    setEditingRow(row);
+    setForm(row.form);
+    setSaveError(null);
+  }
+
+  function closeFormSheet() {
+    setActiveGroup(null);
+    setEditingRow(null);
+    setSaveError(null);
+  }
+
   async function handleSave() {
-    if (!addingGroup) return;
+    if (!activeGroup) return;
     const code = form.code.trim();
     const label = form.label_th.trim();
-    if (!code) {
+    if (!editingRow && !code) {
       setSaveError("กรุณากรอกรหัส");
       return;
     }
@@ -432,11 +549,11 @@ export function ConditionDimensionsCard() {
     }
 
     const payload: CreateDimensionPayload = {
-      code: GRADE_KEYS.has(addingGroup.key) ? code.toUpperCase() : code,
+      code: GRADE_KEYS.has(activeGroup.key) ? code.toUpperCase() : code,
       label_th: label,
     };
 
-    if (addingGroup.key === "price_grades") {
+    if (activeGroup.key === "price_grades") {
       if (form.min_margin_pct.trim() !== "") {
         const margin = Number(form.min_margin_pct);
         if (Number.isNaN(margin) || margin < 0 || margin > 100) {
@@ -459,37 +576,43 @@ export function ConditionDimensionsCard() {
         }
         payload.typical_discount_satang = Math.round(baht * 100);
       }
-    } else if (addingGroup.key === "urgency_grades") {
+    } else if (activeGroup.key === "urgency_grades") {
       const sla = Number(form.sla_hours);
       if (Number.isNaN(sla) || sla <= 0) {
         setSaveError("SLA (ชั่วโมง) ต้องมากกว่า 0");
         return;
       }
       payload.sla_hours = Math.round(sla);
-    } else if (addingGroup.key === "talk_grades") {
+    } else if (activeGroup.key === "talk_grades") {
       payload.risk_level = form.risk_level;
       payload.requires_prepayment = form.requires_prepayment;
-    } else if (addingGroup.key === "customer_types") {
+    } else if (activeGroup.key === "customer_types") {
       if (form.is_reseller && form.is_repeat) {
         setSaveError("เลือกได้เพียงอย่างใดอย่างหนึ่งระหว่าง รีเซล และ ซื้อซ้ำ");
         return;
       }
       payload.is_reseller = form.is_reseller;
       payload.is_repeat = form.is_repeat;
-    } else if (addingGroup.key === "delivery_channels") {
+    } else if (activeGroup.key === "delivery_channels") {
       payload.needs_tracking = form.needs_tracking;
-    } else if (addingGroup.key === "payment_methods") {
+    } else if (activeGroup.key === "payment_methods") {
       payload.kind = form.kind;
-    } else if (addingGroup.key === "disposition_types") {
+    } else if (activeGroup.key === "disposition_types") {
       payload.is_negative = form.is_negative;
     }
 
     setSaving(true);
     setSaveError(null);
     try {
-      await createDimensionItem(addingGroup.key, payload);
-      const targetKey = addingGroup.key;
-      setAddingGroup(null);
+      const targetKey = activeGroup.key;
+      if (editingRow) {
+        const { code: _ignored, ...updatePayload } = payload;
+        void _ignored;
+        await updateDimensionItem(targetKey, editingRow.id, updatePayload);
+      } else {
+        await createDimensionItem(targetKey, payload);
+      }
+      closeFormSheet();
       setOpenGroups((prev) => ({ ...prev, [targetKey]: true }));
       setReloadKey((value) => value + 1);
     } catch (err: unknown) {
@@ -502,19 +625,19 @@ export function ConditionDimensionsCard() {
   return (
     <Card data-testid="settings-condition-dimensions-card-Card-1" className="settings-condition-dimensions-card-Card-1" id="settings-condition-dimensions-card-Card-1">
       <CardHeader data-testid="settings-condition-dimensions-card-CardHeader-1" className="settings-condition-dimensions-card-CardHeader-1" id="settings-condition-dimensions-card-CardHeader-1">
-        <div data-testid="settings-condition-dimensions-card-div-7"
+        <div data-testid="settings-condition-dimensions-card-div-8"
           id="settings-condition-dimensions-card-div-2"
           className="flex flex-wrap items-start justify-between gap-2"
         >
-          <div data-testid="settings-condition-dimensions-card-div-8" id="settings-condition-dimensions-card-div-3" className="space-y-1">
+          <div data-testid="settings-condition-dimensions-card-div-9" id="settings-condition-dimensions-card-div-3" className="space-y-1">
             <CardTitle data-testid="settings-condition-dimensions-card-CardTitle-1" className="settings-condition-dimensions-card-CardTitle-1" id="settings-condition-dimensions-card-CardTitle-1">
               เงื่อนไขลูกค้า (dimensions)
             </CardTitle>
             <CardDescription data-testid="settings-condition-dimensions-card-CardDescription-1" className="settings-condition-dimensions-card-CardDescription-1" id="settings-condition-dimensions-card-CardDescription-1">
-              กดหัวข้อเพื่อเปิด/ปิดตาราง และกดปุ่ม &ldquo;เพิ่ม&rdquo; เพื่อเพิ่มรหัสใหม่เข้าระบบได้ทันที
+              กดหัวข้อเพื่อเปิด/ปิดตาราง · กดปุ่มไอคอนดินสอหรือ &ldquo;แก้ไขลิสต์&rdquo; เพื่อแก้ไข · กด &ldquo;เพิ่ม&rdquo; เพื่อเพิ่มรหัสใหม่
             </CardDescription>
           </div>
-          <Button data-testid="settings-condition-dimensions-card-Button-1" className="settings-condition-dimensions-card-Button-1"
+          <Button data-testid="settings-condition-dimensions-card-Button-3" className="settings-condition-dimensions-card-Button-3"
             id="settings-condition-dimensions-card-Button-1"
             variant="outline"
             size="sm"
@@ -537,7 +660,7 @@ export function ConditionDimensionsCard() {
         )}
 
         {loading && !data && (
-          <div data-testid="settings-condition-dimensions-card-div-9" id="settings-condition-dimensions-card-div-4" className="space-y-2">
+          <div data-testid="settings-condition-dimensions-card-div-10" id="settings-condition-dimensions-card-div-4" className="space-y-2">
             {Array.from({ length: 5 }).map((_, index) => (
               <Skeleton data-testid="settings-condition-dimensions-card-Skeleton-1" id={`settings-condition-dimensions-card-Skeleton-1-${index}`} key={index} className="h-14 w-full" />
             ))}
@@ -552,7 +675,7 @@ export function ConditionDimensionsCard() {
               key={group.key}
               className="overflow-hidden rounded-lg border bg-card"
             >
-              <div data-testid="settings-condition-dimensions-card-div-10"
+              <div data-testid="settings-condition-dimensions-card-div-11"
                 id={`settings-dim-header-${group.key}`}
                 className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:px-4"
               >
@@ -582,21 +705,35 @@ export function ConditionDimensionsCard() {
                   </Badge>
                 </button>
 
-                <Button data-testid="settings-condition-dimensions-card-Button-2"
-                  id={`settings-dim-add-${group.key}`}
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="h-8 shrink-0 gap-1 px-2.5 text-xs"
-                  onClick={() => openAddSheet(group)}
-                >
-                  <RiAddLine data-testid="settings-condition-dimensions-card-RiAddLine-1" id={`settings-condition-dimensions-card-RiAddLine-1-${group.key}`} className="h-3.5 w-3.5" />
-                  เพิ่ม
-                </Button>
+                <div data-testid="settings-condition-dimensions-card-div-12" id={`settings-condition-dimensions-card-div-12-${group.key}`} className="flex shrink-0 items-center gap-1.5">
+                  <Button data-testid="settings-condition-dimensions-card-Button-4"
+                    id={`settings-dim-edit-list-${group.key}`}
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-8 gap-1 px-2.5 text-xs"
+                    disabled={group.rows.length === 0}
+                    onClick={() => setListPickerGroup(group)}
+                  >
+                    <RiPencilLine data-testid="settings-condition-dimensions-card-RiPencilLine-3" id={`settings-condition-dimensions-card-RiPencilLine-3-${group.key}`} className="h-3.5 w-3.5" />
+                    แก้ไขลิสต์
+                  </Button>
+                  <Button data-testid="settings-condition-dimensions-card-Button-5"
+                    id={`settings-dim-add-${group.key}`}
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-8 gap-1 px-2.5 text-xs"
+                    onClick={() => openAddSheet(group)}
+                  >
+                    <RiAddLine data-testid="settings-condition-dimensions-card-RiAddLine-1" id={`settings-condition-dimensions-card-RiAddLine-1-${group.key}`} className="h-3.5 w-3.5" />
+                    เพิ่ม
+                  </Button>
+                </div>
               </div>
 
               {isOpen && (
-                <div data-testid="settings-condition-dimensions-card-div-11"
+                <div data-testid="settings-condition-dimensions-card-div-13"
                   id={`settings-dim-panel-${group.key}`}
                   className="space-y-3 border-t px-3 py-3 sm:px-4"
                 >
@@ -605,6 +742,7 @@ export function ConditionDimensionsCard() {
                     groupKey={group.key}
                     headers={group.headers}
                     rows={group.rows}
+                    onEdit={(row) => openEditSheet(group, row)}
                   />
                 </div>
               )}
@@ -613,13 +751,58 @@ export function ConditionDimensionsCard() {
         })}
       </CardContent>
 
+      {/* List picker popup */}
       <EntitySheet
-        open={addingGroup !== null}
+        open={listPickerGroup !== null}
         onOpenChange={(open) => {
-          if (!open) setAddingGroup(null);
+          if (!open) setListPickerGroup(null);
         }}
-        title={addingGroup ? `เพิ่ม${addingGroup.title}` : "เพิ่มเงื่อนไข"}
-        description={addingGroup ? `เพิ่มรหัสใหม่ในกลุ่ม ${addingGroup.key}` : undefined}
+        title={listPickerGroup ? `แก้ไขลิสต์: ${listPickerGroup.title}` : "แก้ไขลิสต์"}
+        description="เลือกรายการที่ต้องการแก้ไข"
+        desktopCentered
+        footer={{ cancelLabel: "ปิด" }}
+      >
+        <div data-testid="settings-condition-dimensions-card-div-14" id="settings-dim-list-picker" className="divide-y rounded-md border">
+          {listPickerGroup?.rows.map((row) => (
+            <button data-testid="settings-condition-dimensions-card-button-2"
+              id={`settings-dim-pick-${listPickerGroup.key}-${row.code}`}
+              key={row.code}
+              type="button"
+              onClick={() => openEditSheet(listPickerGroup, row)}
+              className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-sm transition-colors hover:bg-muted/50"
+            >
+              <div data-testid="settings-condition-dimensions-card-div-15" id={`settings-condition-dimensions-card-div-15-${row.code}`} className="flex min-w-0 items-center gap-2">
+                <Badge data-testid="settings-condition-dimensions-card-Badge-4" id={`settings-condition-dimensions-card-Badge-4-${row.code}`} variant="outline" className="shrink-0 font-mono text-[11px]">
+                  {row.code}
+                </Badge>
+                <span data-testid="settings-condition-dimensions-card-span-3" id={`settings-condition-dimensions-card-span-3-${row.code}`} className="truncate font-medium">{row.label}</span>
+              </div>
+              <RiPencilLine data-testid="settings-condition-dimensions-card-RiPencilLine-4" id={`settings-condition-dimensions-card-RiPencilLine-4-${row.code}`} className="h-4 w-4 shrink-0 text-muted-foreground" />
+            </button>
+          ))}
+        </div>
+      </EntitySheet>
+
+      {/* Create / Edit form popup */}
+      <EntitySheet
+        open={activeGroup !== null}
+        onOpenChange={(open) => {
+          if (!open) closeFormSheet();
+        }}
+        title={
+          activeGroup
+            ? editingRow
+              ? `แก้ไข${activeGroup.title}: ${editingRow.code}`
+              : `เพิ่ม${activeGroup.title}`
+            : "เงื่อนไข"
+        }
+        description={
+          activeGroup
+            ? editingRow
+              ? `แก้ไขข้อมูลรหัส ${editingRow.code} ในกลุ่ม ${activeGroup.key}`
+              : `เพิ่มรหัสใหม่ในกลุ่ม ${activeGroup.key}`
+            : undefined
+        }
         desktopCentered
         busy={saving}
         footer={{
@@ -631,7 +814,7 @@ export function ConditionDimensionsCard() {
           },
         }}
       >
-        <div data-testid="settings-condition-dimensions-card-div-12" id="settings-dim-form-body" className="space-y-4">
+        <div data-testid="settings-condition-dimensions-card-div-16" id="settings-dim-form-body" className="space-y-4">
           {saveError && (
             <p data-testid="settings-condition-dimensions-card-p-3"
               id="settings-dim-form-error"
@@ -641,14 +824,15 @@ export function ConditionDimensionsCard() {
             </p>
           )}
 
-          <div data-testid="settings-condition-dimensions-card-div-13" id="settings-dim-field-code" className="space-y-1.5">
+          <div data-testid="settings-condition-dimensions-card-div-17" id="settings-dim-field-code" className="space-y-1.5">
             <Label data-testid="settings-condition-dimensions-card-Label-1" id="settings-condition-dimensions-card-Label-1" className="settings-condition-dimensions-card-Label-1" htmlFor="dim-input-code">รหัส (code)</Label>
             <Input data-testid="settings-condition-dimensions-card-Input-1" className="settings-condition-dimensions-card-Input-1"
               id="dim-input-code"
               value={form.code}
-              maxLength={addingGroup && GRADE_KEYS.has(addingGroup.key) ? 1 : 40}
+              disabled={editingRow !== null}
+              maxLength={activeGroup && GRADE_KEYS.has(activeGroup.key) ? 1 : 40}
               placeholder={
-                addingGroup && GRADE_KEYS.has(addingGroup.key)
+                activeGroup && GRADE_KEYS.has(activeGroup.key)
                   ? "เช่น S, G, 1 (1 ตัวอักษร)"
                   : "เช่น tiktok, line_oa"
               }
@@ -656,7 +840,7 @@ export function ConditionDimensionsCard() {
             />
           </div>
 
-          <div data-testid="settings-condition-dimensions-card-div-14" id="settings-dim-field-label" className="space-y-1.5">
+          <div data-testid="settings-condition-dimensions-card-div-18" id="settings-dim-field-label" className="space-y-1.5">
             <Label data-testid="settings-condition-dimensions-card-Label-2" id="settings-condition-dimensions-card-Label-2" className="settings-condition-dimensions-card-Label-2" htmlFor="dim-input-label">ป้ายชื่อ (label_th)</Label>
             <Input data-testid="settings-condition-dimensions-card-Input-2" className="settings-condition-dimensions-card-Input-2"
               id="dim-input-label"
@@ -668,9 +852,9 @@ export function ConditionDimensionsCard() {
             />
           </div>
 
-          {addingGroup?.key === "price_grades" && (
-            <div data-testid="settings-condition-dimensions-card-div-15" id="settings-dim-price-fields" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div data-testid="settings-condition-dimensions-card-div-16" id="settings-condition-dimensions-card-div-16" className="space-y-1.5">
+          {activeGroup?.key === "price_grades" && (
+            <div data-testid="settings-condition-dimensions-card-div-19" id="settings-dim-price-fields" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div data-testid="settings-condition-dimensions-card-div-20" id="settings-condition-dimensions-card-div-20" className="space-y-1.5">
                 <Label data-testid="settings-condition-dimensions-card-Label-3" id="settings-condition-dimensions-card-Label-3" className="settings-condition-dimensions-card-Label-3" htmlFor="dim-input-margin">Margin ขั้นต่ำ (%)</Label>
                 <Input data-testid="settings-condition-dimensions-card-Input-3" className="settings-condition-dimensions-card-Input-3"
                   id="dim-input-margin"
@@ -684,7 +868,7 @@ export function ConditionDimensionsCard() {
                   }
                 />
               </div>
-              <div data-testid="settings-condition-dimensions-card-div-17" id="settings-condition-dimensions-card-div-17" className="space-y-1.5">
+              <div data-testid="settings-condition-dimensions-card-div-21" id="settings-condition-dimensions-card-div-21" className="space-y-1.5">
                 <Label data-testid="settings-condition-dimensions-card-Label-4" id="settings-condition-dimensions-card-Label-4" className="settings-condition-dimensions-card-Label-4" htmlFor="dim-input-discount">ส่วนลดปกติ (บาท)</Label>
                 <Input data-testid="settings-condition-dimensions-card-Input-4" className="settings-condition-dimensions-card-Input-4"
                   id="dim-input-discount"
@@ -701,7 +885,7 @@ export function ConditionDimensionsCard() {
                   }
                 />
               </div>
-              <div data-testid="settings-condition-dimensions-card-div-18" id="settings-condition-dimensions-card-div-18" className="space-y-1.5">
+              <div data-testid="settings-condition-dimensions-card-div-22" id="settings-condition-dimensions-card-div-22" className="space-y-1.5">
                 <Label data-testid="settings-condition-dimensions-card-Label-5" id="settings-condition-dimensions-card-Label-5" className="settings-condition-dimensions-card-Label-5" htmlFor="dim-input-rounds-min">รอบต่อรองต่ำสุด</Label>
                 <Input data-testid="settings-condition-dimensions-card-Input-5" className="settings-condition-dimensions-card-Input-5"
                   id="dim-input-rounds-min"
@@ -714,7 +898,7 @@ export function ConditionDimensionsCard() {
                   }
                 />
               </div>
-              <div data-testid="settings-condition-dimensions-card-div-19" id="settings-condition-dimensions-card-div-19" className="space-y-1.5">
+              <div data-testid="settings-condition-dimensions-card-div-23" id="settings-condition-dimensions-card-div-23" className="space-y-1.5">
                 <Label data-testid="settings-condition-dimensions-card-Label-6" id="settings-condition-dimensions-card-Label-6" className="settings-condition-dimensions-card-Label-6" htmlFor="dim-input-rounds-max">รอบต่อรองสูงสุด</Label>
                 <Input data-testid="settings-condition-dimensions-card-Input-6" className="settings-condition-dimensions-card-Input-6"
                   id="dim-input-rounds-max"
@@ -730,8 +914,8 @@ export function ConditionDimensionsCard() {
             </div>
           )}
 
-          {addingGroup?.key === "urgency_grades" && (
-            <div data-testid="settings-condition-dimensions-card-div-20" id="settings-dim-urgency-fields" className="space-y-1.5">
+          {activeGroup?.key === "urgency_grades" && (
+            <div data-testid="settings-condition-dimensions-card-div-24" id="settings-dim-urgency-fields" className="space-y-1.5">
               <Label data-testid="settings-condition-dimensions-card-Label-7" id="settings-condition-dimensions-card-Label-7" className="settings-condition-dimensions-card-Label-7" htmlFor="dim-input-sla">SLA (ชั่วโมง)</Label>
               <Input data-testid="settings-condition-dimensions-card-Input-7" className="settings-condition-dimensions-card-Input-7"
                 id="dim-input-sla"
@@ -745,9 +929,9 @@ export function ConditionDimensionsCard() {
             </div>
           )}
 
-          {addingGroup?.key === "talk_grades" && (
-            <div data-testid="settings-condition-dimensions-card-div-21" id="settings-dim-talk-fields" className="space-y-3">
-              <div data-testid="settings-condition-dimensions-card-div-22" id="settings-condition-dimensions-card-div-22" className="space-y-1.5">
+          {activeGroup?.key === "talk_grades" && (
+            <div data-testid="settings-condition-dimensions-card-div-25" id="settings-dim-talk-fields" className="space-y-3">
+              <div data-testid="settings-condition-dimensions-card-div-26" id="settings-condition-dimensions-card-div-26" className="space-y-1.5">
                 <Label data-testid="settings-condition-dimensions-card-Label-8" id="settings-condition-dimensions-card-Label-8" className="settings-condition-dimensions-card-Label-8" htmlFor="dim-select-risk">ระดับความเสี่ยง</Label>
                 <Select
                   value={form.risk_level}
@@ -782,8 +966,8 @@ export function ConditionDimensionsCard() {
             </div>
           )}
 
-          {addingGroup?.key === "customer_types" && (
-            <div data-testid="settings-condition-dimensions-card-div-23" id="settings-dim-customer-type-fields" className="space-y-2">
+          {activeGroup?.key === "customer_types" && (
+            <div data-testid="settings-condition-dimensions-card-div-27" id="settings-dim-customer-type-fields" className="space-y-2">
               <label data-testid="settings-condition-dimensions-card-label-2" id="settings-condition-dimensions-card-label-2" className="flex items-center gap-2 text-xs">
                 <input data-testid="settings-condition-dimensions-card-input-2" className="settings-condition-dimensions-card-input-2"
                   id="dim-check-reseller"
@@ -817,7 +1001,7 @@ export function ConditionDimensionsCard() {
             </div>
           )}
 
-          {addingGroup?.key === "delivery_channels" && (
+          {activeGroup?.key === "delivery_channels" && (
             <label data-testid="settings-condition-dimensions-card-label-4" id="settings-condition-dimensions-card-label-4" className="flex items-center gap-2 text-xs">
               <input data-testid="settings-condition-dimensions-card-input-4" className="settings-condition-dimensions-card-input-4"
                 id="dim-check-tracking"
@@ -834,8 +1018,8 @@ export function ConditionDimensionsCard() {
             </label>
           )}
 
-          {addingGroup?.key === "payment_methods" && (
-            <div data-testid="settings-condition-dimensions-card-div-24" id="settings-dim-payment-fields" className="space-y-1.5">
+          {activeGroup?.key === "payment_methods" && (
+            <div data-testid="settings-condition-dimensions-card-div-28" id="settings-dim-payment-fields" className="space-y-1.5">
               <Label data-testid="settings-condition-dimensions-card-Label-9" id="settings-condition-dimensions-card-Label-9" className="settings-condition-dimensions-card-Label-9" htmlFor="dim-select-kind">ประเภทวิธีชำระเงิน</Label>
               <Select
                 value={form.kind}
@@ -856,7 +1040,7 @@ export function ConditionDimensionsCard() {
             </div>
           )}
 
-          {addingGroup?.key === "disposition_types" && (
+          {activeGroup?.key === "disposition_types" && (
             <label data-testid="settings-condition-dimensions-card-label-5" id="settings-condition-dimensions-card-label-5" className="flex items-center gap-2 text-xs">
               <input data-testid="settings-condition-dimensions-card-input-5" className="settings-condition-dimensions-card-input-5"
                 id="dim-check-negative"

@@ -129,6 +129,7 @@ func (s *Server) routes() http.Handler {
 			r.Use(s.redactMargin)
 			r.Patch("/settings/payment", s.handlePaymentSettingsUpdate)
 			r.Post("/dimensions/{group}", s.handleDimensionCreate)
+			r.Patch("/dimensions/{group}/{id}", s.handleDimensionUpdate)
 			r.Patch("/customers/{id}/traits", s.handleCustomerTraits)
 			r.Post("/customers/merge", s.handleCustomerMerge)
 			r.Post("/customers", s.handleCustomerCreate)
