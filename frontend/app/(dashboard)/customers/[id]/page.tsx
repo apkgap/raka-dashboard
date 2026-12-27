@@ -112,6 +112,20 @@ export default function CustomerDetailPage() {
   const [reloadKey, setReloadKey] = useState(0);
   const [tab, setTab] = useState<CustomerTabId>("overview");
 
+  useEffect(() => {
+    const raw = new URLSearchParams(window.location.search).get("tab");
+    if (raw && CUSTOMER_TABS.some((item) => item.id === raw)) {
+      setTab(raw as CustomerTabId);
+    }
+  }, []);
+
+  function handleTabChange(next: CustomerTabId) {
+    setTab(next);
+    const url = new URL(window.location.href);
+    url.searchParams.set("tab", next);
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+  }
+
   const metaFields = useCustomerMetaFields(allowed);
 
   useEffect(() => {
@@ -267,6 +281,17 @@ export default function CustomerDetailPage() {
         }
         actions={
           <>
+            {customer?.overall_grade && (
+              <OverallGradeBadge
+                id="customers-id-header-overall-grade"
+                grade={customer.overall_grade}
+                score={customer.overall_score}
+                note={customer.overall_note}
+                priceCode={customer.price_grade_code}
+                talkCode={customer.talk_grade_code}
+                urgencyCode={customer.urgency_grade_code}
+              />
+            )}
             {customer?.flag && <CustomerFlagBadge flag={customer.flag} />}
             <Button asChild variant="ghost" size="sm">
               <Link href="/customers">รายชื่อลูกค้า</Link>
@@ -342,7 +367,7 @@ export default function CustomerDetailPage() {
                   type="button"
                   role="tab"
                   aria-selected={active}
-                  onClick={() => setTab(item.id)}
+                  onClick={() => handleTabChange(item.id)}
                   className={cn(
                     "inline-flex w-full items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors sm:w-auto sm:px-3.5 sm:text-sm",
                     active
