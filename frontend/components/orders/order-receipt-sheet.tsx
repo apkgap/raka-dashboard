@@ -425,7 +425,10 @@ export function OrderReceiptSheet({
                 <p data-testid="orders-order-receipt-sheet-p-22" id="orders-order-receipt-sheet-p-22" className="font-medium">ผู้รับของ</p>
                 <p data-testid="orders-order-receipt-sheet-p-23" id="orders-order-receipt-sheet-p-23" className="text-[9px] text-neutral-600">Received By</p>
               </div>
-              <div data-testid="orders-order-receipt-sheet-div-24" id="orders-order-receipt-sheet-div-24" className="space-y-1 px-3 pb-2 pt-7 text-[9px] text-neutral-600">
+              <div data-testid="orders-order-receipt-sheet-div-24" id="orders-order-receipt-sheet-div-24" className="space-y-1 px-3 pb-2 pt-4 text-[9px] text-neutral-600">
+                <p data-testid="orders-order-receipt-sheet-sig-buyer" id="orders-order-receipt-sheet-sig-buyer" className="truncate text-[11px] font-medium text-black">
+                  {order.customer_name || "-"}
+                </p>
                 <p data-testid="orders-order-receipt-sheet-p-24" id="orders-order-receipt-sheet-p-24" className="border-b border-dotted border-black" />
                 <p data-testid="orders-order-receipt-sheet-p-25" id="orders-order-receipt-sheet-p-25" className="orders-order-receipt-sheet-p-25">วันที่ {displayDate}</p>
               </div>
@@ -438,7 +441,10 @@ export function OrderReceiptSheet({
                 <p data-testid="orders-order-receipt-sheet-p-26" id="orders-order-receipt-sheet-p-26" className="font-medium">ผู้รับเงิน / ผู้ขาย</p>
                 <p data-testid="orders-order-receipt-sheet-p-27" id="orders-order-receipt-sheet-p-27" className="text-[9px] text-neutral-600">Authorized Signature</p>
               </div>
-              <div data-testid="orders-order-receipt-sheet-div-28" id="orders-order-receipt-sheet-div-28" className="space-y-1 px-3 pb-2 pt-7 text-[9px] text-neutral-600">
+              <div data-testid="orders-order-receipt-sheet-div-28" id="orders-order-receipt-sheet-div-28" className="space-y-1 px-3 pb-2 pt-4 text-[9px] text-neutral-600">
+                <p data-testid="orders-order-receipt-sheet-sig-seller" id="orders-order-receipt-sheet-sig-seller" className="truncate text-[11px] font-medium text-black">
+                  {shopName}
+                </p>
                 <p data-testid="orders-order-receipt-sheet-p-28" id="orders-order-receipt-sheet-p-28" className="border-b border-dotted border-black" />
                 <p data-testid="orders-order-receipt-sheet-p-29" id="orders-order-receipt-sheet-p-29" className="orders-order-receipt-sheet-p-29">วันที่ {displayDate}</p>
               </div>

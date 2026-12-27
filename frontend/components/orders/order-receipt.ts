@@ -496,6 +496,17 @@ export async function downloadOrderReceipt({
   ctx.setLineDash([]);
 
   ctx.fillStyle = BLACK;
+  ctx.font = `500 17px ${FONT}`;
+  ctx.fillText(
+    wrapLines(ctx, order.customer_name || "ผู้รับของ", sMidX - M - 40)[0],
+    (M + sMidX) / 2,
+    lineY - 12,
+  );
+  ctx.fillText(
+    wrapLines(ctx, shopName || "RAKA", bSplitX - sMidX - 40)[0],
+    (sMidX + bSplitX) / 2,
+    lineY - 12,
+  );
   ctx.font = `400 15px ${FONT}`;
   ctx.fillText(`วันที่ ${dateText}`, (M + sMidX) / 2, bY + bH - 22);
   ctx.fillText(`วันที่ ${dateText}`, (sMidX + bSplitX) / 2, bY + bH - 22);
