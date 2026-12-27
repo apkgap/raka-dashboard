@@ -690,7 +690,7 @@ export default function CustomerDetailPage() {
             </CardHeader>
             <CardContent data-testid="customers-id-CardContent-3" id="customers-id-CardContent-3" className="customers-id-CardContent-3">
               {/* Mobile card layout */}
-              <div id="customers-id-orders-mobile" data-testid="customers-id-orders-mobile" className="space-y-3 md:hidden">
+              <div id="customers-id-orders-mobile" data-testid="customers-id-orders-mobile" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:hidden">
                 {orderHistory.length === 0 ? (
                   <p id="customers-id-orders-mobile-empty" data-testid="customers-id-orders-mobile-empty" className="py-10 text-center text-sm text-muted-foreground">
                     ยังไม่มีออเดอร์ของลูกค้ารายนี้
@@ -823,7 +823,7 @@ export default function CustomerDetailPage() {
               </div>
 
               {/* Desktop table layout */}
-              <div id="customers-id-orders-desktop" data-testid="customers-id-orders-desktop" className="hidden md:block">
+              <div id="customers-id-orders-desktop" data-testid="customers-id-orders-desktop" className="hidden lg:block">
               <Table data-testid="customers-id-Table-1" id="customers-id-Table-1" className="customers-id-Table-1">
                 <TableHeader data-testid="customers-id-TableHeader-1" id="customers-id-TableHeader-1" className="customers-id-TableHeader-1">
                   <TableRow data-testid="customers-id-TableRow-1" id="customers-id-TableRow-1" className="customers-id-TableRow-1">

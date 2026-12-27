@@ -695,7 +695,7 @@ export default function CustomerMembershipPage() {
             </div>
 
             {/* Mobile accordion directory */}
-            <div id="customers-membership-dir-mobile" data-testid="customers-membership-dir-mobile" className="space-y-2.5 md:hidden">
+            <div id="customers-membership-dir-mobile" data-testid="customers-membership-dir-mobile" className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:hidden">
               {filteredDirectory.slice(0, 100).length === 0 ? (
                 <p id="customers-membership-dir-mobile-empty" data-testid="customers-membership-dir-mobile-empty" className="py-8 text-center text-sm text-muted-foreground">
                   ไม่พบลูกค้าที่ตรงกับเงื่อนไข
@@ -786,7 +786,7 @@ export default function CustomerMembershipPage() {
             </div>
 
             {/* Desktop table */}
-            <div id="customers-membership-dir-desktop" data-testid="customers-membership-dir-desktop" className="hidden md:block">
+            <div id="customers-membership-dir-desktop" data-testid="customers-membership-dir-desktop" className="hidden lg:block">
             <Table data-testid="customers-membership-Table-3" id="customers-membership-Table-3" className="customers-membership-Table-3">
               <TableHeader data-testid="customers-membership-TableHeader-3" id="customers-membership-TableHeader-3" className="customers-membership-TableHeader-3">
                 <TableRow data-testid="customers-membership-TableRow-5" id="customers-membership-TableRow-5" className="customers-membership-TableRow-5">

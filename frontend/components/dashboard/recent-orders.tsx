@@ -45,7 +45,7 @@ export function RecentOrdersTable({
       </CardHeader>
       <CardContent data-testid="dashboard-recent-orders-CardContent-1" id="dashboard-recent-orders-CardContent-1" className="dashboard-recent-orders-CardContent-1">
         {/* Mobile accordion list */}
-        <div id="dashboard-recent-orders-mobile" data-testid="dashboard-recent-orders-mobile" className="space-y-2.5 md:hidden">
+        <div id="dashboard-recent-orders-mobile" data-testid="dashboard-recent-orders-mobile" className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:hidden">
           {loading &&
             Array.from({ length: 4 }).map((_, index) => (
               <Skeleton
@@ -138,7 +138,7 @@ export function RecentOrdersTable({
         </div>
 
         {/* Desktop table */}
-        <div id="dashboard-recent-orders-desktop" data-testid="dashboard-recent-orders-desktop" className="hidden md:block">
+        <div id="dashboard-recent-orders-desktop" data-testid="dashboard-recent-orders-desktop" className="hidden lg:block">
         <Table data-testid="dashboard-recent-orders-Table-1" id="dashboard-recent-orders-Table-1" className="dashboard-recent-orders-Table-1">
           <TableHeader data-testid="dashboard-recent-orders-TableHeader-1" id="dashboard-recent-orders-TableHeader-1" className="dashboard-recent-orders-TableHeader-1">
             <TableRow data-testid="dashboard-recent-orders-TableRow-1" id="dashboard-recent-orders-TableRow-1" className="dashboard-recent-orders-TableRow-1">

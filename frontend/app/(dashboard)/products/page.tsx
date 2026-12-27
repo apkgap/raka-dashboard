@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { RiRefreshLine } from "@remixicon/react";
+import { RiArrowDownSLine, RiRefreshLine } from "@remixicon/react";
 
 import { ApiError } from "@/lib/api/client";
 import { getProductFacets, getProducts } from "@/lib/api/products";
@@ -114,6 +114,7 @@ export default function ProductsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const [openProductId, setOpenProductId] = useState<number | null>(null);
 
   const debouncedQuery = useDebouncedValue(query);
 
@@ -377,6 +378,134 @@ export default function ProductsPage() {
           </CardDescription>
         </CardHeader>
         <CardContent data-testid="products-CardContent-2" id="products-CardContent-2" className="space-y-4">
+          {/* Mobile & Tablet accordion cards */}
+          <div id="products-mobile-list" data-testid="products-mobile-list" className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:hidden">
+            {loading &&
+              !data &&
+              Array.from({ length: 6 }).map((_, index) => (
+                <Skeleton
+                  id={`products-mobile-skel-${index}`}
+                  data-testid="products-mobile-skel"
+                  key={`m-skel-${index}`}
+                  className="h-16 w-full rounded-xl"
+                />
+              ))}
+
+            {!loading && !error && items.length === 0 && (
+              <p id="products-mobile-empty" data-testid="products-mobile-empty" className="py-10 text-center text-sm text-muted-foreground sm:col-span-2">
+                ไม่พบสินค้าที่ตรงกับเงื่อนไข
+              </p>
+            )}
+
+            {items.map((product) => {
+              const isOpen = openProductId === product.id;
+              return (
+                <div
+                  id={`products-card-${product.id}`}
+                  data-testid="products-card"
+                  key={product.id}
+                  className={
+                    isOpen
+                      ? "overflow-hidden rounded-xl border border-primary/50 bg-card shadow-md transition-colors sm:col-span-2 dark:border-zinc-500 dark:bg-zinc-800/90"
+                      : "overflow-hidden rounded-xl border border-border bg-muted/40 shadow-sm transition-colors dark:border-zinc-700 dark:bg-zinc-900"
+                  }
+                >
+                  <button
+                    id={`products-card-toggle-${product.id}`}
+                    data-testid="products-card-toggle"
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenProductId(isOpen ? null : product.id)}
+                    className="flex w-full min-w-0 items-center gap-3 p-3 text-left transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <ProductThumb path={product.image_path} name={product.name} />
+                    <div id={`products-card-main-${product.id}`} data-testid="products-card-main" className="min-w-0 flex-1 space-y-1">
+                      <div id={`products-card-top-${product.id}`} data-testid="products-card-top" className="flex items-center gap-1.5">
+                        <span id={`products-card-name-${product.id}`} data-testid="products-card-name" className="truncate text-sm font-medium text-foreground">
+                          {product.name}
+                        </span>
+                        {needsProductData(product) && <NeedsDataBadge />}
+                      </div>
+                      <div id={`products-card-meta-${product.id}`} data-testid="products-card-meta" className="flex flex-wrap items-center gap-2 text-xs">
+                        {canSeeMargin ? (
+                          <span id={`products-card-cost-${product.id}`} data-testid="products-card-cost" className="tabular-nums text-muted-foreground">
+                            ทุน:{" "}
+                            <span id={`products-card-cost-val-${product.id}`} data-testid="products-card-cost-val" className="font-medium text-foreground">
+                              {product.cost_source === "unknown"
+                                ? "ไม่ทราบ"
+                                : formatTHB(product.cost_satang)}
+                            </span>
+                          </span>
+                        ) : (
+                          <span id={`products-card-price-mini-${product.id}`} data-testid="products-card-price-mini" className="tabular-nums text-muted-foreground">
+                            {formatTHB(product.price_satang)}
+                          </span>
+                        )}
+                        <StockBadge
+                          stockQty={product.stock_qty}
+                          lowStockThreshold={product.low_stock_threshold}
+                          tracked={product.stock_tracked}
+                        />
+                      </div>
+                    </div>
+                    <RiArrowDownSLine
+                      id={`products-card-chevron-${product.id}`}
+                      data-testid="products-card-chevron"
+                      className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+                      aria-hidden="true"
+                    />
+                  </button>
+
+                  {isOpen && (
+                    <div id={`products-card-body-${product.id}`} data-testid="products-card-body" className="space-y-2.5 border-t border-border/80 bg-muted/30 px-3 pb-3 pt-2.5 text-xs dark:border-zinc-700 dark:bg-zinc-950/50">
+                      <div id={`products-card-grid-${product.id}`} data-testid="products-card-grid" className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                        <div className="products-card-brand" id={`products-card-brand-${product.id}`} data-testid="products-card-brand">
+                          <span id={`products-card-brand-lbl-${product.id}`} data-testid="products-card-brand-lbl" className="block text-muted-foreground">แบรนด์ / หมวด</span>
+                          <span id={`products-card-brand-val-${product.id}`} data-testid="products-card-brand-val" className="font-medium text-foreground">
+                            {product.brand ?? "-"} · {productCategoryLabel(product.category)}
+                          </span>
+                        </div>
+                        <div className="products-card-price" id={`products-card-price-${product.id}`} data-testid="products-card-price">
+                          <span id={`products-card-price-lbl-${product.id}`} data-testid="products-card-price-lbl" className="block text-muted-foreground">ราคาตั้ง</span>
+                          <span id={`products-card-price-val-${product.id}`} data-testid="products-card-price-val" className="font-medium tabular-nums text-foreground">{formatTHB(product.price_satang)}</span>
+                        </div>
+                        {canSeeMargin ? (
+                          <div className="products-card-margin" id={`products-card-margin-${product.id}`} data-testid="products-card-margin">
+                            <span id={`products-card-margin-lbl-${product.id}`} data-testid="products-card-margin-lbl" className="block text-muted-foreground">กำไร %</span>
+                            <span id={`products-card-margin-val-${product.id}`} data-testid="products-card-margin-val" className="font-medium tabular-nums text-foreground">
+                              {product.cost_source === "unknown" ? "—" : formatMargin(product.margin_bp)}
+                            </span>
+                          </div>
+                        ) : null}
+                        <div className="products-card-sold" id={`products-card-sold-${product.id}`} data-testid="products-card-sold">
+                          <span id={`products-card-sold-lbl-${product.id}`} data-testid="products-card-sold-lbl" className="block text-muted-foreground">ขายแล้ว</span>
+                          <span id={`products-card-sold-val-${product.id}`} data-testid="products-card-sold-val" className="font-medium tabular-nums text-foreground">
+                            {formatCount(product.units_sold)} ชิ้น ({formatTHB(product.revenue_satang)})
+                          </span>
+                        </div>
+                        <div className="products-card-status" id={`products-card-status-${product.id}`} data-testid="products-card-status">
+                          <span id={`products-card-status-lbl-${product.id}`} data-testid="products-card-status-lbl" className="mb-0.5 block text-muted-foreground">สถานะ</span>
+                          <ProductStatusBadge status={product.status} />
+                        </div>
+                        <div className="products-card-sku" id={`products-card-sku-${product.id}`} data-testid="products-card-sku">
+                          <span id={`products-card-sku-lbl-${product.id}`} data-testid="products-card-sku-lbl" className="block text-muted-foreground">SKU</span>
+                          <span id={`products-card-sku-val-${product.id}`} data-testid="products-card-sku-val" className="font-medium text-foreground">{product.sku ?? "ไม่มี SKU"}</span>
+                        </div>
+                      </div>
+                      <Button id={`products-card-open-${product.id}`} data-testid="products-card-open" asChild variant="secondary" size="sm" className="w-full font-medium">
+                        <Link className="products-card-open-link" id={`products-card-open-link-${product.id}`} data-testid="products-card-open-link" href={`/products/${product.slug}`}>
+                          เปิดดูสินค้า
+                        </Link>
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Desktop table */}
+          <div id="products-desktop-table" data-testid="products-desktop-table" className="hidden lg:block">
           <Table data-testid="products-Table-1" id="products-Table-1" className="products-Table-1">
             <TableHeader data-testid="products-TableHeader-1" id="products-TableHeader-1" className="products-TableHeader-1">
               <TableRow data-testid="products-TableRow-1" id="products-TableRow-1" className="products-TableRow-1">
@@ -490,6 +619,7 @@ export default function ProductsPage() {
               ))}
             </TableBody>
           </Table>
+          </div>
 
           <Pagination
             page={page}
