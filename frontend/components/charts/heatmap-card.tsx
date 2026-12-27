@@ -503,8 +503,8 @@ export function HeatmapCard({
   const hasSparseMonthLabels =
     isWideMatrix && grid.cols.some((col) => !col.label);
   const colMinPx = isWideMatrix ? 10 : 14;
-  const labelWidthPx = activeLayout === "matrix" ? 132 : 56;
-  const labelWidthCss = activeLayout === "matrix" ? "8.25rem" : "3.5rem";
+  const labelWidthPx = activeLayout === "matrix" ? 156 : 56;
+  const labelWidthCss = activeLayout === "matrix" ? "9.75rem" : "3.5rem";
 
   const columnLabels = useMemo(() => {
     const nodes: ReactNode[] = [];
@@ -703,7 +703,7 @@ export function HeatmapCard({
                   className="grid items-center gap-[3px] pb-1"
                   style={{ gridTemplateColumns: labelPlusColumns }}
                 >
-                  <span id="charts-heatmap-card-span-2" className="charts-heatmap-card-span-2" data-testid="charts-heatmap-card-span-2" aria-hidden />
+                  <span id="charts-heatmap-card-span-2" className="sticky left-0 z-10 bg-card pr-2" data-testid="charts-heatmap-card-span-2" aria-hidden />
                   {columnLabels}
                 </div>
 
@@ -716,7 +716,7 @@ export function HeatmapCard({
                   >
                     <span id={`charts-heatmap-card-span-4-${row.key}`}
                       data-testid="charts-heatmap-card-span-4"
-                      className="truncate text-xs leading-none text-muted-foreground"
+                      className="sticky left-0 z-10 truncate bg-card pr-2 text-xs leading-none text-muted-foreground"
                       title={row.label}
                     >
                       {row.label}
@@ -733,6 +733,7 @@ export function HeatmapCard({
                       const clickable = Boolean(
                         onCellClick && cell?.hasData && cell.from && cell.to,
                       );
+                      const isMonthStart = hasSparseMonthLabels && Boolean(col.label) && index > 0;
                       const cellClassName = cn(
                         "w-full rounded-[3px]",
                         cellHeightClass,
@@ -740,6 +741,7 @@ export function HeatmapCard({
                         framed && "border-y border-border/70",
                         isFirst && "border-l border-border/70",
                         isLast && "border-r border-border/70",
+                        isMonthStart && "border-l-2 border-border",
                         clickable &&
                           "cursor-pointer transition hover:ring-2 hover:ring-ring hover:ring-offset-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       );
