@@ -67,6 +67,23 @@ export function moneyPlain(satang: number): string {
   });
 }
 
+/**
+ * Masked display code for customer-facing receipts.
+ * Never prints the real `customers.slug` URL key or raw `customer_id`.
+ */
+export function receiptCustomerCode(slug: string | null | undefined): string {
+  if (!slug) return "-";
+  let h1 = 0x811c9dc5;
+  let h2 = 0x9e3779b9;
+  for (let i = 0; i < slug.length; i += 1) {
+    const ch = slug.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 0x01000193);
+    h2 = Math.imul(h2 ^ (ch + i), 0x85ebca6b);
+  }
+  const code = ((h1 ^ h2) >>> 0).toString(36).toUpperCase().padStart(6, "0").slice(-6);
+  return `RK-${code}`;
+}
+
 function roundRect(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -247,7 +264,7 @@ export async function downloadOrderReceipt({
   ctx.font = `600 18px ${FONT}`;
   ctx.fillText("รหัสลูกค้า / Customer Code", M + 28, mY + 40);
   ctx.font = `400 22px ${FONT}`;
-  ctx.fillText(order.customer_slug || "-", M + 28, mY + 72);
+  ctx.fillText(receiptCustomerCode(order.customer_slug), M + 28, mY + 72);
 
   ctx.font = `600 18px ${FONT}`;
   ctx.fillText("ชื่อลูกค้า / Customer Name", M + 28, mY + 122);

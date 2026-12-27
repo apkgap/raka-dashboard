@@ -9,6 +9,7 @@ import {
   downloadOrderReceipt,
   formatReceiptDate,
   moneyPlain,
+  receiptCustomerCode,
   receiptPaymentStatusLabel,
   thaiBahtText,
 } from "@/components/orders/order-receipt";
@@ -169,7 +170,7 @@ export function OrderReceiptSheet({
           <div data-testid="orders-order-receipt-sheet-div-10" id="orders-order-receipt-sheet-div-10" className="space-y-1.5 border-b border-black p-3 text-xs sm:border-b-0 sm:border-r">
             <div data-testid="orders-order-receipt-sheet-div-11" id="orders-order-receipt-sheet-div-11" className="orders-order-receipt-sheet-div-11">
               <p data-testid="orders-order-receipt-sheet-p-9" id="orders-order-receipt-sheet-p-9" className="text-[10px] font-semibold">รหัสลูกค้า / Customer Code</p>
-              <p data-testid="orders-order-receipt-sheet-p-10" id="orders-order-receipt-sheet-p-10" className="font-mono text-[11px]">{order.customer_slug || "-"}</p>
+              <p data-testid="orders-order-receipt-sheet-p-10" id="orders-order-receipt-sheet-p-10" className="font-mono text-[11px]">{receiptCustomerCode(order.customer_slug)}</p>
             </div>
             <div data-testid="orders-order-receipt-sheet-div-12" id="orders-order-receipt-sheet-div-12" className="orders-order-receipt-sheet-div-12">
               <p data-testid="orders-order-receipt-sheet-p-11" id="orders-order-receipt-sheet-p-11" className="text-[10px] font-semibold">ชื่อลูกค้า / Customer Name</p>
