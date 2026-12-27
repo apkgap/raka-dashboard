@@ -251,7 +251,7 @@ export function OrderCalendar({
           const hasData = orders > 0;
           const level = hasData ? heatLevel(value, maxValue) : 0;
           const darkCell = hasData && level >= 3;
-          const brightTopCell = hasData && level === 5;
+          const brightTopCell = hasData && level >= 4;
 
           return (
             <button data-testid="stats-order-calendar-button-2"
