@@ -59,7 +59,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-const READ_ROLES = ["owner", "admin", "manager", "viewer"];
+const READ_ROLES = ["owner", "admin", "manager"];
 const WRITE_ROLES = ["owner", "admin", "manager"];
 const DEFAULT_LIMIT = 25;
 

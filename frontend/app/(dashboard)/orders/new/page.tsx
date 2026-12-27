@@ -59,7 +59,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 
-const READ_ROLES = ["owner", "admin", "manager", "viewer"];
+const READ_ROLES = ["owner", "admin", "manager"];
 const WRITE_ROLES = ["owner", "admin", "manager"];
 const SHOP_NAME = process.env.NEXT_PUBLIC_SHOP_NAME ?? "RAKA GADGET";
 

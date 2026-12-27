@@ -23,48 +23,51 @@ type PermissionRow = {
   role: Role;
   read: boolean;
   write: boolean;
+  del: boolean;
   cost: boolean;
   screens: string;
 };
 
-// Derived from the route groups in docs/api-contract.md §Access:
-// read = owner/admin/manager/viewer, write = owner/admin/manager.
-// The screens column follows components/layout/nav-items.ts.
 const PERMISSIONS: Record<Role, PermissionRow> = {
   owner: {
     role: "owner",
     read: true,
     write: true,
+    del: true,
     cost: true,
-    screens: "ทุกหน้า รวมหน้าตั้งค่าและเครื่องมือ",
+    screens: "ทุกหน้า รวมลบข้อมูล ต้นทุน/กำไร ตั้งค่า และเครื่องมือ",
   },
   admin: {
     role: "admin",
     read: true,
     write: true,
-    cost: true,
-    screens: "ทุกหน้า รวมหน้าตั้งค่าและเครื่องมือ",
+    del: false,
+    cost: false,
+    screens: "ทุกหน้า (ยกเว้นลบข้อมูลและต้นทุน/กำไร)",
   },
   manager: {
     role: "manager",
     read: true,
     write: true,
-    cost: true,
-    screens: "ทุกหน้ายกเว้นหน้าตั้งค่าและเครื่องมือ",
+    del: false,
+    cost: false,
+    screens: "สินค้า ออเดอร์ สมาชิก QR และรายงาน (ไม่เห็นต้นทุน/กำไร ลบไม่ได้)",
   },
   viewer: {
     role: "viewer",
     read: true,
     write: false,
-    cost: true,
-    screens: "อ่านรายงานและข้อมูลได้อย่างเดียว",
+    del: false,
+    cost: false,
+    screens: "ดูสินค้าและราคาขายได้อย่างเดียว (เข้าดูสมาชิก/ต้นทุน/กำไรไม่ได้)",
   },
   staff: {
     role: "staff",
     read: false,
     write: false,
+    del: false,
     cost: false,
-    screens: "ไม่มีหน้าไหนเรียก API ชุดนี้ได้ (ได้ 403)",
+    screens: "เข้าได้เฉพาะหน้าสร้าง QR รับเงินเท่านั้น",
   },
 };
 
@@ -86,8 +89,7 @@ export function RolePermissionsCard() {
       <CardHeader data-testid="settings-role-permissions-card-CardHeader-1" id="settings-role-permissions-card-CardHeader-1" className="settings-role-permissions-card-CardHeader-1">
         <CardTitle data-testid="settings-role-permissions-card-CardTitle-1" id="settings-role-permissions-card-CardTitle-1" className="settings-role-permissions-card-CardTitle-1">สิทธิ์การใช้งาน</CardTitle>
         <CardDescription data-testid="settings-role-permissions-card-CardDescription-1" id="settings-role-permissions-card-CardDescription-1" className="settings-role-permissions-card-CardDescription-1">
-          ห้าบทบาทในระบบและสิ่งที่แต่ละบทบาททำได้ — แยกตาม route group ของ API
-          ไม่ใช่การตั้งค่าที่แก้ได้จากหน้าจอ
+          ห้าบทบาทในระบบและสิ่งที่แต่ละบทบาททำได้ — บังคับทั้งฝั่ง API และหน้าจอ
         </CardDescription>
       </CardHeader>
       <CardContent data-testid="settings-role-permissions-card-CardContent-1" id="settings-role-permissions-card-CardContent-1" className="space-y-3">
@@ -97,6 +99,7 @@ export function RolePermissionsCard() {
               <TableHead data-testid="settings-role-permissions-card-TableHead-1" id="settings-role-permissions-card-TableHead-1" className="settings-role-permissions-card-TableHead-1">บทบาท</TableHead>
               <TableHead data-testid="settings-role-permissions-card-TableHead-2" id="settings-role-permissions-card-TableHead-2" className="settings-role-permissions-card-TableHead-2">อ่านข้อมูล</TableHead>
               <TableHead data-testid="settings-role-permissions-card-TableHead-3" id="settings-role-permissions-card-TableHead-3" className="settings-role-permissions-card-TableHead-3">เพิ่ม / แก้ไข</TableHead>
+              <TableHead data-testid="settings-role-permissions-card-TableHead-del" id="settings-role-permissions-card-TableHead-del" className="whitespace-nowrap">ลบข้อมูล</TableHead>
               <TableHead data-testid="settings-role-permissions-card-TableHead-4" id="settings-role-permissions-card-TableHead-4" className="settings-role-permissions-card-TableHead-4">เห็นต้นทุน / กำไร</TableHead>
               <TableHead data-testid="settings-role-permissions-card-TableHead-5" id="settings-role-permissions-card-TableHead-5" className="settings-role-permissions-card-TableHead-5">หน้าจอที่เปิดให้</TableHead>
             </TableRow>
@@ -116,6 +119,9 @@ export function RolePermissionsCard() {
                 <TableCell data-testid="settings-role-permissions-card-TableCell-3" id={`settings-role-permissions-card-TableCell-3-${row.role}`} className="settings-role-permissions-card-TableCell-3">
                   <PermissionMark allowed={row.write} />
                 </TableCell>
+                <TableCell data-testid="settings-role-permissions-card-TableCell-del" id={`settings-role-permissions-card-TableCell-del-${row.role}`} className="whitespace-nowrap">
+                  <PermissionMark allowed={row.del} />
+                </TableCell>
                 <TableCell data-testid="settings-role-permissions-card-TableCell-4" id={`settings-role-permissions-card-TableCell-4-${row.role}`} className="settings-role-permissions-card-TableCell-4">
                   <PermissionMark allowed={row.cost} />
                 </TableCell>
@@ -129,12 +135,10 @@ export function RolePermissionsCard() {
 
         <div id="settings-role-permissions-card-div-1" data-testid="settings-role-permissions-card-div-1" className="space-y-1 text-xs text-muted-foreground">
           <p id="settings-role-permissions-card-p-1" className="settings-role-permissions-card-p-1" data-testid="settings-role-permissions-card-p-1">
-            ที่มา: <code id="settings-role-permissions-card-code-1" data-testid="settings-role-permissions-card-code-1" className="font-mono">docs/api-contract.md</code> §Access
-            — read = owner, admin, manager, viewer; write = owner, admin, manager
+            ต้นทุนและกำไรถูกตัดออกจาก API ตั้งแต่ฝั่ง server สำหรับทุกบทบาทยกเว้น owner
           </p>
           <p id="settings-role-permissions-card-p-2" className="settings-role-permissions-card-p-2" data-testid="settings-role-permissions-card-p-2">
-            staff อยู่นอกทั้งสองกลุ่มโดยตั้งใจ เพราะ payload ของ API ชุดนี้มีต้นทุน
-            และกำไรอยู่ในตัว
+            การลบข้อมูล (DELETE) เปิดเฉพาะ owner เท่านั้น ส่วน viewer เข้าดูสมาชิกไม่ได้ และ staff ใช้ได้เฉพาะหน้าสร้าง QR รับเงิน
           </p>
         </div>
       </CardContent>

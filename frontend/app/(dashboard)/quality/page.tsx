@@ -36,7 +36,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-const READ_ROLES = ["owner", "admin", "manager", "viewer"];
+const READ_ROLES = ["owner", "admin", "manager"];
 
 const issueMeta: Record<string, { label: string; description: string }> = {
   order_without_chat_thread: {

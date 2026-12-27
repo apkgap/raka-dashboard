@@ -52,7 +52,27 @@ func (s *Server) routes() http.Handler {
 
 		r.Group(func(r chi.Router) {
 			r.Use(s.requireAuth)
+			r.Use(s.requireRole("owner", "admin", "manager", "staff"))
+			// PromptPay QR and payment settings are safe to share with staff (no cost/profit).
+			r.Get("/payments/promptpay", s.handlePromptPayQR)
+			r.Get("/settings/payment", s.handlePaymentSettings)
+		})
+
+		r.Group(func(r chi.Router) {
+			r.Use(s.requireAuth)
 			r.Use(s.requireRole("owner", "admin", "manager", "viewer"))
+			// Cost and profit leave the API for the owner only: hiding the
+			// column in the browser would still ship the number.
+			r.Use(s.redactMargin)
+			r.Get("/dimensions", s.handleDimensions)
+			r.Get("/products", s.handleProductList)
+			r.Get("/products/facets", s.handleProductFacets)
+			r.Get("/products/{id}", s.handleProductDetail)
+		})
+
+		r.Group(func(r chi.Router) {
+			r.Use(s.requireAuth)
+			r.Use(s.requireRole("owner", "admin", "manager"))
 			// Cost and profit leave the API for the owner only: hiding the
 			// column in the browser would still ship the number.
 			r.Use(s.redactMargin)
@@ -60,7 +80,6 @@ func (s *Server) routes() http.Handler {
 			r.Get("/workbook/sheets", s.handleWorkbookSheets)
 			r.Get("/workbook/sheets/{id}", s.handleWorkbookSheet)
 
-			r.Get("/dimensions", s.handleDimensions)
 			r.Get("/customers", s.handleCustomerList)
 			// The literal path is registered before /customers/{id} so chi keeps
 			// it: meta-fields is a route, not a customer id.
@@ -75,14 +94,7 @@ func (s *Server) routes() http.Handler {
 			// Same reason: the literal series path is registered before any
 			// /payments/{id} route would be, so it is never read as an id.
 			r.Get("/payments/series", s.handlePaymentSeries)
-			// Literal too: the shop's bank details and the PromptPay QR the POS
-			// shows at checkout live alongside the ledger.
-			r.Get("/payments/promptpay", s.handlePromptPayQR)
-			r.Get("/settings/payment", s.handlePaymentSettings)
 			r.Get("/dispositions", s.handleDispositions)
-			r.Get("/products", s.handleProductList)
-			r.Get("/products/facets", s.handleProductFacets)
-			r.Get("/products/{id}", s.handleProductDetail)
 			r.Get("/reports/summary", s.handleReportSummary)
 			r.Get("/reports/monthly", s.handleReportMonthly)
 			r.Get("/reports/products", s.handleReportProducts)
@@ -120,12 +132,18 @@ func (s *Server) routes() http.Handler {
 			r.Post("/customers/merge", s.handleCustomerMerge)
 			r.Post("/customers", s.handleCustomerCreate)
 			r.Patch("/customers/{id}", s.handleCustomerUpdate)
-			r.Delete("/customers/{id}", s.handleCustomerDelete)
 			r.Post("/orders", s.handleOrderCreate)
 			r.Patch("/orders/{id}", s.handleOrderUpdate)
 			r.Post("/products", s.handleProductCreate)
 			r.Patch("/products/{id}", s.handleProductUpdate)
 			r.Post("/products/{id}/stock", s.handleProductStock)
+		})
+
+		r.Group(func(r chi.Router) {
+			r.Use(s.requireAuth)
+			r.Use(s.requireRole("owner"))
+			// Destructive deletes are strictly owner-only.
+			r.Delete("/customers/{id}", s.handleCustomerDelete)
 		})
 
 		r.Group(func(r chi.Router) {

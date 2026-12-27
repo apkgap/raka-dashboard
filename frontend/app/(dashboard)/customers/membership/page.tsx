@@ -45,7 +45,7 @@ import {
 } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 
-const READ_ROLES = ["owner", "admin", "manager", "viewer"];
+const READ_ROLES = ["owner", "admin", "manager"];
 
 const SUBTABS = [
   { id: "overview", label: "ภาพรวมระดับสมาชิก" },

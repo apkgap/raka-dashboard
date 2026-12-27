@@ -45,7 +45,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-const READ_ROLES = ["owner", "admin", "manager", "viewer"];
+const READ_ROLES = ["owner", "admin", "manager"];
 const WRITE_ROLES = ["owner", "admin", "manager"];
 
 const paymentMethodLabels: Record<string, string> = {

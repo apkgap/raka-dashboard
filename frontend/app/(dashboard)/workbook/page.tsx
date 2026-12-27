@@ -32,7 +32,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-const ALLOWED_ROLES: Role[] = ["owner", "admin", "manager", "viewer"];
+const ALLOWED_ROLES: Role[] = ["owner", "admin", "manager"];
 const DEFAULT_LIMIT = 25;
 
 function toError(error: unknown, fallback: string): Error {

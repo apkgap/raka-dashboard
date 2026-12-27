@@ -76,7 +76,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-const READ_ROLES = ["owner", "admin", "manager", "viewer"];
+const READ_ROLES = ["owner", "admin", "manager"];
 const EDIT_ROLES = ["owner", "admin", "manager"];
 
 const CUSTOMER_TABS = [
@@ -327,12 +327,11 @@ export default function CustomerDetailPage() {
               />
               รีเฟรช
             </Button>
-            {customer && (
+            {customer && role === "owner" && (
               <DeleteCustomerSheet
                 customerSlug={customer.slug}
                 customerName={customer.name}
                 ordersCount={customer.orders_count}
-                disabled={!canEdit}
               />
             )}
           </>
