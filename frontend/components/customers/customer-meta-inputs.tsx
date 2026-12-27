@@ -4,6 +4,7 @@ import type { CustomerMetaField } from "@/types/api";
 import { CustomerField } from "@/components/customers/customer-field";
 import { FilterSelect } from "@/components/dashboard/filter-select";
 import { Input } from "@/components/ui/input";
+import { ProvinceSelect } from "@/components/ui/province-select";
 import { Textarea } from "@/components/ui/textarea";
 
 const boolOptions = [
@@ -84,6 +85,14 @@ export function CustomerMetaInputs({
                 placeholder="ยังไม่ระบุ"
                 disabled={disabled}
                 className="h-9 w-full"
+              />
+            ) : field.key === "province" ? (
+              <ProvinceSelect
+                id={id}
+                value={value}
+                onChange={(next) => onChange(field.key, next)}
+                disabled={disabled}
+                invalid={!!error}
               />
             ) : (
               <Input data-testid="customers-customer-meta-inputs-Input-1" className="customers-customer-meta-inputs-Input-1"
