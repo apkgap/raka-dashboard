@@ -10,6 +10,7 @@ import { HeatmapCard, type HeatmapPeriod } from "@/components/charts/heatmap-car
 import { LineChartTrend } from "@/components/charts/line-trend";
 import { reasonText } from "@/components/stats/errors";
 import { MonthlyFinancialBars } from "@/components/stats/monthly-financial-bars";
+import { OrderCalendar } from "@/components/stats/order-calendar";
 import { StatSection, type StatOption } from "@/components/stats/stat-section";
 import { getSalesHeatmap } from "@/lib/api/analytics";
 import { getActivityReport, getMonthlyReport, getReportSummary } from "@/lib/api/reports";
@@ -313,20 +314,21 @@ export function OrderStatsPanel({
           >
             {dailyTab === "day" ? (
               stats.heatmap ? (
-                <HeatmapCard
-                  title="ออเดอร์รายวัน"
-                  description={
-                    showFinancialBars
-                      ? "หนึ่งช่องต่อหนึ่งวัน (ช่วง 30–34 วันล่าสุด) สีเข้มคือวันที่ขายได้มาก"
-                      : "หนึ่งช่องต่อหนึ่งวัน สีเข้มคือวันที่ขายได้มาก"
-                  }
-                  periods={stats.heatmap}
-                  periodGrain="day"
-                  range={{ from: range.from, to: range.to }}
-                  compactDayWindow={showFinancialBars}
-                  grainOptions={showFinancialBars ? [] : undefined}
-                  emptyMessage="ยังไม่มีออเดอร์ในช่วงนี้"
-                />
+                showFinancialBars ? (
+                  <OrderCalendar
+                    periods={stats.heatmap}
+                    range={{ from: range.from, to: range.to }}
+                  />
+                ) : (
+                  <HeatmapCard
+                    title="ออเดอร์รายวัน"
+                    description="หนึ่งช่องต่อหนึ่งวัน สีเข้มคือวันที่ขายได้มาก"
+                    periods={stats.heatmap}
+                    periodGrain="day"
+                    range={{ from: range.from, to: range.to }}
+                    emptyMessage="ยังไม่มีออเดอร์ในช่วงนี้"
+                  />
+                )
               ) : (
                 <p id="stats-order-stats-p-1" data-testid="stats-order-stats-p-1" className="py-4 text-center text-xs text-muted-foreground">
                   {stats.heatmapError ?? "ยังไม่มีข้อมูลรายวัน"}
