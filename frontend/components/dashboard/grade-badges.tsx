@@ -1,6 +1,5 @@
 "use client";
 
-import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
 export type GradeValue = {
@@ -24,13 +23,13 @@ export const GRADE_KIND_LABELS: Record<GradeKind, string> = {
  */
 const GRADE_STEPS = [
   {
-    tone: "border-[#1F3123] bg-[#1F3123] text-[#F2ECDC] dark:border-emerald-700 dark:bg-emerald-950 dark:text-emerald-300",
+    tone: "border-[#1F3123] bg-[#1F3123] text-[#F0E3C2] dark:border-emerald-700 dark:bg-emerald-950 dark:text-emerald-300",
   },
   {
-    tone: "border-[#38574A] bg-[#38574A] text-[#F0F5F2] dark:border-teal-700 dark:bg-teal-950 dark:text-teal-300",
+    tone: "border-[#38574A] bg-[#38574A] text-[#F0E3C2] dark:border-teal-700 dark:bg-teal-950 dark:text-teal-300",
   },
   {
-    tone: "border-[#8C6D37] bg-[#8C6D37] text-[#FBF7EE] dark:border-amber-700 dark:bg-amber-950 dark:text-amber-300",
+    tone: "border-[#8C6D37] bg-[#8C6D37] text-[#FCF6EA] dark:border-amber-700 dark:bg-amber-950 dark:text-amber-300",
   },
   {
     tone: "border-[#9E5B24] bg-[#9E5B24] text-[#FDF6EE] dark:border-orange-700 dark:bg-orange-950 dark:text-orange-300",
@@ -79,13 +78,12 @@ export function GradeBadge({
   const step = gradeStep(code);
 
   return (
-    <Badge
+    <span
       id={id}
       data-testid={`dashboard-grade-badges-${kind}`}
-      variant="outline"
       className={cn(
-        "gap-1 whitespace-nowrap px-1.5 py-0 text-xs font-light",
-        step?.tone ?? "text-muted-foreground",
+        "inline-flex items-center gap-1 whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-light transition-colors",
+        step?.tone ?? "border-border bg-muted text-muted-foreground",
       )}
       title={value.label ?? `${GRADE_KIND_LABELS[kind]} ${code}`}
     >
@@ -100,7 +98,7 @@ export function GradeBadge({
         </span>
       ) : null}
       {code}
-    </Badge>
+    </span>
   );
 }
 

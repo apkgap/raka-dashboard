@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge, type BadgeProps } from "@/components/ui/badge";
+import { type BadgeProps } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
 export const orderStatusLabels: Record<string, string> = {
@@ -70,32 +70,30 @@ export function paymentStatusVariant(status: string): BadgeProps["variant"] {
 
 export function OrderStatusBadge({ status }: { status: string }) {
   return (
-    <Badge
+    <span
       data-testid="dashboard-order-status-Badge-1"
       id="dashboard-order-status-Badge-1"
-      variant={orderStatusVariant(status)}
       className={cn(
-        "whitespace-nowrap font-light",
-        ORDER_STATUS_TONES[status],
+        "inline-flex items-center whitespace-nowrap rounded-md border px-2.5 py-0.5 text-xs font-light transition-colors",
+        ORDER_STATUS_TONES[status] ?? "border-border bg-muted text-foreground",
       )}
     >
       {orderStatusLabels[status] ?? status}
-    </Badge>
+    </span>
   );
 }
 
 export function PaymentStatusBadge({ status }: { status: string }) {
   return (
-    <Badge
+    <span
       data-testid="dashboard-order-status-Badge-2"
       id="dashboard-order-status-Badge-2"
-      variant={paymentStatusVariant(status)}
       className={cn(
-        "whitespace-nowrap font-light",
-        PAYMENT_STATUS_TONES[status],
+        "inline-flex items-center whitespace-nowrap rounded-md border px-2.5 py-0.5 text-xs font-light transition-colors",
+        PAYMENT_STATUS_TONES[status] ?? "border-border bg-muted text-foreground",
       )}
     >
       {paymentStatusLabels[status] ?? status}
-    </Badge>
+    </span>
   );
 }
