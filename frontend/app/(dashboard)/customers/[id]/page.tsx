@@ -313,6 +313,21 @@ export default function CustomerDetailPage() {
               />
             )}
             {customer?.flag && <CustomerFlagBadge flag={customer.flag} />}
+            {(customer?.relationship_code === "middle_admin" ||
+              customer?.customer_type_code === "middle_admin") && (
+              <span
+                id="customers-id-middle-admin-badge"
+                data-testid="customers-id-middle-admin-badge"
+                title={
+                  customer.notes ||
+                  "แอดมินกลุ่มกลาง (ผ่านกลาง ไม่ได้ซื้อของเอง)"
+                }
+                className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-violet-300 bg-violet-100 px-2 py-0.5 text-xs font-medium text-violet-800 dark:border-violet-700 dark:bg-violet-950 dark:text-violet-200"
+              >
+                <span aria-hidden="true">🛡️</span>
+                แอดมินกลาง
+              </span>
+            )}
             <Button asChild variant="ghost" size="sm">
               <Link href="/customers">รายชื่อลูกค้า</Link>
             </Button>
