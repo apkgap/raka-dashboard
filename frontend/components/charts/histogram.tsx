@@ -140,9 +140,8 @@ export function Histogram({
     valueKind,
     valueKind === "baht" ? toBaht(binWidth) : binWidth,
   )}`;
-  const sourceText = fromApi
-    ? "ขอบ bin มาจาก API เพื่อให้ทุกหน้าจอใช้ bin เดียวกัน"
-    : "ขอบ bin คำนวณในเบราว์เซอร์ด้วยขั้น 1/2/5";
+  const sourceText = fromApi ? "" : "";
+  void sourceText;
 
   const ariaLabel =
     peak === null
@@ -155,7 +154,7 @@ export function Histogram({
   const isEmpty = data.length === 0;
   const detail = [
     description,
-    binWidth > 0 ? `ความกว้าง bin ละ ${widthText} · ${sourceText}` : undefined,
+    binWidth > 0 ? `แบ่งช่วงละประมาณ ${widthText}` : undefined,
   ]
     .filter(Boolean)
     .join(" · ");

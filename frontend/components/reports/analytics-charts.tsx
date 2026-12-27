@@ -414,11 +414,11 @@ export function RevenueMarginComboChart({
 
   return (
     <ComboChart
-      title="รายได้กับ margin ไปทางเดียวกันไหม"
-      description="แท่ง = รายได้ (แกนซ้าย) · เส้น = margin หลังหักค่าส่ง/ค่ากลาง (แกนขวา)"
+      title="รายได้เทียบกำไร (%)"
+      description="แท่ง = ยอดขาย (บาท) · เส้น = ขาย 100 บาท เหลือกำไรกี่บาท"
       rows={data}
       barLabel="รายได้"
-      lineLabel="Margin %"
+      lineLabel="กำไร %"
       barKind="baht"
       lineKind="percent"
     />
@@ -464,17 +464,17 @@ export function OrderSizeHistogram({
 }) {
   return (
     <Histogram
-      title="ลูกค้าส่วนใหญ่จ่ายเท่าไรต่อออเดอร์"
-      description="การกระจุกตัวของยอดออเดอร์หลังต่อรอง (บวกค่าส่งที่ลูกค้าจ่าย)"
+      title="ช่วงราคาที่คนซื้อบ่อยที่สุด"
+      description="ดูว่าออเดอร์ส่วนใหญ่อยู่ที่ราคาประมาณกี่บาท (รวมค่าส่ง)"
       bins={report?.items}
       binCount={report?.bins ?? 12}
       valueKind="baht"
       emptyMessage={
-        notReady ? "endpoint ยังไม่พร้อม" : "ยังไม่มีออเดอร์ในช่วงนี้"
+        notReady ? "ยังไม่มีข้อมูล" : "ยังไม่มีออเดอร์ในช่วงนี้"
       }
       caveat={
         notReady
-          ? "/reports/histogram ยังไม่ถูกเพิ่มใน backend — การ์ดนี้จะแสดงทันทีเมื่อ endpoint พร้อม"
+          ? "ระบบกำลังรอข้อมูลช่วงราคาออเดอร์จาก backend"
           : undefined
       }
     />

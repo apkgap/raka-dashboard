@@ -155,13 +155,13 @@ const CUMULATIVE_QUESTION = {
 };
 
 const REVENUE_MARGIN_QUESTION = {
-  title: "รายได้ + margin",
-  description: "รายได้และ margin ต่อเดือน — ดูว่าไปทางเดียวกันไหม",
+  title: "รายได้ · ต้นทุน · กำไร ต่อเดือน",
+  description: "แต่ละเดือนขายได้เท่าไร ทุนเท่าไร เหลือกำไรเท่าไร",
 };
 
 const ORDER_SIZE_QUESTION = {
-  title: "ขนาดออเดอร์",
-  description: "ลูกค้าส่วนใหญ่จ่ายเท่าไรต่อออเดอร์",
+  title: "ช่วงราคาที่คนซื้อบ่อยที่สุด",
+  description: "ดูว่าออเดอร์ส่วนใหญ่อยู่ที่ราคาประมาณกี่บาท",
 };
 
 const BEST_SELLERS_QUESTION = {
@@ -1345,19 +1345,39 @@ function SalesPanel({ base, extras, states, view, salesHeatmap }: ReportsPanelPr
 
   const revenueMarginOptions: ChartSectionOption[] = [
     {
+      id: "cost-profit",
+      label: "ต้นทุน vs กำไร",
+      render: () => (
+        <StackedBars
+          title="ต้นทุนกับกำไรในแต่ละเดือน"
+          description="ความสูงแท่ง = รายได้รวม · สีหนึ่งคือต้นทุน อีกสีคือกำไรที่เหลือจริง"
+          rows={base.monthly.map((row) => ({
+            label: formatMonth(row.month),
+            values: [row.cost_satang, row.profit_satang],
+          }))}
+          series={[
+            { label: "ต้นทุน", valueKind: "baht" },
+            { label: "กำไร", valueKind: "baht" },
+          ]}
+          height="lg"
+          onSelect={selectMonth}
+        />
+      ),
+    },
+    {
       id: "combo",
-      label: "Combo",
+      label: "รายได้ + กำไร %",
       render: () => (
         <ComboChart
-          title="รายได้กับ margin ไปทางเดียวกันไหม"
-          description="แท่ง = รายได้ (แกนซ้าย) · เส้น = margin หลังหักค่าส่ง/ค่ากลาง (แกนขวา)"
+          title="รายได้เทียบกำไร (%)"
+          description="แท่ง = ยอดขาย (บาท) · เส้น = ขาย 100 บาท เหลือกำไรกี่บาท"
           rows={base.monthly.map((row) => ({
             x: formatMonth(row.month),
             bar: row.revenue_satang,
             line: row.margin_bp / 100,
           }))}
           barLabel="รายได้"
-          lineLabel="Margin %"
+          lineLabel="กำไร %"
           barKind="baht"
           lineKind="percent"
           height="lg"
@@ -1367,13 +1387,13 @@ function SalesPanel({ base, extras, states, view, salesHeatmap }: ReportsPanelPr
     },
     {
       id: "line",
-      label: "Margin trend",
+      label: "กำไร % รายเดือน",
       render: () => (
         <LineChartTrend
-          title="margin % ตามเดือน"
-          description="อัตรากำไรหลังหักค่าส่ง/ค่ากลาง · ค่าที่ไม่ควรอ่านเป็นพื้นที่"
+          title="กำไร % ในแต่ละเดือน"
+          description="ขาย 100 บาท เหลือกำไรกี่บาท"
           points={monthPoints(base.monthly, (row) => row.margin_bp)}
-          label="Margin %"
+          label="กำไร %"
           valueKind="bp"
           height="lg"
           onSelect={selectMonth}
@@ -1417,7 +1437,7 @@ function SalesPanel({ base, extras, states, view, salesHeatmap }: ReportsPanelPr
           title={REVENUE_MARGIN_QUESTION.title}
           description={REVENUE_MARGIN_QUESTION.description}
           options={revenueMarginOptions}
-          defaultId="combo"
+          defaultId="cost-profit"
         />
       ) : null}
 
