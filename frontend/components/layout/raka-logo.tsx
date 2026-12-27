@@ -1,104 +1,56 @@
 "use client";
 
-import { useId } from "react";
+import Image from "next/image";
 
 import { cn } from "@/lib/utils";
 
 /**
- * The RAKA GADGET monogram: one keycap, one letter, no colour of its own.
- *
- * Every shape draws with `currentColor`, so the mark is dark on a light page and
- * light on a dark one without a second asset. The keycap sits at 20% opacity so
- * the letter stays the only hard edge at 24px.
+ * The RAKA GADGET emblem: a quiet-luxury monoline champagne-gold rooster crest
+ * seated on deep patina forest green (#1F3123).
  */
 export function RakaMark({ className }: { className?: string }) {
-  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
-
   return (
-    <svg
-      id={`layout-raka-logo-svg-mark-${uid}`}
-      data-testid="layout-raka-logo-svg-mark"
-      viewBox="0 0 32 32"
-      role="img"
-      aria-label="RAKA GADGET"
-      className={cn("shrink-0", className)}
+    <span
+      id="layout-raka-logo-mark-frame"
+      data-testid="layout-raka-logo-mark-frame"
+      className={cn(
+        "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#1F3123] ring-1 ring-[#F0E3C2]/25 dark:ring-zinc-700",
+        className,
+      )}
     >
-      <rect
-        id={`layout-raka-logo-rect-cap-${uid}`}
-        data-testid="layout-raka-logo-rect-cap"
-        className="layout-raka-logo-rect-cap opacity-20"
-        x="1"
-        y="1"
-        width="30"
-        height="30"
-        rx="9"
-        fill="currentColor"
+      <Image
+        id="layout-raka-logo-img-mark"
+        data-testid="layout-raka-logo-img-mark"
+        src="/raka-rooster-mark.jpg"
+        alt="RAKA GADGET"
+        width={96}
+        height={96}
+        priority
+        className="h-full w-full scale-[1.42] object-cover"
       />
-      <path
-        id={`layout-raka-logo-path-bowl-${uid}`}
-        data-testid="layout-raka-logo-path-bowl"
-        className="layout-raka-logo-path-bowl"
-        d="M11.5 24V9h5.6a4.4 4.4 0 0 1 0 8.8h-5.6"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={2.6}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        id={`layout-raka-logo-path-leg-${uid}`}
-        data-testid="layout-raka-logo-path-leg"
-        className="layout-raka-logo-path-leg"
-        d="M16.4 17.8 21.9 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={2.6}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
+    </span>
   );
 }
 
 /**
- * Mark plus wordmark. `RAKA` carries the weight, `GADGET` the tracking, and the
- * whole lockup inherits its colour from the surface it sits on.
+ * Horizontal luxury lockup: rooster emblem on the left and uniform-weight,
+ * wide-tracked uppercase wordmark on the right. No subtitle line.
  */
 export function RakaLogo({ collapsed }: { collapsed?: boolean }) {
   return (
     <span
       id="layout-raka-logo-span-lockup"
       data-testid="layout-raka-logo-span-lockup"
-      className="flex min-w-0 items-center gap-2.5"
+      className="flex min-w-0 items-center gap-3"
     >
-      <RakaMark className="h-8 w-8" />
+      <RakaMark className="h-10 w-10" />
       {!collapsed && (
         <span
-          id="layout-raka-logo-span-text"
-          data-testid="layout-raka-logo-span-text"
-          className="min-w-0 leading-none"
+          id="layout-raka-logo-span-name"
+          data-testid="layout-raka-logo-span-name"
+          className="truncate whitespace-nowrap text-[15px] font-medium uppercase leading-none tracking-[0.2em]"
         >
-          <span
-            id="layout-raka-logo-span-name"
-            data-testid="layout-raka-logo-span-name"
-            className="block truncate text-base font-semibold tracking-tight"
-          >
-            RAKA{" "}
-            <span
-              id="layout-raka-logo-span-name-tail"
-              data-testid="layout-raka-logo-span-name-tail"
-              className="font-light tracking-[0.16em]"
-            >
-              GADGET
-            </span>
-          </span>
-          <span
-            id="layout-raka-logo-span-sub"
-            data-testid="layout-raka-logo-span-sub"
-            className="mt-1 block text-xs font-normal text-muted-foreground"
-          >
-            Dashboard
-          </span>
+          RAKA GADGET
         </span>
       )}
     </span>
