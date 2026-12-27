@@ -689,6 +689,90 @@ export default function CustomerDetailPage() {
               </CardDescription>
             </CardHeader>
             <CardContent data-testid="customers-id-CardContent-3" id="customers-id-CardContent-3" className="customers-id-CardContent-3">
+              {/* Mobile card layout */}
+              <div id="customers-id-orders-mobile" data-testid="customers-id-orders-mobile" className="space-y-3 md:hidden">
+                {orderHistory.length === 0 ? (
+                  <p id="customers-id-orders-mobile-empty" data-testid="customers-id-orders-mobile-empty" className="py-10 text-center text-sm text-muted-foreground">
+                    ยังไม่มีออเดอร์ของลูกค้ารายนี้
+                  </p>
+                ) : (
+                  orderHistory.map((order) => (
+                    <div
+                      id={`customers-id-order-card-${order.id}`}
+                      data-testid="customers-id-order-card"
+                      key={order.id}
+                      className="space-y-2.5 rounded-lg border border-border/80 bg-muted/20 p-3"
+                    >
+                      <div id={`customers-id-order-card-head-${order.id}`} data-testid="customers-id-order-card-head" className="flex items-start justify-between gap-2">
+                        <div id={`customers-id-order-card-meta-${order.id}`} data-testid="customers-id-order-card-meta" className="min-w-0">
+                          <Link
+                            id={`customers-id-order-card-link-${order.id}`}
+                            data-testid="customers-id-order-card-link"
+                            href={`/orders/${order.order_no}`}
+                            className="block truncate font-medium text-foreground underline-offset-4 hover:underline"
+                          >
+                            {order.order_no}
+                          </Link>
+                          <p id={`customers-id-order-card-date-${order.id}`} data-testid="customers-id-order-card-date" className="text-xs text-muted-foreground">
+                            {formatShortDate(order.sale_day)}
+                            {order.chat_name ? ` · ${order.chat_name}` : ""}
+                          </p>
+                        </div>
+                        <div id={`customers-id-order-card-status-${order.id}`} data-testid="customers-id-order-card-status" className="shrink-0 whitespace-nowrap">
+                          <OrderStatusBadge status={order.status} />
+                        </div>
+                      </div>
+
+                      {order.items && order.items.length > 0 ? (
+                        <ul id={`customers-id-order-card-items-${order.id}`} data-testid="customers-id-order-card-items" className="space-y-1 border-t border-border/60 pt-2 text-xs">
+                          {order.items.map((item) => (
+                            <li id={`customers-id-order-card-item-${item.id}`} data-testid="customers-id-order-card-item" key={item.id} className="leading-snug">
+                              {item.product_slug ? (
+                                <Link
+                                  id={`customers-id-order-card-item-link-${item.id}`}
+                                  data-testid="customers-id-order-card-item-link"
+                                  href={`/products/${item.product_slug}`}
+                                  className="font-medium text-foreground underline-offset-4 hover:underline"
+                                >
+                                  {item.name}
+                                </Link>
+                              ) : (
+                                <span id={`customers-id-order-card-item-name-${item.id}`} data-testid="customers-id-order-card-item-name" className="font-medium text-foreground">
+                                  {item.name}
+                                </span>
+                              )}
+                              <span id={`customers-id-order-card-item-price-${item.id}`} data-testid="customers-id-order-card-item-price" className="ml-1.5 whitespace-nowrap text-muted-foreground tabular-nums">
+                                ×{formatCount(item.qty)} · {formatTHB(item.line_price_satang)}
+                                {canSeeMargin ? ` (ทุน ${formatTHB(item.line_cost_satang)})` : ""}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : null}
+
+                      <div id={`customers-id-order-card-stats-${order.id}`} data-testid="customers-id-order-card-stats" className={cn("grid gap-2 border-t border-border/60 pt-2 text-xs", canSeeMargin ? "grid-cols-3" : "grid-cols-2")}>
+                        <div className="customers-id-order-card-qty" id={`customers-id-order-card-qty-${order.id}`} data-testid="customers-id-order-card-qty">
+                          <span id={`customers-id-order-card-qty-lbl-${order.id}`} data-testid="customers-id-order-card-qty-lbl" className="block text-muted-foreground">จำนวน</span>
+                          <span id={`customers-id-order-card-qty-val-${order.id}`} data-testid="customers-id-order-card-qty-val" className="font-medium tabular-nums">{formatCount(order.qty_total)}</span>
+                        </div>
+                        <div className="customers-id-order-card-rev" id={`customers-id-order-card-rev-${order.id}`} data-testid="customers-id-order-card-rev">
+                          <span id={`customers-id-order-card-rev-lbl-${order.id}`} data-testid="customers-id-order-card-rev-lbl" className="block text-muted-foreground">รายได้</span>
+                          <span id={`customers-id-order-card-rev-val-${order.id}`} data-testid="customers-id-order-card-rev-val" className="font-medium tabular-nums">{formatTHB(order.revenue_satang)}</span>
+                        </div>
+                        {canSeeMargin ? (
+                          <div className="customers-id-order-card-profit" id={`customers-id-order-card-profit-${order.id}`} data-testid="customers-id-order-card-profit">
+                            <span id={`customers-id-order-card-profit-lbl-${order.id}`} data-testid="customers-id-order-card-profit-lbl" className="block text-muted-foreground">กำไร</span>
+                            <span id={`customers-id-order-card-profit-val-${order.id}`} data-testid="customers-id-order-card-profit-val" className="font-medium tabular-nums">{formatTHB(order.profit_satang)}</span>
+                          </div>
+                        ) : null}
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+
+              {/* Desktop table layout */}
+              <div id="customers-id-orders-desktop" data-testid="customers-id-orders-desktop" className="hidden md:block">
               <Table data-testid="customers-id-Table-1" id="customers-id-Table-1" className="customers-id-Table-1">
                 <TableHeader data-testid="customers-id-TableHeader-1" id="customers-id-TableHeader-1" className="customers-id-TableHeader-1">
                   <TableRow data-testid="customers-id-TableRow-1" id="customers-id-TableRow-1" className="customers-id-TableRow-1">
@@ -775,13 +859,14 @@ export default function CustomerDetailPage() {
                           {formatTHB(order.profit_satang)}
                         </TableCell>
                       ) : null}
-                      <TableCell data-testid="customers-id-TableCell-8" id={`customers-id-TableCell-8-${order.id}`} className="customers-id-TableCell-8">
+                      <TableCell data-testid="customers-id-TableCell-8" id={`customers-id-TableCell-8-${order.id}`} className="whitespace-nowrap">
                         <OrderStatusBadge status={order.status} />
                       </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
               </Table>
+              </div>
             </CardContent>
           </Card>
 
