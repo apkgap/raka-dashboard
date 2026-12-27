@@ -19,10 +19,12 @@ export function OrderCalendar({
   periods,
   range,
   defaultMetric = "orders",
+  hideMetricSwitch = false,
 }: {
   periods: HeatmapPeriod[];
   range?: { from?: string; to?: string };
   defaultMetric?: "orders" | "revenue";
+  hideMetricSwitch?: boolean;
 }) {
   const [metric, setMetric] = useState<"orders" | "revenue">(defaultMetric);
   const [hovered, setHovered] = useState<{
@@ -165,36 +167,38 @@ export function OrderCalendar({
           </Button>
         </div>
 
-        <div data-testid="stats-order-calendar-div-4"
-          id="order-calendar-metric"
-          role="tablist"
-          aria-label="หน่วยวัดปฏิทิน"
-          className="inline-flex shrink-0 items-center rounded-md border bg-muted/40 p-0.5 text-xs"
-        >
-          {(
-            [
-              { id: "orders", label: "Orders" },
-              { id: "revenue", label: "Revenue" },
-            ] as const
-          ).map((opt) => (
-            <button data-testid="stats-order-calendar-button-1"
-              id={`order-calendar-metric-${opt.id}`}
-              key={opt.id}
-              type="button"
-              role="tab"
-              aria-selected={metric === opt.id}
-              onClick={() => setMetric(opt.id)}
-              className={cn(
-                "rounded-sm px-2.5 py-1 transition-colors",
-                metric === opt.id
-                  ? "bg-background font-medium text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {opt.label}
-            </button>
-          ))}
-        </div>
+        {!hideMetricSwitch && (
+          <div data-testid="stats-order-calendar-div-4"
+            id="order-calendar-metric"
+            role="tablist"
+            aria-label="หน่วยวัดปฏิทิน"
+            className="inline-flex shrink-0 items-center rounded-md border bg-muted/40 p-0.5 text-xs"
+          >
+            {(
+              [
+                { id: "orders", label: "Orders" },
+                { id: "revenue", label: "Revenue" },
+              ] as const
+            ).map((opt) => (
+              <button data-testid="stats-order-calendar-button-1"
+                id={`order-calendar-metric-${opt.id}`}
+                key={opt.id}
+                type="button"
+                role="tab"
+                aria-selected={metric === opt.id}
+                onClick={() => setMetric(opt.id)}
+                className={cn(
+                  "rounded-sm px-2.5 py-1 transition-colors",
+                  metric === opt.id
+                    ? "bg-background font-medium text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* KPI strip */}

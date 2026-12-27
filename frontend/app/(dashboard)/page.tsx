@@ -274,6 +274,7 @@ export default function OverviewPage() {
                         periods={periods}
                         range={{ from: currentOverview.from, to: currentOverview.to }}
                         defaultMetric="revenue"
+                        hideMetricSwitch
                       />
                     );
                   }
@@ -287,6 +288,7 @@ export default function OverviewPage() {
                       grain="day"
                       grainOptions={[]}
                       range={{ from: currentOverview.from, to: currentOverview.to }}
+                      embedded
                     />
                   );
                 })()

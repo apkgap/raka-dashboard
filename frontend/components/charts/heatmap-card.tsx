@@ -110,6 +110,8 @@ export type HeatmapCardProps = {
   compactDayWindow?: boolean;
   /** Called when a user clicks a cell that has data and a date range. */
   onCellClick?: (cell: HeatmapCellSelection) => void;
+  /** Render without the outer Card border/header when nested inside another Card. */
+  embedded?: boolean;
   emptyMessage?: string;
   caveat?: string;
 };
@@ -432,6 +434,7 @@ export function HeatmapCard({
   range,
   compactDayWindow = false,
   onCellClick,
+  embedded = false,
   emptyMessage = "ยังไม่มีข้อมูลในช่วงนี้",
   caveat,
 }: HeatmapCardProps) {
@@ -658,39 +661,43 @@ export function HeatmapCard({
   };
 
   const hasGrid = grid.rows.length > 0 && grid.cols.length > 0;
+  const Outer = embedded ? "div" : Card;
+  const Body = embedded ? "div" : CardContent;
 
   return (
-    <Card data-testid="charts-heatmap-card-Card-1" id="charts-heatmap-card-Card-1" className="flex flex-col">
-      <CardHeader data-testid="charts-heatmap-card-CardHeader-1" id="charts-heatmap-card-CardHeader-1" className="charts-heatmap-card-CardHeader-1">
-        <div id="charts-heatmap-card-div-2" data-testid="charts-heatmap-card-div-2" className="flex flex-wrap items-start justify-between gap-3">
-          <div id="charts-heatmap-card-div-3" data-testid="charts-heatmap-card-div-3" className="flex min-w-0 gap-2">
-            <span id="charts-heatmap-card-span-1" data-testid="charts-heatmap-card-span-1" className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center self-start rounded-md border bg-muted/40 text-muted-foreground">
-              {icon ?? <RiCalendarLine data-testid="charts-heatmap-card-RiCalendarLine-1" id="charts-heatmap-card-RiCalendarLine-1" className="h-4 w-4" />}
-            </span>
-            <div id="charts-heatmap-card-div-4" data-testid="charts-heatmap-card-div-4" className="min-w-0 space-y-1">
-              <CardTitle data-testid="charts-heatmap-card-CardTitle-1" id="charts-heatmap-card-CardTitle-1" className="text-base font-semibold">{title}</CardTitle>
-              <CardDescription data-testid="charts-heatmap-card-CardDescription-1" id="charts-heatmap-card-CardDescription-1" className="charts-heatmap-card-CardDescription-1">{description}</CardDescription>
+    <Outer data-testid="charts-heatmap-card-Card-1" id="charts-heatmap-card-Card-1" className={embedded ? "space-y-3" : "flex flex-col"}>
+      {!embedded && (
+        <CardHeader data-testid="charts-heatmap-card-CardHeader-1" id="charts-heatmap-card-CardHeader-1" className="charts-heatmap-card-CardHeader-1">
+          <div id="charts-heatmap-card-div-2" data-testid="charts-heatmap-card-div-2" className="flex flex-wrap items-start justify-between gap-3">
+            <div id="charts-heatmap-card-div-3" data-testid="charts-heatmap-card-div-3" className="flex min-w-0 gap-2">
+              <span id="charts-heatmap-card-span-1" data-testid="charts-heatmap-card-span-1" className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center self-start rounded-md border bg-muted/40 text-muted-foreground">
+                {icon ?? <RiCalendarLine data-testid="charts-heatmap-card-RiCalendarLine-1" id="charts-heatmap-card-RiCalendarLine-1" className="h-4 w-4" />}
+              </span>
+              <div id="charts-heatmap-card-div-4" data-testid="charts-heatmap-card-div-4" className="min-w-0 space-y-1">
+                <CardTitle data-testid="charts-heatmap-card-CardTitle-1" id="charts-heatmap-card-CardTitle-1" className="text-base font-semibold">{title}</CardTitle>
+                <CardDescription data-testid="charts-heatmap-card-CardDescription-1" id="charts-heatmap-card-CardDescription-1" className="charts-heatmap-card-CardDescription-1">{description}</CardDescription>
+              </div>
+            </div>
+            <div id="charts-heatmap-card-div-5" data-testid="charts-heatmap-card-div-5" className="flex w-full flex-col items-stretch gap-1.5 sm:w-auto sm:items-end">
+              <ChartPicker
+                options={metricOptions}
+                value={metric}
+                onChange={(id) => setMetric(id === "revenue" ? "revenue" : "orders")}
+                label={`หน่วยวัดของ${title}`}
+              />
+              {grainOptions.length > 0 ? (
+                <ChartPicker
+                  options={grainOptions}
+                  value={grainId}
+                  onChange={changeGrain}
+                  label={`หน่วยเวลาของ${title}`}
+                />
+              ) : null}
             </div>
           </div>
-          <div id="charts-heatmap-card-div-5" data-testid="charts-heatmap-card-div-5" className="flex w-full flex-col items-stretch gap-1.5 sm:w-auto sm:items-end">
-            <ChartPicker
-              options={metricOptions}
-              value={metric}
-              onChange={(id) => setMetric(id === "revenue" ? "revenue" : "orders")}
-              label={`หน่วยวัดของ${title}`}
-            />
-            {grainOptions.length > 0 ? (
-              <ChartPicker
-                options={grainOptions}
-                value={grainId}
-                onChange={changeGrain}
-                label={`หน่วยเวลาของ${title}`}
-              />
-            ) : null}
-          </div>
-        </div>
-      </CardHeader>
-      <CardContent data-testid="charts-heatmap-card-CardContent-1" id="charts-heatmap-card-CardContent-1" className="space-y-3">
+        </CardHeader>
+      )}
+      <Body data-testid="charts-heatmap-card-CardContent-1" id="charts-heatmap-card-CardContent-1" className="space-y-3">
         <div id="charts-heatmap-card-div-6" data-testid="charts-heatmap-card-div-6" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           <KpiCard label="ยอดรวม" value={formatMetric(metric, stats.total)} />
           <KpiCard
@@ -888,7 +895,7 @@ export function HeatmapCard({
             )}
           </div>
         )}
-      </CardContent>
-    </Card>
+      </Body>
+    </Outer>
   );
 }
