@@ -14,7 +14,6 @@ import type {
 } from "@/types/analytics";
 import { BarsChart } from "@/components/charts/bars";
 import { DonutShare } from "@/components/charts/donut";
-import { StackedBars } from "@/components/charts/stacked-bars";
 import {
   MembershipScoreBadge,
   MembershipTierBadge,
@@ -99,6 +98,7 @@ export default function CustomerMembershipPage() {
   const [segmentFilter, setSegmentFilter] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
   const [openMemberId, setOpenMemberId] = useState<number | null>(null);
+  const [affinityCat, setAffinityCat] = useState<string>("all");
 
   useEffect(() => {
     const initial = new URLSearchParams(window.location.search).get("view");
@@ -181,46 +181,42 @@ export default function CustomerMembershipPage() {
     });
   }, [data, search, tierFilter, segmentFilter, categoryFilter]);
 
-  const tierCategoryStack = useMemo(() => {
-    if (!data) return { rows: [], series: [] };
+  const tierCategoryDonut = useMemo(() => {
+    if (!data) return [];
     const tiers: { key: MembershipTierCode; label: string }[] = [
       { key: "vip", label: "VIP" },
       { key: "gold", label: "Gold" },
       { key: "silver", label: "Silver" },
       { key: "member", label: "Member" },
     ];
-    return {
-      series: tiers.map((t) => ({ label: t.label, valueKind: "count" as const })),
-      rows: data.categories.map((cat) => ({
-        label: catLabel(cat),
-        values: tiers.map(
-          (t) =>
-            data.tier_categories.find((c) => c.row === t.key && c.col === cat)
-              ?.orders_count ?? 0,
-        ),
-      })),
-    };
-  }, [data]);
+    return tiers
+      .map((t) => ({
+        label: t.label,
+        value: data.tier_categories
+          .filter(
+            (c) =>
+              c.row === t.key && (affinityCat === "all" || c.col === affinityCat),
+          )
+          .reduce((sum, c) => sum + c.orders_count, 0),
+      }))
+      .filter((item) => item.value > 0);
+  }, [affinityCat, data]);
 
-  const priceCategoryStack = useMemo(() => {
-    if (!data) return { rows: [], series: [] };
+  const priceCategoryDonut = useMemo(() => {
+    if (!data) return [];
     const grades = ["A", "B", "C", "D", "E", "F"];
-    return {
-      series: grades.map((g) => ({
+    return grades
+      .map((g) => ({
         label: `เกรด ${g}`,
-        valueKind: "count" as const,
-      })),
-      rows: data.categories.map((cat) => ({
-        label: catLabel(cat),
-        values: grades.map(
-          (g) =>
-            data.price_grade_categories.find(
-              (c) => c.row === g && c.col === cat,
-            )?.orders_count ?? 0,
-        ),
-      })),
-    };
-  }, [data]);
+        value: data.price_grade_categories
+          .filter(
+            (c) =>
+              c.row === g && (affinityCat === "all" || c.col === affinityCat),
+          )
+          .reduce((sum, c) => sum + c.orders_count, 0),
+      }))
+      .filter((item) => item.value > 0);
+  }, [affinityCat, data]);
 
   const segmentOptions = useMemo(() => {
     const set = new Set((data?.customers ?? []).map((c) => c.segment));
@@ -440,43 +436,55 @@ export default function CustomerMembershipPage() {
 
       {data && tab === "affinity" && (
         <div data-testid="customers-membership-div-8" id="customers-membership-div-8" className="space-y-4">
-          <StackedBars
-            title="ระดับสมาชิกแยกตามหมวดสินค้า"
-            description="แท่งสูง = ขายได้เยอะ · แยกสีตามระดับสมาชิก (VIP / Gold / Silver / Member) กดที่แท่งเพื่อดูรายชื่อลูกค้า"
-            rows={tierCategoryStack.rows}
-            series={tierCategoryStack.series}
-            height="lg"
-            onSelect={(label) => {
-              const catCode = data.categories.find((cat) => catLabel(cat) === label);
-              const list = catCode
-                ? data.customers.filter((c) => c.top_category === catCode)
-                : [];
-              setDrilldown({
-                title: `ลูกค้าสาย${label}`,
-                description: `ลูกค้าที่มีหมวดหลักเป็น ${label} (${formatCount(list.length)} คน)`,
-                customers: list,
-              });
-            }}
-          />
+          <div
+            id="customers-membership-affinity-tabs"
+            data-testid="customers-membership-affinity-tabs"
+            role="tablist"
+            aria-label="เลือกหมวดสินค้า"
+            className="flex gap-1.5 overflow-x-auto pb-1"
+          >
+            {["all", ...data.categories].map((cat) => {
+              const active = affinityCat === cat;
+              const label = cat === "all" ? "ทั้งหมด" : catLabel(cat);
+              return (
+                <button
+                  id={`customers-membership-affinity-tab-${cat}`}
+                  data-testid="customers-membership-affinity-tab"
+                  key={cat}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setAffinityCat(cat)}
+                  className={
+                    active
+                      ? "shrink-0 rounded-full border border-primary bg-primary px-3.5 py-1.5 text-xs font-medium text-primary-foreground shadow-sm transition-colors"
+                      : "shrink-0 rounded-full border border-border bg-muted/40 px-3.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                  }
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
 
-          <StackedBars
-            title="เกรดราคาแยกตามหมวดสินค้า"
-            description="ดูว่าหมวดไหนลูกค้าจ่ายเต็ม (A–B) และหมวดไหนชอบต่อราคา (D–E) — กดที่แท่งเพื่อดูรายชื่อลูกค้า"
-            rows={priceCategoryStack.rows}
-            series={priceCategoryStack.series}
-            height="lg"
-            onSelect={(label) => {
-              const catCode = data.categories.find((cat) => catLabel(cat) === label);
-              const list = catCode
-                ? data.customers.filter((c) => c.top_category === catCode)
-                : [];
-              setDrilldown({
-                title: `ลูกค้าสาย${label}`,
-                description: `ลูกค้าที่มีหมวดหลักเป็น ${label} (${formatCount(list.length)} คน)`,
-                customers: list,
-              });
-            }}
-          />
+          <div id="customers-membership-affinity-donuts" data-testid="customers-membership-affinity-donuts" className="grid gap-4 lg:grid-cols-2">
+            <DonutShare
+              title={`ระดับสมาชิก · ${affinityCat === "all" ? "ทุกหมวด" : catLabel(affinityCat)}`}
+              description="สัดส่วนออเดอร์ของ VIP / Gold / Silver / Member"
+              rows={tierCategoryDonut}
+              valueKind="count"
+              height="md"
+              emptyMessage="ยังไม่มีออเดอร์ในหมวดนี้"
+            />
+            <DonutShare
+              title={`เกรดราคา · ${affinityCat === "all" ? "ทุกหมวด" : catLabel(affinityCat)}`}
+              description="สัดส่วนลูกค้าจ่ายเต็ม (A–B) เทียบต่อราคา (D–E)"
+              rows={priceCategoryDonut}
+              valueKind="count"
+              height="md"
+              emptyMessage="ยังไม่มีข้อมูลเกรดราคาในหมวดนี้"
+            />
+          </div>
 
           <BarsChart
             title="แบรนด์ยอดนิยม (Brand Affinity)"
