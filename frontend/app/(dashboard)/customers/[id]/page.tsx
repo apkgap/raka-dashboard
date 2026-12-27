@@ -43,7 +43,6 @@ import { CustomerEditForm } from "@/components/customers/customer-edit-form";
 import { CustomerFlagBadge } from "@/components/customers/customer-flag";
 import { CustomerMetaEditor } from "@/components/customers/customer-meta-editor";
 import { DeleteCustomerSheet } from "@/components/customers/delete-sheet";
-import { MergeCustomerSheet } from "@/components/customers/merge-sheet";
 import { TraitsEditor } from "@/components/customers/traits-editor";
 import {
   OverallGradeBadge,
@@ -328,13 +327,6 @@ export default function CustomerDetailPage() {
               />
               รีเฟรช
             </Button>
-            {customer && (
-              <MergeCustomerSheet
-                fromId={customer.id}
-                fromName={customer.name}
-                disabled={!canEdit}
-              />
-            )}
             {customer && (
               <DeleteCustomerSheet
                 customerSlug={customer.slug}
