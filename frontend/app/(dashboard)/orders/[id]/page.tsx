@@ -16,7 +16,7 @@ import {
 import { useAuthStore } from "@/stores/auth";
 import { useCanSeeMargin } from "@/hooks/use-can-see-margin";
 import type { Dimensions, OrderDetailResponse } from "@/types/api";
-import { GradeScaleRow, type GradeKind } from "@/components/dashboard/grade-badges";
+import { GradeScaleRow, OverallGradeBadge, type GradeKind } from "@/components/dashboard/grade-badges";
 import { LoadError } from "@/components/dashboard/load-error";
 import { NoAccess } from "@/components/dashboard/no-access";
 import {
@@ -238,6 +238,17 @@ export default function OrderDetailPage() {
         }
         actions={
           <>
+            {order?.overall_grade && (
+              <OverallGradeBadge
+                id="orders-id-header-overall-grade"
+                grade={order.overall_grade}
+                score={order.overall_score}
+                note={order.overall_note}
+                priceCode={order.price_grade_code}
+                talkCode={order.talk_grade_code}
+                urgencyCode={order.urgency_grade_code}
+              />
+            )}
             {detail && canWrite && (
               <Button
                 type="button"
