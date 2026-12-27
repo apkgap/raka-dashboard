@@ -198,7 +198,41 @@ const ChartTooltipContent = React.forwardRef<
                 )}
               >
                 {formatter && item?.value !== undefined && item.name ? (
-                  formatter(item.value, item.name, item, index, item.payload)
+                  <div className="flex w-full items-center justify-between gap-4 leading-none">
+                    <div className="flex items-center gap-1.5">
+                      {!hideIndicator && (
+                        <div
+                          className={cn(
+                            "shrink-0 rounded-[2px] border-[--color-border] bg-[--color-bg]",
+                            {
+                              "h-2.5 w-2.5": indicator === "dot",
+                              "h-2.5 w-1": indicator === "line",
+                              "h-2.5 w-0 border-[1.5px] border-dashed bg-transparent":
+                                indicator === "dashed",
+                            },
+                          )}
+                          style={
+                            {
+                              "--color-bg": indicatorColor,
+                              "--color-border": indicatorColor,
+                            } as React.CSSProperties
+                          }
+                        />
+                      )}
+                      <span className="text-muted-foreground">
+                        {itemConfig?.label || item.name}
+                      </span>
+                    </div>
+                    <span className="font-mono font-medium tabular-nums text-foreground">
+                      {formatter(
+                        item.value,
+                        item.name,
+                        item,
+                        index,
+                        item.payload,
+                      )}
+                    </span>
+                  </div>
                 ) : (
                   <>
                     {itemConfig?.icon ? (
