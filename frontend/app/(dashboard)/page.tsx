@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { RiErrorWarningLine, RiArrowRightLine, RiInformationLine, RiRefreshLine } from "@remixicon/react";
+import { RiErrorWarningLine, RiArrowRightLine, RiRefreshLine } from "@remixicon/react";
 
 import { getOverview } from "@/lib/api/dashboard";
 import { getReportSummary } from "@/lib/api/reports";
@@ -257,12 +257,6 @@ export default function OverviewPage() {
             orders={currentOverview.recent_orders}
             loading={loading}
           />
-
-          <p id="home-p-2" data-testid="home-p-2" className="flex items-center gap-2 text-xs text-muted-foreground">
-            <RiInformationLine data-testid="home-RiInformationLine-1" id="home-RiInformationLine-1" className="h-3.5 w-3.5" />
-            ตัวเลขคำนวณจาก Go API ตามสูตรที่กำหนดใน README และไม่นับออเดอร์
-            pending เป็นยอดขาย
-          </p>
         </>
       )}
     </div>
