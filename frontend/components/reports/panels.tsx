@@ -135,23 +135,22 @@ export type ReportsPanelProps = {
 
 const MONTHLY_QUESTION = {
   title: "รายได้และกำไรตามเดือน",
-  description:
-    "ยอดขายหลังต่อรองเทียบกำไรหลังหักค่าส่งและค่ากลางของแต่ละเดือน",
+  description: "เทียบยอดขายกับกำไรจริงแต่ละเดือน กดที่เดือนเพื่อดูออเดอร์ได้",
 };
 
 const CHANNEL_MONTH_QUESTION = {
-  title: "ช่องทาง × เดือน",
-  description: "ช่องทางที่ลูกค้าเลือก ในแต่ละเดือน",
+  title: "ลูกค้าเลือกส่งของทางไหน",
+  description: "เทียบยอดขายและจำนวนออเดอร์แยกตามช่องทางส่งในแต่ละเดือน",
 };
 
 const PROFIT_BRIDGE_QUESTION = {
-  title: "จากรายได้ถึงกำไร",
-  description: "ไล่บวก/ลบทีละขั้นจากรายได้จนเหลือกำไร",
+  title: "เงินขายหายไปไหนบ้างกว่าจะเหลือกำไร",
+  description: "เริ่มจากยอดขาย แล้วหักต้นทุน ค่าส่ง ค่าธรรมเนียม เหลือกำไรจริงเข้ากระเป๋า",
 };
 
 const CUMULATIVE_QUESTION = {
-  title: "รายได้สะสม",
-  description: "ยอดขายสะสมจากวันแรกของช่วง — เห็นว่าช่วงไหนเร่ง ช่วงไหนแบน",
+  title: "ยอดขายสะสมรวมเรื่อย ๆ",
+  description: "ดูว่ายอดขายเร่งขึ้นช่วงไหน และแผ่วลงช่วงไหน",
 };
 
 const REVENUE_MARGIN_QUESTION = {
@@ -175,60 +174,58 @@ const MONTH_CATEGORY_QUESTION = {
 };
 
 const SALES_TIME_QUESTION = {
-  title: "ช่วงเวลาขายดี",
-  description:
-    "ยอดขายตามหน่วยเวลา — รายวันเป็นปฏิทิน รายเดือนเป็นปี × เดือน รายปีเป็นแถวเดียว",
+  title: "วันไหน เดือนไหน ขายดีสุด",
+  description: "กดดูได้ทั้งรายวัน รายเดือน และรายปี สียิ่งเข้มยิ่งขายดี",
 };
 
 const PAYMENT_QUESTION = {
-  title: "วิธีชำระ",
-  description: "ลูกค้าจ่ายด้วยวิธีไหน และคิดเป็นสัดส่วนเท่าไร",
+  title: "ลูกค้าจ่ายเงินทางไหน",
+  description: "จำนวนออเดอร์แยกตามวิธีจ่ายเงิน",
 };
 
 const GRADE_COUNT_QUESTION = {
-  title: "จำนวนลูกค้าตามเกรด",
-  description:
-    "เทียบสามมิติของเงื่อนไขลูกค้า · เรียงตามเกรด ไม่ใช่ตามจำนวน",
+  title: "ลูกค้าของเราเป็นคนแบบไหน",
+  description: "นับจำนวนลูกค้าแยกตามนิสัยการต่อราคา การคุย และความรีบ",
 };
 
 const PRICE_GRADE_MONTH_QUESTION = {
-  title: "เกรดราคา × เดือน",
-  description: "เกรดต่อราคาของลูกค้า ในแต่ละเดือน",
+  title: "คนต่อราคามากหรือน้อยในแต่ละเดือน",
+  description: "ดูว่าเดือนไหนเจอคนต่อราคาหนัก เดือนไหนซื้อไวไม่ต่อ",
 };
 
 const TALK_GRADE_MONTH_QUESTION = {
-  title: "เกรดคุยง่าย × เดือน",
-  description: "เกรดการคุยของลูกค้า ในแต่ละเดือน",
+  title: "ลูกค้าคุยง่ายแค่ไหนในแต่ละเดือน",
+  description: "ดูนิสัยการคุยของลูกค้าที่เข้ามาในแต่ละเดือน",
 };
 
 const NEW_REPEAT_QUESTION = {
-  title: "ลูกค้าใหม่ vs ซื้อซ้ำ",
-  description: "คนที่เพิ่งซื้อครั้งแรกเทียบคนที่กลับมาซื้ออีก",
+  title: "ลูกค้าใหม่ vs ลูกค้ากลับมาซื้อซ้ำ",
+  description: "เทียบคนที่เพิ่งซื้อครั้งแรกกับคนที่กลับมาอุดหนุนซ้ำ",
 };
 
 const CUSTOMER_VALUE_QUESTION = {
-  title: "มูลค่าลูกค้า",
-  description: "ยอดซื้อสะสมต่อคนในช่วงที่เลือก แบ่งเป็นชั้นตามที่ API กำหนด",
+  title: "ลูกค้าแต่ละคนซื้อรวมกันกี่บาท",
+  description: "แบ่งกลุ่มลูกค้าตามยอดซื้อรวมทั้งหมดในช่วงนี้",
 };
 
 const TOP_CUSTOMER_QUESTION = {
-  title: "ลูกค้ายอดสูง",
-  description: "ลูกค้าที่ทำรายได้มากที่สุดในช่วงที่เลือก",
+  title: "ลูกค้าที่ซื้อเยอะที่สุด",
+  description: "10 อันดับลูกค้าที่ทำยอดขายให้ร้านมากที่สุด",
 };
 
 const CUSTOMER_GRADE_MONTH_QUESTION = {
-  title: "เกรดลูกค้า × เดือน",
-  description: "ประเภทลูกค้า (ขาจร / รีเซล / ขาประจำ) ในแต่ละเดือน",
+  title: "ลูกค้าแต่ละกลุ่มซื้อในเดือนไหน",
+  description: "เทียบขาจร รีเซล และขาประจำในแต่ละเดือน",
 };
 
 const CATEGORY_PROFIT_QUESTION = {
-  title: "กำไรตามหมวด",
-  description: "กำไรและต้นทุนของแต่ละหมวดสินค้า",
+  title: "หมวดไหนทำกำไรดีสุด",
+  description: "เทียบต้นทุนกับกำไรแยกตามหมวดสินค้า (เมาส์ คีย์บอร์ด แผ่นรอง ฯลฯ)",
 };
 
 const COST_REVENUE_QUESTION = {
-  title: "ต้นทุน × รายได้",
-  description: "เทียบต้นทุนกับรายได้ของสินค้าแต่ละชิ้น",
+  title: "สินค้าตัวไหนทุนเท่าไร ขายได้เท่าไร",
+  description: "เทียบต้นทุนรวมกับยอดขายรวมของสินค้าแต่ละรุ่น",
 };
 
 const WEEKDAY_HOUR_QUESTION = {
@@ -1161,15 +1158,15 @@ function OverviewPanel({ base, extras, states, view }: ReportsPanelProps) {
       label: "Combo",
       render: () => (
         <ComboChart
-          title="รายได้กับ margin ตามเดือน"
-          description="แท่ง = รายได้ (แกนซ้าย) · เส้น = margin หลังหักค่าส่ง/ค่ากลาง (แกนขวา)"
+          title="รายได้เทียบกำไร (%)"
+          description="แท่ง = ยอดขาย (บาท) · เส้น = ขาย 100 บาท เหลือกำไรกี่บาท"
           rows={base.monthly.map((row) => ({
             x: formatMonth(row.month),
             bar: row.revenue_satang,
             line: row.margin_bp / 100,
           }))}
           barLabel="รายได้"
-          lineLabel="Margin %"
+          lineLabel="กำไร %"
           barKind="baht"
           lineKind="percent"
           height="lg"
@@ -1274,8 +1271,7 @@ function OverviewPanel({ base, extras, states, view }: ReportsPanelProps) {
       ) : null}
 
       <CaveatNote>
-        heatmap สินค้า × เดือน ที่แผนข้อ 4 ระบุไว้ยังแสดงไม่ได้ เพราะ
-        /reports/matrix รองรับเฉพาะเกรด ช่องทาง และประเภทลูกค้า
+        ตอนนี้ดูยอดขายแยกตามหมวดสินค้า × เดือนได้ที่แท็บ &ldquo;สินค้า&rdquo; (ยังไม่มีกราฟแยกตามชื่อสินค้าทีละรุ่นรายเดือน)
       </CaveatNote>
     </>
   );
@@ -1649,8 +1645,7 @@ function ConditionsPanel({ base, extras, states, view }: ReportsPanelProps) {
       />
 
       <CaveatNote>
-        จำนวนลูกค้าต่อเกรดนับจากตารางลูกค้าทั้งหมด ไม่ได้กรองตามช่วงวันที่
-        (v_grade_summary) · เมทริกซ์ในส่วนนี้ใช้รายได้จากออเดอร์ในช่วงที่เลือก
+        จำนวนลูกค้าตามเกรดนับจากลูกค้าทั้งหมดในร้าน ส่วนตารางสีด้านบนคำนวณจากออเดอร์ในช่วงวันที่ที่เลือก
       </CaveatNote>
     </>
   );
@@ -1898,9 +1893,7 @@ function ProductsPanel({ extras, states, view }: ReportsPanelProps) {
   return (
     <>
       <CaveatNote>
-        products.cost_satang ยังไม่รู้ค่าของหลายแถว (นำเข้าเป็น 0)
-        จึงไม่ใช้คิด margin ระดับสินค้า — กราฟและตารางในส่วนนี้ใช้ต้นทุนจาก
-        order_items.line_cost_satang ซึ่งถูกต้อง
+        กำไรในหน้านี้คิดจากต้นทุนจริงที่บันทึกไว้ในแต่ละออเดอร์ (ไม่ใช้ต้นทุนจากหน้าแคตตาล็อกสินค้าที่บางตัวยังเป็น 0)
       </CaveatNote>
 
       {canSeeMargin ? (
@@ -2092,8 +2085,7 @@ function TimePanel({ extras, states }: ReportsPanelProps) {
       </DatasetBoundary>
 
       <CaveatNote>
-        ข้อมูลรายชั่วโมงยังไม่มีสำหรับออเดอร์ที่นำเข้าจาก Excel เพราะเก็บมาแค่วัน
-        (เวลาเป็น 00:00) จึงยังอ่าน heatmap วัน × ชั่วโมง ไม่ได้
+        ออเดอร์เก่าที่นำเข้าจาก Excel ไม่มีเวลาซื้อ (เก็บมาแค่วันที่) เลยยังดูช่วงเวลาขายดีรายชั่วโมงไม่ได้
       </CaveatNote>
     </>
   );

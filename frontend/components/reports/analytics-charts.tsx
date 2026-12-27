@@ -97,7 +97,7 @@ export function LtvBucketChart({ data }: { data: CustomersAnalytics }) {
   return (
     <BarsChart
       title="การกระจายมูลค่าลูกค้า"
-      description="ยอดซื้อสะสมต่อคนในช่วงที่เลือก แบ่งเป็นชั้นตามที่ API กำหนด (หน่วยบาท)"
+      description="ดูว่าลูกค้าส่วนใหญ่ซื้อรวมกันคนละกี่บาท"
       rows={rows}
       series={[{ label: "จำนวนลูกค้า", valueKind: "count" }]}
       sort="none"
@@ -207,7 +207,7 @@ export function MatrixHeatmap({ report }: { report: MatrixReport }) {
 
   return (
     <GridHeatmap
-      title="เมทริกซ์เงื่อนไข × เดือน"
+      title="ตารางเทียบเงื่อนไข × เดือน"
       description="สีเข้ม = รายได้มากในช่องนั้น · ตัวเลขในช่องคือจำนวนออเดอร์"
       rows={rows}
       cols={cols}
@@ -385,12 +385,12 @@ export function ProfitWaterfallChart({
 
   return (
     <WaterfallChart
-      title="จากรายได้ถึงกำไร"
-      description="ไล่บวก/ลบทีละขั้น: รายได้ → ค่าส่งที่เก็บลูกค้า → ต้นทุน → ค่าส่งจริง → ค่าธรรมเนียม → กำไร"
+      title="เงินขายหายไปไหนบ้างกว่าจะเหลือกำไร"
+      description="เริ่มจากยอดขาย แล้วบวกค่าส่งที่ลูกค้าจ่าย หักต้นทุน ค่าส่งจริง ค่าธรรมเนียม เหลือกำไรจริง"
       steps={steps}
       caveat={
         missing
-          ? "/reports/summary ยังไม่แยกค่าส่งจริงและค่าธรรมเนียม รวมถึงยอดค่าส่งที่ลูกค้าจ่าย ซึ่งถูกบวกเข้า profit — ถ้าผลรวมไม่เท่ากับกำไร ระบบจะแสดงส่วนต่างไว้ให้เห็น"
+          ? "ถ้าผลรวมยังต่างจากกำไรจริงเล็กน้อย ระบบจะแสดงแท่งส่วนต่างไว้ให้เห็น"
           : undefined
       }
     />
