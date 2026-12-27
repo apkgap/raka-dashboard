@@ -105,6 +105,8 @@ export type HeatmapCardProps = {
   periodNoun?: string;
   /** Days outside this window are drawn as empty cells (day layout). */
   range?: { from?: string; to?: string };
+  /** Show only the active range (or last 34 days) instead of a full Jan–Dec year. */
+  compactDayWindow?: boolean;
   /** Called when a user clicks a cell that has data and a date range. */
   onCellClick?: (cell: HeatmapCellSelection) => void;
   emptyMessage?: string;
@@ -211,6 +213,7 @@ function aggregatePeriods(
 function buildDayGrid(
   periods: HeatmapPeriod[],
   range?: { from?: string; to?: string },
+  compactDayWindow = false,
 ): Grid {
   const byDate = new Map(periods.map((period) => [period.key, period]));
   const keys = [...byDate.keys()].sort();
@@ -220,13 +223,22 @@ function buildDayGrid(
     return EMPTY_GRID;
   }
 
-  // A calendar year is the unit people read: always start at January 1 of the
-  // first year in the window and stop at December 31 of the last, so the axis
-  // cannot begin in the previous December or end in the next one.
-  const firstYear = parseDate(from).getFullYear();
-  const lastYear = parseDate(to).getFullYear();
-  const calendarFrom = `${firstYear}-01-01`;
-  const calendarTo = `${lastYear}-12-31`;
+  let calendarFrom: string;
+  let calendarTo: string;
+  if (compactDayWindow) {
+    const endDate = parseDate(to);
+    const startDate = isIsoDate(range?.from) ? parseDate(range.from) : addDays(endDate, -33);
+    calendarFrom = isoDate(startDate);
+    calendarTo = isoDate(endDate);
+  } else {
+    // A calendar year is the unit people read: always start at January 1 of the
+    // first year in the window and stop at December 31 of the last, so the axis
+    // cannot begin in the previous December or end in the next one.
+    const firstYear = parseDate(from).getFullYear();
+    const lastYear = parseDate(to).getFullYear();
+    calendarFrom = `${firstYear}-01-01`;
+    calendarTo = `${lastYear}-12-31`;
+  }
 
   const start = mondayOf(parseDate(calendarFrom));
   const lastDay = parseDate(calendarTo);
@@ -417,6 +429,7 @@ export function HeatmapCard({
   onGrainChange,
   periodNoun = "วัน",
   range,
+  compactDayWindow = false,
   onCellClick,
   emptyMessage = "ยังไม่มีข้อมูลในช่วงนี้",
   caveat,
@@ -452,13 +465,13 @@ export function HeatmapCard({
       return EMPTY_GRID;
     }
     if (activeLayout === "day") {
-      return buildDayGrid(scaled, range);
+      return buildDayGrid(scaled, range, compactDayWindow);
     }
     if (activeLayout === "month") {
       return buildMonthGrid(scaled);
     }
     return buildYearGrid(scaled);
-  }, [activeLayout, matrix, periodGrain, periods, range]);
+  }, [activeLayout, compactDayWindow, matrix, periodGrain, periods, range]);
 
   // A calendar labels only the first week of each month, so the label has to
   // span the weeks it covers. Truncating it into a single 16px column is what

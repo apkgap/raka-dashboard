@@ -315,10 +315,16 @@ export function OrderStatsPanel({
               stats.heatmap ? (
                 <HeatmapCard
                   title="ออเดอร์รายวัน"
-                  description="หนึ่งช่องต่อหนึ่งวัน สีเข้มคือวันที่ขายได้มาก"
+                  description={
+                    showFinancialBars
+                      ? "หนึ่งช่องต่อหนึ่งวัน (ช่วง 30–34 วันล่าสุด) สีเข้มคือวันที่ขายได้มาก"
+                      : "หนึ่งช่องต่อหนึ่งวัน สีเข้มคือวันที่ขายได้มาก"
+                  }
                   periods={stats.heatmap}
                   periodGrain="day"
                   range={{ from: range.from, to: range.to }}
+                  compactDayWindow={showFinancialBars}
+                  grainOptions={showFinancialBars ? [] : undefined}
                   emptyMessage="ยังไม่มีออเดอร์ในช่วงนี้"
                 />
               ) : (
