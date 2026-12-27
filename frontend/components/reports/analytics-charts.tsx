@@ -10,7 +10,6 @@ import { ComboChart } from "@/components/charts/combo";
 import { Histogram } from "@/components/charts/histogram";
 import { LineChartTrend } from "@/components/charts/line-trend";
 import { StackedBars } from "@/components/charts/stacked-bars";
-import { WaterfallChart } from "@/components/charts/waterfall";
 import { productCategoryLabel } from "@/lib/product-categories";
 import { formatCount, formatMonth } from "@/lib/format";
 import type {
@@ -365,34 +364,27 @@ export function ProfitWaterfallChart({
 }: {
   summary: ReportSummaryWithCosts;
 }) {
-  const steps = useMemo(() => {
-    const shipping = summary.shipping_actual_satang;
-    const fees = summary.fees_satang;
-    return [
-      { label: "รายได้", delta: summary.revenue_satang },
-      { label: "ค่าส่งที่เก็บลูกค้า", delta: summary.shipping_paid_satang ?? 0 },
-      { label: "ต้นทุน", delta: -summary.cost_satang },
-      { label: "ค่าส่งจริง", delta: -(shipping ?? 0) },
-      { label: "ค่าธรรมเนียม", delta: -(fees ?? 0) },
-      { label: "กำไร", delta: 0, total: summary.profit_satang },
-    ];
-  }, [summary]);
-
-  const missing =
-    summary.shipping_actual_satang === undefined ||
-    summary.shipping_paid_satang === undefined ||
-    summary.fees_satang === undefined;
+  const rows = useMemo(
+    () => [
+      { label: "รายได้รวม", values: [summary.revenue_satang] },
+      { label: "ต้นทุนสินค้า", values: [summary.cost_satang] },
+      { label: "ค่าส่งที่ลูกค้าจ่าย", values: [summary.shipping_paid_satang ?? 0] },
+      { label: "ค่าส่งจริง", values: [summary.shipping_actual_satang ?? 0] },
+      { label: "ค่าธรรมเนียม", values: [summary.fees_satang ?? 0] },
+      { label: "กำไรจริง", values: [summary.profit_satang] },
+    ].filter((row) => row.values[0] !== 0 || row.label === "กำไรจริง"),
+    [summary],
+  );
 
   return (
-    <WaterfallChart
-      title="เงินขายหายไปไหนบ้างกว่าจะเหลือกำไร"
-      description="เริ่มจากยอดขาย แล้วบวกค่าส่งที่ลูกค้าจ่าย หักต้นทุน ค่าส่งจริง ค่าธรรมเนียม เหลือกำไรจริง"
-      steps={steps}
-      caveat={
-        missing
-          ? "ถ้าผลรวมยังต่างจากกำไรจริงเล็กน้อย ระบบจะแสดงแท่งส่วนต่างไว้ให้เห็น"
-          : undefined
-      }
+    <BarsChart
+      title="สรุปรายได้ ต้นทุน และกำไร"
+      description="แต่ละแท่งแสดงยอดเงินจริง (บาท) เทียบกันตรง ๆ ไม่ต้องไล่บวกลบ"
+      rows={rows}
+      series={[{ label: "จำนวนเงิน", valueKind: "baht" }]}
+      orientation="horizontal"
+      sort="none"
+      labelWidth={130}
     />
   );
 }

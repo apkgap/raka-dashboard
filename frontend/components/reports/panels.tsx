@@ -144,8 +144,8 @@ const CHANNEL_MONTH_QUESTION = {
 };
 
 const PROFIT_BRIDGE_QUESTION = {
-  title: "เงินขายหายไปไหนบ้างกว่าจะเหลือกำไร",
-  description: "เริ่มจากยอดขาย แล้วหักต้นทุน ค่าส่ง ค่าธรรมเนียม เหลือกำไรจริงเข้ากระเป๋า",
+  title: "สรุปรายได้ ต้นทุน และกำไร",
+  description: "เทียบยอดขายรวม ค่าใช้จ่ายแต่ละก้อน และกำไรจริงที่เหลือเข้ากระเป๋า",
 };
 
 const CUMULATIVE_QUESTION = {
@@ -1262,8 +1262,8 @@ function OverviewPanel({ base, extras, states, view }: ReportsPanelProps) {
           description={PROFIT_BRIDGE_QUESTION.description}
           options={[
             {
-              id: "waterfall",
-              label: "Waterfall",
+              id: "bars",
+              label: "แท่งเทียบยอดจริง",
               render: () => <ProfitWaterfallChart summary={base.summary!} />,
             },
           ]}
