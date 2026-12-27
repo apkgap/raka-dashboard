@@ -17,13 +17,13 @@ export function SearchInput({
 }) {
   return (
     <div id="dashboard-search-input-div-1" data-testid="dashboard-search-input-div-1" className="relative">
-      <RiSearchLine data-testid="dashboard-search-input-RiSearchLine-1" id="dashboard-search-input-RiSearchLine-1" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+      <RiSearchLine data-testid="dashboard-search-input-RiSearchLine-1" id="dashboard-search-input-RiSearchLine-1" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/80" />
       <Input data-testid="dashboard-search-input-Input-1" id="dashboard-search-input-Input-1"
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
         aria-label={ariaLabel ?? placeholder}
-        className="h-10 border-border/90 bg-background pl-9 pr-9 transition-colors hover:border-foreground/30 focus-visible:border-foreground/50 focus-visible:ring-2 focus-visible:ring-ring/25 dark:border-zinc-700 dark:bg-zinc-950/90 dark:hover:border-zinc-500"
+        className="h-10 border-[1.5px] border-foreground/30 bg-card pl-9 pr-9 font-normal text-foreground placeholder:text-muted-foreground/90 transition-colors hover:border-foreground/50 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/25 dark:border-zinc-500 dark:bg-zinc-950 dark:hover:border-zinc-300"
       />
       {value.length > 0 && (
         <button
