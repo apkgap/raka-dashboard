@@ -299,7 +299,7 @@ export async function downloadOrderReceipt({
   const rw = (WIDTH - M - splitX) / 2;
   drawMetaCell("วันที่ / Date", formatReceiptDate(order.sale_day), splitX, mY, rw);
   drawMetaCell("เลขที่ใบเสร็จ / No.", order.order_no, rightMidX, mY, rw);
-  drawMetaCell("ช่องทางส่ง / Delivery", deliveryChannelLabel || "-", splitX, rowLineY, rw);
+  drawMetaCell("ประเภทการจัดส่ง / Delivery", deliveryChannelLabel || "-", splitX, rowLineY, rw);
   drawMetaCell(
     "สถานะ / Status",
     receiptPaymentStatusLabel(order.payment_status),
@@ -552,7 +552,7 @@ export async function downloadOrderReceipt({
   const terms = [
     "• กรรมสิทธิ์สินค้าเป็นของผู้ซื้อต่อเมื่อได้ชำระครบถ้วนเรียบร้อยแล้ว",
     "• เอกสารฉบับนี้ออกโดยระบบอัตโนมัติ",
-    "• ขอบคุณที่อุดหนุนครับ 🙏",
+    "• ขอบคุณที่อุดหนุนครับ",
   ];
   terms.forEach((line, idx) => {
     ctx.fillText(line, bSplitX + 24, bY + 86 + idx * 42);

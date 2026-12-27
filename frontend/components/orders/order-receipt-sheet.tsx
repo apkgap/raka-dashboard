@@ -193,7 +193,7 @@ export function OrderReceiptSheet({
               <p data-testid="orders-order-receipt-sheet-p-17" id="orders-order-receipt-sheet-p-17" className="mt-0.5 truncate font-medium">{order.order_no}</p>
             </div>
             <div data-testid="orders-order-receipt-sheet-div-16" id="orders-order-receipt-sheet-div-16" className="border-r border-black p-2.5">
-              <p data-testid="orders-order-receipt-sheet-p-18" id="orders-order-receipt-sheet-p-18" className="text-[10px] font-semibold">ช่องทางส่ง / Delivery</p>
+              <p data-testid="orders-order-receipt-sheet-p-18" id="orders-order-receipt-sheet-p-18" className="text-[10px] font-semibold">ประเภทการจัดส่ง / Delivery</p>
               <p data-testid="orders-order-receipt-sheet-p-19" id="orders-order-receipt-sheet-p-19" className="mt-0.5 truncate font-medium">
                 {deliveryChannelLabel || "-"}
               </p>
@@ -364,7 +364,7 @@ export function OrderReceiptSheet({
           <div data-testid="orders-order-receipt-sheet-div-38" id="orders-order-receipt-sheet-div-38" className="flex flex-col justify-center space-y-1.5 p-3 text-[10px] leading-relaxed">
             <p data-testid="orders-order-receipt-sheet-p-38" id="orders-order-receipt-sheet-p-38" className="orders-order-receipt-sheet-p-38">• กรรมสิทธิ์สินค้าเป็นของผู้ซื้อต่อเมื่อได้ชำระครบถ้วนเรียบร้อยแล้ว</p>
             <p data-testid="orders-order-receipt-sheet-p-39" id="orders-order-receipt-sheet-p-39" className="orders-order-receipt-sheet-p-39">• เอกสารฉบับนี้ออกโดยระบบอัตโนมัติ</p>
-            <p data-testid="orders-order-receipt-sheet-p-40" id="orders-order-receipt-sheet-p-40" className="orders-order-receipt-sheet-p-40">• ขอบคุณที่อุดหนุนครับ 🙏</p>
+            <p data-testid="orders-order-receipt-sheet-p-40" id="orders-order-receipt-sheet-p-40" className="orders-order-receipt-sheet-p-40">• ขอบคุณที่อุดหนุนครับ</p>
           </div>
         </div>
       </div>
