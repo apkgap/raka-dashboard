@@ -145,9 +145,10 @@ function canvasToBlob(canvas: HTMLCanvasElement): Promise<Blob> {
   });
 }
 
+// Compact A4 1-page proportions (1240 x 1754)
 const WIDTH = 1240;
-const HEIGHT = 1754; // A4 proportion @ 150 DPI
-const M = 48;
+const HEIGHT = 1754;
+const M = 56;
 const CW = WIDTH - M * 2;
 const FONT = '"Kanit", "Tahoma", sans-serif';
 const BLACK = "#000000";
@@ -186,29 +187,26 @@ export async function downloadOrderReceipt({
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
   ctx.strokeStyle = BLACK;
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 1.5;
 
-  // -------------------------------------------------------------------------
-  // 1. TOP HEADER BOX (rounded border, matching reference)
-  // -------------------------------------------------------------------------
-  const hY = 44;
-  const hH = 220;
-  roundRect(ctx, M, hY, CW, hH, 24);
+  // 1. Header box (compact)
+  const hY = 52;
+  const hH = 186;
+  roundRect(ctx, M, hY, CW, hH, 16);
   ctx.stroke();
 
-  // Left: RAKA logo + owner name (no company/tax ID)
   ctx.textAlign = "left";
   ctx.fillStyle = BLACK;
-  ctx.font = `700 68px ${FONT}`;
-  ctx.fillText("RAKA", M + 36, hY + 96);
-  ctx.font = `600 22px ${FONT}`;
+  ctx.font = `700 56px ${FONT}`;
+  ctx.fillText("RAKA", M + 32, hY + 80);
+  ctx.font = `500 18px ${FONT}`;
   ctx.fillStyle = GRAY;
-  ctx.fillText("Gaming Gear", M + 38, hY + 126);
+  ctx.fillText("Gaming Gear", M + 34, hY + 106);
 
   ctx.fillStyle = BLACK;
-  ctx.font = `700 28px ${FONT}`;
-  ctx.fillText(shopName || "RAKA", M + 265, hY + 74);
-  ctx.font = `400 20px ${FONT}`;
+  ctx.font = `600 24px ${FONT}`;
+  ctx.fillText(shopName || "RAKA", M + 225, hY + 62);
+  ctx.font = `400 17px ${FONT}`;
   ctx.fillStyle = GRAY;
   const contactLine = [
     settings?.bank_name ? `ธนาคาร${settings.bank_name}` : "",
@@ -218,144 +216,127 @@ export async function downloadOrderReceipt({
     .join(" · ");
   ctx.fillText(
     contactLine || "จำหน่ายอุปกรณ์เกมมิ่งเกียร์และคอมพิวเตอร์",
-    M + 265,
-    hY + 108,
+    M + 225,
+    hY + 92,
   );
 
-  // Center: ต้นฉบับใบเสร็จรับเงิน / RECEIPT ORIGINAL
   ctx.textAlign = "center";
   ctx.fillStyle = BLACK;
-  ctx.font = `700 32px ${FONT}`;
-  ctx.fillText("ต้นฉบับใบเสร็จรับเงิน", WIDTH / 2, hY + 168);
-  ctx.font = `500 20px ${FONT}`;
-  ctx.fillText("RECEIPT ORIGINAL", WIDTH / 2, hY + 198);
+  ctx.font = `600 26px ${FONT}`;
+  ctx.fillText("ต้นฉบับใบเสร็จรับเงิน", WIDTH / 2, hY + 144);
+  ctx.font = `400 16px ${FONT}`;
+  ctx.fillText("RECEIPT ORIGINAL", WIDTH / 2, hY + 168);
 
-  // Right: solid black pill "ลูกค้า / สำหรับผู้ซื้อ"
-  const pillW = 220;
-  const pillH = 98;
-  const pillX = WIDTH - M - pillW - 28;
-  const pillY = hY + 94;
+  const pillW = 196;
+  const pillH = 78;
+  const pillX = WIDTH - M - pillW - 24;
+  const pillY = hY + 84;
   ctx.fillStyle = BLACK;
-  roundRect(ctx, pillX, pillY, pillW, pillH, 16);
+  roundRect(ctx, pillX, pillY, pillW, pillH, 12);
   ctx.fill();
   ctx.fillStyle = "#ffffff";
-  ctx.font = `700 32px ${FONT}`;
-  ctx.fillText("ลูกค้า", pillX + pillW / 2, pillY + 46);
-  ctx.font = `400 18px ${FONT}`;
-  ctx.fillText("ต้นฉบับสำหรับผู้ซื้อ", pillX + pillW / 2, pillY + 78);
+  ctx.font = `600 26px ${FONT}`;
+  ctx.fillText("ลูกค้า", pillX + pillW / 2, pillY + 38);
+  ctx.font = `400 15px ${FONT}`;
+  ctx.fillText("ต้นฉบับสำหรับผู้ซื้อ", pillX + pillW / 2, pillY + 62);
 
-  // -------------------------------------------------------------------------
-  // 2. CUSTOMER & DOCUMENT META BOX (rounded border, 2 halves)
-  // -------------------------------------------------------------------------
-  const mY = hY + hH + 20;
-  const mH = 196;
-  roundRect(ctx, M, mY, CW, mH, 24);
+  // 2. Customer & Meta box (compact)
+  const mY = hY + hH + 16;
+  const mH = 166;
+  roundRect(ctx, M, mY, CW, mH, 16);
   ctx.stroke();
 
-  const splitX = M + Math.round(CW * 0.52);
+  const splitX = M + Math.round(CW * 0.5);
+  const rightMidX = splitX + Math.round((WIDTH - M - splitX) / 2);
+  const rowLineY = mY + 83;
   ctx.beginPath();
   ctx.moveTo(splitX, mY);
   ctx.lineTo(splitX, mY + mH);
-  ctx.stroke();
-
-  // Left half: Customer code & name
-  ctx.textAlign = "left";
-  ctx.fillStyle = BLACK;
-  ctx.font = `600 18px ${FONT}`;
-  ctx.fillText("รหัสลูกค้า / Customer Code", M + 28, mY + 40);
-  ctx.font = `400 22px ${FONT}`;
-  ctx.fillText(receiptCustomerCode(order.customer_slug), M + 28, mY + 72);
-
-  ctx.font = `600 18px ${FONT}`;
-  ctx.fillText("ชื่อลูกค้า / Customer Name", M + 28, mY + 122);
-  ctx.font = `600 24px ${FONT}`;
-  ctx.fillText(order.customer_name || "-", M + 28, mY + 156);
-  if (order.chat_name && order.chat_name !== order.customer_name) {
-    ctx.font = `400 17px ${FONT}`;
-    ctx.fillStyle = GRAY;
-    ctx.fillText(`(แชท: ${order.chat_name})`, M + 28, mY + 182);
-  }
-
-  // Right half: 2x2 grid
-  const rightMidX = splitX + (WIDTH - M - splitX) / 2;
-  const rowLineY = mY + 98;
-  ctx.beginPath();
   ctx.moveTo(splitX, rowLineY);
   ctx.lineTo(WIDTH - M, rowLineY);
   ctx.moveTo(rightMidX, mY);
   ctx.lineTo(rightMidX, mY + mH);
   ctx.stroke();
 
+  ctx.textAlign = "left";
+  ctx.fillStyle = BLACK;
+  ctx.font = `500 15px ${FONT}`;
+  ctx.fillText("รหัสลูกค้า / Customer Code", M + 24, mY + 32);
+  ctx.font = `400 19px ${FONT}`;
+  ctx.fillText(receiptCustomerCode(order.customer_slug), M + 24, mY + 60);
+
+  ctx.font = `500 15px ${FONT}`;
+  ctx.fillText("ชื่อลูกค้า / Customer Name", M + 24, mY + 104);
+  ctx.font = `500 21px ${FONT}`;
+  ctx.fillText(order.customer_name || "-", M + 24, mY + 134);
+  if (order.chat_name && order.chat_name !== order.customer_name) {
+    ctx.font = `400 14px ${FONT}`;
+    ctx.fillStyle = GRAY;
+    ctx.fillText(`(แชท: ${order.chat_name})`, M + 24, mY + 154);
+  }
+
   const drawMetaCell = (label: string, val: string, x: number, y: number, w: number) => {
     ctx.textAlign = "left";
     ctx.fillStyle = BLACK;
-    ctx.font = `600 16px ${FONT}`;
-    ctx.fillText(label, x + 16, y + 32);
-    ctx.font = `500 19px ${FONT}`;
+    ctx.font = `500 14px ${FONT}`;
+    ctx.fillText(label, x + 14, y + 28);
+    ctx.font = `400 17px ${FONT}`;
     ctx.fillStyle = "#111827";
-    const clipped = wrapLines(ctx, val, w - 32)[0] ?? "-";
-    ctx.fillText(clipped, x + 16, y + 70);
+    ctx.fillText(wrapLines(ctx, val, w - 28)[0] ?? "-", x + 14, y + 58);
   };
   const rw = (WIDTH - M - splitX) / 2;
-  drawMetaCell("วันที่ / Date", formatReceiptDate(order.sale_day), splitX, mY, rw);
+  drawMetaCell("วันที่ / Date", dateText, splitX, mY, rw);
   drawMetaCell("เลขที่ใบเสร็จ / No.", order.order_no, rightMidX, mY, rw);
   drawMetaCell("ประเภทการจัดส่ง / Delivery", deliveryChannelLabel || "-", splitX, rowLineY, rw);
-  drawMetaCell(
-    "สถานะ / Status",
-    receiptPaymentStatusLabel(order.payment_status),
-    rightMidX,
-    rowLineY,
-    rw,
-  );
+  drawMetaCell("สถานะ / Status", receiptPaymentStatusLabel(order.payment_status), rightMidX, rowLineY, rw);
 
-  // -------------------------------------------------------------------------
-  // 3. ITEMS TABLE BOX (solid black header + full-height vertical dividers)
-  // -------------------------------------------------------------------------
-  const tY = mY + mH + 20;
-  const headH = 68;
-  const summaryH = 198;
-  const bodyMinH = 740;
-  const tH = headH + bodyMinH + summaryH;
+  // 3. Items table box (SHARP SQUARE CORNERS — border-radius: 0, EXACT column lines)
+  const tY = mY + mH + 16;
+  const headH = 58;
+  const hasDiscount = discountSatang > 0;
+  const rowStep = 50;
+  const summaryRows = hasDiscount ? 4 : 3;
+  const summaryH = summaryRows * rowStep;
+  const bottomBoxH = 220;
+  const footerGap = 16;
+  const bottomMargin = 52;
+  const bodyH = HEIGHT - bottomMargin - bottomBoxH - footerGap - tY - headH - summaryH;
+  const tH = headH + bodyH + summaryH;
 
-  // Solid black header with rounded top corners
-  ctx.save();
-  roundRect(ctx, M, tY, CW, tH, 20);
-  ctx.clip();
-
-  ctx.fillStyle = BLACK;
-  ctx.fillRect(M, tY, CW, headH);
-
-  // Column X boundaries (6 columns: #, SKU, Description, Qty, Unit Price, Amount)
+  // Column boundaries (exact shared array for header, body, and summary!)
   const col = [
     M,
-    M + 82,   // #
-    M + 250,  // SKU
-    M + 750,  // Description
-    M + 862,  // Qty
-    M + 1004, // Unit price
+    M + 78,    // #
+    M + 236,   // SKU
+    M + 728,   // Description
+    M + 834,   // Qty
+    M + 978,   // Unit price
     WIDTH - M, // Amount
   ];
 
-  // Header labels
-  ctx.fillStyle = "#ffffff";
-  ctx.font = `600 18px ${FONT}`;
-  ctx.textAlign = "center";
-  ctx.fillText("ลำดับที่", (col[0] + col[1]) / 2, tY + 30);
-  ctx.fillText("No.", (col[0] + col[1]) / 2, tY + 54);
-  ctx.fillText("รหัสสินค้า", (col[1] + col[2]) / 2, tY + 30);
-  ctx.fillText("SKU", (col[1] + col[2]) / 2, tY + 54);
-  ctx.fillText("รายการ", (col[2] + col[3]) / 2, tY + 30);
-  ctx.fillText("Description", (col[2] + col[3]) / 2, tY + 54);
-  ctx.fillText("จำนวน", (col[3] + col[4]) / 2, tY + 30);
-  ctx.fillText("Qty", (col[3] + col[4]) / 2, tY + 54);
-  ctx.fillText("ราคา/หน่วย", (col[4] + col[5]) / 2, tY + 30);
-  ctx.fillText("Unit Price", (col[4] + col[5]) / 2, tY + 54);
-  ctx.fillText("จำนวนเงิน", (col[5] + col[6]) / 2, tY + 30);
-  ctx.fillText("Amount", (col[5] + col[6]) / 2, tY + 54);
+  // Solid black header (square corners)
+  ctx.fillStyle = BLACK;
+  ctx.fillRect(M, tY, CW, headH);
 
-  // Vertical header dividers (white subtle)
+  ctx.fillStyle = "#ffffff";
+  ctx.font = `500 16px ${FONT}`;
+  ctx.textAlign = "center";
+  ctx.fillText("ลำดับที่", (col[0] + col[1]) / 2, tY + 26);
+  ctx.fillText("No.", (col[0] + col[1]) / 2, tY + 46);
+  ctx.fillText("รหัสสินค้า", (col[1] + col[2]) / 2, tY + 26);
+  ctx.fillText("SKU", (col[1] + col[2]) / 2, tY + 46);
+  ctx.fillText("รายการ", (col[2] + col[3]) / 2, tY + 26);
+  ctx.fillText("Description", (col[2] + col[3]) / 2, tY + 46);
+  ctx.fillText("จำนวน", (col[3] + col[4]) / 2, tY + 26);
+  ctx.fillText("Qty", (col[3] + col[4]) / 2, tY + 46);
+  ctx.fillText("ราคา/หน่วย", (col[4] + col[5]) / 2, tY + 26);
+  ctx.fillText("Unit Price", (col[4] + col[5]) / 2, tY + 46);
+  ctx.fillText("จำนวนเงิน", (col[5] + col[6]) / 2, tY + 26);
+  ctx.fillText("Amount", (col[5] + col[6]) / 2, tY + 46);
+
+  // Header vertical dividers
   ctx.strokeStyle = "#ffffff";
-  ctx.lineWidth = 1.2;
+  ctx.lineWidth = 1;
   for (let i = 1; i < col.length - 1; i += 1) {
     ctx.beginPath();
     ctx.moveTo(col[i], tY);
@@ -363,10 +344,13 @@ export async function downloadOrderReceipt({
     ctx.stroke();
   }
 
-  // Vertical body dividers (black full-height down to summary top)
-  const sumTop = tY + headH + bodyMinH;
+  // Sharp square outer border
   ctx.strokeStyle = BLACK;
   ctx.lineWidth = 1.5;
+  ctx.strokeRect(M, tY, CW, tH);
+
+  // Body vertical dividers (stop exactly at sumTop)
+  const sumTop = tY + headH + bodyH;
   for (let i = 1; i < col.length - 1; i += 1) {
     ctx.beginPath();
     ctx.moveTo(col[i], tY + headH);
@@ -374,16 +358,14 @@ export async function downloadOrderReceipt({
     ctx.stroke();
   }
 
-  // Render items inside body
+  // Items
   let iy = tY + headH + 38;
-  ctx.fillStyle = BLACK;
   items.forEach((item, idx) => {
-    ctx.font = `500 20px ${FONT}`;
+    ctx.font = `400 20px ${FONT}`;
     const descLines = wrapLines(ctx, item.name, col[3] - col[2] - 28);
 
     ctx.textAlign = "center";
     ctx.fillStyle = BLACK;
-    ctx.font = `400 20px ${FONT}`;
     ctx.fillText(String(idx + 1), (col[0] + col[1]) / 2, iy);
 
     ctx.font = `400 16px ${FONT}`;
@@ -393,32 +375,25 @@ export async function downloadOrderReceipt({
 
     ctx.textAlign = "left";
     ctx.fillStyle = BLACK;
-    ctx.font = `500 20px ${FONT}`;
+    ctx.font = `400 20px ${FONT}`;
     descLines.forEach((line, li) => {
       ctx.fillText(line, col[2] + 14, iy + li * 28);
     });
 
     ctx.textAlign = "center";
-    ctx.font = `400 20px ${FONT}`;
     ctx.fillText(String(item.qty), (col[3] + col[4]) / 2, iy);
 
     ctx.textAlign = "right";
     ctx.fillText(moneyPlain(item.unit_price_satang), col[5] - 14, iy);
-    ctx.font = `600 20px ${FONT}`;
+    ctx.font = `500 20px ${FONT}`;
     ctx.fillText(moneyPlain(item.line_price_satang), col[6] - 16, iy);
 
     iy += Math.max(1, descLines.length) * 28 + 20;
   });
 
-  // Summary section inside table bottom
-  ctx.strokeStyle = BLACK;
-  ctx.lineWidth = 1.5;
+  // Summary block sharing exact col[4] and col[5] boundaries
   const sSplitX = col[4];
-  const hasDiscount = discountSatang > 0;
-  const rowStep = hasDiscount ? 50 : 66;
-  const r1Y = sumTop + rowStep;
-  const r2Y = hasDiscount ? r1Y + rowStep : r1Y;
-  const r3Y = hasDiscount ? r2Y + rowStep : r1Y + rowStep;
+  const netTop = sumTop + (summaryRows - 1) * rowStep;
 
   ctx.beginPath();
   ctx.moveTo(M, sumTop);
@@ -427,135 +402,118 @@ export async function downloadOrderReceipt({
   ctx.lineTo(sSplitX, tY + tH);
   ctx.moveTo(col[5], sumTop);
   ctx.lineTo(col[5], tY + tH);
-  ctx.moveTo(sSplitX, r1Y);
-  ctx.lineTo(WIDTH - M, r1Y);
-  if (hasDiscount) {
-    ctx.moveTo(sSplitX, r2Y);
-    ctx.lineTo(WIDTH - M, r2Y);
+  for (let r = 1; r < summaryRows - 1; r += 1) {
+    ctx.moveTo(sSplitX, sumTop + r * rowStep);
+    ctx.lineTo(WIDTH - M, sumTop + r * rowStep);
   }
-  ctx.moveTo(M, r3Y);
-  ctx.lineTo(WIDTH - M, r3Y);
+  ctx.moveTo(M, netTop);
+  ctx.lineTo(WIDTH - M, netTop);
   ctx.stroke();
 
-  // Baht text centered in left big box
   ctx.textAlign = "center";
   ctx.fillStyle = BLACK;
-  ctx.font = `500 22px ${FONT}`;
-  ctx.fillText(`(${thaiBahtText(grandTotal)})`, (M + sSplitX) / 2, sumTop + (r3Y - sumTop) / 2 + 8);
+  ctx.font = `500 20px ${FONT}`;
+  ctx.fillText(`(${thaiBahtText(grandTotal)})`, (M + sSplitX) / 2, sumTop + (netTop - sumTop) / 2 + 7);
 
   if (order.tracking_no) {
     ctx.textAlign = "left";
     ctx.fillStyle = GRAY;
-    ctx.font = `400 17px ${FONT}`;
-    ctx.fillText(`เลขพัสดุ: ${order.tracking_no}`, M + 20, r3Y + 38);
+    ctx.font = `400 16px ${FONT}`;
+    ctx.fillText(`เลขพัสดุ: ${order.tracking_no}`, M + 18, netTop + 31);
   }
 
-  // Right totals rows
-  const drawSumRow = (th: string, en: string, val: string, y: number, bold = false) => {
+  const drawSumRow = (th: string, en: string, val: string, y: number, isNet = false) => {
     ctx.textAlign = "left";
     ctx.fillStyle = BLACK;
-    ctx.font = `${bold ? 600 : 400} 16px ${FONT}`;
+    ctx.font = `${isNet ? 600 : 400} 15px ${FONT}`;
     ctx.fillText(th, sSplitX + 12, y + 22);
-    ctx.font = `400 13px ${FONT}`;
+    ctx.font = `400 12px ${FONT}`;
     ctx.fillStyle = GRAY;
-    ctx.fillText(en, sSplitX + 12, y + 40);
+    ctx.fillText(en, sSplitX + 12, y + 39);
 
     ctx.textAlign = "right";
     ctx.fillStyle = BLACK;
-    ctx.font = `${bold ? 600 : 400} ${bold ? 21 : 18}px ${FONT}`;
-    ctx.fillText(val, col[6] - 16, y + 34);
+    ctx.font = `${isNet ? 600 : 400} ${isNet ? 20 : 18}px ${FONT}`;
+    ctx.fillText(val, col[6] - 16, y + 32);
   };
 
-  drawSumRow("รวมเงิน", "Sub Total", moneyPlain(displaySubTotal), sumTop);
+  let sy = sumTop;
+  drawSumRow("รวมเงิน", "Sub Total", moneyPlain(displaySubTotal), sy);
+  sy += rowStep;
   if (hasDiscount) {
-    drawSumRow("ส่วนลด", "Discount", `-${moneyPlain(discountSatang)}`, r1Y);
-    drawSumRow("ค่าจัดส่ง", "Shipping", moneyPlain(order.shipping_paid_satang), r2Y);
-  } else {
-    drawSumRow("ค่าจัดส่ง", "Shipping", moneyPlain(order.shipping_paid_satang), r1Y);
+    drawSumRow("ส่วนลด", "Discount", `-${moneyPlain(discountSatang)}`, sy);
+    sy += rowStep;
   }
-  drawSumRow("จำนวนเงินทั้งสิ้น", "Net Total", moneyPlain(grandTotal), r3Y, true);
+  drawSumRow("ค่าจัดส่ง", "Shipping", moneyPlain(order.shipping_paid_satang), sy);
+  sy += rowStep;
+  drawSumRow("จำนวนเงินทั้งสิ้น", "Net Total", moneyPlain(grandTotal), sy, true);
 
-  ctx.restore();
-
-  // Re-stroke rounded table outer frame
-  ctx.strokeStyle = BLACK;
-  ctx.lineWidth = 2;
-  roundRect(ctx, M, tY, CW, tH, 20);
-  ctx.stroke();
-
-  // -------------------------------------------------------------------------
-  // 4. BOTTOM SIGNATURE & TERMS BOX (rounded border, matching reference)
-  // -------------------------------------------------------------------------
-  const bY = tY + tH + 22;
-  const bH = HEIGHT - bY - 40;
-  roundRect(ctx, M, bY, CW, bH, 24);
+  // 4. Bottom Signature & Terms box
+  const bY = tY + tH + footerGap;
+  const bH = bottomBoxH;
+  roundRect(ctx, M, bY, CW, bH, 16);
   ctx.stroke();
 
   const bSplitX = M + Math.round(CW * 0.56);
   const sMidX = M + Math.round((bSplitX - M) / 2);
 
-  ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.moveTo(bSplitX, bY);
   ctx.lineTo(bSplitX, bY + bH);
-  ctx.moveTo(M, bY + 62);
-  ctx.lineTo(bSplitX, bY + 62);
+  ctx.moveTo(M, bY + 54);
+  ctx.lineTo(bSplitX, bY + 54);
   ctx.moveTo(sMidX, bY);
   ctx.lineTo(sMidX, bY + bH);
   ctx.stroke();
 
-  // Left box headers
   ctx.textAlign = "center";
   ctx.fillStyle = BLACK;
-  ctx.font = `400 15px ${FONT}`;
-  ctx.fillText("ได้รับสินค้าตามรายการข้างบนนี้", (M + sMidX) / 2, bY + 26);
-  ctx.fillText("ในสภาพดีครบถ้วนเรียบร้อยแล้ว", (M + sMidX) / 2, bY + 48);
-
-  ctx.font = `600 20px ${FONT}`;
-  ctx.fillText(shopName || "RAKA", (sMidX + bSplitX) / 2, bY + 40);
-
-  ctx.font = `500 17px ${FONT}`;
-  ctx.fillText("ผู้รับของ", (M + sMidX) / 2, bY + 94);
   ctx.font = `400 14px ${FONT}`;
+  ctx.fillText("ได้รับสินค้าตามรายการข้างบนนี้", (M + sMidX) / 2, bY + 23);
+  ctx.fillText("ในสภาพดีครบถ้วนเรียบร้อยแล้ว", (M + sMidX) / 2, bY + 42);
+
+  ctx.font = `600 18px ${FONT}`;
+  ctx.fillText(shopName || "RAKA", (sMidX + bSplitX) / 2, bY + 34);
+
+  ctx.font = `500 16px ${FONT}`;
+  ctx.fillText("ผู้รับของ", (M + sMidX) / 2, bY + 84);
+  ctx.font = `400 13px ${FONT}`;
   ctx.fillStyle = GRAY;
-  ctx.fillText("Received By", (M + sMidX) / 2, bY + 116);
+  ctx.fillText("Received By", (M + sMidX) / 2, bY + 104);
 
   ctx.fillStyle = BLACK;
-  ctx.font = `500 17px ${FONT}`;
-  ctx.fillText("ผู้รับเงิน / ผู้ขาย", (sMidX + bSplitX) / 2, bY + 94);
-  ctx.font = `400 14px ${FONT}`;
+  ctx.font = `500 16px ${FONT}`;
+  ctx.fillText("ผู้รับเงิน / ผู้ขาย", (sMidX + bSplitX) / 2, bY + 84);
+  ctx.font = `400 13px ${FONT}`;
   ctx.fillStyle = GRAY;
-  ctx.fillText("Authorized Signature", (sMidX + bSplitX) / 2, bY + 116);
+  ctx.fillText("Authorized Signature", (sMidX + bSplitX) / 2, bY + 104);
 
-  // Clean dotted signature lines well below labels + filled Date
-  ctx.fillStyle = BLACK;
   ctx.strokeStyle = "#64748b";
   ctx.lineWidth = 1.2;
   ctx.setLineDash([4, 4]);
-  const lineY = bY + bH - 64;
+  const lineY = bY + bH - 54;
   ctx.beginPath();
-  ctx.moveTo(M + 40, lineY);
-  ctx.lineTo(sMidX - 40, lineY);
-  ctx.moveTo(sMidX + 40, lineY);
-  ctx.lineTo(bSplitX - 40, lineY);
+  ctx.moveTo(M + 36, lineY);
+  ctx.lineTo(sMidX - 36, lineY);
+  ctx.moveTo(sMidX + 36, lineY);
+  ctx.lineTo(bSplitX - 36, lineY);
   ctx.stroke();
   ctx.setLineDash([]);
 
-  ctx.font = `400 16px ${FONT}`;
-  ctx.fillText(`วันที่ ${dateText}`, (M + sMidX) / 2, bY + bH - 28);
-  ctx.fillText(`วันที่ ${dateText}`, (sMidX + bSplitX) / 2, bY + bH - 28);
-
-  // Right terms box (concise 3 lines — never overflows box)
-  ctx.textAlign = "left";
   ctx.fillStyle = BLACK;
-  ctx.font = `400 16px ${FONT}`;
+  ctx.font = `400 15px ${FONT}`;
+  ctx.fillText(`วันที่ ${dateText}`, (M + sMidX) / 2, bY + bH - 22);
+  ctx.fillText(`วันที่ ${dateText}`, (sMidX + bSplitX) / 2, bY + bH - 22);
+
+  ctx.textAlign = "left";
+  ctx.font = `400 15px ${FONT}`;
   const terms = [
     "• กรรมสิทธิ์สินค้าเป็นของผู้ซื้อต่อเมื่อได้ชำระครบถ้วนเรียบร้อยแล้ว",
     "• เอกสารฉบับนี้ออกโดยระบบอัตโนมัติ",
     "• ขอบคุณที่อุดหนุนครับ",
   ];
   terms.forEach((line, idx) => {
-    ctx.fillText(line, bSplitX + 24, bY + 86 + idx * 42);
+    ctx.fillText(line, bSplitX + 24, bY + 74 + idx * 38);
   });
 
   const blob = await canvasToBlob(canvas);
