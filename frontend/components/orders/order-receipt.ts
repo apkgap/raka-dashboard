@@ -227,7 +227,7 @@ export async function downloadOrderReceipt({
   const pillW = 196;
   const pillH = 78;
   const pillX = WIDTH - M - pillW - 24;
-  const pillY = hY + 84;
+  const pillY = hY + 54;
   ctx.fillStyle = BLACK;
   ctx.fillRect(pillX, pillY, pillW, pillH);
   ctx.fillStyle = "#ffffff";
@@ -501,15 +501,22 @@ export async function downloadOrderReceipt({
   ctx.fillText(`วันที่ ${dateText}`, (sMidX + bSplitX) / 2, bY + bH - 22);
 
   ctx.textAlign = "left";
-  ctx.font = `400 18px ${FONT}`;
-  const terms = [
+  ctx.font = `400 17px ${FONT}`;
+  const termsMaxW = WIDTH - M - (bSplitX + 24) - 20;
+  const termItems = [
     "• กรรมสิทธิ์สินค้าเป็นของผู้ซื้อต่อเมื่อได้ชำระครบถ้วนเรียบร้อยแล้ว",
     "• เอกสารฉบับนี้ออกโดยระบบอัตโนมัติ",
     "• ขอบคุณที่อุดหนุนครับ",
   ];
-  terms.forEach((line, idx) => {
-    ctx.fillText(line, bSplitX + 24, bY + 68 + idx * 44);
-  });
+  let termY = bY + 58;
+  for (const raw of termItems) {
+    const wrapped = wrapLines(ctx, raw, termsMaxW);
+    for (const line of wrapped) {
+      ctx.fillText(line, bSplitX + 24, termY);
+      termY += 28;
+    }
+    termY += 10;
+  }
 
   const blob = await canvasToBlob(canvas);
   const url = URL.createObjectURL(blob);
