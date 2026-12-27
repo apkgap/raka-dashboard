@@ -1,10 +1,14 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
+import { RiArrowDownSLine } from "@remixicon/react";
 
 import { formatDate, formatTHB } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import type { RecentOrder } from "@/types/api";
 import { OrderStatusBadge, PaymentStatusBadge } from "@/components/dashboard/order-status";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -29,6 +33,8 @@ export function RecentOrdersTable({
   orders: RecentOrder[];
   loading: boolean;
 }) {
+  const [openOrderId, setOpenOrderId] = useState<number | null>(null);
+
   return (
     <Card data-testid="dashboard-recent-orders-Card-1" id="dashboard-recent-orders-Card-1" className="dashboard-recent-orders-Card-1">
       <CardHeader data-testid="dashboard-recent-orders-CardHeader-1" id="dashboard-recent-orders-CardHeader-1" className="dashboard-recent-orders-CardHeader-1">
@@ -38,6 +44,101 @@ export function RecentOrdersTable({
         </CardDescription>
       </CardHeader>
       <CardContent data-testid="dashboard-recent-orders-CardContent-1" id="dashboard-recent-orders-CardContent-1" className="dashboard-recent-orders-CardContent-1">
+        {/* Mobile accordion list */}
+        <div id="dashboard-recent-orders-mobile" data-testid="dashboard-recent-orders-mobile" className="space-y-2.5 md:hidden">
+          {loading &&
+            Array.from({ length: 4 }).map((_, index) => (
+              <Skeleton
+                id={`dashboard-recent-orders-mobile-skel-${index}`}
+                data-testid="dashboard-recent-orders-mobile-skel"
+                key={`m-skel-${index}`}
+                className="h-14 w-full rounded-xl"
+              />
+            ))}
+
+          {!loading && orders.length === 0 && (
+            <p id="dashboard-recent-orders-mobile-empty" data-testid="dashboard-recent-orders-mobile-empty" className="py-10 text-center text-sm text-muted-foreground">
+              ยังไม่มีออเดอร์ในช่วงนี้
+            </p>
+          )}
+
+          {!loading &&
+            orders.map((order) => {
+              const isOpen = openOrderId === order.id;
+              return (
+                <div
+                  id={`dashboard-recent-orders-card-${order.id}`}
+                  data-testid="dashboard-recent-orders-card"
+                  key={order.id}
+                  className={cn(
+                    "overflow-hidden rounded-xl border transition-colors",
+                    isOpen
+                      ? "border-primary/50 bg-card shadow-md dark:border-zinc-500 dark:bg-zinc-800/90"
+                      : "border-border bg-muted/40 shadow-sm dark:border-zinc-700 dark:bg-zinc-900",
+                  )}
+                >
+                  <button
+                    id={`dashboard-recent-orders-toggle-${order.id}`}
+                    data-testid="dashboard-recent-orders-toggle"
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenOrderId(isOpen ? null : order.id)}
+                    className="flex w-full min-w-0 items-center justify-between gap-2 p-3 text-left transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <div id={`dashboard-recent-orders-main-${order.id}`} data-testid="dashboard-recent-orders-main" className="min-w-0 flex-1 space-y-0.5">
+                      <div id={`dashboard-recent-orders-top-${order.id}`} data-testid="dashboard-recent-orders-top" className="flex items-center gap-2">
+                        <span id={`dashboard-recent-orders-no-${order.id}`} data-testid="dashboard-recent-orders-no" className="truncate text-sm font-medium text-foreground">
+                          {order.order_no}
+                        </span>
+                        <span id={`dashboard-recent-orders-status-${order.id}`} data-testid="dashboard-recent-orders-status" className="shrink-0 whitespace-nowrap">
+                          <OrderStatusBadge status={order.status} />
+                        </span>
+                      </div>
+                      <p id={`dashboard-recent-orders-cust-${order.id}`} data-testid="dashboard-recent-orders-cust" className="truncate text-xs text-muted-foreground">
+                        {order.customer_name}
+                      </p>
+                    </div>
+                    <RiArrowDownSLine
+                      id={`dashboard-recent-orders-chevron-${order.id}`}
+                      data-testid="dashboard-recent-orders-chevron"
+                      className={cn(
+                        "h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200",
+                        isOpen && "rotate-180",
+                      )}
+                      aria-hidden="true"
+                    />
+                  </button>
+
+                  {isOpen && (
+                    <div id={`dashboard-recent-orders-body-${order.id}`} data-testid="dashboard-recent-orders-body" className="space-y-2.5 border-t border-border/80 bg-muted/30 px-3 pb-3 pt-2.5 text-xs dark:border-zinc-700 dark:bg-zinc-950/50">
+                      <div id={`dashboard-recent-orders-grid-${order.id}`} data-testid="dashboard-recent-orders-grid" className="grid grid-cols-2 gap-2">
+                        <div className="dashboard-recent-orders-date-wrap" id={`dashboard-recent-orders-date-wrap-${order.id}`} data-testid="dashboard-recent-orders-date-wrap">
+                          <span id={`dashboard-recent-orders-date-lbl-${order.id}`} data-testid="dashboard-recent-orders-date-lbl" className="block text-muted-foreground">วันที่ขาย</span>
+                          <span id={`dashboard-recent-orders-date-val-${order.id}`} data-testid="dashboard-recent-orders-date-val" className="font-medium text-foreground">{formatDate(order.sale_date)}</span>
+                        </div>
+                        <div className="dashboard-recent-orders-total-wrap" id={`dashboard-recent-orders-total-wrap-${order.id}`} data-testid="dashboard-recent-orders-total-wrap">
+                          <span id={`dashboard-recent-orders-total-lbl-${order.id}`} data-testid="dashboard-recent-orders-total-lbl" className="block text-muted-foreground">ยอดรวม</span>
+                          <span id={`dashboard-recent-orders-total-val-${order.id}`} data-testid="dashboard-recent-orders-total-val" className="font-medium tabular-nums text-foreground">{formatTHB(order.total_satang)}</span>
+                        </div>
+                        <div id={`dashboard-recent-orders-pay-wrap-${order.id}`} data-testid="dashboard-recent-orders-pay-wrap" className="col-span-2">
+                          <span id={`dashboard-recent-orders-pay-lbl-${order.id}`} data-testid="dashboard-recent-orders-pay-lbl" className="mb-1 block text-muted-foreground">การชำระ</span>
+                          <PaymentStatusBadge status={order.payment_status} />
+                        </div>
+                      </div>
+                      <Button id={`dashboard-recent-orders-open-${order.id}`} data-testid="dashboard-recent-orders-open" asChild variant="secondary" size="sm" className="w-full font-medium">
+                        <Link className="dashboard-recent-orders-open-link" id={`dashboard-recent-orders-open-link-${order.id}`} data-testid="dashboard-recent-orders-open-link" href={`/orders/${order.order_no}`}>
+                          เปิดดูออเดอร์
+                        </Link>
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+        </div>
+
+        {/* Desktop table */}
+        <div id="dashboard-recent-orders-desktop" data-testid="dashboard-recent-orders-desktop" className="hidden md:block">
         <Table data-testid="dashboard-recent-orders-Table-1" id="dashboard-recent-orders-Table-1" className="dashboard-recent-orders-Table-1">
           <TableHeader data-testid="dashboard-recent-orders-TableHeader-1" id="dashboard-recent-orders-TableHeader-1" className="dashboard-recent-orders-TableHeader-1">
             <TableRow data-testid="dashboard-recent-orders-TableRow-1" id="dashboard-recent-orders-TableRow-1" className="dashboard-recent-orders-TableRow-1">
@@ -100,6 +201,7 @@ export function RecentOrdersTable({
               ))}
           </TableBody>
         </Table>
+        </div>
       </CardContent>
     </Card>
   );
