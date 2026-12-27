@@ -418,7 +418,6 @@ export default function ProductsPage() {
           {/* Mobile & Tablet cards (tap to open popup) */}
           <div id="products-mobile-list" data-testid="products-mobile-list" className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:hidden">
             {loading &&
-              !data &&
               Array.from({ length: 6 }).map((_, index) => (
                 <Skeleton
                   id={`products-mobile-skel-${index}`}
@@ -434,7 +433,7 @@ export default function ProductsPage() {
               </p>
             )}
 
-            {items.map((product) => (
+            {!loading && items.map((product) => (
               <button
                 id={`products-card-toggle-${product.id}`}
                 data-testid="products-card-toggle"
@@ -585,26 +584,25 @@ export default function ProductsPage() {
           <Table data-testid="products-Table-1" id="products-Table-1" className="products-Table-1">
             <TableHeader data-testid="products-TableHeader-1" id="products-TableHeader-1" className="products-TableHeader-1">
               <TableRow data-testid="products-TableRow-1" id="products-TableRow-1" className="products-TableRow-1">
-                <SortableHead id="products-TableHead-1" label="สินค้า" active={sort === "name"} dir={sortDir} onSort={() => handleSort("name", "asc")} />
-                <SortableHead id="products-TableHead-2" label="แบรนด์" active={sort === "brand"} dir={sortDir} onSort={() => handleSort("brand", "asc")} className="hidden md:table-cell" />
-                <SortableHead id="products-TableHead-3" label="ราคา" align="right" active={sort === "price"} dir={sortDir} onSort={() => handleSort("price", "desc")} />
+                <SortableHead loading={loading} id="products-TableHead-1" label="สินค้า" active={sort === "name"} dir={sortDir} onSort={() => handleSort("name", "asc")} />
+                <SortableHead loading={loading} id="products-TableHead-2" label="แบรนด์" active={sort === "brand"} dir={sortDir} onSort={() => handleSort("brand", "asc")} className="hidden md:table-cell" />
+                <SortableHead loading={loading} id="products-TableHead-3" label="ราคา" align="right" active={sort === "price"} dir={sortDir} onSort={() => handleSort("price", "desc")} />
                 {canSeeMargin ? (
                   <>
-                    <SortableHead id="products-TableHead-4" label="ต้นทุน" align="right" active={sort === "cost"} dir={sortDir} onSort={() => handleSort("cost", "desc")} />
+                    <SortableHead loading={loading} id="products-TableHead-4" label="ต้นทุน" align="right" active={sort === "cost"} dir={sortDir} onSort={() => handleSort("cost", "desc")} />
                     <TableHead data-testid="products-TableHead-5" id="products-TableHead-5" className="hidden text-right lg:table-cell">
                       Margin
                     </TableHead>
                   </>
                 ) : null}
-                <SortableHead id="products-TableHead-6" label="สต็อก" align="right" active={sort === "stock"} dir={sortDir} onSort={() => handleSort("stock", "asc")} />
-                <SortableHead id="products-TableHead-7" label="ขายแล้ว" align="right" active={sort === "sold"} dir={sortDir} onSort={() => handleSort("sold", "desc")} />
-                <SortableHead id="products-TableHead-8" label="สถานะ" active={sort === "status"} dir={sortDir} onSort={() => handleSort("status", "asc")} />
+                <SortableHead loading={loading} id="products-TableHead-6" label="สต็อก" align="right" active={sort === "stock"} dir={sortDir} onSort={() => handleSort("stock", "asc")} />
+                <SortableHead loading={loading} id="products-TableHead-7" label="ขายแล้ว" align="right" active={sort === "sold"} dir={sortDir} onSort={() => handleSort("sold", "desc")} />
+                <SortableHead loading={loading} id="products-TableHead-8" label="สถานะ" active={sort === "status"} dir={sortDir} onSort={() => handleSort("status", "asc")} />
                 <TableHead data-testid="products-TableHead-9" id="products-TableHead-9" className="text-right">รายละเอียด</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody data-testid="products-TableBody-1" id="products-TableBody-1" className="products-TableBody-1">
               {loading &&
-                !data &&
                 Array.from({ length: 6 }).map((_, index) => (
                   <TableRow data-testid="products-TableRow-2" id={`products-TableRow-2-${`skeleton-${index}`}`} className="products-TableRow-2" key={`skeleton-${index}`}>
                     <TableCell data-testid="products-TableCell-1" id={`products-TableCell-1-${`skeleton-${index}`}`} className="products-TableCell-1" colSpan={9}>
@@ -624,7 +622,7 @@ export default function ProductsPage() {
                 </TableRow>
               )}
 
-              {items.map((product) => (
+              {!loading && items.map((product) => (
                 <TableRow data-testid="products-TableRow-4" id={`products-TableRow-4-${product.id}`} className="products-TableRow-4" key={product.id}>
                   <TableCell data-testid="products-TableCell-3" id={`products-TableCell-3-${product.id}`} className="min-w-[200px]">
                     <div id={`products-div-5-${product.id}`} data-testid="products-div-5" className="flex flex-wrap items-center gap-2">

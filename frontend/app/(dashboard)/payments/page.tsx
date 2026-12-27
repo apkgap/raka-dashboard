@@ -456,18 +456,17 @@ export default function PaymentsPage() {
           <Table data-testid="payments-Table-1" id="payments-Table-1" className="payments-Table-1">
             <TableHeader data-testid="payments-TableHeader-1" id="payments-TableHeader-1" className="payments-TableHeader-1">
               <TableRow data-testid="payments-TableRow-1" id="payments-TableRow-1" className="payments-TableRow-1">
-                <SortableHead id="payments-TableHead-1" label="วันที่ชำระ" active={sort === "paid_at"} dir={sortDir} onSort={() => handleSort("paid_at", "desc")} />
-                <SortableHead id="payments-TableHead-2" label="ออเดอร์" active={sort === "order_no"} dir={sortDir} onSort={() => handleSort("order_no", "desc")} />
-                <SortableHead id="payments-TableHead-3" label="ลูกค้า" active={sort === "customer"} dir={sortDir} onSort={() => handleSort("customer", "asc")} />
-                <SortableHead id="payments-TableHead-4" label="ทิศทาง" active={sort === "direction"} dir={sortDir} onSort={() => handleSort("direction", "asc")} />
-                <SortableHead id="payments-TableHead-5" label="วิธีชำระ" active={sort === "method"} dir={sortDir} onSort={() => handleSort("method", "asc")} />
-                <SortableHead id="payments-TableHead-6" label="จำนวน" align="right" active={sort === "amount"} dir={sortDir} onSort={() => handleSort("amount", "desc")} />
+                <SortableHead loading={loading} id="payments-TableHead-1" label="วันที่ชำระ" active={sort === "paid_at"} dir={sortDir} onSort={() => handleSort("paid_at", "desc")} />
+                <SortableHead loading={loading} id="payments-TableHead-2" label="ออเดอร์" active={sort === "order_no"} dir={sortDir} onSort={() => handleSort("order_no", "desc")} />
+                <SortableHead loading={loading} id="payments-TableHead-3" label="ลูกค้า" active={sort === "customer"} dir={sortDir} onSort={() => handleSort("customer", "asc")} />
+                <SortableHead loading={loading} id="payments-TableHead-4" label="ทิศทาง" active={sort === "direction"} dir={sortDir} onSort={() => handleSort("direction", "asc")} />
+                <SortableHead loading={loading} id="payments-TableHead-5" label="วิธีชำระ" active={sort === "method"} dir={sortDir} onSort={() => handleSort("method", "asc")} />
+                <SortableHead loading={loading} id="payments-TableHead-6" label="จำนวน" align="right" active={sort === "amount"} dir={sortDir} onSort={() => handleSort("amount", "desc")} />
                 <TableHead data-testid="payments-TableHead-7" id="payments-TableHead-7" className="hidden md:table-cell">อ้างอิง</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody data-testid="payments-TableBody-1" id="payments-TableBody-1" className="payments-TableBody-1">
               {loading &&
-                !data &&
                 Array.from({ length: 6 }).map((_, index) => (
                   <TableRow data-testid="payments-TableRow-2" id={`payments-TableRow-2-${`skeleton-${index}`}`} className="payments-TableRow-2" key={`skeleton-${index}`}>
                     <TableCell data-testid="payments-TableCell-1" id={`payments-TableCell-1-${`skeleton-${index}`}`} className="payments-TableCell-1" colSpan={7}>
@@ -487,7 +486,7 @@ export default function PaymentsPage() {
                 </TableRow>
               )}
 
-              {items.map((payment) => (
+              {!loading && items.map((payment) => (
                 <TableRow data-testid="payments-TableRow-4" id={`payments-TableRow-4-${payment.id}`} className="payments-TableRow-4" key={payment.id}>
                   <TableCell data-testid="payments-TableCell-3" id={`payments-TableCell-3-${payment.id}`} className="whitespace-nowrap text-muted-foreground">
                     {payment.paid_at ? formatDateTime(payment.paid_at) : "-"}

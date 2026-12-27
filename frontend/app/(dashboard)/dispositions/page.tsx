@@ -330,17 +330,16 @@ export default function DispositionsPage() {
           <Table data-testid="dispositions-Table-1" id="dispositions-Table-1" className="dispositions-Table-1">
             <TableHeader data-testid="dispositions-TableHeader-1" id="dispositions-TableHeader-1" className="dispositions-TableHeader-1">
               <TableRow data-testid="dispositions-TableRow-1" id="dispositions-TableRow-1" className="dispositions-TableRow-1">
-                <SortableHead id="dispositions-TableHead-1" label="วันที่" active={sort === "date"} dir={sortDir} onSort={() => handleSort("date", "desc")} />
-                <SortableHead id="dispositions-TableHead-2" label="ชื่อแชท" active={sort === "chat_name"} dir={sortDir} onSort={() => handleSort("chat_name", "asc")} />
-                <SortableHead id="dispositions-TableHead-3" label="ลูกค้า" active={sort === "customer"} dir={sortDir} onSort={() => handleSort("customer", "asc")} />
-                <SortableHead id="dispositions-TableHead-4" label="ประเภท" active={sort === "type"} dir={sortDir} onSort={() => handleSort("type", "asc")} />
+                <SortableHead loading={loading} id="dispositions-TableHead-1" label="วันที่" active={sort === "date"} dir={sortDir} onSort={() => handleSort("date", "desc")} />
+                <SortableHead loading={loading} id="dispositions-TableHead-2" label="ชื่อแชท" active={sort === "chat_name"} dir={sortDir} onSort={() => handleSort("chat_name", "asc")} />
+                <SortableHead loading={loading} id="dispositions-TableHead-3" label="ลูกค้า" active={sort === "customer"} dir={sortDir} onSort={() => handleSort("customer", "asc")} />
+                <SortableHead loading={loading} id="dispositions-TableHead-4" label="ประเภท" active={sort === "type"} dir={sortDir} onSort={() => handleSort("type", "asc")} />
                 <TableHead data-testid="dispositions-TableHead-5" id="dispositions-TableHead-5" className="dispositions-TableHead-5">รายละเอียด</TableHead>
-                <SortableHead id="dispositions-TableHead-6" label="จำนวนเงิน" align="right" active={sort === "amount"} dir={sortDir} onSort={() => handleSort("amount", "desc")} />
+                <SortableHead loading={loading} id="dispositions-TableHead-6" label="จำนวนเงิน" align="right" active={sort === "amount"} dir={sortDir} onSort={() => handleSort("amount", "desc")} />
               </TableRow>
             </TableHeader>
             <TableBody data-testid="dispositions-TableBody-1" id="dispositions-TableBody-1" className="dispositions-TableBody-1">
               {loading &&
-                !data &&
                 Array.from({ length: 6 }).map((_, index) => (
                   <TableRow data-testid="dispositions-TableRow-2" id={`dispositions-TableRow-2-${`skeleton-${index}`}`} className="dispositions-TableRow-2" key={`skeleton-${index}`}>
                     <TableCell data-testid="dispositions-TableCell-1" id={`dispositions-TableCell-1-${`skeleton-${index}`}`} className="dispositions-TableCell-1" colSpan={6}>
@@ -360,7 +359,7 @@ export default function DispositionsPage() {
                 </TableRow>
               )}
 
-              {items.map((disposition) => (
+              {!loading && items.map((disposition) => (
                 <TableRow data-testid="dispositions-TableRow-4" id={`dispositions-TableRow-4-${disposition.id}`} className="dispositions-TableRow-4" key={disposition.id}>
                   <TableCell data-testid="dispositions-TableCell-3" id={`dispositions-TableCell-3-${disposition.id}`} className="whitespace-nowrap text-muted-foreground">
                     {disposition.occurred_on

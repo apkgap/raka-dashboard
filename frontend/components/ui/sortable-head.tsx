@@ -4,6 +4,7 @@ import {
   RiArrowDownSLine,
   RiArrowUpDownLine,
   RiArrowUpSLine,
+  RiLoader4Line,
 } from "@remixicon/react";
 
 import { cn } from "@/lib/utils";
@@ -29,6 +30,7 @@ export function SortableHead({
   active,
   dir,
   onSort,
+  loading = false,
   align = "left",
   className,
 }: {
@@ -37,14 +39,18 @@ export function SortableHead({
   active: boolean;
   dir: SortDir;
   onSort: () => void;
+  loading?: boolean;
   align?: "left" | "right";
   className?: string;
 }) {
-  const Icon = !active
-    ? RiArrowUpDownLine
-    : dir === "asc"
-      ? RiArrowUpSLine
-      : RiArrowDownSLine;
+  const Icon =
+    loading && active
+      ? RiLoader4Line
+      : !active
+        ? RiArrowUpDownLine
+        : dir === "asc"
+          ? RiArrowUpSLine
+          : RiArrowDownSLine;
 
   return (
     <TableHead
@@ -73,6 +79,7 @@ export function SortableHead({
           className={cn(
             "h-3.5 w-3.5 shrink-0",
             active ? "text-primary" : "opacity-50",
+            loading && active && "animate-spin",
           )}
           aria-hidden="true"
         />

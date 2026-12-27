@@ -562,7 +562,6 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
           {/* Mobile & Tablet cards (tap to open popup) */}
           <div id="orders-mobile-list" data-testid="orders-mobile-list" className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:hidden">
             {loading &&
-              !data &&
               Array.from({ length: 6 }).map((_, index) => (
                 <Skeleton
                   id={`orders-mobile-skel-${index}`}
@@ -578,7 +577,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
               </p>
             )}
 
-            {items.map((order) => (
+            {!loading && items.map((order) => (
               <button
                 id={`orders-card-toggle-${order.id}`}
                 data-testid="orders-card-toggle"
@@ -724,22 +723,21 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
           <Table data-testid="orders-orders-screen-Table-1" id="orders-orders-screen-Table-1" className="min-w-[880px]">
             <TableHeader data-testid="orders-orders-screen-TableHeader-1" id="orders-orders-screen-TableHeader-1" className="orders-orders-screen-TableHeader-1">
               <TableRow data-testid="orders-orders-screen-TableRow-1" id="orders-orders-screen-TableRow-1" className="orders-orders-screen-TableRow-1">
-                <SortableHead id="orders-orders-screen-TableHead-1" label="เลขออเดอร์" active={sort === "order_no"} dir={sortDir} onSort={() => handleSort("order_no", "desc")} />
-                <SortableHead id="orders-orders-screen-TableHead-2" label="วันที่ขาย" active={sort === "date"} dir={sortDir} onSort={() => handleSort("date", "desc")} className="hidden md:table-cell" />
-                <SortableHead id="orders-orders-screen-TableHead-3" label="ลูกค้า / แชท" active={sort === "customer"} dir={sortDir} onSort={() => handleSort("customer", "asc")} />
-                <SortableHead id="orders-orders-screen-TableHead-4" label="เกรดรวม" active={sort === "overall_grade"} dir={sortDir} onSort={() => handleSort("overall_grade", "desc")} className="whitespace-nowrap" />
+                <SortableHead loading={loading} id="orders-orders-screen-TableHead-1" label="เลขออเดอร์" active={sort === "order_no"} dir={sortDir} onSort={() => handleSort("order_no", "desc")} />
+                <SortableHead loading={loading} id="orders-orders-screen-TableHead-2" label="วันที่ขาย" active={sort === "date"} dir={sortDir} onSort={() => handleSort("date", "desc")} className="hidden md:table-cell" />
+                <SortableHead loading={loading} id="orders-orders-screen-TableHead-3" label="ลูกค้า / แชท" active={sort === "customer"} dir={sortDir} onSort={() => handleSort("customer", "asc")} />
+                <SortableHead loading={loading} id="orders-orders-screen-TableHead-4" label="เกรดรวม" active={sort === "overall_grade"} dir={sortDir} onSort={() => handleSort("overall_grade", "desc")} className="whitespace-nowrap" />
                 <TableHead data-testid="orders-orders-screen-TableHead-7" id="orders-orders-screen-TableHead-7" className="hidden lg:table-cell">ช่องทางส่ง</TableHead>
-                <SortableHead id="orders-orders-screen-TableHead-8" label="จำนวน" align="right" active={sort === "qty"} dir={sortDir} onSort={() => handleSort("qty", "desc")} />
-                <SortableHead id="orders-orders-screen-TableHead-9" label="รายได้" align="right" active={sort === "revenue"} dir={sortDir} onSort={() => handleSort("revenue", "desc")} />
+                <SortableHead loading={loading} id="orders-orders-screen-TableHead-8" label="จำนวน" align="right" active={sort === "qty"} dir={sortDir} onSort={() => handleSort("qty", "desc")} />
+                <SortableHead loading={loading} id="orders-orders-screen-TableHead-9" label="รายได้" align="right" active={sort === "revenue"} dir={sortDir} onSort={() => handleSort("revenue", "desc")} />
                 {canSeeMargin ? (
-                  <SortableHead id="orders-orders-screen-TableHead-10" label="กำไร" align="right" active={sort === "profit"} dir={sortDir} onSort={() => handleSort("profit", "desc")} />
+                  <SortableHead loading={loading} id="orders-orders-screen-TableHead-10" label="กำไร" align="right" active={sort === "profit"} dir={sortDir} onSort={() => handleSort("profit", "desc")} />
                 ) : null}
-                <SortableHead id="orders-orders-screen-TableHead-11" label="สถานะ" active={sort === "status"} dir={sortDir} onSort={() => handleSort("status", "asc")} />
+                <SortableHead loading={loading} id="orders-orders-screen-TableHead-11" label="สถานะ" active={sort === "status"} dir={sortDir} onSort={() => handleSort("status", "asc")} />
               </TableRow>
             </TableHeader>
             <TableBody data-testid="orders-orders-screen-TableBody-1" id="orders-orders-screen-TableBody-1" className="orders-orders-screen-TableBody-1">
               {loading &&
-                !data &&
                 Array.from({ length: 6 }).map((_, index) => (
                   <TableRow data-testid="orders-orders-screen-TableRow-2" id={`orders-orders-screen-TableRow-2-${`skeleton-${index}`}`} className="orders-orders-screen-TableRow-2" key={`skeleton-${index}`}>
                     <TableCell data-testid="orders-orders-screen-TableCell-1" id={`orders-orders-screen-TableCell-1-${`skeleton-${index}`}`} className="orders-orders-screen-TableCell-1" colSpan={columnCount}>
@@ -759,7 +757,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
                 </TableRow>
               )}
 
-              {items.map((order) => (
+              {!loading && items.map((order) => (
                 <TableRow data-testid="orders-orders-screen-TableRow-4" id={`orders-orders-screen-TableRow-4-${order.id}`} className="orders-orders-screen-TableRow-4" key={order.id}>
                   <TableCell data-testid="orders-orders-screen-TableCell-3" id={`orders-orders-screen-TableCell-3-${order.id}`} className="whitespace-nowrap font-medium">
                     <Link data-testid="orders-orders-screen-Link-1" id={`orders-orders-screen-Link-1-${order.id}`}

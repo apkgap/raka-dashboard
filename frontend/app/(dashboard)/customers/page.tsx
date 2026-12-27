@@ -429,7 +429,6 @@ export default function CustomersPage() {
           {/* Mobile & Tablet cards (tap to open popup) */}
           <div id="customers-mobile-list" data-testid="customers-mobile-list" className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:hidden">
             {loading &&
-              !data &&
               Array.from({ length: 6 }).map((_, index) => (
                 <Skeleton
                   id={`customers-mobile-skel-${index}`}
@@ -445,7 +444,7 @@ export default function CustomersPage() {
               </p>
             )}
 
-            {items.map((customer) => (
+            {!loading && items.map((customer) => (
               <button
                 id={`customers-card-toggle-${customer.id}`}
                 data-testid="customers-card-toggle"
@@ -635,19 +634,18 @@ export default function CustomersPage() {
           <Table data-testid="customers-Table-1" id="customers-Table-1" className="min-w-[760px]">
             <TableHeader data-testid="customers-TableHeader-1" id="customers-TableHeader-1" className="customers-TableHeader-1">
               <TableRow data-testid="customers-TableRow-1" id="customers-TableRow-1" className="customers-TableRow-1">
-                <SortableHead id="customers-TableHead-1" label="ลูกค้า" active={sort === "name"} dir={sortDir} onSort={() => handleSort("name", "asc")} />
-                <SortableHead id="customers-TableHead-2" label="การต่อรอง" active={sort === "price_grade"} dir={sortDir} onSort={() => handleSort("price_grade", "asc")} className="whitespace-nowrap" />
-                <SortableHead id="customers-TableHead-3" label="การคุย" active={sort === "talk_grade"} dir={sortDir} onSort={() => handleSort("talk_grade", "asc")} className="whitespace-nowrap" />
-                <SortableHead id="customers-TableHead-4" label="ความด่วน" active={sort === "urgency_grade"} dir={sortDir} onSort={() => handleSort("urgency_grade", "asc")} className="whitespace-nowrap" />
-                <SortableHead id="customers-TableHead-5" label="ออเดอร์" align="right" active={sort === "orders"} dir={sortDir} onSort={() => handleSort("orders", "desc")} />
-                <SortableHead id="customers-TableHead-6" label="รายได้" align="right" active={sort === "revenue"} dir={sortDir} onSort={() => handleSort("revenue", "desc")} />
-                <SortableHead id="customers-TableHead-7" label="ซื้อล่าสุด" active={sort === "recent"} dir={sortDir} onSort={() => handleSort("recent", "desc")} className="hidden md:table-cell" />
+                <SortableHead loading={loading} id="customers-TableHead-1" label="ลูกค้า" active={sort === "name"} dir={sortDir} onSort={() => handleSort("name", "asc")} />
+                <SortableHead loading={loading} id="customers-TableHead-2" label="การต่อรอง" active={sort === "price_grade"} dir={sortDir} onSort={() => handleSort("price_grade", "asc")} className="whitespace-nowrap" />
+                <SortableHead loading={loading} id="customers-TableHead-3" label="การคุย" active={sort === "talk_grade"} dir={sortDir} onSort={() => handleSort("talk_grade", "asc")} className="whitespace-nowrap" />
+                <SortableHead loading={loading} id="customers-TableHead-4" label="ความด่วน" active={sort === "urgency_grade"} dir={sortDir} onSort={() => handleSort("urgency_grade", "asc")} className="whitespace-nowrap" />
+                <SortableHead loading={loading} id="customers-TableHead-5" label="ออเดอร์" align="right" active={sort === "orders"} dir={sortDir} onSort={() => handleSort("orders", "desc")} />
+                <SortableHead loading={loading} id="customers-TableHead-6" label="รายได้" align="right" active={sort === "revenue"} dir={sortDir} onSort={() => handleSort("revenue", "desc")} />
+                <SortableHead loading={loading} id="customers-TableHead-7" label="ซื้อล่าสุด" active={sort === "recent"} dir={sortDir} onSort={() => handleSort("recent", "desc")} className="hidden md:table-cell" />
                 <TableHead data-testid="customers-TableHead-8" id="customers-TableHead-8" className="text-right">รายละเอียด</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody data-testid="customers-TableBody-1" id="customers-TableBody-1" className="customers-TableBody-1">
               {loading &&
-                !data &&
                 Array.from({ length: 6 }).map((_, index) => (
                   <TableRow data-testid="customers-TableRow-2" id={`customers-TableRow-2-${`skeleton-${index}`}`} className="customers-TableRow-2" key={`skeleton-${index}`}>
                     <TableCell data-testid="customers-TableCell-1" id={`customers-TableCell-1-${`skeleton-${index}`}`} className="customers-TableCell-1" colSpan={8}>
@@ -667,7 +665,7 @@ export default function CustomersPage() {
                 </TableRow>
               )}
 
-              {items.map((customer) => (
+              {!loading && items.map((customer) => (
                 <TableRow data-testid="customers-TableRow-4" id={`customers-TableRow-4-${customer.id}`} className="customers-TableRow-4" key={customer.id}>
                   <TableCell data-testid="customers-TableCell-3" id={`customers-TableCell-3-${customer.id}`} className="min-w-[180px]">
                     <div id={`customers-div-5-${customer.id}`} data-testid="customers-div-5" className="flex flex-wrap items-center gap-2">
