@@ -17,6 +17,8 @@ import {
 } from "@/components/dashboard/date-range-filter";
 import { OverviewSkeleton } from "@/components/dashboard/overview-skeleton";
 import { RecentOrdersTable } from "@/components/dashboard/recent-orders";
+import { HeatmapCard, type HeatmapPeriod } from "@/components/charts/heatmap-card";
+import { OrderCalendar } from "@/components/stats/order-calendar";
 import { SalesChart, type SalesChartMode } from "@/components/dashboard/sales-chart";
 import { SectionCards } from "@/components/dashboard/section-cards";
 import { PageHeader } from "@/components/layout/page-header";
@@ -249,7 +251,48 @@ export default function OverviewPage() {
               </div>
             </CardHeader>
             <CardContent data-testid="home-CardContent-2" id="home-CardContent-2" className="home-CardContent-2">
-              <SalesChart data={currentOverview.sales_series} loading={loading} mode={chartMode} />
+              {chartMode === "heatmap" ? (
+                (() => {
+                  const periods: HeatmapPeriod[] = currentOverview.sales_series.map((p) => ({
+                    key: p.date,
+                    orders_count: p.orders_count,
+                    revenue_satang: p.revenue_satang,
+                    units_sold: p.units_sold,
+                  }));
+                  const spanDays =
+                    Math.round(
+                      (new Date(`${currentOverview.to}T00:00:00`).getTime() -
+                        new Date(`${currentOverview.from}T00:00:00`).getTime()) /
+                        86400000,
+                    ) + 1;
+                  const useCalendar = preset !== "year" && spanDays <= 62;
+
+                  if (useCalendar) {
+                    return (
+                      <OrderCalendar
+                        key={`${currentOverview.from}-${currentOverview.to}`}
+                        periods={periods}
+                        range={{ from: currentOverview.from, to: currentOverview.to }}
+                        defaultMetric="revenue"
+                      />
+                    );
+                  }
+
+                  return (
+                    <HeatmapCard
+                      title="ปฏิทินความหนาแน่นรายปี"
+                      description="ความหนาแน่นของยอดขายและออเดอร์ตามช่วงวันที่เลือก"
+                      periods={periods}
+                      defaultMetric="revenue"
+                      grain="day"
+                      grainOptions={[]}
+                      range={{ from: currentOverview.from, to: currentOverview.to }}
+                    />
+                  );
+                })()
+              ) : (
+                <SalesChart data={currentOverview.sales_series} loading={loading} mode={chartMode} />
+              )}
             </CardContent>
           </Card>
 

@@ -18,15 +18,18 @@ function isoDate(year: number, monthIndex: number, day: number): string {
 export function OrderCalendar({
   periods,
   range,
+  defaultMetric = "orders",
 }: {
   periods: HeatmapPeriod[];
   range?: { from?: string; to?: string };
+  defaultMetric?: "orders" | "revenue";
 }) {
-  const [metric, setMetric] = useState<"orders" | "revenue">("orders");
+  const [metric, setMetric] = useState<"orders" | "revenue">(defaultMetric);
   const [hovered, setHovered] = useState<{
     date: string;
     orders: number;
     revenue: number;
+    units?: number;
     buyers: HeatmapBuyer[];
     x: number;
     y: number;
@@ -260,6 +263,7 @@ export function OrderCalendar({
                   date: cell.key,
                   orders,
                   revenue,
+                  units: cell.period?.units_sold,
                   buyers: cell.period?.customers ?? [],
                   x,
                   y: rect.top,
@@ -276,6 +280,7 @@ export function OrderCalendar({
                   date: cell.key,
                   orders,
                   revenue,
+                  units: cell.period?.units_sold,
                   buyers: cell.period?.customers ?? [],
                   x,
                   y: rect.top,
@@ -340,6 +345,14 @@ export function OrderCalendar({
               {formatTHB(hovered.revenue)}
             </span>
           </div>
+          {hovered.units !== undefined && (
+            <div data-testid="stats-order-calendar-div-units" id="stats-order-calendar-div-units" className="flex items-center justify-between">
+              <span data-testid="stats-order-calendar-span-units-lbl" id="stats-order-calendar-span-units-lbl" className="text-muted-foreground">จำนวนชิ้นที่ขาย</span>
+              <span data-testid="stats-order-calendar-span-units-val" id="stats-order-calendar-span-units-val" className="font-medium tabular-nums">
+                {formatCount(hovered.units)} ชิ้น
+              </span>
+            </div>
+          )}
           {hovered.buyers.length > 0 && (
             <p data-testid="stats-order-calendar-p-11" id="stats-order-calendar-p-11" className="mt-1 border-t border-border/60 pt-1 text-[11px] text-muted-foreground">
               ผู้ซื้อ:{" "}

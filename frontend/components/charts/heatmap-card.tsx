@@ -44,6 +44,7 @@ export type HeatmapPeriod = {
   key: string;
   orders_count: number;
   revenue_satang: number;
+  units_sold?: number;
   /** Who bought that day, busiest first (day grain only). */
   customers?: HeatmapBuyer[];
 };
