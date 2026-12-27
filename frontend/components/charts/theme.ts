@@ -5,12 +5,7 @@
 // - money arrives as satang and is converted once here (`toBaht`), then shown
 //   through `formatTHB` in tooltips so the whole app reads the same currency
 import type { ChartConfig } from "@/components/ui/chart";
-import {
-  formatCount,
-  formatMargin,
-  formatSatangForAxis,
-  formatTHB,
-} from "@/lib/format";
+import { formatCount, formatMargin, formatTHB } from "@/lib/format";
 
 /** The five categorical colours, in priority order. */
 export const CHART_CATEGORICAL = [
@@ -92,11 +87,11 @@ export function formatValue(kind: ValueKind, value: number): string {
   }
 }
 
-/** Axis labels are compact: 1.5 พัน instead of ฿1,500. */
+/** Axis labels use plain comma-formatted baht (e.g. 25,000 instead of "25 พัน"). */
 export function formatAxis(kind: ValueKind, value: number): string {
   switch (kind) {
     case "baht":
-      return formatSatangForAxis(value * 100);
+      return Math.round(value).toLocaleString("en-US");
     case "percent":
       return `${value.toLocaleString("th-TH", { maximumFractionDigits: 1 })}%`;
     case "bp":

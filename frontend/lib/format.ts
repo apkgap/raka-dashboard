@@ -56,18 +56,7 @@ export function parseBahtInput(value: string): number | null {
 }
 
 export function formatSatangForAxis(satang: number): string {
-  const baht = satang / 100;
-  if (Math.abs(baht) >= 1_000_000) {
-    return `${(baht / 1_000_000).toLocaleString("th-TH", {
-      maximumFractionDigits: 1,
-    })} ล้าน`;
-  }
-  if (Math.abs(baht) >= 1_000) {
-    return `${(baht / 1_000).toLocaleString("th-TH", {
-      maximumFractionDigits: 1,
-    })} พัน`;
-  }
-  return numberFormatter.format(baht);
+  return Math.round(satang / 100).toLocaleString("en-US");
 }
 
 export function formatCount(value: number): string {
