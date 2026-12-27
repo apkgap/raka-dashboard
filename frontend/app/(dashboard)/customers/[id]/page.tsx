@@ -30,6 +30,7 @@ import { CustomerMetaEditor } from "@/components/customers/customer-meta-editor"
 import { DeleteCustomerSheet } from "@/components/customers/delete-sheet";
 import { MergeCustomerSheet } from "@/components/customers/merge-sheet";
 import { TraitsEditor } from "@/components/customers/traits-editor";
+import { OverallGradeBadge } from "@/components/dashboard/grade-badges";
 import { LoadError } from "@/components/dashboard/load-error";
 import { NoAccess } from "@/components/dashboard/no-access";
 import { OrderStatusBadge } from "@/components/dashboard/order-status";
@@ -405,6 +406,27 @@ export default function CustomerDetailPage() {
               </CardDescription>
             </CardHeader>
             <CardContent data-testid="customers-id-CardContent-1" id="customers-id-CardContent-1" className="space-y-3">
+              {customer.overall_grade && (
+                <div
+                  id="customers-id-overall-grade"
+                  data-testid="customers-id-overall-grade"
+                  className="flex flex-wrap items-center gap-2 rounded-md border border-border/70 bg-muted/40 px-3 py-2 text-xs"
+                >
+                  <OverallGradeBadge
+                    id="customers-id-overall-grade-badge"
+                    grade={customer.overall_grade}
+                    score={customer.overall_score}
+                    note={customer.overall_note}
+                    priceCode={customer.price_grade_code}
+                    talkCode={customer.talk_grade_code}
+                    urgencyCode={customer.urgency_grade_code}
+                  />
+                  <span id="customers-id-overall-grade-note" data-testid="customers-id-overall-grade-note" className="text-muted-foreground">
+                    {customer.overall_note ??
+                      "เกรดรวมคิดจาก การต่อรอง 45% · การคุย 35% · ความด่วน 20%"}
+                  </span>
+                </div>
+              )}
               <ConditionChips conditions={conditionItems} />
               <Separator data-testid="customers-id-Separator-1" id="customers-id-Separator-1" className="customers-id-Separator-1" />
               <div id="customers-id-div-7" data-testid="customers-id-div-7" className="grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">

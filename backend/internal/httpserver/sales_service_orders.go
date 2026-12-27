@@ -22,9 +22,12 @@ type orderSummary struct {
 	CustomerSlug          string  `json:"customer_slug"`
 	CustomerName          string  `json:"customer_name"`
 	ChatName              *string `json:"chat_name"`
-	PriceGradeCode        *string `json:"price_grade_code"`
-	TalkGradeCode         *string `json:"talk_grade_code"`
-	UrgencyGradeCode      *string `json:"urgency_grade_code"`
+	PriceGradeCode        *string  `json:"price_grade_code"`
+	TalkGradeCode         *string  `json:"talk_grade_code"`
+	UrgencyGradeCode      *string  `json:"urgency_grade_code"`
+	OverallGrade          *string  `json:"overall_grade"`
+	OverallScore          *float64 `json:"overall_score"`
+	OverallNote           *string  `json:"overall_note"`
 	DeliveryChannelLabel  *string `json:"delivery_channel_label"`
 	PreferredChannelCode  *string `json:"preferred_channel_code"`
 	PreferredChannelLabel *string `json:"preferred_channel_label"`
@@ -92,6 +95,7 @@ type orderPayment struct {
 
 const orderSummarySelect = `SELECT v.id, v.order_no, to_char(v.sale_day, 'YYYY-MM-DD'), v.customer_id, c.slug, v.customer_name,
        v.chat_name, v.price_grade_code, v.talk_grade_code, v.urgency_grade_code,
+       c.overall_grade, c.overall_score::float8, c.overall_note,
        v.delivery_channel_label, v.preferred_channel_code, v.preferred_channel_label,
        v.payment_method_label, v.source_label,
        v.qty_total, v.bargained_total_satang, v.paid_total_satang, v.cost_total_satang, v.profit_satang,
@@ -103,6 +107,7 @@ func (s *salesService) scanOrderSummary(row pgx.Rows) (orderSummary, error) {
 	var item orderSummary
 	err := row.Scan(&item.ID, &item.OrderNo, &item.SaleDay, &item.CustomerID, &item.CustomerSlug, &item.CustomerName,
 		&item.ChatName, &item.PriceGradeCode, &item.TalkGradeCode, &item.UrgencyGradeCode,
+		&item.OverallGrade, &item.OverallScore, &item.OverallNote,
 		&item.DeliveryChannelLabel, &item.PreferredChannelCode, &item.PreferredChannelLabel,
 		&item.PaymentMethodLabel, &item.SourceLabel,
 		&item.QtyTotal, &item.RevenueSatang, &item.PaidSatang, &item.CostSatang, &item.ProfitSatang,
@@ -176,6 +181,8 @@ func (s *salesService) Orders(ctx context.Context, params orderListParams) (*pag
 		orderBy = "v.order_no " + sqlDir(params.dir, "DESC") + ", v.id DESC"
 	case "customer":
 		orderBy = "v.customer_name " + sqlDir(params.dir, "ASC") + ", v.sale_date DESC, v.id DESC"
+	case "overall_grade":
+		orderBy = "c.overall_score " + sqlDir(params.dir, "DESC") + " NULLS LAST, v.sale_date DESC, v.id DESC"
 	case "price_grade":
 		orderBy = "v.price_grade_code " + sqlDir(params.dir, "ASC") + " NULLS LAST, v.sale_date DESC, v.id DESC"
 	case "talk_grade":
@@ -227,6 +234,7 @@ func (s *salesService) Order(ctx context.Context, id int64) (*orderDetailPayload
 	var detail orderDetail
 	err := s.pool.QueryRow(ctx, `SELECT v.id, v.order_no, to_char(v.sale_day, 'YYYY-MM-DD'), v.customer_id, c.slug, v.customer_name,
        v.chat_name, v.price_grade_code, v.talk_grade_code, v.urgency_grade_code,
+       c.overall_grade, c.overall_score::float8, c.overall_note,
        v.delivery_channel_label, v.preferred_channel_code, v.preferred_channel_label,
        v.payment_method_label, v.source_label,
        v.qty_total, v.bargained_total_satang, v.paid_total_satang, v.cost_total_satang, v.profit_satang,
@@ -239,6 +247,7 @@ JOIN customers c ON c.id = v.customer_id
 WHERE v.id = $1`, id).Scan(
 		&detail.ID, &detail.OrderNo, &detail.SaleDay, &detail.CustomerID, &detail.CustomerSlug, &detail.CustomerName,
 		&detail.ChatName, &detail.PriceGradeCode, &detail.TalkGradeCode, &detail.UrgencyGradeCode,
+		&detail.OverallGrade, &detail.OverallScore, &detail.OverallNote,
 		&detail.DeliveryChannelLabel, &detail.PreferredChannelCode, &detail.PreferredChannelLabel,
 		&detail.PaymentMethodLabel, &detail.SourceLabel,
 		&detail.QtyTotal, &detail.RevenueSatang, &detail.PaidSatang, &detail.CostSatang, &detail.ProfitSatang,

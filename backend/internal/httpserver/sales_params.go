@@ -52,8 +52,8 @@ var (
 		"admin_chat", "personal_chat",
 	}
 	orderStatusCodes     = []string{"pending", "paid", "shipped", "refunded", "cancelled"}
-	customerSortOrders   = []string{"revenue", "orders", "recent", "name", "price_grade", "talk_grade", "urgency_grade"}
-	orderSortOrders      = []string{"order_no", "date", "customer", "price_grade", "talk_grade", "urgency_grade", "qty", "revenue", "profit", "status"}
+	customerSortOrders   = []string{"revenue", "orders", "recent", "name", "overall_grade", "price_grade", "talk_grade", "urgency_grade"}
+	orderSortOrders      = []string{"order_no", "date", "customer", "overall_grade", "price_grade", "talk_grade", "urgency_grade", "qty", "revenue", "profit", "status"}
 	dispositionSortOrder = []string{"date", "chat_name", "customer", "type", "amount"}
 	sortDirections       = []string{"asc", "desc"}
 )

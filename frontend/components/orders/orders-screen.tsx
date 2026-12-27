@@ -21,7 +21,7 @@ import {
 } from "@/components/dashboard/date-range-filter";
 import { FilterCard } from "@/components/dashboard/filter-card";
 import { FilterSelect } from "@/components/dashboard/filter-select";
-import { GradeBadge } from "@/components/dashboard/grade-badges";
+import { OverallGradeBadge } from "@/components/dashboard/grade-badges";
 import { useCanSeeMargin } from "@/hooks/use-can-see-margin";
 import { LoadError } from "@/components/dashboard/load-error";
 import { NoAccess } from "@/components/dashboard/no-access";
@@ -137,6 +137,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
     | "order_no"
     | "date"
     | "customer"
+    | "overall_grade"
     | "price_grade"
     | "talk_grade"
     | "urgency_grade"
@@ -279,7 +280,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
   }
 
   const items = data?.items ?? [];
-  const columnCount = canSeeMargin ? 11 : 10;
+  const columnCount = canSeeMargin ? 9 : 8;
   const total = data?.total ?? 0;
 
   function resetPage() {
@@ -489,9 +490,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
                 <SortableHead id="orders-orders-screen-TableHead-1" label="เลขออเดอร์" active={sort === "order_no"} dir={sortDir} onSort={() => handleSort("order_no", "desc")} />
                 <SortableHead id="orders-orders-screen-TableHead-2" label="วันที่ขาย" active={sort === "date"} dir={sortDir} onSort={() => handleSort("date", "desc")} className="hidden md:table-cell" />
                 <SortableHead id="orders-orders-screen-TableHead-3" label="ลูกค้า / แชท" active={sort === "customer"} dir={sortDir} onSort={() => handleSort("customer", "asc")} />
-                <SortableHead id="orders-orders-screen-TableHead-4" label="การต่อรอง" active={sort === "price_grade"} dir={sortDir} onSort={() => handleSort("price_grade", "asc")} className="whitespace-nowrap" />
-                <SortableHead id="orders-orders-screen-TableHead-5" label="การคุย" active={sort === "talk_grade"} dir={sortDir} onSort={() => handleSort("talk_grade", "asc")} className="whitespace-nowrap" />
-                <SortableHead id="orders-orders-screen-TableHead-6" label="ความด่วน" active={sort === "urgency_grade"} dir={sortDir} onSort={() => handleSort("urgency_grade", "asc")} className="whitespace-nowrap" />
+                <SortableHead id="orders-orders-screen-TableHead-4" label="เกรดรวม" active={sort === "overall_grade"} dir={sortDir} onSort={() => handleSort("overall_grade", "desc")} className="whitespace-nowrap" />
                 <TableHead data-testid="orders-orders-screen-TableHead-7" id="orders-orders-screen-TableHead-7" className="hidden lg:table-cell">ช่องทางส่ง</TableHead>
                 <SortableHead id="orders-orders-screen-TableHead-8" label="จำนวน" align="right" active={sort === "qty"} dir={sortDir} onSort={() => handleSort("qty", "desc")} />
                 <SortableHead id="orders-orders-screen-TableHead-9" label="รายได้" align="right" active={sort === "revenue"} dir={sortDir} onSort={() => handleSort("revenue", "desc")} />
@@ -548,24 +547,14 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
                     </span>
                   </TableCell>
                   <TableCell data-testid="orders-orders-screen-TableCell-6" id={`orders-orders-screen-TableCell-6-${order.id}`} className="orders-orders-screen-TableCell-6">
-                    <GradeBadge
-                      kind="price"
-                      id={`orders-grade-price-${order.id}`}
-                      value={{ code: order.price_grade_code, label: null }}
-                    />
-                  </TableCell>
-                  <TableCell data-testid="orders-orders-screen-TableCell-7" id={`orders-orders-screen-TableCell-7-${order.id}`} className="orders-orders-screen-TableCell-7">
-                    <GradeBadge
-                      kind="talk"
-                      id={`orders-grade-talk-${order.id}`}
-                      value={{ code: order.talk_grade_code, label: null }}
-                    />
-                  </TableCell>
-                  <TableCell data-testid="orders-orders-screen-TableCell-8" id={`orders-orders-screen-TableCell-8-${order.id}`} className="orders-orders-screen-TableCell-8">
-                    <GradeBadge
-                      kind="urgency"
-                      id={`orders-grade-urgency-${order.id}`}
-                      value={{ code: order.urgency_grade_code, label: null }}
+                    <OverallGradeBadge
+                      id={`orders-grade-overall-${order.id}`}
+                      grade={order.overall_grade}
+                      score={order.overall_score}
+                      note={order.overall_note}
+                      priceCode={order.price_grade_code}
+                      talkCode={order.talk_grade_code}
+                      urgencyCode={order.urgency_grade_code}
                     />
                   </TableCell>
                   <TableCell data-testid="orders-orders-screen-TableCell-9" id={`orders-orders-screen-TableCell-9-${order.id}`} className="hidden text-muted-foreground lg:table-cell">

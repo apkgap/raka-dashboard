@@ -119,6 +119,126 @@ export function GradeBadge({
 
 const GRADE_LETTERS = ["A", "B", "C", "D", "E", "F"] as const;
 
+const GRADE_EMOJI: Record<string, string> = {
+  A: "😄",
+  B: "🙂",
+  C: "😐",
+  D: "😕",
+  E: "😣",
+  F: "😡",
+};
+
+function gradeEmoji(code: string | null | undefined): string {
+  if (!code) return "—";
+  return GRADE_EMOJI[code.trim().toUpperCase().slice(0, 1)] ?? "—";
+}
+
+/**
+ * Combined overall customer grade badge with hover/focus tooltip detailing
+ * the 3 weighted sub-grades (price 45%, talk 35%, urgency 20%) and emojis.
+ */
+export function OverallGradeBadge({
+  id,
+  grade,
+  score,
+  note,
+  priceCode,
+  talkCode,
+  urgencyCode,
+}: {
+  id: string;
+  grade?: string | null;
+  score?: number | null;
+  note?: string | null;
+  priceCode?: string | null;
+  talkCode?: string | null;
+  urgencyCode?: string | null;
+}) {
+  const code = (grade ?? "").trim().toUpperCase();
+
+  if (!code) {
+    return (
+      <span
+        id={`${id}-empty`}
+        data-testid="dashboard-overall-grade-empty"
+        className="text-xs text-muted-foreground"
+      >
+        -
+      </span>
+    );
+  }
+
+  const step = gradeStep(code);
+  const scoreText =
+    typeof score === "number" && Number.isFinite(score)
+      ? `${score.toFixed(2)}/5`
+      : null;
+
+  return (
+    <div
+      id={`${id}-wrap`}
+      data-testid="dashboard-overall-grade-wrap"
+      className="group relative inline-flex"
+    >
+      <button
+        id={id}
+        data-testid="dashboard-overall-grade-btn"
+        type="button"
+        className={cn(
+          "inline-flex cursor-help items-center gap-1 whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          step?.tone ?? "text-muted-foreground",
+        )}
+        aria-label={note ?? `เกรดรวม ${code}`}
+      >
+        <span className="dashboard-overall-grade-emoji" id={`${id}-emoji`} data-testid="dashboard-overall-grade-emoji" aria-hidden="true">
+          {gradeEmoji(code)}
+        </span>
+        <span className="dashboard-overall-grade-code" id={`${id}-code`} data-testid="dashboard-overall-grade-code">
+          {code}
+        </span>
+      </button>
+
+      <div
+        id={`${id}-tooltip`}
+        data-testid="dashboard-overall-grade-tooltip"
+        role="tooltip"
+        className="pointer-events-none absolute left-1/2 top-full z-50 mt-1.5 hidden w-56 -translate-x-1/2 flex-col gap-1.5 rounded-lg border border-border bg-popover p-2.5 text-left text-xs text-popover-foreground shadow-lg group-hover:flex group-focus-within:flex"
+      >
+        <div id={`${id}-tooltip-head`} data-testid="dashboard-overall-grade-tooltip-head" className="flex items-center justify-between border-b border-border/60 pb-1 font-medium">
+          <span className="dashboard-overall-grade-tooltip-title" id={`${id}-tooltip-title`} data-testid="dashboard-overall-grade-tooltip-title">
+            {gradeEmoji(code)} เกรดรวม {code}
+          </span>
+          {scoreText ? (
+            <span id={`${id}-tooltip-score`} data-testid="dashboard-overall-grade-tooltip-score" className="tabular-nums text-muted-foreground">
+              {scoreText}
+            </span>
+          ) : null}
+        </div>
+        <div id={`${id}-tooltip-rows`} data-testid="dashboard-overall-grade-tooltip-rows" className="space-y-1">
+          <div id={`${id}-row-price`} data-testid="dashboard-overall-grade-row-price" className="flex items-center justify-between">
+            <span id={`${id}-row-price-lbl`} data-testid="dashboard-overall-grade-row-price-lbl" className="text-muted-foreground">การต่อรอง (45%)</span>
+            <span id={`${id}-row-price-val`} data-testid="dashboard-overall-grade-row-price-val" className="font-medium">
+              {gradeEmoji(priceCode)} {priceCode ?? "-"}
+            </span>
+          </div>
+          <div id={`${id}-row-talk`} data-testid="dashboard-overall-grade-row-talk" className="flex items-center justify-between">
+            <span id={`${id}-row-talk-lbl`} data-testid="dashboard-overall-grade-row-talk-lbl" className="text-muted-foreground">การคุย (35%)</span>
+            <span id={`${id}-row-talk-val`} data-testid="dashboard-overall-grade-row-talk-val" className="font-medium">
+              {gradeEmoji(talkCode)} {talkCode ?? "-"}
+            </span>
+          </div>
+          <div id={`${id}-row-urgency`} data-testid="dashboard-overall-grade-row-urgency" className="flex items-center justify-between">
+            <span id={`${id}-row-urgency-lbl`} data-testid="dashboard-overall-grade-row-urgency-lbl" className="text-muted-foreground">ความด่วน (20%)</span>
+            <span id={`${id}-row-urgency-val`} data-testid="dashboard-overall-grade-row-urgency-val" className="font-medium">
+              {gradeEmoji(urgencyCode)} {urgencyCode ?? "-"}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const GRADE_BAR_COLORS = [
   "bg-emerald-500",
   "bg-teal-500",

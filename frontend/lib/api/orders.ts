@@ -23,6 +23,7 @@ export type OrderListParams = {
     | "order_no"
     | "date"
     | "customer"
+    | "overall_grade"
     | "price_grade"
     | "talk_grade"
     | "urgency_grade"

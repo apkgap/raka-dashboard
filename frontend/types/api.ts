@@ -160,6 +160,7 @@ export type CustomerSort =
   | "orders"
   | "recent"
   | "name"
+  | "overall_grade"
   | "price_grade"
   | "talk_grade"
   | "urgency_grade";
@@ -177,6 +178,9 @@ export type CustomerListItem = {
   talk_grade_label: string | null;
   urgency_grade_code: string | null;
   urgency_grade_label: string | null;
+  overall_grade?: string | null;
+  overall_score?: number | null;
+  overall_note?: string | null;
   customer_type_label: string | null;
   preferred_channel_label: string | null;
   orders_count: number;
@@ -216,6 +220,9 @@ export type Customer = {
   urgency_grade_label: string | null;
   talk_grade_code: string | null;
   talk_grade_label: string | null;
+  overall_grade?: string | null;
+  overall_score?: number | null;
+  overall_note?: string | null;
   customer_type_code: string | null;
   customer_type_label: string | null;
   relationship_code: string | null;
@@ -365,6 +372,9 @@ export type OrderSummary = {
   price_grade_code: string | null;
   talk_grade_code: string | null;
   urgency_grade_code: string | null;
+  overall_grade?: string | null;
+  overall_score?: number | null;
+  overall_note?: string | null;
   delivery_channel_label: string | null;
   payment_method_label: string | null;
   source_label: string | null;

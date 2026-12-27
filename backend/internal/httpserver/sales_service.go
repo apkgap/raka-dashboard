@@ -251,9 +251,12 @@ type customerListItem struct {
 	PriceGradeLabel       *string `json:"price_grade_label"`
 	TalkGradeCode         *string `json:"talk_grade_code"`
 	TalkGradeLabel        *string `json:"talk_grade_label"`
-	UrgencyGradeCode      *string `json:"urgency_grade_code"`
-	UrgencyGradeLabel     *string `json:"urgency_grade_label"`
-	CustomerTypeLabel     *string `json:"customer_type_label"`
+	UrgencyGradeCode      *string  `json:"urgency_grade_code"`
+	UrgencyGradeLabel     *string  `json:"urgency_grade_label"`
+	OverallGrade          *string  `json:"overall_grade"`
+	OverallScore          *float64 `json:"overall_score"`
+	OverallNote           *string  `json:"overall_note"`
+	CustomerTypeLabel     *string  `json:"customer_type_label"`
 	PreferredChannelLabel *string `json:"preferred_channel_label"`
 	OrdersCount           int64   `json:"orders_count"`
 	RevenueSatang         int64   `json:"revenue_satang"`
@@ -282,9 +285,12 @@ type customerProfile struct {
 	PriceGradeLabel       *string `json:"price_grade_label"`
 	UrgencyGradeCode      *string `json:"urgency_grade_code"`
 	UrgencyGradeLabel     *string `json:"urgency_grade_label"`
-	TalkGradeCode         *string `json:"talk_grade_code"`
-	TalkGradeLabel        *string `json:"talk_grade_label"`
-	CustomerTypeCode      *string `json:"customer_type_code"`
+	TalkGradeCode         *string  `json:"talk_grade_code"`
+	TalkGradeLabel        *string  `json:"talk_grade_label"`
+	OverallGrade          *string  `json:"overall_grade"`
+	OverallScore          *float64 `json:"overall_score"`
+	OverallNote           *string  `json:"overall_note"`
+	CustomerTypeCode      *string  `json:"customer_type_code"`
 	CustomerTypeLabel     *string `json:"customer_type_label"`
 	RelationshipCode      *string `json:"relationship_code"`
 	RelationshipLabel     *string `json:"relationship_label"`
@@ -475,7 +481,7 @@ func (s *salesService) Dimensions(ctx context.Context) (*dimensionsPayload, erro
 // ---------------------------------------------------------------------------
 
 const customerProfileSelect = `SELECT v.id, c.slug, v.name, v.phone, v.email::text, v.social_name, v.social_url,
-       c.sales_channel,
+       c.sales_channel, c.overall_grade, c.overall_score::float8, c.overall_note,
        v.flag, v.flag_note, v.notes, v.traits_source, v.traits_updated_at,
        v.gender_code, v.gender_label,
        v.price_grade_code, v.price_grade_label,
@@ -498,7 +504,7 @@ func (s *salesService) scanCustomerProfile(row pgx.Row) (*customerProfile, error
 
 	err := row.Scan(
 		&profile.ID, &profile.Slug, &profile.Name, &profile.Phone, &profile.Email, &profile.SocialName, &profile.SocialURL,
-		&profile.SalesChannel,
+		&profile.SalesChannel, &profile.OverallGrade, &profile.OverallScore, &profile.OverallNote,
 		&profile.Flag, &profile.FlagNote, &profile.Notes, &profile.TraitsSource, &traitsUpdatedAt,
 		&profile.GenderCode, &profile.GenderLabel,
 		&profile.PriceGradeCode, &profile.PriceGradeLabel,
@@ -608,6 +614,8 @@ func (s *salesService) Customers(ctx context.Context, params customerListParams)
 		orderBy = "v.last_purchase_on " + sqlDir(params.dir, "DESC") + " NULLS LAST, v.name ASC, v.id ASC"
 	case "name":
 		orderBy = "v.name " + sqlDir(params.dir, "ASC") + ", v.id ASC"
+	case "overall_grade":
+		orderBy = "c.overall_score " + sqlDir(params.dir, "DESC") + " NULLS LAST, v.revenue_satang DESC, v.id ASC"
 	case "price_grade":
 		orderBy = "v.price_grade_code " + sqlDir(params.dir, "ASC") + " NULLS LAST, v.revenue_satang DESC, v.id ASC"
 	case "talk_grade":
@@ -618,7 +626,8 @@ func (s *salesService) Customers(ctx context.Context, params customerListParams)
 
 	query := `SELECT v.id, c.slug, v.name, v.phone, v.gender_label,
        v.price_grade_code, v.price_grade_label, v.talk_grade_code, v.talk_grade_label,
-       v.urgency_grade_code, v.urgency_grade_label, v.customer_type_label, v.preferred_channel_label,
+       v.urgency_grade_code, v.urgency_grade_label, c.overall_grade, c.overall_score::float8, c.overall_note,
+       v.customer_type_label, v.preferred_channel_label,
        v.orders_count, v.revenue_satang, to_char(v.last_purchase_on, 'YYYY-MM-DD'),
        v.flag, v.dispositions_count
 FROM v_customer_360 v
@@ -631,7 +640,8 @@ JOIN customers c ON c.id = v.id` + where + " ORDER BY " + orderBy +
 		var item customerListItem
 		err := row.Scan(&item.ID, &item.Slug, &item.Name, &item.Phone, &item.GenderLabel,
 			&item.PriceGradeCode, &item.PriceGradeLabel, &item.TalkGradeCode, &item.TalkGradeLabel,
-			&item.UrgencyGradeCode, &item.UrgencyGradeLabel, &item.CustomerTypeLabel, &item.PreferredChannelLabel,
+			&item.UrgencyGradeCode, &item.UrgencyGradeLabel, &item.OverallGrade, &item.OverallScore, &item.OverallNote,
+			&item.CustomerTypeLabel, &item.PreferredChannelLabel,
 			&item.OrdersCount, &item.RevenueSatang, &item.LastPurchaseOn,
 			&item.Flag, &item.DispositionsCount)
 		return item, err
