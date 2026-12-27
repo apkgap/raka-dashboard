@@ -4,42 +4,43 @@
 
 @layer base {
   :root {
-    /* Rich Flat Warm-Pastel Light Mode (warm cream/sand/espresso — zero shadows; Dark Mode untouched) */
-    --background: 38 35% 89%;
-    --foreground: 32 18% 15%;
-    --card: 40 42% 95%;
-    --card-foreground: 32 18% 15%;
-    --popover: 40 42% 95%;
-    --popover-foreground: 32 18% 15%;
-    --primary: 28 32% 22%;
-    --primary-foreground: 40 42% 95%;
-    --secondary: 36 30% 85%;
-    --secondary-foreground: 32 18% 16%;
-    --muted: 38 26% 86%;
-    --muted-foreground: 34 12% 35%;
-    --accent: 32 38% 82%;
-    --accent-foreground: 32 18% 14%;
-    --destructive: 4 62% 48%;
-    --destructive-foreground: 40 42% 97%;
-    --border: 34 24% 74%;
-    --input: 34 24% 72%;
-    --ring: 32 24% 30%;
+    /* Custom Light Mode Palette: #1F3123 (forest) · #BE6C11 (amber) · #CFAC7F (camel) · #F0DFC1 (cream)
+       Flat design (zero shadows); Dark Mode & status badges untouched. */
+    --background: 38 61% 85%;
+    --foreground: 133 22% 14%;
+    --card: 39 58% 93%;
+    --card-foreground: 133 22% 14%;
+    --popover: 39 58% 94%;
+    --popover-foreground: 133 22% 14%;
+    --primary: 133 22% 16%;
+    --primary-foreground: 38 61% 94%;
+    --secondary: 36 44% 80%;
+    --secondary-foreground: 133 22% 15%;
+    --muted: 37 46% 81%;
+    --muted-foreground: 133 12% 32%;
+    --accent: 34 45% 72%;
+    --accent-foreground: 133 22% 14%;
+    --destructive: 4 68% 46%;
+    --destructive-foreground: 38 61% 96%;
+    --border: 34 38% 66%;
+    --input: 34 38% 64%;
+    --ring: 32 83% 41%;
     --radius: 0.5rem;
-    --sidebar: 36 32% 84%;
-    --sidebar-foreground: 32 16% 20%;
-    --sidebar-accent: 32 36% 79%;
-    --sidebar-accent-foreground: 32 18% 14%;
-    --sidebar-border: 34 22% 73%;
-    --chart-1: 28 34% 26%;
-    --chart-2: 34 18% 42%;
-    --chart-3: 32 24% 32%;
-    /* Warm sage-green heat ramp tuned for flat cream cards. */
-    --heat-0: 36 22% 85%;
-    --heat-1: 142 32% 80%;
-    --heat-2: 142 40% 68%;
-    --heat-3: 142 46% 54%;
-    --heat-4: 142 54% 42%;
-    --heat-5: 143 62% 31%;
+    --sidebar: 36 46% 78%;
+    --sidebar-foreground: 133 22% 16%;
+    --sidebar-accent: 34 45% 66%;
+    --sidebar-accent-foreground: 133 22% 13%;
+    --sidebar-border: 34 34% 62%;
+    --chart-1: 133 22% 16%;
+    --chart-2: 32 83% 41%;
+    --chart-3: 34 45% 58%;
+    /* Heat ramp anchored to #F0DFC1 cream -> #1F3123 forest green. */
+    --heat-0: 37 42% 83%;
+    --heat-1: 133 22% 72%;
+    --heat-2: 133 22% 58%;
+    --heat-3: 133 22% 44%;
+    --heat-4: 133 24% 30%;
+    --heat-5: 133 26% 18%;
   }
 
   /* Flat design in Light Mode: remove all box shadows while leaving Dark Mode intact. */
