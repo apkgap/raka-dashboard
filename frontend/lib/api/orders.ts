@@ -31,10 +31,10 @@ export async function getOrders(
 }
 
 export async function getOrder(
-  id: number,
+  id: string | number,
   signal?: AbortSignal,
 ): Promise<OrderDetailResponse> {
-  return apiFetch<OrderDetailResponse>(`/orders/${id}`, { signal });
+  return apiFetch<OrderDetailResponse>(`/orders/${encodeURIComponent(String(id))}`, { signal });
 }
 
 /**
@@ -73,12 +73,12 @@ export type UpdateOrderInput = {
 };
 
 export async function updateOrder(
-  id: number,
+  id: string | number,
   input: UpdateOrderInput,
   signal?: AbortSignal,
 ): Promise<OrderDetailResponse> {
   await ensureCsrf();
-  return apiFetch<OrderDetailResponse>(`/orders/${id}`, {
+  return apiFetch<OrderDetailResponse>(`/orders/${encodeURIComponent(String(id))}`, {
     method: "PATCH",
     body: JSON.stringify(input),
     signal,

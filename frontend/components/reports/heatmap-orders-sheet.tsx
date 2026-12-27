@@ -221,7 +221,7 @@ export function HeatmapOrdersSheet({
                 <TableRow data-testid="reports-heatmap-orders-sheet-TableRow-2" id={`reports-heatmap-orders-sheet-TableRow-2-${order.id}`} className="reports-heatmap-orders-sheet-TableRow-2" key={order.id}>
                   <TableCell data-testid="reports-heatmap-orders-sheet-TableCell-1" id={`reports-heatmap-orders-sheet-TableCell-1-${order.id}`} className="whitespace-nowrap font-medium">
                     <Link data-testid="reports-heatmap-orders-sheet-Link-1" id={`reports-heatmap-orders-sheet-Link-1-${order.id}`}
-                      href={`/orders/${order.id}`}
+                      href={`/orders/${order.order_no}`}
                       className="text-primary underline-offset-4 hover:underline"
                     >
                       {order.order_no}

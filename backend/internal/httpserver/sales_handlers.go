@@ -155,9 +155,14 @@ func (s *Server) handleOrderList(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleOrderDetail(w http.ResponseWriter, r *http.Request) {
-	id, ok := pathIdentifier(r)
-	if !ok {
-		writeError(w, http.StatusNotFound, apiCodeOrderNotFound, "order not found")
+	raw := chi.URLParam(r, "id")
+	id, err := s.sales.ResolveOrderID(r.Context(), raw)
+	if err != nil {
+		if errors.Is(err, errOrderNotFound) {
+			writeError(w, http.StatusNotFound, apiCodeOrderNotFound, "order not found")
+			return
+		}
+		s.salesFailure(w, "resolve order", err)
 		return
 	}
 
@@ -215,9 +220,14 @@ func (s *Server) handleOrderCreate(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleOrderUpdate(w http.ResponseWriter, r *http.Request) {
-	id, ok := pathIdentifier(r)
-	if !ok {
-		writeError(w, http.StatusNotFound, apiCodeOrderNotFound, "order not found")
+	raw := chi.URLParam(r, "id")
+	id, err := s.sales.ResolveOrderID(r.Context(), raw)
+	if err != nil {
+		if errors.Is(err, errOrderNotFound) {
+			writeError(w, http.StatusNotFound, apiCodeOrderNotFound, "order not found")
+			return
+		}
+		s.salesFailure(w, "resolve order", err)
 		return
 	}
 

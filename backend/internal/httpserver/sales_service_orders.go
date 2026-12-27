@@ -184,6 +184,20 @@ func (s *salesService) Orders(ctx context.Context, params orderListParams) (*pag
 	}, nil
 }
 
+func (s *salesService) ResolveOrderID(ctx context.Context, ref string) (int64, error) {
+	ref = strings.TrimSpace(ref)
+	if ref == "" {
+		return 0, errOrderNotFound
+	}
+	var id int64
+	if err := s.pool.QueryRow(ctx, `SELECT id FROM orders WHERE order_no = $1`, ref).Scan(&id); err == nil {
+		return id, nil
+	} else if !errors.Is(err, pgx.ErrNoRows) {
+		return 0, fmt.Errorf("resolve order_no %q: %w", ref, err)
+	}
+	return 0, errOrderNotFound
+}
+
 func (s *salesService) Order(ctx context.Context, id int64) (*orderDetailPayload, error) {
 	var detail orderDetail
 	err := s.pool.QueryRow(ctx, `SELECT id, order_no, to_char(sale_day, 'YYYY-MM-DD'), customer_id, customer_name,

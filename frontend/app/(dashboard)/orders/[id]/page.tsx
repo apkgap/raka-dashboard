@@ -74,8 +74,8 @@ function money(value: number | null | undefined): string {
 
 export default function OrderDetailPage() {
   const params = useParams<{ id: string }>();
-  const orderId = Number(params.id);
-  const validId = Number.isInteger(orderId) && orderId > 0;
+  const orderRef = decodeURIComponent(params.id ?? "").trim();
+  const validId = orderRef.length > 0 && !/^\d+$/.test(orderRef);
 
   const role = useAuthStore((state) => state.user?.role);
   const allowed = !!role && READ_ROLES.includes(role);
@@ -118,7 +118,7 @@ export default function OrderDetailPage() {
     setLoading(true);
     setError(null);
 
-    getOrder(orderId, controller.signal)
+    getOrder(orderRef, controller.signal)
       .then((result) => {
         if (!controller.signal.aborted) {
           setDetail(result);
@@ -138,7 +138,7 @@ export default function OrderDetailPage() {
       });
 
     return () => controller.abort();
-  }, [allowed, orderId, reloadKey, validId]);
+  }, [allowed, orderRef, reloadKey, validId]);
 
   if (!allowed) {
     return (

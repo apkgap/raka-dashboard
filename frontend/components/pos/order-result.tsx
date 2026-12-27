@@ -102,7 +102,7 @@ export function PosOrderResult({
 
           <div id="pos-order-result-div-7" data-testid="pos-order-result-div-7" className="flex flex-wrap gap-2">
             <Button data-testid="pos-order-result-Button-1" id="pos-order-result-Button-1" className="pos-order-result-Button-1" asChild>
-              <Link data-testid="pos-order-result-Link-1" id="pos-order-result-Link-1" className="pos-order-result-Link-1" href={`/orders/${order.id}`}>เปิดรายละเอียดออเดอร์</Link>
+              <Link data-testid="pos-order-result-Link-1" id="pos-order-result-Link-1" className="pos-order-result-Link-1" href={`/orders/${order.order_no}`}>เปิดรายละเอียดออเดอร์</Link>
             </Button>
             <Button data-testid="pos-order-result-Button-2" id="pos-order-result-Button-2" className="pos-order-result-Button-2" variant="outline" onClick={onNewOrder}>
               สร้างออเดอร์ใหม่

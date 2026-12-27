@@ -146,7 +146,7 @@ export function OrderEditSheet({
         })),
       };
 
-      const updated = await updateOrder(detail.order.id, payload);
+      const updated = await updateOrder(detail.order.order_no, payload);
       onUpdated(updated);
       onOpenChange(false);
     } catch (err: unknown) {

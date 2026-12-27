@@ -440,7 +440,7 @@ export default function PaymentsPage() {
                   <TableCell data-testid="payments-TableCell-4" id={`payments-TableCell-4-${payment.id}`} className="whitespace-nowrap font-medium">
                     {payment.order_id && payment.order_no ? (
                       <Link data-testid="payments-Link-1" id={`payments-Link-1-${payment.id}`}
-                        href={`/orders/${payment.order_id}`}
+                        href={`/orders/${payment.order_no}`}
                         className="underline-offset-4 hover:underline"
                       >
                         {payment.order_no}

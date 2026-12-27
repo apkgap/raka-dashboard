@@ -549,7 +549,7 @@ export default function CustomerDetailPage() {
                     <TableRow data-testid="customers-id-TableRow-3" id={`customers-id-TableRow-3-${order.id}`} className="customers-id-TableRow-3 align-top" key={order.id}>
                       <TableCell data-testid="customers-id-TableCell-2" id={`customers-id-TableCell-2-${order.id}`} className="whitespace-nowrap">
                         <Link data-testid="customers-id-Link-3" id={`customers-id-Link-3-${order.id}`}
-                          href={`/orders/${order.id}`}
+                          href={`/orders/${order.order_no}`}
                           className="font-medium underline-offset-4 hover:underline"
                         >
                           {order.order_no}

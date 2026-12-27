@@ -498,7 +498,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
                 <TableRow data-testid="orders-orders-screen-TableRow-4" id={`orders-orders-screen-TableRow-4-${order.id}`} className="orders-orders-screen-TableRow-4" key={order.id}>
                   <TableCell data-testid="orders-orders-screen-TableCell-3" id={`orders-orders-screen-TableCell-3-${order.id}`} className="whitespace-nowrap font-medium">
                     <Link data-testid="orders-orders-screen-Link-1" id={`orders-orders-screen-Link-1-${order.id}`}
-                      href={`/orders/${order.id}`}
+                      href={`/orders/${order.order_no}`}
                       className="underline-offset-4 hover:underline"
                     >
                       {order.order_no}

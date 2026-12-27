@@ -496,7 +496,7 @@ export default function ProductDetailPage() {
                     <TableRow data-testid="products-id-TableRow-6" id={`products-id-TableRow-6-${`${line.order_id}-${line.order_no}`}`} className="products-id-TableRow-6" key={`${line.order_id}-${line.order_no}`}>
                       <TableCell data-testid="products-id-TableCell-9" id={`products-id-TableCell-9-${`${line.order_id}-${line.order_no}`}`} className="whitespace-nowrap font-medium">
                         <Link data-testid="products-id-Link-4" id={`products-id-Link-4-${`${line.order_id}-${line.order_no}`}`}
-                          href={`/orders/${line.order_id}`}
+                          href={`/orders/${line.order_no}`}
                           className="underline-offset-4 hover:underline"
                         >
                           {line.order_no}

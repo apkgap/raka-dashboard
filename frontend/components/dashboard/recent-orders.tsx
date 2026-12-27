@@ -75,7 +75,7 @@ export function RecentOrdersTable({
                 <TableRow data-testid="dashboard-recent-orders-TableRow-4" id={`dashboard-recent-orders-TableRow-4-${order.id}`} className="dashboard-recent-orders-TableRow-4" key={order.id}>
                   <TableCell data-testid="dashboard-recent-orders-TableCell-3" id={`dashboard-recent-orders-TableCell-3-${order.id}`} className="whitespace-nowrap font-medium">
                     <Link data-testid="dashboard-recent-orders-Link-1" id={`dashboard-recent-orders-Link-1-${order.id}`}
-                      href={`/orders/${order.id}`}
+                      href={`/orders/${order.order_no}`}
                       className="underline-offset-4 hover:underline"
                     >
                       {order.order_no}
