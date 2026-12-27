@@ -16,7 +16,11 @@ import {
 } from "@/lib/api/payments";
 import { formatTHB, toDateInput } from "@/lib/format";
 import type { OrderDetailResponse, PaymentSettings } from "@/types/api";
-import { downloadPaymentSlip } from "@/components/pos/payment-slip";
+import {
+  downloadPaymentSlip,
+  renderPaymentSlipCanvas,
+} from "@/components/pos/payment-slip";
+import { Skeleton } from "@/components/ui/skeleton";
 import { QrSignCard } from "@/components/pos/qr-sign-card";
 import { downloadQrSignPoster } from "@/components/pos/qr-sign-poster";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -59,6 +63,9 @@ export function OrderSlipSheet({
   const [qrLoading, setQrLoading] = useState(false);
   const [qrError, setQrError] = useState<string | null>(null);
 
+  const [activeTab, setActiveTab] = useState<"qr" | "slip">("qr");
+  const [slipPreviewUrl, setSlipPreviewUrl] = useState<string | null>(null);
+  const [slipRendering, setSlipRendering] = useState(false);
   const [posterBusy, setPosterBusy] = useState(false);
   const [slipBusy, setSlipBusy] = useState(false);
   const [downloadError, setDownloadError] = useState<string | null>(null);
@@ -197,6 +204,61 @@ export function OrderSlipSheet({
     }
   }
 
+  const configured = settings !== null && paymentSettingsConfigured(settings);
+  const shopTitle =
+    (configured && settings.promptpay_name.trim()) ||
+    (configured && settings.bank_owner.trim()) ||
+    "RAKA";
+
+  // Keep the payment slip tab preview 1:1 with the exported PNG.
+  useEffect(() => {
+    if (!open || activeTab !== "slip" || !amountValid) return;
+    let cancelled = false;
+    setSlipRendering(true);
+    renderPaymentSlipCanvas({
+      shopName: shopTitle,
+      amountSatang,
+      qrCanvas: qrHiResCanvasRef.current ?? qrCanvasRef.current,
+      bankName: configured ? settings.bank_name : null,
+      accountNumber: configured ? settings.bank_account : null,
+      accountOwner: configured ? settings.bank_owner : null,
+      promptPayName: configured ? settings.promptpay_name : null,
+      deliveryChannel: deliveryChannelLabel || "-",
+      saleDate: order.sale_day || toDateInput(new Date()),
+      reference: order.order_no,
+      buyerName: order.customer_name,
+      customerSlug: order.customer_slug,
+      itemName: itemSummary || null,
+    })
+      .then(({ canvas }) => {
+        if (!cancelled) setSlipPreviewUrl(canvas.toDataURL("image/png"));
+      })
+      .catch(() => {
+        if (!cancelled) setSlipPreviewUrl(null);
+      })
+      .finally(() => {
+        if (!cancelled) setSlipRendering(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    open,
+    activeTab,
+    amountValid,
+    amountSatang,
+    configured,
+    settings,
+    shopTitle,
+    deliveryChannelLabel,
+    order.sale_day,
+    order.order_no,
+    order.customer_name,
+    order.customer_slug,
+    itemSummary,
+    qrPayload,
+  ]);
+
   async function handleDownloadSlip() {
     if (!amountValid) {
       return;
@@ -204,11 +266,6 @@ export function OrderSlipSheet({
     setSlipBusy(true);
     setDownloadError(null);
     try {
-      const configured = settings !== null && paymentSettingsConfigured(settings);
-      const shopTitle =
-        (configured && settings.promptpay_name.trim()) ||
-        (configured && settings.bank_owner.trim()) ||
-        "RAKA";
       await downloadPaymentSlip({
         shopName: shopTitle,
         amountSatang,
@@ -221,6 +278,7 @@ export function OrderSlipSheet({
         saleDate: order.sale_day || toDateInput(new Date()),
         reference: order.order_no,
         buyerName: order.customer_name,
+        customerSlug: order.customer_slug,
         itemName: itemSummary || null,
       });
     } catch (err: unknown) {
@@ -244,13 +302,13 @@ export function OrderSlipSheet({
       size="lg"
       desktopCentered
       footer={{
-        secondary: (
-          <div className="flex w-full flex-wrap gap-2 sm:w-auto">
+        secondary:
+          activeTab === "qr" ? (
             <Button
               type="button"
               disabled={!qrPayload || !amountValid || qrLoading || posterBusy}
               onClick={handleDownloadPoster}
-              className="flex-1 sm:flex-none"
+              className="w-full sm:w-auto"
             >
               {posterBusy ? (
                 <RiLoader4Line className="h-4 w-4 animate-spin" />
@@ -259,12 +317,12 @@ export function OrderSlipSheet({
               )}
               {posterBusy ? "กำลังสร้างป้าย..." : "ดาวน์โหลดป้าย QR"}
             </Button>
+          ) : (
             <Button
               type="button"
-              variant="outline"
               disabled={slipBusy || !amountValid}
               onClick={handleDownloadSlip}
-              className="flex-1 sm:flex-none"
+              className="w-full sm:w-auto"
             >
               {slipBusy ? (
                 <RiLoader4Line className="h-4 w-4 animate-spin" />
@@ -273,11 +331,42 @@ export function OrderSlipSheet({
               )}
               {slipBusy ? "กำลังสร้างสลิป..." : "บันทึกรูปภาพสลิป"}
             </Button>
-          </div>
-        ),
+          ),
         cancelLabel: "ปิดหน้าต่าง",
       }}
     >
+      <div data-testid="orders-order-slip-sheet-div-1"
+        id="order-slip-sheet-tabs"
+        role="tablist"
+        aria-label="เลือกรูปแบบป้าย QR หรือสลิป"
+        className="mx-auto flex w-fit items-center rounded-md border bg-muted/40 p-0.5 text-xs"
+      >
+        {(
+          [
+            { id: "qr", label: "ป้าย QR ชำระเงิน" },
+            { id: "slip", label: "สลิปสรุปการโอน" },
+          ] as const
+        ).map((tab) => {
+          const active = activeTab === tab.id;
+          return (
+            <button data-testid="orders-order-slip-sheet-button-1"
+              id={`order-slip-sheet-tab-${tab.id}`}
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setActiveTab(tab.id)}
+              className={
+                active
+                  ? "rounded-sm bg-background px-3 py-1 font-medium text-foreground shadow-sm"
+                  : "rounded-sm px-3 py-1 text-muted-foreground transition-colors hover:text-foreground"
+              }
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
       {showAmountToggle && (
         <div data-testid="orders-order-slip-sheet-div-1" id="orders-order-slip-sheet-div-1" className="flex flex-wrap items-center justify-center gap-2">
           <Button data-testid="orders-order-slip-sheet-Button-1" id="orders-order-slip-sheet-Button-1" className="orders-order-slip-sheet-Button-1"
@@ -307,19 +396,40 @@ export function OrderSlipSheet({
         </Alert>
       )}
 
-      <QrSignCard
-        qrCanvasRef={qrCanvasRef}
-        qrPayload={qrPayload}
-        amountSatang={amountSatang}
-        amountValid={amountValid}
-        recipientName={recipientDisplay}
-        promptPayPhone={promptPayDisplay}
-        bankName={bankDisplay}
-        buyerName={order.customer_name}
-        itemName={itemSummary || undefined}
-        loading={settingsLoading || qrLoading}
-        promptPayConfigured={promptPayConfigured}
-      />
+      <div data-testid="orders-order-slip-sheet-div-2" id="orders-order-slip-sheet-div-2" className={activeTab === "qr" ? "block" : "hidden"}>
+        <QrSignCard
+          qrCanvasRef={qrCanvasRef}
+          qrPayload={qrPayload}
+          amountSatang={amountSatang}
+          amountValid={amountValid}
+          recipientName={recipientDisplay}
+          promptPayPhone={promptPayDisplay}
+          bankName={bankDisplay}
+          buyerName={order.customer_name}
+          itemName={itemSummary || undefined}
+          loading={settingsLoading || qrLoading}
+          promptPayConfigured={promptPayConfigured}
+        />
+      </div>
+
+      {activeTab === "slip" && (
+        <div data-testid="orders-order-slip-sheet-div-3"
+          id="order-slip-preview-wrap"
+          className="mx-auto w-full max-w-[440px] border border-border bg-white shadow-md"
+        >
+          {slipRendering || !slipPreviewUrl ? (
+            <Skeleton data-testid="orders-order-slip-sheet-Skeleton-1" id="order-slip-skeleton" className="aspect-[720/1160] w-full rounded-none" />
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img data-testid="orders-order-slip-sheet-img-1"
+              id="order-slip-preview-img"
+              src={slipPreviewUrl}
+              alt="ตัวอย่างสลิปสรุปการโอน"
+              className="block h-auto w-full"
+            />
+          )}
+        </div>
+      )}
 
       {downloadError && (
         <Alert data-testid="orders-order-slip-sheet-Alert-2" id="orders-order-slip-sheet-Alert-2" className="orders-order-slip-sheet-Alert-2" variant="destructive">

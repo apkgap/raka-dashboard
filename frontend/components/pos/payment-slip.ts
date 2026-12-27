@@ -1,4 +1,5 @@
 import { formatDate, formatTHB, toDateInput } from "@/lib/format";
+import { receiptCustomerCode, receiptDocNo } from "@/components/orders/order-receipt";
 
 export type PaymentSlipData = {
   /** Shop name printed at the top of the slip. */
@@ -16,6 +17,7 @@ export type PaymentSlipData = {
   saleDate: string;
   reference: string | null;
   buyerName?: string | null;
+  customerSlug?: string | null;
   itemName?: string | null;
 };
 
@@ -94,7 +96,9 @@ async function waitForFonts() {
  * Draws the payment slip on an offscreen canvas and downloads it as
  * `slip-<amount>-<yyyymmdd>.png`. No dependency beyond the DOM canvas API.
  */
-export async function downloadPaymentSlip(data: PaymentSlipData): Promise<void> {
+export async function renderPaymentSlipCanvas(
+  data: PaymentSlipData,
+): Promise<{ canvas: HTMLCanvasElement; refLabel: string }> {
   await waitForFonts();
 
   const canvas = document.createElement("canvas");
@@ -206,14 +210,23 @@ export async function downloadPaymentSlip(data: PaymentSlipData): Promise<void> 
   drawDetail(ctx, "วันที่", displayDate(data.saleDate), rightX, row3, columnWidth);
 
   const buyerText = data.buyerName?.trim() || "";
+  const customerCode = data.customerSlug
+    ? receiptCustomerCode(data.customerSlug)
+    : "";
+  const maskedBuyer = buyerText
+    ? customerCode && customerCode !== "-"
+      ? `${buyerText} (${customerCode})`
+      : buyerText
+    : "";
   const itemText = data.itemName?.trim() || "";
-  const refText = data.reference?.trim() || "";
+  const rawRef = data.reference?.trim() || "";
+  const refText = rawRef ? receiptDocNo(rawRef, data.saleDate) : "";
 
-  if (buyerText !== "" && refText !== "") {
-    drawDetail(ctx, "ผู้ซื้อ", buyerText, leftX, 970, columnWidth);
+  if (maskedBuyer !== "" && refText !== "") {
+    drawDetail(ctx, "ผู้ซื้อ", maskedBuyer, leftX, 970, columnWidth);
     drawDetail(ctx, "เลขอ้างอิง", refText, rightX, 970, columnWidth);
-  } else if (buyerText !== "") {
-    drawDetail(ctx, "ผู้ซื้อ", buyerText, leftX, 970, WIDTH - 144);
+  } else if (maskedBuyer !== "") {
+    drawDetail(ctx, "ผู้ซื้อ", maskedBuyer, leftX, 970, WIDTH - 144);
   } else if (refText !== "") {
     drawDetail(ctx, "เลขอ้างอิง", refText, leftX, 970, WIDTH - 144);
   }
@@ -249,6 +262,15 @@ export async function downloadPaymentSlip(data: PaymentSlipData): Promise<void> 
     }
   }
 
+  return { canvas, refLabel: refText };
+}
+
+/**
+ * Draws the payment slip on an offscreen canvas and downloads it as
+ * `slip-<amount>-<yyyymmdd>.png`. No dependency beyond the DOM canvas API.
+ */
+export async function downloadPaymentSlip(data: PaymentSlipData): Promise<void> {
+  const { canvas } = await renderPaymentSlipCanvas(data);
   const blob = await canvasToBlob(canvas);
   const url = URL.createObjectURL(blob);
   const amount = (data.amountSatang / 100).toFixed(2);
