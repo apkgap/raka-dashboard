@@ -499,8 +499,45 @@ export function HeatmapCard({
     [grid.cells],
   );
 
+  const isWideMatrix = activeLayout === "matrix" && grid.cols.length > 20;
+  const colMinPx = isWideMatrix ? 18 : 14;
+  const labelWidthPx = activeLayout === "matrix" ? 132 : 56;
+  const labelWidthCss = activeLayout === "matrix" ? "8.25rem" : "3.5rem";
+
   const columnLabels = useMemo(() => {
     const nodes: ReactNode[] = [];
+    if (isWideMatrix) {
+      // Skip labels so adjacent date ticks never collide or overlap.
+      const step = Math.max(1, Math.ceil(44 / colMinPx));
+      for (let index = 0; index < grid.cols.length; index += 1) {
+        const col = grid.cols[index];
+        const show = index % step === 0;
+        if (!show || !col.label) {
+          nodes.push(
+            <span className="charts-heatmap-card-span-3"
+              id={`charts-heatmap-card-span-3-${col.key}`}
+              data-testid="charts-heatmap-card-span-3"
+              key={col.key}
+              aria-hidden
+            />,
+          );
+          continue;
+        }
+        nodes.push(
+          <span
+            id={`charts-heatmap-card-span-3-${col.key}`}
+            data-testid="charts-heatmap-card-span-3"
+            key={col.key}
+            className="overflow-visible whitespace-nowrap text-left text-[10px] leading-none text-muted-foreground"
+            title={col.label}
+          >
+            {col.label}
+          </span>,
+        );
+      }
+      return nodes;
+    }
+
     for (let index = 0; index < grid.cols.length; index += 1) {
       const col = grid.cols[index];
       if (!col.label) {
@@ -518,7 +555,7 @@ export function HeatmapCard({
           data-testid="charts-heatmap-card-span-3"
           key={col.key}
           style={{ gridColumn: `span ${span}` }}
-          className="whitespace-nowrap text-left text-xs leading-none text-muted-foreground"
+          className="truncate whitespace-nowrap text-left text-xs leading-none text-muted-foreground"
           title={col.label}
         >
           {col.label}
@@ -526,9 +563,9 @@ export function HeatmapCard({
       );
     }
     return nodes;
-  }, [grid.cols]);
+  }, [colMinPx, grid.cols, isWideMatrix]);
 
-  const labelPlusColumns = `3.5rem repeat(${Math.max(grid.cols.length, 1)}, minmax(0, 1fr))`;
+  const labelPlusColumns = `${labelWidthCss} repeat(${Math.max(grid.cols.length, 1)}, minmax(${isWideMatrix ? `${colMinPx}px` : "0"}, 1fr))`;
   const cellHeightClass =
     activeLayout === "year"
       ? "h-7"
@@ -645,7 +682,7 @@ export function HeatmapCard({
             <div id="charts-heatmap-card-div-8"
               data-testid="charts-heatmap-card-div-8"
               className="flex w-full items-stretch gap-2"
-              style={{ minWidth: Math.max(320, grid.cols.length * 14 + 74) }}
+              style={{ minWidth: Math.max(320, grid.cols.length * (colMinPx + 3) + labelWidthPx + 24) }}
             >
               <span id="charts-heatmap-card-span-10"
                 data-testid="charts-heatmap-card-span-10"
