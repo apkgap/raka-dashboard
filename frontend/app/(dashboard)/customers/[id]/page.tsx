@@ -323,7 +323,7 @@ export default function CustomerDetailPage() {
             data-testid="customers-id-tabs-1"
             role="tablist"
             aria-label="หมวดหมู่ข้อมูลลูกค้า"
-            className="flex flex-wrap gap-1.5 rounded-xl border border-border/80 bg-muted/40 p-1.5 dark:border-zinc-700/80 dark:bg-zinc-900/80"
+            className="grid w-full grid-cols-2 gap-1.5 rounded-xl border border-border/80 bg-muted/40 p-1.5 sm:inline-flex sm:w-auto sm:flex-wrap dark:border-zinc-700/80 dark:bg-zinc-900/80"
           >
             {CUSTOMER_TABS.map((item) => {
               const active = tab === item.id;
@@ -343,7 +343,7 @@ export default function CustomerDetailPage() {
                   aria-selected={active}
                   onClick={() => setTab(item.id)}
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors",
+                    "inline-flex w-full items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors sm:w-auto sm:px-3.5 sm:text-sm",
                     active
                       ? "bg-background text-foreground shadow-sm dark:bg-zinc-700"
                       : "text-muted-foreground hover:bg-background/60 hover:text-foreground dark:hover:bg-zinc-800/80",

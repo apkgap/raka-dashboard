@@ -90,7 +90,7 @@ export function CustomerDetailStats({ orders }: { orders: OrderSummary[] }) {
       <div
         id="stats-customer-detail-stats-div-2"
         data-testid="stats-customer-detail-stats-div-2"
-        className="flex flex-wrap items-center justify-between gap-2"
+        className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
       >
         <div id="stats-customer-detail-stats-div-3" data-testid="stats-customer-detail-stats-div-3" className="space-y-0.5">
           <h2 id="stats-customer-detail-stats-h2-1" data-testid="stats-customer-detail-stats-h2-1" className="text-base font-semibold">
@@ -106,7 +106,7 @@ export function CustomerDetailStats({ orders }: { orders: OrderSummary[] }) {
           data-testid="stats-customer-detail-stats-div-4"
           role="group"
           aria-label="สลับมุมมองสถิติ"
-          className="inline-flex rounded-lg border border-border bg-muted/60 p-0.5 dark:border-zinc-700 dark:bg-zinc-900"
+          className="grid w-full grid-cols-2 rounded-lg border border-border bg-muted/60 p-0.5 sm:inline-flex sm:w-auto dark:border-zinc-700 dark:bg-zinc-900"
         >
           <button
             id="stats-customer-detail-stats-button-1"
@@ -114,7 +114,7 @@ export function CustomerDetailStats({ orders }: { orders: OrderSummary[] }) {
             type="button"
             onClick={() => setMode("text")}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
+              "inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
               mode === "text"
                 ? "bg-background text-foreground shadow-sm dark:bg-zinc-700"
                 : "text-muted-foreground hover:text-foreground",
@@ -129,7 +129,7 @@ export function CustomerDetailStats({ orders }: { orders: OrderSummary[] }) {
             type="button"
             onClick={() => setMode("chart")}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
+              "inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
               mode === "chart"
                 ? "bg-background text-foreground shadow-sm dark:bg-zinc-700"
                 : "text-muted-foreground hover:text-foreground",
