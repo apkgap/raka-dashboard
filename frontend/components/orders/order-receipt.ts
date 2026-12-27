@@ -84,6 +84,25 @@ export function receiptCustomerCode(slug: string | null | undefined): string {
   return `RK-${code}`;
 }
 
+/**
+ * Masked receipt document number for customer-facing receipts.
+ * Never prints the real `orders.order_no` URL key.
+ */
+export function receiptDocNo(orderNo: string, saleDay: string): string {
+  const ymd = /^\d{4}-\d{2}-\d{2}$/.test(saleDay)
+    ? saleDay.slice(2).replace(/-/g, "")
+    : "000000";
+  let h1 = 0x811c9dc5;
+  let h2 = 0x5bd1e995;
+  for (let i = 0; i < orderNo.length; i += 1) {
+    const ch = orderNo.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 0x01000193);
+    h2 = Math.imul(h2 ^ (ch + i * 7), 0x27d4eb2d);
+  }
+  const suffix = ((h1 ^ h2) >>> 0).toString(36).toUpperCase().padStart(5, "0").slice(-5);
+  return `INV-${ymd}-${suffix}`;
+}
+
 function wrapLines(
   ctx: CanvasRenderingContext2D,
   text: string,
@@ -251,6 +270,7 @@ export async function downloadOrderReceipt({
     ctx.fillText(`(แชท: ${order.chat_name})`, M + 24, mY + 154);
   }
 
+  const docNo = receiptDocNo(order.order_no, order.sale_day);
   const drawMetaCell = (label: string, val: string, x: number, y: number, w: number) => {
     ctx.textAlign = "left";
     ctx.fillStyle = BLACK;
@@ -262,7 +282,7 @@ export async function downloadOrderReceipt({
   };
   const rw = (WIDTH - M - splitX) / 2;
   drawMetaCell("วันที่ / Date", dateText, splitX, mY, rw);
-  drawMetaCell("เลขที่ใบเสร็จ / No.", order.order_no, rightMidX, mY, rw);
+  drawMetaCell("เลขที่ใบเสร็จ / No.", docNo, rightMidX, mY, rw);
   drawMetaCell("ประเภทการจัดส่ง / Delivery", deliveryChannelLabel || "-", splitX, rowLineY, rw);
   drawMetaCell("สถานะ / Status", receiptPaymentStatusLabel(order.payment_status), rightMidX, rowLineY, rw);
 
@@ -495,7 +515,7 @@ export async function downloadOrderReceipt({
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
   anchor.href = url;
-  anchor.download = `receipt-${order.order_no}.png`;
+  anchor.download = `receipt-${docNo}.png`;
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();

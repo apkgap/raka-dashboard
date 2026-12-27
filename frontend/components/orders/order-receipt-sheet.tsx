@@ -10,6 +10,7 @@ import {
   formatReceiptDate,
   moneyPlain,
   receiptCustomerCode,
+  receiptDocNo,
   receiptPaymentStatusLabel,
   thaiBahtText,
 } from "@/components/orders/order-receipt";
@@ -58,6 +59,7 @@ export function OrderReceiptSheet({
   const displaySubTotal = hasDiscount ? subtotalSatang : order.revenue_satang;
   const grandTotal = order.revenue_satang + order.shipping_paid_satang;
   const displayDate = formatReceiptDate(order.sale_day);
+  const docNo = receiptDocNo(order.order_no, order.sale_day);
 
   const totalFooterRows = hasDiscount ? 4 : 3;
 
@@ -98,7 +100,7 @@ export function OrderReceiptSheet({
 <html lang="th">
 <head>
   <meta charset="utf-8" />
-  <title>ใบเสร็จรับเงิน ${order.order_no}</title>
+  <title>ใบเสร็จรับเงิน ${docNo}</title>
   ${styles}
   <style>
     @page { size: A4 portrait; margin: 10mm; }
@@ -242,7 +244,7 @@ export function OrderReceiptSheet({
               <p data-testid="orders-order-receipt-sheet-p-16" id="orders-order-receipt-sheet-p-16" className="text-[9px] font-medium text-neutral-600">
                 เลขที่ใบเสร็จ / No.
               </p>
-              <p data-testid="orders-order-receipt-sheet-p-17" id="orders-order-receipt-sheet-p-17" className="truncate font-normal">{order.order_no}</p>
+              <p data-testid="orders-order-receipt-sheet-p-17" id="orders-order-receipt-sheet-p-17" className="truncate font-normal">{docNo}</p>
             </div>
             <div data-testid="orders-order-receipt-sheet-div-16" id="orders-order-receipt-sheet-div-16" className="border-r border-black px-2.5 py-1.5">
               <p data-testid="orders-order-receipt-sheet-p-18" id="orders-order-receipt-sheet-p-18" className="text-[9px] font-medium text-neutral-600">
