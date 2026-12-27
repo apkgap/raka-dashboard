@@ -252,8 +252,8 @@ export function CustomerCreateSheet({
 
   return (
     <>
-      <Button data-testid="customers-customer-create-sheet-Button-1" id="customers-customer-create-sheet-Button-1" className="customers-customer-create-sheet-Button-1"
-        size="sm"
+      <Button data-testid="customers-customer-create-sheet-Button-1" id="customers-customer-create-sheet-Button-1" className="customers-customer-create-sheet-Button-1 h-11 shrink-0 gap-1.5 px-5 text-sm font-medium"
+        size="default"
         disabled={disabled}
         aria-haspopup="dialog"
         aria-expanded={open}

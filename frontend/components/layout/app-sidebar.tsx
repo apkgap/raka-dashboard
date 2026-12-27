@@ -198,7 +198,7 @@ export function AppSidebar() {
       <aside id="layout-app-sidebar-aside-1" data-testid="layout-app-sidebar-aside-1"
         className={cn(
           "sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-sidebar-border bg-sidebar md:flex",
-          collapsed ? "w-16" : "w-64",
+          collapsed ? "w-16" : "w-72",
         )}
       >
         <SidebarBrand collapsed={collapsed} />
