@@ -20,26 +20,26 @@ export const paymentStatusLabels: Record<string, string> = {
 
 const ORDER_STATUS_TONES: Record<string, string> = {
   shipped:
-    "border-emerald-300 bg-emerald-100 text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300",
+    "border-[#8FA395] bg-[#E5ECE6] text-[#1F3123] dark:border-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300",
   paid:
-    "border-sky-300 bg-sky-100 text-sky-800 dark:border-sky-700 dark:bg-sky-950/70 dark:text-sky-300",
+    "border-[#8EA0AF] bg-[#E7ECF0] text-[#283B4B] dark:border-sky-700 dark:bg-sky-950/70 dark:text-sky-300",
   pending:
-    "border-amber-300 bg-amber-100 text-amber-800 dark:border-amber-700 dark:bg-amber-950/70 dark:text-amber-300",
+    "border-[#C8A878] bg-[#F5ECDD] text-[#6B4A1C] dark:border-amber-700 dark:bg-amber-950/70 dark:text-amber-300",
   refunded:
-    "border-red-300 bg-red-100 text-red-800 dark:border-red-700 dark:bg-red-950/70 dark:text-red-300",
+    "border-[#C38A83] bg-[#F3E5E3] text-[#6E2C26] dark:border-red-700 dark:bg-red-950/70 dark:text-red-300",
   cancelled:
-    "border-red-300 bg-red-100 text-red-800 dark:border-red-700 dark:bg-red-950/70 dark:text-red-300",
+    "border-[#C38A83] bg-[#F3E5E3] text-[#6E2C26] dark:border-red-700 dark:bg-red-950/70 dark:text-red-300",
 };
 
 const PAYMENT_STATUS_TONES: Record<string, string> = {
   paid:
-    "border-emerald-300 bg-emerald-100 text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300",
+    "border-[#8FA395] bg-[#E5ECE6] text-[#1F3123] dark:border-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300",
   partial:
-    "border-amber-300 bg-amber-100 text-amber-800 dark:border-amber-700 dark:bg-amber-950/70 dark:text-amber-300",
+    "border-[#C8A878] bg-[#F5ECDD] text-[#6B4A1C] dark:border-amber-700 dark:bg-amber-950/70 dark:text-amber-300",
   unpaid:
-    "border-slate-300 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300",
+    "border-[#C7C2B8] bg-[#ECEAE4] text-[#4C473F] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300",
   refunded:
-    "border-red-300 bg-red-100 text-red-800 dark:border-red-700 dark:bg-red-950/70 dark:text-red-300",
+    "border-[#C38A83] bg-[#F3E5E3] text-[#6E2C26] dark:border-red-700 dark:bg-red-950/70 dark:text-red-300",
 };
 
 export function orderStatusVariant(status: string): BadgeProps["variant"] {
