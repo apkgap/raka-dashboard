@@ -549,3 +549,213 @@ export async function downloadOrderReceipt(params: {
   anchor.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+/**
+ * Standard 80mm thermal receipt printer canvas (576px wide ≈ 80mm @ 180–203 DPI).
+ */
+export async function renderThermalReceiptCanvas({
+  detail,
+  shopName,
+  deliveryChannelLabel,
+  settings,
+}: {
+  detail: OrderDetailResponse;
+  shopName: string;
+  deliveryChannelLabel: string;
+  settings?: PaymentSettings | null;
+}): Promise<{ canvas: HTMLCanvasElement; docNo: string }> {
+  await waitForFonts();
+  const { order, items } = detail;
+  const W = 576;
+  const P = 32;
+  const CW = W - P * 2;
+  const docNo = receiptDocNo(order.order_no, order.sale_day);
+  const custCode = receiptCustomerCode(order.customer_slug);
+  const dateText = formatReceiptDate(order.sale_day);
+  const subtotalSatang = Math.max(
+    order.items_subtotal_satang,
+    order.list_price_total_satang ?? 0,
+  );
+  const discountSatang = Math.max(0, subtotalSatang - order.revenue_satang);
+  const hasDiscount = discountSatang > 0;
+  const displaySubTotal = hasDiscount ? subtotalSatang : order.revenue_satang;
+  const grandTotal = order.revenue_satang + order.shipping_paid_satang;
+
+  const measure = document.createElement("canvas").getContext("2d");
+  if (!measure) {
+    throw new Error("เบราว์เซอร์นี้ไม่รองรับการสร้างรูปภาพใบเสร็จ");
+  }
+  measure.font = `400 20px ${FONT}`;
+  const wrappedItems = items.map((item) => ({
+    item,
+    lines: wrapLines(measure, item.name, CW - 110),
+  }));
+  const itemsH = wrappedItems.reduce(
+    (sum, entry) => sum + Math.max(1, entry.lines.length) * 26 + 34,
+    0,
+  );
+  const H = 410 + itemsH + (hasDiscount ? 36 : 0) + (order.tracking_no ? 28 : 0) + 210;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) {
+    throw new Error("เบราว์เซอร์นี้ไม่รองรับการสร้างรูปภาพใบเสร็จ");
+  }
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, W, H);
+
+  const dash = (y: number) => {
+    ctx.strokeStyle = "#111827";
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([6, 5]);
+    ctx.beginPath();
+    ctx.moveTo(P, y);
+    ctx.lineTo(W - P, y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  };
+
+  let y = 54;
+  ctx.textAlign = "center";
+  ctx.fillStyle = BLACK;
+  ctx.font = `700 42px ${FONT}`;
+  ctx.fillText("RAKA", W / 2, y);
+  y += 28;
+  ctx.font = `500 20px ${FONT}`;
+  ctx.fillText(shopName || "RAKA", W / 2, y);
+  if (settings?.bank_name) {
+    y += 24;
+    ctx.font = `400 15px ${FONT}`;
+    ctx.fillStyle = GRAY;
+    ctx.fillText(
+      `ธนาคาร${settings.bank_name}${settings.bank_account ? ` · ${settings.bank_account}` : ""}`,
+      W / 2,
+      y,
+    );
+  }
+  y += 30;
+  ctx.fillStyle = BLACK;
+  ctx.font = `600 20px ${FONT}`;
+  ctx.fillText("ใบเสร็จรับเงิน / RECEIPT", W / 2, y);
+  y += 20;
+  dash(y);
+
+  // Meta rows
+  const drawPair = (label: string, val: string) => {
+    y += 26;
+    ctx.textAlign = "left";
+    ctx.fillStyle = GRAY;
+    ctx.font = `400 16px ${FONT}`;
+    ctx.fillText(label, P, y);
+    ctx.textAlign = "right";
+    ctx.fillStyle = BLACK;
+    ctx.font = `500 16px ${FONT}`;
+    ctx.fillText(wrapLines(ctx, val, CW - 140)[0] ?? "-", W - P, y);
+  };
+  drawPair("เลขที่ใบเสร็จ", docNo);
+  drawPair("วันที่", dateText);
+  drawPair("รหัสลูกค้า", custCode);
+  drawPair("ลูกค้า", order.customer_name || "-");
+  drawPair("ประเภทการจัดส่ง", deliveryChannelLabel || "-");
+  if (order.tracking_no) {
+    drawPair("เลขพัสดุ", order.tracking_no);
+  }
+  drawPair("สถานะ", receiptPaymentStatusLabel(order.payment_status));
+  y += 20;
+  dash(y);
+
+  // Column header
+  y += 26;
+  ctx.textAlign = "left";
+  ctx.fillStyle = BLACK;
+  ctx.font = `600 16px ${FONT}`;
+  ctx.fillText("รายการสินค้า", P, y);
+  ctx.textAlign = "right";
+  ctx.fillText("จำนวนเงิน", W - P, y);
+  y += 14;
+  dash(y);
+
+  // Itemized lines
+  wrappedItems.forEach(({ item, lines }) => {
+    y += 28;
+    ctx.textAlign = "left";
+    ctx.fillStyle = BLACK;
+    ctx.font = `500 18px ${FONT}`;
+    lines.forEach((line, idx) => {
+      ctx.fillText(line, P, y + idx * 24);
+    });
+    ctx.textAlign = "right";
+    ctx.fillText(moneyPlain(item.line_price_satang), W - P, y);
+    y += (lines.length - 1) * 24 + 22;
+    ctx.textAlign = "left";
+    ctx.fillStyle = GRAY;
+    ctx.font = `400 15px ${FONT}`;
+    ctx.fillText(`${item.qty} × ${moneyPlain(item.unit_price_satang)} บาท`, P, y);
+    y += 10;
+  });
+
+  y += 10;
+  dash(y);
+
+  // Totals
+  const drawTotal = (label: string, val: string, bold = false) => {
+    y += bold ? 36 : 28;
+    ctx.textAlign = "left";
+    ctx.fillStyle = BLACK;
+    ctx.font = `${bold ? 700 : 400} ${bold ? 22 : 17}px ${FONT}`;
+    ctx.fillText(label, P, y);
+    ctx.textAlign = "right";
+    ctx.fillText(val, W - P, y);
+  };
+  drawTotal("รวมเงิน", `${moneyPlain(displaySubTotal)} บาท`);
+  if (hasDiscount) {
+    drawTotal("ส่วนลด", `-${moneyPlain(discountSatang)} บาท`);
+  }
+  drawTotal("ค่าจัดส่ง", `${moneyPlain(order.shipping_paid_satang)} บาท`);
+  y += 14;
+  dash(y);
+  drawTotal("ยอดเงินสุทธิ", `${moneyPlain(grandTotal)} บาท`, true);
+
+  y += 26;
+  ctx.textAlign = "center";
+  ctx.fillStyle = GRAY;
+  ctx.font = `400 15px ${FONT}`;
+  ctx.fillText(`(${thaiBahtText(grandTotal)})`, W / 2, y);
+
+  y += 24;
+  dash(y);
+
+  // Footer
+  y += 32;
+  ctx.fillStyle = BLACK;
+  ctx.font = `400 15px ${FONT}`;
+  ctx.fillText("กรรมสิทธิ์สินค้าเป็นของผู้ซื้อเมื่อชำระครบถ้วนแล้ว", W / 2, y);
+  y += 24;
+  ctx.fillText("เอกสารฉบับนี้ออกโดยระบบอัตโนมัติ", W / 2, y);
+  y += 26;
+  ctx.font = `500 16px ${FONT}`;
+  ctx.fillText("ขอบคุณที่อุดหนุนครับ", W / 2, y);
+
+  return { canvas, docNo };
+}
+
+export async function downloadThermalReceipt(params: {
+  detail: OrderDetailResponse;
+  shopName: string;
+  deliveryChannelLabel: string;
+  settings?: PaymentSettings | null;
+}): Promise<void> {
+  const { canvas, docNo } = await renderThermalReceiptCanvas(params);
+  const blob = await canvasToBlob(canvas);
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = `receipt-80mm-${docNo}.png`;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

@@ -7,13 +7,17 @@ import { getPaymentSettings } from "@/lib/api/payments";
 import type { OrderDetailResponse, PaymentSettings } from "@/types/api";
 import {
   downloadOrderReceipt,
+  downloadThermalReceipt,
   receiptDocNo,
   renderOrderReceiptCanvas,
+  renderThermalReceiptCanvas,
 } from "@/components/orders/order-receipt";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { EntitySheet } from "@/components/ui/entity-sheet";
 import { Skeleton } from "@/components/ui/skeleton";
+
+type ReceiptFormat = "a4" | "thermal80";
 
 export function OrderReceiptSheet({
   open,
@@ -27,6 +31,7 @@ export function OrderReceiptSheet({
   deliveryChannelLabel: string;
 }) {
   const { order } = detail;
+  const [format, setFormat] = useState<ReceiptFormat>("a4");
   const [settings, setSettings] = useState<PaymentSettings | null>(null);
   const [settingsLoaded, setSettingsLoaded] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -57,13 +62,18 @@ export function OrderReceiptSheet({
   const shopName =
     settings?.promptpay_name.trim() || settings?.bank_owner.trim() || "RAKA";
 
-  // Render the exact same A4 canvas used for PNG download so preview is 1:1 WYSIWYG.
+  // Render exact 1:1 canvas for the active receipt size (A4 or 80mm thermal).
   useEffect(() => {
     if (!open || !settingsLoaded) return;
     let cancelled = false;
     setRendering(true);
 
-    renderOrderReceiptCanvas({
+    const runner =
+      format === "thermal80"
+        ? renderThermalReceiptCanvas
+        : renderOrderReceiptCanvas;
+
+    runner({
       detail,
       shopName,
       deliveryChannelLabel,
@@ -89,13 +99,15 @@ export function OrderReceiptSheet({
     return () => {
       cancelled = true;
     };
-  }, [open, settingsLoaded, detail, shopName, deliveryChannelLabel, settings]);
+  }, [open, settingsLoaded, format, detail, shopName, deliveryChannelLabel, settings]);
 
   async function handleDownload() {
     setBusy(true);
     setDownloadError(null);
     try {
-      await downloadOrderReceipt({
+      const fn =
+        format === "thermal80" ? downloadThermalReceipt : downloadOrderReceipt;
+      await fn({
         detail,
         shopName,
         deliveryChannelLabel,
@@ -117,6 +129,10 @@ export function OrderReceiptSheet({
       window.print();
       return;
     }
+    const pageCss =
+      format === "thermal80"
+        ? "@page { size: 80mm auto; margin: 2mm; }"
+        : "@page { size: A4 portrait; margin: 0; }";
     printWin.document.open();
     printWin.document.write(`<!doctype html>
 <html lang="th">
@@ -124,7 +140,7 @@ export function OrderReceiptSheet({
   <meta charset="utf-8" />
   <title>ใบเสร็จรับเงิน ${docNo}</title>
   <style>
-    @page { size: A4 portrait; margin: 0; }
+    ${pageCss}
     html, body { margin: 0; padding: 0; background: #fff; }
     img { display: block; width: 100%; height: auto; }
   </style>
@@ -144,7 +160,11 @@ export function OrderReceiptSheet({
       open={open}
       onOpenChange={onOpenChange}
       title={`ใบเสร็จรับเงิน (${docNo})`}
-      description={`ตัวอย่างใบเสร็จขนาด A4 แบบ 1:1 สำหรับ ${order.customer_name}`}
+      description={
+        format === "thermal80"
+          ? `สลิปเครื่องพิมพ์ความร้อน 80mm แบบ 1:1 สำหรับ ${order.customer_name}`
+          : `ใบเสร็จขนาด A4 แบบ 1:1 สำหรับ ${order.customer_name}`
+      }
       size="lg"
       desktopCentered
       footer={{
@@ -162,7 +182,11 @@ export function OrderReceiptSheet({
               ) : (
                 <RiDownloadLine className="h-4 w-4" />
               )}
-              {busy ? "กำลังสร้างใบเสร็จ..." : "ดาวน์โหลดใบเสร็จ (PNG)"}
+              {busy
+                ? "กำลังสร้างใบเสร็จ..."
+                : format === "thermal80"
+                  ? "ดาวน์โหลด 80mm (PNG)"
+                  : "ดาวน์โหลด A4 (PNG)"}
             </Button>
             <Button
               id="order-receipt-print-btn"
@@ -180,6 +204,39 @@ export function OrderReceiptSheet({
         cancelLabel: "ปิดหน้าต่าง",
       }}
     >
+      <div data-testid="orders-order-receipt-sheet-div-1"
+        id="order-receipt-format-tabs"
+        role="tablist"
+        aria-label="เลือกรูปแบบใบเสร็จ"
+        className="mx-auto flex w-fit items-center rounded-md border bg-muted/40 p-0.5 text-xs"
+      >
+        {(
+          [
+            { id: "a4", label: "A4 ทางการ" },
+            { id: "thermal80", label: "80mm เครื่องพิมพ์ใบเสร็จ" },
+          ] as const
+        ).map((tab) => {
+          const active = format === tab.id;
+          return (
+            <button data-testid="orders-order-receipt-sheet-button-1"
+              id={`order-receipt-format-${tab.id}`}
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setFormat(tab.id)}
+              className={
+                active
+                  ? "rounded-sm bg-background px-3 py-1 font-medium text-foreground shadow-sm"
+                  : "rounded-sm px-3 py-1 text-muted-foreground transition-colors hover:text-foreground"
+              }
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+
       {downloadError && (
         <Alert data-testid="orders-order-receipt-sheet-Alert-1" className="orders-order-receipt-sheet-Alert-1" id="order-receipt-error" variant="destructive">
           <AlertTitle data-testid="orders-order-receipt-sheet-AlertTitle-1" className="orders-order-receipt-sheet-AlertTitle-1" id="order-receipt-error-title">เกิดข้อผิดพลาด</AlertTitle>
@@ -187,12 +244,23 @@ export function OrderReceiptSheet({
         </Alert>
       )}
 
-      <div data-testid="orders-order-receipt-sheet-div-1"
+      <div data-testid="orders-order-receipt-sheet-div-2"
         id="order-receipt-preview-wrap"
-        className="mx-auto w-full max-w-[600px] border border-border bg-white shadow-md"
+        className={
+          format === "thermal80"
+            ? "mx-auto w-full max-w-[340px] border border-border bg-white shadow-md"
+            : "mx-auto w-full max-w-[600px] border border-border bg-white shadow-md"
+        }
       >
         {rendering || !previewUrl ? (
-          <Skeleton data-testid="orders-order-receipt-sheet-Skeleton-1" id="order-receipt-skeleton" className="aspect-[1240/1754] w-full rounded-none" />
+          <Skeleton data-testid="orders-order-receipt-sheet-Skeleton-1"
+            id="order-receipt-skeleton"
+            className={
+              format === "thermal80"
+                ? "aspect-[576/860] w-full rounded-none"
+                : "aspect-[1240/1754] w-full rounded-none"
+            }
+          />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
           <img data-testid="orders-order-receipt-sheet-img-1"

@@ -278,7 +278,7 @@ export default function OrderDetailPage() {
                   onClick={() => setSlipOpen(true)}
                 >
                   <RiQrCodeLine className="h-4 w-4" />
-                  ดูสลิป / QR
+                  ป้าย QR
                 </Button>
               </>
             )}
