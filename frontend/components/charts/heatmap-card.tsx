@@ -438,6 +438,27 @@ export function HeatmapCard({
   const [innerGrain, setInnerGrain] = useState(
     grainOptions[0]?.id ?? grain ?? "day",
   );
+  const [hovered, setHovered] = useState<{
+    cell: GridCell;
+    buyers: HeatmapBuyer[];
+    x: number;
+    y: number;
+  } | null>(null);
+
+  const showTooltip = (
+    event: React.MouseEvent<HTMLElement> | React.FocusEvent<HTMLElement>,
+    cell: GridCell,
+  ) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const clampedX = Math.max(120, Math.min(window.innerWidth - 120, rect.left + rect.width / 2));
+    setHovered({
+      cell,
+      buyers: buyerIndex.get(cell.col)?.get(cell.row) ?? [],
+      x: clampedX,
+      y: rect.top,
+    });
+  };
+  const hideTooltip = () => setHovered(null);
 
   const grainId = grain ?? innerGrain;
   const activeLayout = layout ?? layoutForGrain(grainId);
@@ -768,7 +789,10 @@ export function HeatmapCard({
                             key={`${row.key}-${col.key}`}
                             type="button"
                             aria-label={`${cellTitle(cell)} — กดเพื่อดูออเดอร์`}
-                            title={`${cellTitle(cell)}\nคลิกเพื่อดูรายการออเดอร์`}
+                            onMouseEnter={(e) => showTooltip(e, cell)}
+                            onMouseLeave={hideTooltip}
+                            onFocus={(e) => showTooltip(e, cell)}
+                            onBlur={hideTooltip}
                             onClick={() =>
                               onCellClick({
                                 key: `${row.key}-${col.key}`,
@@ -793,7 +817,8 @@ export function HeatmapCard({
                           key={`${row.key}-${col.key}`}
                           role="img"
                           aria-label={cell ? cellTitle(cell) : `${row.label} ${col.label}`}
-                          title={cell ? cellTitle(cell) : undefined}
+                          onMouseEnter={cell ? (e) => showTooltip(e, cell) : undefined}
+                          onMouseLeave={hideTooltip}
                           className={cellClassName}
                           style={cell?.hasData ? heatCellStyle(level) : undefined}
                         />
@@ -829,6 +854,39 @@ export function HeatmapCard({
         </div>
 
         {caveat ? <ChartCaveat>{caveat}</ChartCaveat> : null}
+
+        {hovered && (
+          <div
+            id="charts-heatmap-card-tooltip"
+            data-testid="charts-heatmap-card-tooltip"
+            role="tooltip"
+            className="pointer-events-none fixed z-50 w-56 max-w-[calc(100vw-1rem)] -translate-x-1/2 -translate-y-full rounded-lg border border-border bg-popover p-2.5 text-xs text-popover-foreground shadow-lg"
+            style={{ left: hovered.x, top: Math.max(12, hovered.y - 8) }}
+          >
+            <div data-testid="charts-heatmap-card-div-1" id="charts-heatmap-card-div-1" className="mb-1 flex items-center justify-between border-b border-border/60 pb-1 font-semibold">
+              <span data-testid="charts-heatmap-card-span-1" id="charts-heatmap-card-span-1" className="charts-heatmap-card-span-1">{hovered.cell.label}</span>
+              <span data-testid="charts-heatmap-card-span-2" id="charts-heatmap-card-span-2" className="tabular-nums text-muted-foreground">
+                {formatCount(hovered.cell.orders)} ออเดอร์
+              </span>
+            </div>
+            <div data-testid="charts-heatmap-card-div-2" id="charts-heatmap-card-div-2" className="flex items-center justify-between">
+              <span data-testid="charts-heatmap-card-span-3" id="charts-heatmap-card-span-3" className="text-muted-foreground">ยอดขาย</span>
+              <span data-testid="charts-heatmap-card-span-4" id="charts-heatmap-card-span-4" className="font-medium tabular-nums">
+                {formatTHB(hovered.cell.revenue)}
+              </span>
+            </div>
+            {hovered.buyers.length > 0 && (
+              <p data-testid="charts-heatmap-card-p-1" id="charts-heatmap-card-p-1" className="mt-1 border-t border-border/60 pt-1 text-[11px] text-muted-foreground">
+                ผู้ซื้อ:{" "}
+                {hovered.buyers
+                  .slice(0, 4)
+                  .map((b) => b.name)
+                  .join(", ")}
+                {hovered.buyers.length > 4 ? " …" : ""}
+              </p>
+            )}
+          </div>
+        )}
       </CardContent>
     </Card>
   );
