@@ -29,6 +29,7 @@ type SalesPoint struct {
 	Date          string `json:"date"`
 	RevenueSatang int64  `json:"revenue_satang"`
 	OrdersCount   int64  `json:"orders_count"`
+	UnitsSold     int64  `json:"units_sold"`
 }
 
 type RecentOrder struct {
@@ -90,6 +91,7 @@ func (s *Service) Overview(ctx context.Context, from, to time.Time) (*Overview, 
 			Date:          day,
 			RevenueSatang: row.RevenueSatang,
 			OrdersCount:   row.OrdersCount,
+			UnitsSold:     row.UnitsSold,
 		})
 	}
 

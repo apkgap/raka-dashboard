@@ -104,7 +104,10 @@ const salesSeries = `-- name: SalesSeries :many
 SELECT
   d.day::date AS day,
   COALESCE(SUM(o.bargained_total_satang), 0)::bigint AS revenue_satang,
-  COUNT(o.id)::bigint AS orders_count
+  COUNT(o.id)::bigint AS orders_count,
+  COALESCE(SUM(
+    (SELECT COALESCE(SUM(oi.qty), 0) FROM order_items oi WHERE oi.order_id = o.id)
+  ), 0)::bigint AS units_sold
 FROM generate_series($1::date, $2::date, interval '1 day') AS d(day)
 LEFT JOIN orders o
   ON (o.sale_date AT TIME ZONE 'Asia/Bangkok')::date = d.day
@@ -123,6 +126,7 @@ type SalesSeriesRow struct {
 	Day           pgtype.Date `json:"day"`
 	RevenueSatang int64       `json:"revenue_satang"`
 	OrdersCount   int64       `json:"orders_count"`
+	UnitsSold     int64       `json:"units_sold"`
 }
 
 func (q *Queries) SalesSeries(ctx context.Context, arg *SalesSeriesParams) ([]*SalesSeriesRow, error) {
@@ -134,7 +138,7 @@ func (q *Queries) SalesSeries(ctx context.Context, arg *SalesSeriesParams) ([]*S
 	items := []*SalesSeriesRow{}
 	for rows.Next() {
 		var i SalesSeriesRow
-		if err := rows.Scan(&i.Day, &i.RevenueSatang, &i.OrdersCount); err != nil {
+		if err := rows.Scan(&i.Day, &i.RevenueSatang, &i.OrdersCount, &i.UnitsSold); err != nil {
 			return nil, err
 		}
 		items = append(items, &i)

@@ -10,6 +10,7 @@ export type SalesPoint = {
   date: string;
   revenue_satang: number;
   orders_count: number;
+  units_sold?: number;
 };
 
 export type RecentOrder = {

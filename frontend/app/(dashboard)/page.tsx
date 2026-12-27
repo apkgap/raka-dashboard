@@ -17,7 +17,7 @@ import {
 } from "@/components/dashboard/date-range-filter";
 import { OverviewSkeleton } from "@/components/dashboard/overview-skeleton";
 import { RecentOrdersTable } from "@/components/dashboard/recent-orders";
-import { SalesChart } from "@/components/dashboard/sales-chart";
+import { SalesChart, type SalesChartMode } from "@/components/dashboard/sales-chart";
 import { SectionCards } from "@/components/dashboard/section-cards";
 import { PageHeader } from "@/components/layout/page-header";
 import {
@@ -57,10 +57,11 @@ function NoAccess() {
 
 export default function OverviewPage() {
   const user = useAuthStore((state) => state.user);
-  const [preset, setPreset] = useState<RangePreset>("30d");
-  const [customFrom, setCustomFrom] = useState(toDateInput(daysAgo(29)));
+  const [preset, setPreset] = useState<RangePreset>("7d");
+  const [customFrom, setCustomFrom] = useState(toDateInput(daysAgo(6)));
   const [customTo, setCustomTo] = useState(toDateInput(new Date()));
   const [reloadKey, setReloadKey] = useState(0);
+  const [chartMode, setChartMode] = useState<SalesChartMode>("line");
 
   const [overview, setOverview] = useState<Overview | null>(null);
   const [summary, setSummary] = useState<ReportSummary | null>(null);
@@ -206,14 +207,49 @@ export default function OverviewPage() {
           <SectionCards overview={currentOverview} summary={summary} />
 
           <Card data-testid="home-Card-2" id="home-Card-2" className="home-Card-2">
-            <CardHeader data-testid="home-CardHeader-2" id="home-CardHeader-2" className="home-CardHeader-2">
-              <CardTitle data-testid="home-CardTitle-2" id="home-CardTitle-2" className="home-CardTitle-2">ยอดขายตามวัน</CardTitle>
-              <CardDescription data-testid="home-CardDescription-2" id="home-CardDescription-2" className="home-CardDescription-2">
-                ยอดขายรับรู้ (paid/shipped ที่ชำระครบ) หน่วยบาท
-              </CardDescription>
+            <CardHeader data-testid="home-CardHeader-2" id="home-CardHeader-2" className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div data-testid="home-div-1" id="home-sales-header-copy" className="space-y-1">
+                <CardTitle data-testid="home-CardTitle-2" id="home-CardTitle-2" className="home-CardTitle-2">ยอดขายตามวัน</CardTitle>
+                <CardDescription data-testid="home-CardDescription-2" id="home-CardDescription-2" className="home-CardDescription-2">
+                  ยอดขายรับรู้ (paid/shipped ที่ชำระครบ) หน่วยบาท — ช่วงวันปรับจากปฏิทินด้านบน
+                </CardDescription>
+              </div>
+              <div data-testid="home-div-2"
+                id="home-sales-chart-mode"
+                role="tablist"
+                aria-label="รูปแบบกราฟยอดขายตามวัน"
+                className="inline-flex w-fit shrink-0 items-center rounded-md border bg-muted/40 p-0.5 text-xs"
+              >
+                {(
+                  [
+                    { id: "line", label: "เส้น" },
+                    { id: "heatmap", label: "Heatmap" },
+                    { id: "bar", label: "แท่ง" },
+                  ] as const
+                ).map((item) => {
+                  const active = chartMode === item.id;
+                  return (
+                    <button data-testid="home-button-1"
+                      id={`home-sales-chart-mode-${item.id}`}
+                      key={item.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setChartMode(item.id)}
+                      className={
+                        active
+                          ? "rounded-sm bg-background px-2.5 py-1 font-medium text-foreground shadow-sm"
+                          : "rounded-sm px-2.5 py-1 text-muted-foreground transition-colors hover:text-foreground"
+                      }
+                    >
+                      {item.label}
+                    </button>
+                  );
+                })}
+              </div>
             </CardHeader>
             <CardContent data-testid="home-CardContent-2" id="home-CardContent-2" className="home-CardContent-2">
-              <SalesChart data={currentOverview.sales_series} loading={loading} />
+              <SalesChart data={currentOverview.sales_series} loading={loading} mode={chartMode} />
             </CardContent>
           </Card>
 
