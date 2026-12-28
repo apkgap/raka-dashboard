@@ -18,6 +18,7 @@ func (s *Server) routes() http.Handler {
 	// bypassable. Behind a trusted proxy, set the header there instead.
 	r.Use(middleware.Recoverer)
 	r.Use(middleware.Timeout(30 * time.Second))
+	r.Use(s.securityHeaders)
 	r.Use(s.logRequests)
 
 	r.Use(cors.Handler(cors.Options{
@@ -125,13 +126,6 @@ func (s *Server) routes() http.Handler {
 			r.Get("/data-quality", s.handleDataQuality)
 			// Status only: the token itself is never exposed.
 			r.Get("/notifications/telegram", s.handleTelegramStatus)
-		})
-
-		r.Group(func(r chi.Router) {
-			r.Use(s.requireAuth)
-			r.Use(s.requireRole("owner", "admin", "manager"))
-			// Monthly financial breakdown (qty, revenue, cost, profit) is visible to owner, admin, and manager.
-			r.Get("/reports/monthly", s.handleReportMonthly)
 		})
 
 		r.Group(func(r chi.Router) {

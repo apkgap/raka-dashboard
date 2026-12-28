@@ -46,6 +46,13 @@ func Load() (Config, error) {
 	if len(cfg.CORSAllowedOrigins) == 0 {
 		return Config{}, fmt.Errorf("CORS_ALLOWED_ORIGINS must contain at least one origin")
 	}
+	if cfg.AppEnv == "production" {
+		for _, origin := range cfg.CORSAllowedOrigins {
+			if origin == "*" {
+				return Config{}, fmt.Errorf("CORS_ALLOWED_ORIGINS cannot contain '*' in production")
+			}
+		}
+	}
 
 	cookieSecure := strings.TrimSpace(os.Getenv("COOKIE_SECURE"))
 	if cookieSecure == "" {
@@ -56,6 +63,9 @@ func Load() (Config, error) {
 			return Config{}, fmt.Errorf("invalid COOKIE_SECURE: %w", err)
 		}
 		cfg.CookieSecure = parsed
+	}
+	if cfg.AppEnv == "production" && !cfg.CookieSecure {
+		return Config{}, fmt.Errorf("COOKIE_SECURE must be true in production")
 	}
 
 	// A working day used to expire the cookie mid-task. The shop is one office
