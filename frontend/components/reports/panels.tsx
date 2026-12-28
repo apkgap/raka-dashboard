@@ -22,6 +22,7 @@ import {
   formatThaiShortDate,
   rangeDayCount,
 } from "@/components/reports/range-summary";
+import { MatrixDayCalendar } from "@/components/reports/matrix-day-calendar";
 import { LineChartTrend } from "@/components/charts/line-trend";
 import { StackedBars } from "@/components/charts/stacked-bars";
 import { StatCard } from "@/components/dashboard/stat-card";
@@ -552,10 +553,6 @@ function DrilldownMatrixHeatmap({
         : availableDayMonths[availableDayMonths.length - 1]
       : "";
 
-  const activeDayMonthIdx = activeDayMonth
-    ? availableDayMonths.indexOf(activeDayMonth)
-    : -1;
-
   const fullDayCols = (() => {
     if (grain !== "day" || !activeDayMonth) {
       return null;
@@ -614,59 +611,52 @@ function DrilldownMatrixHeatmap({
           ? "ปี"
           : "เดือน";
 
-  return (
-    <div className="space-y-2">
-      {grain === "day" && activeDayMonth && availableDayMonths.length > 0 && (
-        <div
-          id={`reports-matrix-day-pager-${dimension ?? "default"}`}
-          data-testid="reports-matrix-day-pager"
-          className="flex items-center justify-between gap-2 rounded-lg border border-border bg-card px-3 py-2 text-xs"
-        >
-          <button
-            type="button"
-            disabled={activeDayMonthIdx <= 0}
-            onClick={() => {
-              if (activeDayMonthIdx > 0) {
-                setDayMonth(availableDayMonths[activeDayMonthIdx - 1]);
-              }
-            }}
-            className="rounded-md border border-border bg-background px-2.5 py-1 font-medium text-foreground transition hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            ← เดือนก่อน
-          </button>
-          <span className="font-semibold text-foreground">
-            รายวัน: {formatMonth(activeDayMonth)} ({activeDayMonthIdx + 1}/{availableDayMonths.length})
-          </span>
-          <button
-            type="button"
-            disabled={activeDayMonthIdx < 0 || activeDayMonthIdx >= availableDayMonths.length - 1}
-            onClick={() => {
-              if (activeDayMonthIdx >= 0 && activeDayMonthIdx < availableDayMonths.length - 1) {
-                setDayMonth(availableDayMonths[activeDayMonthIdx + 1]);
-              }
-            }}
-            className="rounded-md border border-border bg-background px-2.5 py-1 font-medium text-foreground transition hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            เดือนถัดไป →
-          </button>
-        </div>
-      )}
-      <HeatmapCard
+  if (grain === "day" && activeDayMonth && availableDayMonths.length > 0) {
+    return (
+      <MatrixDayCalendar
+        idPrefix={`reports-matrix-day-${dimension ?? "default"}`}
         title={title}
-        description={description}
-        icon={<RiGridLine className="h-4 w-4" />}
-        layout="matrix"
-        matrix={enrichedMatrix}
+        description="ปฏิทินรายวันแยกสีตามกลุ่ม — 1 วันแสดงได้หลายสี กดที่กลุ่มเพื่อกรอง หรือกดที่วันเพื่อดูออเดอร์"
+        rows={baseGrid.rows.map((row) => ({
+          ...row,
+          label: normalizeRowLabel(row.label),
+        }))}
+        cells={baseGrid.cells.map((cell) => ({
+          row: cell.row,
+          col: cell.col,
+          orders_count: cell.orders_count,
+          revenue_satang: cell.revenue_satang,
+        }))}
+        availableMonths={availableDayMonths}
+        activeMonth={activeDayMonth}
+        onMonthChange={setDayMonth}
         grainOptions={MATRIX_GRAIN}
         grain={grain}
         onGrainChange={(next) => setGrain(next as MatrixGrain)}
-        periodNoun={periodNoun}
-        onCellClick={openDrilldown ?? undefined}
+        onDayClick={openDrilldown ?? undefined}
         emptyMessage={
-          grainLoading ? "กำลังโหลดข้อมูล..." : "ยังไม่มีข้อมูลพอสำหรับเมทริกซ์"
+          grainLoading ? "กำลังโหลดข้อมูล..." : "ยังไม่มีข้อมูลในเดือนนี้"
         }
       />
-    </div>
+    );
+  }
+
+  return (
+    <HeatmapCard
+      title={title}
+      description={description}
+      icon={<RiGridLine className="h-4 w-4" />}
+      layout="matrix"
+      matrix={enrichedMatrix}
+      grainOptions={MATRIX_GRAIN}
+      grain={grain}
+      onGrainChange={(next) => setGrain(next as MatrixGrain)}
+      periodNoun={periodNoun}
+      onCellClick={openDrilldown ?? undefined}
+      emptyMessage={
+        grainLoading ? "กำลังโหลดข้อมูล..." : "ยังไม่มีข้อมูลพอสำหรับเมทริกซ์"
+      }
+    />
   );
 }
 
