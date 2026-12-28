@@ -441,7 +441,7 @@ export function OrderEditSheet({
         <div
           id="orders-edit-sheet-div-9"
           data-testid="orders-edit-sheet-div-9"
-          className="grid gap-3 sm:grid-cols-2"
+          className="grid grid-cols-2 gap-3"
         >
           <div
             id="orders-edit-sheet-div-10"
@@ -730,7 +730,7 @@ export function OrderEditSheet({
             </div>
           </div>
 
-          <div id="orders-edit-sheet-paystatus-grid" data-testid="orders-edit-sheet-paystatus-grid" className="grid gap-3 sm:grid-cols-2">
+          <div id="orders-edit-sheet-paystatus-grid" data-testid="orders-edit-sheet-paystatus-grid" className="grid grid-cols-2 gap-3">
             <div id="orders-edit-sheet-paystatus-wrap" data-testid="orders-edit-sheet-paystatus-wrap" className="space-y-1.5">
               <Label className="orders-edit-sheet-paystatus-label" id="orders-edit-sheet-paystatus-label" data-testid="orders-edit-sheet-paystatus-label" htmlFor="order-payment-status">
                 สถานะการชำระ (มัดจำ / ผ่อน / ครบ)
@@ -798,7 +798,7 @@ export function OrderEditSheet({
 
             {isInstallment && (
               <div id="orders-edit-sheet-installment-fields" data-testid="orders-edit-sheet-installment-fields" className="space-y-3 border-t border-border/60 pt-3">
-                <div id="orders-edit-sheet-installment-grid" data-testid="orders-edit-sheet-installment-grid" className="grid gap-3 sm:grid-cols-4">
+                <div id="orders-edit-sheet-installment-grid" data-testid="orders-edit-sheet-installment-grid" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                   <div id="orders-edit-sheet-inst-val-wrap" data-testid="orders-edit-sheet-inst-val-wrap" className="space-y-1.5">
                     <Label className="orders-edit-sheet-inst-val-lbl" id="orders-edit-sheet-inst-val-lbl" data-testid="orders-edit-sheet-inst-val-lbl" htmlFor="order-inst-value">
                       ระยะเวลา
