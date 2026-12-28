@@ -90,6 +90,21 @@ export function OrderEditSheet({
   const [shippingAddress, setShippingAddress] = useState<string>(
     detail.order.shipping_address ?? "",
   );
+  const [isInstallment, setIsInstallment] = useState<boolean>(
+    Boolean(detail.order.is_installment),
+  );
+  const [installmentValue, setInstallmentValue] = useState<string>(
+    String(detail.order.installment_interval_value ?? 1),
+  );
+  const [installmentUnit, setInstallmentUnit] = useState<
+    "day" | "week" | "month"
+  >(detail.order.installment_interval_unit ?? "week");
+  const [installmentCount, setInstallmentCount] = useState<string>(
+    String(detail.order.installment_count ?? 1),
+  );
+  const [installmentDueDate, setInstallmentDueDate] = useState<string>(
+    detail.order.installment_due_date ?? "",
+  );
   const [bargainedBaht, setBargainedBaht] = useState(
     satangToBahtInput(detail.order.revenue_satang),
   );
@@ -121,6 +136,11 @@ export function OrderEditSheet({
     setDeliveryChannelCode(detail.order.delivery_channel_code ?? "");
     setPaymentMethodCode(detail.order.payment_method_code ?? "");
     setShippingAddress(detail.order.shipping_address ?? "");
+    setIsInstallment(Boolean(detail.order.is_installment));
+    setInstallmentValue(String(detail.order.installment_interval_value ?? 1));
+    setInstallmentUnit(detail.order.installment_interval_unit ?? "week");
+    setInstallmentCount(String(detail.order.installment_count ?? 1));
+    setInstallmentDueDate(detail.order.installment_due_date ?? "");
     setBargainedBaht(satangToBahtInput(detail.order.revenue_satang));
     void getDimensions().then(setDimensions).catch(() => {});
     setShippingPaidBaht(satangToBahtInput(detail.order.shipping_paid_satang));
@@ -189,12 +209,19 @@ export function OrderEditSheet({
     setError(null);
 
     try {
+      const intervalVal = Math.max(1, Math.floor(Number(installmentValue) || 1));
+      const countVal = Math.max(1, Math.floor(Number(installmentCount) || 1));
       const payload: UpdateOrderInput = {
         customer_id: customerId,
         sale_date: saleDate,
         delivery_channel_code: deliveryChannelCode,
         payment_method_code: paymentMethodCode,
         shipping_address: shippingAddress,
+        is_installment: isInstallment,
+        installment_interval_value: isInstallment ? intervalVal : null,
+        installment_interval_unit: isInstallment ? installmentUnit : null,
+        installment_count: isInstallment ? countVal : null,
+        installment_due_date: isInstallment ? (installmentDueDate || null) : null,
         status,
         payment_status: paymentStatus,
         paid_total_satang: parseBahtToSatang(paidBaht),
@@ -754,6 +781,128 @@ export function OrderEditSheet({
                 className="tabular-nums"
               />
             </div>
+          </div>
+
+          <div id="orders-edit-sheet-installment-wrap" data-testid="orders-edit-sheet-installment-wrap" className="space-y-3 rounded-md border border-border/80 bg-background/60 p-3">
+            <label id="orders-edit-sheet-installment-toggle-lbl" data-testid="orders-edit-sheet-installment-toggle-lbl" className="flex cursor-pointer items-center gap-2 text-sm font-medium">
+              <input
+                id="order-is-installment"
+                data-testid="orders-edit-sheet-installment-checkbox"
+                type="checkbox"
+                checked={isInstallment}
+                onChange={(e) => setIsInstallment(e.target.checked)}
+                className="h-4 w-4 rounded border-border accent-primary"
+              />
+              <span className="orders-edit-sheet-installment-toggle-txt" id="orders-edit-sheet-installment-toggle-txt" data-testid="orders-edit-sheet-installment-toggle-txt">ผ่อนชำระ (แยกจากช่องทางชำระ)</span>
+            </label>
+
+            {isInstallment && (
+              <div id="orders-edit-sheet-installment-fields" data-testid="orders-edit-sheet-installment-fields" className="space-y-3 border-t border-border/60 pt-3">
+                <div id="orders-edit-sheet-installment-grid" data-testid="orders-edit-sheet-installment-grid" className="grid gap-3 sm:grid-cols-4">
+                  <div id="orders-edit-sheet-inst-val-wrap" data-testid="orders-edit-sheet-inst-val-wrap" className="space-y-1.5">
+                    <Label className="orders-edit-sheet-inst-val-lbl" id="orders-edit-sheet-inst-val-lbl" data-testid="orders-edit-sheet-inst-val-lbl" htmlFor="order-inst-value">
+                      ระยะเวลา
+                    </Label>
+                    <Input
+                      id="order-inst-value"
+                      data-testid="orders-edit-sheet-inst-val-input"
+                      type="number"
+                      min={1}
+                      step={1}
+                      value={installmentValue}
+                      onChange={(e) => setInstallmentValue(e.target.value)}
+                      className="tabular-nums"
+                    />
+                  </div>
+                  <div id="orders-edit-sheet-inst-unit-wrap" data-testid="orders-edit-sheet-inst-unit-wrap" className="space-y-1.5">
+                    <Label className="orders-edit-sheet-inst-unit-lbl" id="orders-edit-sheet-inst-unit-lbl" data-testid="orders-edit-sheet-inst-unit-lbl" htmlFor="order-inst-unit">
+                      หน่วย
+                    </Label>
+                    <Select
+                      value={installmentUnit}
+                      onValueChange={(v) => setInstallmentUnit(v as "day" | "week" | "month")}
+                    >
+                      <SelectTrigger className="orders-edit-sheet-inst-unit-trigger" id="order-inst-unit" data-testid="orders-edit-sheet-inst-unit-trigger">
+                        <SelectValue className="orders-edit-sheet-inst-unit-val" id="orders-edit-sheet-inst-unit-val" data-testid="orders-edit-sheet-inst-unit-val" />
+                      </SelectTrigger>
+                      <SelectContent className="orders-edit-sheet-inst-unit-content" id="orders-edit-sheet-inst-unit-content" data-testid="orders-edit-sheet-inst-unit-content">
+                        <SelectItem className="orders-edit-sheet-inst-unit-day" id="orders-edit-sheet-inst-unit-day" data-testid="orders-edit-sheet-inst-unit-day" value="day">วัน</SelectItem>
+                        <SelectItem className="orders-edit-sheet-inst-unit-week" id="orders-edit-sheet-inst-unit-week" data-testid="orders-edit-sheet-inst-unit-week" value="week">อาทิตย์</SelectItem>
+                        <SelectItem className="orders-edit-sheet-inst-unit-month" id="orders-edit-sheet-inst-unit-month" data-testid="orders-edit-sheet-inst-unit-month" value="month">เดือน</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div id="orders-edit-sheet-inst-cnt-wrap" data-testid="orders-edit-sheet-inst-cnt-wrap" className="space-y-1.5">
+                    <Label className="orders-edit-sheet-inst-cnt-lbl" id="orders-edit-sheet-inst-cnt-lbl" data-testid="orders-edit-sheet-inst-cnt-lbl" htmlFor="order-inst-count">
+                      จำนวนงวด
+                    </Label>
+                    <Input
+                      id="order-inst-count"
+                      data-testid="orders-edit-sheet-inst-cnt-input"
+                      type="number"
+                      min={1}
+                      step={1}
+                      value={installmentCount}
+                      onChange={(e) => setInstallmentCount(e.target.value)}
+                      className="tabular-nums"
+                    />
+                  </div>
+                  <div id="orders-edit-sheet-inst-due-wrap" data-testid="orders-edit-sheet-inst-due-wrap" className="space-y-1.5">
+                    <Label className="orders-edit-sheet-inst-due-lbl" id="orders-edit-sheet-inst-due-lbl" data-testid="orders-edit-sheet-inst-due-lbl" htmlFor="order-inst-due">
+                      ครบกำหนดชำระ
+                    </Label>
+                    <Input className="orders-edit-sheet-inst-due-input"
+                      id="order-inst-due"
+                      data-testid="orders-edit-sheet-inst-due-input"
+                      type="date"
+                      value={installmentDueDate}
+                      onChange={(e) => setInstallmentDueDate(e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                {(() => {
+                  const total = parseBahtToSatang(bargainedBaht) + parseBahtToSatang(shippingPaidBaht);
+                  const paid = parseBahtToSatang(paidBaht);
+                  const due = Math.max(0, total - paid);
+                  const cnt = Math.max(1, Math.floor(Number(installmentCount) || 1));
+                  const unitLabel =
+                    installmentUnit === "day"
+                      ? "วัน"
+                      : installmentUnit === "week"
+                        ? "อาทิตย์"
+                        : "เดือน";
+                  return (
+                    <div id="orders-edit-sheet-inst-summary" data-testid="orders-edit-sheet-inst-summary" className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                      <span className="orders-edit-sheet-inst-summary-text" id="orders-edit-sheet-inst-summary-text" data-testid="orders-edit-sheet-inst-summary-text">
+                        ผ่อน {Math.max(1, Math.floor(Number(installmentValue) || 1))} {unitLabel} · {cnt} งวด · ยอดค้าง {formatTHB(due)} (เฉลี่ยงวดละ {formatTHB(Math.round(due / cnt))})
+                      </span>
+                      <button
+                        id="orders-edit-sheet-inst-auto-due"
+                        data-testid="orders-edit-sheet-inst-auto-due"
+                        type="button"
+                        onClick={() => {
+                          const baseStr = (saleDate || detail.order.sale_day).slice(0, 10);
+                          const d = new Date(`${baseStr}T00:00:00`);
+                          if (Number.isNaN(d.getTime())) return;
+                          const step = Math.max(1, Math.floor(Number(installmentValue) || 1));
+                          if (installmentUnit === "day") d.setDate(d.getDate() + step * cnt);
+                          else if (installmentUnit === "week") d.setDate(d.getDate() + step * 7 * cnt);
+                          else d.setMonth(d.getMonth() + step * cnt);
+                          const yyyy = d.getFullYear();
+                          const mm = String(d.getMonth() + 1).padStart(2, "0");
+                          const dd = String(d.getDate()).padStart(2, "0");
+                          setInstallmentDueDate(`${yyyy}-${mm}-${dd}`);
+                        }}
+                        className="font-medium text-foreground underline underline-offset-4 hover:opacity-80"
+                      >
+                        คำนวณวันอัตโนมัติ
+                      </button>
+                    </div>
+                  );
+                })()}
+              </div>
+            )}
           </div>
 
           <div id="orders-edit-sheet-address-wrap" data-testid="orders-edit-sheet-address-wrap" className="space-y-1.5">

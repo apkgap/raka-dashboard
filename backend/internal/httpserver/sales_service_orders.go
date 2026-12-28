@@ -47,8 +47,13 @@ type orderDetail struct {
 	SaleDate             string  `json:"sale_date"`
 	DeliveryChannelCode  *string `json:"delivery_channel_code"`
 	PaymentMethodCode    *string `json:"payment_method_code"`
-	ShippingAddress      *string `json:"shipping_address"`
-	TrackingNo           *string `json:"tracking_no"`
+	ShippingAddress          *string `json:"shipping_address"`
+	IsInstallment            bool    `json:"is_installment"`
+	InstallmentIntervalValue *int32  `json:"installment_interval_value"`
+	InstallmentIntervalUnit  *string `json:"installment_interval_unit"`
+	InstallmentCount         *int32  `json:"installment_count"`
+	InstallmentDueDate       *string `json:"installment_due_date"`
+	TrackingNo               *string `json:"tracking_no"`
 	SettlementNote       *string `json:"settlement_note"`
 	Notes                *string `json:"notes"`
 	ExternalRef          *string `json:"external_ref"`
@@ -244,7 +249,9 @@ func (s *salesService) Order(ctx context.Context, id int64) (*orderDetailPayload
        dc.code, v.delivery_channel_label, v.preferred_channel_code, v.preferred_channel_label,
        pm.code, v.payment_method_label, v.source_label,
        v.qty_total, v.bargained_total_satang, v.paid_total_satang, v.cost_total_satang, v.profit_satang,
-       v.status, v.payment_status, o.shipping_address, v.tracking_no, v.settlement_note, v.notes, v.external_ref,
+       v.status, v.payment_status, o.shipping_address,
+       o.is_installment, o.installment_interval_value, o.installment_interval_unit, o.installment_count, to_char(o.installment_due_date, 'YYYY-MM-DD'),
+       v.tracking_no, v.settlement_note, v.notes, v.external_ref,
        v.items_subtotal_satang, v.shipping_paid_satang, v.shipping_actual_satang, v.fees_satang,
        v.due_total_satang, v.legacy_profit_satang, v.list_price_total_satang, v.list_profit_satang,
        v.source_sheet, v.source_row
@@ -261,7 +268,9 @@ WHERE v.id = $1`, id).Scan(
 		&detail.DeliveryChannelCode, &detail.DeliveryChannelLabel, &detail.PreferredChannelCode, &detail.PreferredChannelLabel,
 		&detail.PaymentMethodCode, &detail.PaymentMethodLabel, &detail.SourceLabel,
 		&detail.QtyTotal, &detail.RevenueSatang, &detail.PaidSatang, &detail.CostSatang, &detail.ProfitSatang,
-		&detail.Status, &detail.PaymentStatus, &detail.ShippingAddress, &detail.TrackingNo, &detail.SettlementNote, &detail.Notes,
+		&detail.Status, &detail.PaymentStatus, &detail.ShippingAddress,
+		&detail.IsInstallment, &detail.InstallmentIntervalValue, &detail.InstallmentIntervalUnit, &detail.InstallmentCount, &detail.InstallmentDueDate,
+		&detail.TrackingNo, &detail.SettlementNote, &detail.Notes,
 		&detail.ExternalRef, &detail.ItemsSubtotalSatang, &detail.ShippingPaidSatang,
 		&detail.ShippingActualSatang, &detail.FeesSatang, &detail.DueTotalSatang,
 		&detail.LegacyProfitSatang, &detail.ListPriceTotalSatang, &detail.ListProfitSatang,

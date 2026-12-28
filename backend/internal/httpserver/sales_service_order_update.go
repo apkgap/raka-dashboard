@@ -25,8 +25,13 @@ type OrderUpdateRequest struct {
 	SaleDate             *string                `json:"sale_date"`
 	DeliveryChannelCode  *string                `json:"delivery_channel_code"`
 	PaymentMethodCode    *string                `json:"payment_method_code"`
-	ShippingAddress      *string                `json:"shipping_address"`
-	Status               *string                `json:"status"`
+	ShippingAddress          *string                `json:"shipping_address"`
+	IsInstallment            *bool                  `json:"is_installment"`
+	InstallmentIntervalValue *int32                 `json:"installment_interval_value"`
+	InstallmentIntervalUnit  *string                `json:"installment_interval_unit"`
+	InstallmentCount         *int32                 `json:"installment_count"`
+	InstallmentDueDate       *string                `json:"installment_due_date"`
+	Status                   *string                `json:"status"`
 	PaymentStatus        *string                `json:"payment_status"`
 	PaidTotalSatang      *int64                 `json:"paid_total_satang"`
 	BargainedTotalSatang *int64                 `json:"bargained_total_satang"`
@@ -70,6 +75,19 @@ func parseOrderUpdateRequest(w http.ResponseWriter, r *http.Request) (OrderUpdat
 		}
 	}
 
+	if req.InstallmentIntervalValue != nil && *req.InstallmentIntervalValue < 1 {
+		return req, &requestError{code: apiCodeInvalidField, message: "installment_interval_value must be >= 1"}
+	}
+	if req.InstallmentIntervalUnit != nil {
+		u := strings.TrimSpace(*req.InstallmentIntervalUnit)
+		if u != "" && u != "day" && u != "week" && u != "month" {
+			return req, &requestError{code: apiCodeInvalidField, message: "installment_interval_unit must be day, week, or month"}
+		}
+		req.InstallmentIntervalUnit = &u
+	}
+	if req.InstallmentCount != nil && *req.InstallmentCount < 1 {
+		return req, &requestError{code: apiCodeInvalidField, message: "installment_count must be >= 1"}
+	}
 	if req.PaymentStatus != nil {
 		ps := strings.TrimSpace(*req.PaymentStatus)
 		switch ps {
@@ -129,18 +147,24 @@ func (s *salesService) UpdateOrder(ctx context.Context, orderID int64, req Order
 		deliveryChannelID *int16
 		deliveryMethod    *string
 		paymentMethodID   *int16
-		shippingAddress   *string
-		bargained         int64
-		shippingPaid      int64
-		shippingActual    int64
-		fees              int64
-		trackingNo        *string
-		notes             *string
+		shippingAddress          *string
+		isInstallment            bool
+		installmentIntervalValue *int32
+		installmentIntervalUnit  *string
+		installmentCount         *int32
+		installmentDueDate       *string
+		bargained                int64
+		shippingPaid             int64
+		shippingActual           int64
+		fees                     int64
+		trackingNo               *string
+		notes                    *string
 	)
 	err = tx.QueryRow(ctx, `
 		SELECT status, payment_status, paid_total_satang,
 		       customer_id, sale_date, delivery_channel_id, delivery_method,
 		       payment_method_id, shipping_address,
+		       is_installment, installment_interval_value, installment_interval_unit, installment_count, to_char(installment_due_date, 'YYYY-MM-DD'),
 		       bargained_total_satang, shipping_paid_satang, shipping_actual_satang,
 		       fees_satang, tracking_no, notes
 		FROM orders
@@ -150,6 +174,7 @@ func (s *salesService) UpdateOrder(ctx context.Context, orderID int64, req Order
 		&currentStatus, &paymentStatus, &paidTotal,
 		&customerID, &saleDate, &deliveryChannelID, &deliveryMethod,
 		&paymentMethodID, &shippingAddress,
+		&isInstallment, &installmentIntervalValue, &installmentIntervalUnit, &installmentCount, &installmentDueDate,
 		&bargained, &shippingPaid, &shippingActual, &fees, &trackingNo, &notes,
 	)
 	if errors.Is(err, pgx.ErrNoRows) {
@@ -306,6 +331,42 @@ func (s *salesService) UpdateOrder(ctx context.Context, orderID int64, req Order
 		paidTotal = *req.PaidTotalSatang
 	}
 
+	if req.IsInstallment != nil {
+		isInstallment = *req.IsInstallment
+	}
+	if !isInstallment {
+		installmentIntervalValue = nil
+		installmentIntervalUnit = nil
+		installmentCount = nil
+		installmentDueDate = nil
+	} else {
+		if req.InstallmentIntervalValue != nil {
+			installmentIntervalValue = req.InstallmentIntervalValue
+		}
+		if req.InstallmentIntervalUnit != nil {
+			u := strings.TrimSpace(*req.InstallmentIntervalUnit)
+			if u == "" {
+				installmentIntervalUnit = nil
+			} else {
+				installmentIntervalUnit = &u
+			}
+		}
+		if req.InstallmentCount != nil {
+			installmentCount = req.InstallmentCount
+		}
+		if req.InstallmentDueDate != nil {
+			d := strings.TrimSpace(*req.InstallmentDueDate)
+			if d == "" {
+				installmentDueDate = nil
+			} else {
+				if _, parseErr := time.Parse("2006-01-02", d); parseErr != nil {
+					return nil, &requestError{code: apiCodeInvalidField, message: "invalid installment_due_date format"}
+				}
+				installmentDueDate = &d
+			}
+		}
+	}
+
 	if _, err := tx.Exec(ctx, `
 		UPDATE orders
 		SET status = $1,
@@ -317,17 +378,22 @@ func (s *salesService) UpdateOrder(ctx context.Context, orderID int64, req Order
 		    delivery_method = $7,
 		    payment_method_id = $8,
 		    shipping_address = $9,
-		    items_subtotal_satang = $10,
-		    bargained_total_satang = $11,
-		    shipping_paid_satang = $12,
-		    shipping_actual_satang = $13,
-		    fees_satang = $14,
-		    cost_total_satang = $15,
+		    is_installment = $10,
+		    installment_interval_value = $11,
+		    installment_interval_unit = $12,
+		    installment_count = $13,
+		    installment_due_date = $14::date,
+		    items_subtotal_satang = $15,
+		    bargained_total_satang = $16,
+		    shipping_paid_satang = $17,
+		    shipping_actual_satang = $18,
+		    fees_satang = $19,
+		    cost_total_satang = $20,
 		    cost_source = 'items',
-		    tracking_no = $16,
-		    notes = $17
-		WHERE id = $18
-	`, nextStatus, paymentStatus, paidTotal, customerID, saleDate, deliveryChannelID, deliveryMethod, paymentMethodID, shippingAddress, itemsSubtotal, bargained, shippingPaid, shippingActual, fees, itemsCost, trackingNo, notes, orderID); err != nil {
+		    tracking_no = $21,
+		    notes = $22
+		WHERE id = $23
+	`, nextStatus, paymentStatus, paidTotal, customerID, saleDate, deliveryChannelID, deliveryMethod, paymentMethodID, shippingAddress, isInstallment, installmentIntervalValue, installmentIntervalUnit, installmentCount, installmentDueDate, itemsSubtotal, bargained, shippingPaid, shippingActual, fees, itemsCost, trackingNo, notes, orderID); err != nil {
 		return nil, fmt.Errorf("update order %d: %w", orderID, err)
 	}
 

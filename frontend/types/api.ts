@@ -402,6 +402,11 @@ export type Order360 = OrderSummary & {
   delivery_channel_code?: string | null;
   payment_method_code?: string | null;
   shipping_address?: string | null;
+  is_installment?: boolean;
+  installment_interval_value?: number | null;
+  installment_interval_unit?: "day" | "week" | "month" | null;
+  installment_count?: number | null;
+  installment_due_date?: string | null;
   tracking_no: string | null;
   settlement_note: string | null;
   notes: string | null;

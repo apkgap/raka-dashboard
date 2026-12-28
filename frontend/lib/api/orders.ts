@@ -80,6 +80,11 @@ export type UpdateOrderInput = {
   delivery_channel_code?: string;
   payment_method_code?: string;
   shipping_address?: string;
+  is_installment?: boolean;
+  installment_interval_value?: number | null;
+  installment_interval_unit?: "day" | "week" | "month" | null;
+  installment_count?: number | null;
+  installment_due_date?: string | null;
   status?: OrderStatus;
   payment_status?: "unpaid" | "partial" | "paid" | "refunded";
   paid_total_satang?: number;

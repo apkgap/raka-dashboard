@@ -371,6 +371,23 @@ export default function OrderDetailPage() {
                   {order.source_label ?? "-"}
                 </p>
               </div>
+              {order.is_installment && (
+                <div id="orders-id-installment-wrap" data-testid="orders-id-installment-wrap" className="space-y-1 sm:col-span-2 xl:col-span-4">
+                  <p id="orders-id-installment-lbl" data-testid="orders-id-installment-lbl" className="text-xs text-muted-foreground">
+                    แผนผ่อนชำระ
+                  </p>
+                  <p id="orders-id-installment-val" data-testid="orders-id-installment-val" className="text-sm font-medium">
+                    ผ่อน {order.installment_interval_value ?? 1}{" "}
+                    {order.installment_interval_unit === "day"
+                      ? "วัน"
+                      : order.installment_interval_unit === "week"
+                        ? "อาทิตย์"
+                        : "เดือน"}
+                    {order.installment_count ? ` · ${order.installment_count} งวด` : ""}
+                    {order.installment_due_date ? ` · ครบกำหนด ${formatShortDate(order.installment_due_date)}` : ""}
+                  </p>
+                </div>
+              )}
               {order.shipping_address && (
                 <div id="orders-id-shipping-address-wrap" data-testid="orders-id-shipping-address-wrap" className="space-y-1 sm:col-span-2 xl:col-span-4">
                   <p id="orders-id-shipping-address-lbl" data-testid="orders-id-shipping-address-lbl" className="text-xs text-muted-foreground">
