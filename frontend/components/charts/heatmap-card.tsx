@@ -408,6 +408,17 @@ function formatMetric(metric: HeatmapMetric, value: number): string {
   return metric === "revenue" ? formatTHB(value) : formatCount(value);
 }
 
+function formatCellCompact(metric: HeatmapMetric, value: number): string {
+  if (!(value > 0)) return "";
+  if (metric === "revenue") {
+    const baht = value / 100;
+    if (baht >= 10000) return `${(baht / 1000).toFixed(1)}k`;
+    if (baht >= 1000) return `${(baht / 1000).toFixed(1)}k`;
+    return Math.round(baht).toLocaleString("en-US");
+  }
+  return formatCount(value);
+}
+
 function KpiCard({ label, value }: { label: string; value: string }) {
   return (
     <div id="charts-heatmap-card-div-1" data-testid="charts-heatmap-card-div-1" className="rounded-md border px-2.5 py-1.5">
@@ -605,14 +616,17 @@ export function HeatmapCard({
     return nodes;
   }, [colMinPx, grid.cols, hasSparseMonthLabels, isWideMatrix]);
 
-  const labelPlusColumns = `${labelWidthCss} repeat(${Math.max(grid.cols.length, 1)}, minmax(${isWideMatrix ? `${colMinPx}px` : "0"}, 1fr))`;
+  const showMatrixTotals = activeLayout === "matrix" && !isWideMatrix;
+  const labelPlusColumns = showMatrixTotals
+    ? `${labelWidthCss} repeat(${Math.max(grid.cols.length, 1)}, minmax(0, 1fr)) 4.5rem`
+    : `${labelWidthCss} repeat(${Math.max(grid.cols.length, 1)}, minmax(${isWideMatrix ? `${colMinPx}px` : "0"}, 1fr))`;
   const cellHeightClass =
     activeLayout === "year"
       ? "h-7"
       : activeLayout === "month"
         ? "h-5"
         : activeLayout === "matrix"
-          ? "h-5"
+          ? "h-8"
           : "h-4";
 
   const stats = useMemo(() => {
@@ -644,6 +658,42 @@ export function HeatmapCard({
       ),
     [grid, metric],
   );
+
+  const { rowTotals, colTotals, grandTotal, bestRowKey, bestColKey } = useMemo(() => {
+    const rTotals = new Map<string, number>();
+    const cTotals = new Map<string, number>();
+    let total = 0;
+    for (const cell of grid.cells) {
+      if (!cell.hasData) continue;
+      const val = metricValue(cell, metric);
+      rTotals.set(cell.row, (rTotals.get(cell.row) ?? 0) + val);
+      cTotals.set(cell.col, (cTotals.get(cell.col) ?? 0) + val);
+      total += val;
+    }
+    let bRow = "";
+    let bRowVal = 0;
+    rTotals.forEach((v, k) => {
+      if (v > bRowVal) {
+        bRowVal = v;
+        bRow = k;
+      }
+    });
+    let bCol = "";
+    let bColVal = 0;
+    cTotals.forEach((v, k) => {
+      if (v > bColVal) {
+        bColVal = v;
+        bCol = k;
+      }
+    });
+    return {
+      rowTotals: rTotals,
+      colTotals: cTotals,
+      grandTotal: total,
+      bestRowKey: bRow,
+      bestColKey: bCol,
+    };
+  }, [grid.cells, metric]);
 
   const cellTitle = (cell: GridCell) => {
     const base = `${cell.label} · ${formatCount(cell.orders)} ออเดอร์ · ${formatTHB(cell.revenue)}`;
@@ -747,9 +797,21 @@ export function HeatmapCard({
                 >
                   <span id="charts-heatmap-card-span-2" className="sticky left-0 z-10 bg-card pr-2" data-testid="charts-heatmap-card-span-2" aria-hidden />
                   {columnLabels}
+                  {showMatrixTotals && (
+                    <span
+                      id="charts-heatmap-card-total-col-head"
+                      data-testid="charts-heatmap-card-total-col-head"
+                      className="text-right text-xs font-medium leading-none text-muted-foreground"
+                    >
+                      รวม
+                    </span>
+                  )}
                 </div>
 
-                {grid.rows.map((row) => (
+                {grid.rows.map((row) => {
+                  const rowTotal = rowTotals.get(row.key) ?? 0;
+                  const isBestRow = row.key === bestRowKey && rowTotal > 0;
+                  return (
                   <div id={`charts-heatmap-card-div-10-${row.key}`}
                     data-testid="charts-heatmap-card-div-10"
                     key={row.key}
@@ -758,7 +820,10 @@ export function HeatmapCard({
                   >
                     <span id={`charts-heatmap-card-span-4-${row.key}`}
                       data-testid="charts-heatmap-card-span-4"
-                      className="sticky left-0 z-10 truncate bg-card pr-2 text-xs leading-none text-muted-foreground"
+                      className={cn(
+                        "sticky left-0 z-10 truncate bg-card pr-2 text-xs leading-none",
+                        isBestRow ? "font-semibold text-foreground" : "text-muted-foreground",
+                      )}
                       title={row.label}
                     >
                       {row.label}
@@ -776,10 +841,18 @@ export function HeatmapCard({
                         onCellClick && cell?.hasData && cell.from && cell.to,
                       );
                       const isMonthStart = hasSparseMonthLabels && Boolean(col.label) && index > 0;
+                      const showCellText = activeLayout === "matrix" && !isWideMatrix && value > 0;
+                      const cellTextColor =
+                        level >= 4
+                          ? "text-[#F0E3C2] dark:text-[#121211]"
+                          : level === 3
+                            ? "text-[#F0E3C2] dark:text-[#EFECE4]"
+                            : "text-foreground dark:text-[#EFECE4]";
                       const cellClassName = cn(
-                        "w-full rounded-[3px]",
+                        "flex w-full items-center justify-center rounded-[3px] text-[11px] font-medium tabular-nums",
                         cellHeightClass,
                         !cell?.hasData && "bg-muted/60",
+                        showCellText && cellTextColor,
                         framed && "border-y border-border/70",
                         isFirst && "border-l border-border/70",
                         isLast && "border-r border-border/70",
@@ -816,7 +889,9 @@ export function HeatmapCard({
                             }
                             className={cellClassName}
                             style={heatCellStyle(level)}
-                          />
+                          >
+                            {showCellText ? formatCellCompact(metric, value) : null}
+                          </button>
                         );
                       }
                       return (
@@ -829,11 +904,66 @@ export function HeatmapCard({
                           onMouseLeave={hideTooltip}
                           className={cellClassName}
                           style={cell?.hasData ? heatCellStyle(level) : undefined}
-                        />
+                        >
+                          {showCellText ? formatCellCompact(metric, value) : null}
+                        </span>
                       );
                     })}
+                    {showMatrixTotals && (
+                      <span
+                        id={`charts-heatmap-card-row-total-${row.key}`}
+                        data-testid="charts-heatmap-card-row-total"
+                        className={cn(
+                          "text-right text-xs tabular-nums",
+                          isBestRow ? "font-semibold text-foreground" : "text-muted-foreground",
+                        )}
+                      >
+                        {rowTotal > 0 ? formatCellCompact(metric, rowTotal) : "—"}
+                      </span>
+                    )}
                   </div>
-                ))}
+                  );
+                })}
+                {showMatrixTotals && (
+                  <div
+                    id="charts-heatmap-card-total-row"
+                    data-testid="charts-heatmap-card-total-row"
+                    className="mt-1 grid items-center gap-[3px] border-t border-border/70 pt-1.5"
+                    style={{ gridTemplateColumns: labelPlusColumns }}
+                  >
+                    <span
+                      id="charts-heatmap-card-total-row-label"
+                      data-testid="charts-heatmap-card-total-row-label"
+                      className="sticky left-0 z-10 bg-card pr-2 text-xs font-medium text-muted-foreground"
+                    >
+                      รวม
+                    </span>
+                    {grid.cols.map((col) => {
+                      const colTotal = colTotals.get(col.key) ?? 0;
+                      const isBestCol = col.key === bestColKey && colTotal > 0;
+                      return (
+                        <span
+                          id={`charts-heatmap-card-col-total-${col.key}`}
+                          data-testid="charts-heatmap-card-col-total"
+                          key={col.key}
+                          className={cn(
+                            "text-center text-xs tabular-nums",
+                            isBestCol ? "font-semibold text-foreground" : "text-muted-foreground",
+                          )}
+                        >
+                          {colTotal > 0 ? formatCellCompact(metric, colTotal) : "—"}
+                        </span>
+                      );
+                    })}
+                    <span
+                      id="charts-heatmap-card-grand-total"
+                      data-testid="charts-heatmap-card-grand-total"
+                      className="text-right text-xs font-semibold tabular-nums text-foreground"
+                    >
+                      {formatCellCompact(metric, grandTotal)}
+                    </span>
+                  </div>
+                )}
               </div>
             </div>
           </div>
