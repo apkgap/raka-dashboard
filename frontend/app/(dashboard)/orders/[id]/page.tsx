@@ -174,7 +174,7 @@ export default function OrderDetailPage() {
     code: string | null;
     name: string | undefined;
   }[] = order
-    ? [
+      ? [
         {
           kind: "price",
           label: "เกรดราคา",
@@ -200,31 +200,31 @@ export default function OrderDetailPage() {
           )?.label_th,
         },
       ]
-    : [];
+      : [];
 
   const bargained = order ? order.revenue_satang : null;
 
   const moneyRows =
     order && bargained !== null
       ? [
-          { label: "ยอดรวมสินค้า (ก่อนต่อรอง)", value: order.items_subtotal_satang },
-          { label: "ยอดต่อรอง (ยอดขายจริง)", value: bargained },
-          { label: "ค่าส่งที่เก็บลูกค้า", value: order.shipping_paid_satang },
-          { label: "ค่าส่งจริง", value: order.shipping_actual_satang },
-          { label: "ค่าธรรมเนียม", value: order.fees_satang },
-          ...(canSeeMargin
-            ? [{ label: "ต้นทุนสินค้า", value: order.cost_satang }]
-            : []),
-          { label: "ชำระแล้ว", value: order.paid_satang },
-          { label: "คงค้าง", value: order.due_total_satang },
-          ...(canSeeMargin
-            ? [
-                { label: "กำไร", value: order.profit_satang },
-                { label: "กำไรเดิมจากสมุดงาน", value: order.legacy_profit_satang },
-              ]
-            : []),
-          { label: "ราคาป้ายรวม", value: order.list_price_total_satang },
-        ]
+        { label: "ยอดรวมสินค้า (ก่อนต่อรอง)", value: order.items_subtotal_satang },
+        { label: "ยอดต่อรอง (ยอดขายจริง)", value: bargained },
+        { label: "ค่าส่งที่เก็บลูกค้า", value: order.shipping_paid_satang },
+        { label: "ค่าส่งจริง", value: order.shipping_actual_satang },
+        { label: "ค่าธรรมเนียม", value: order.fees_satang },
+        ...(canSeeMargin
+          ? [{ label: "ต้นทุนสินค้า", value: order.cost_satang }]
+          : []),
+        { label: "ชำระแล้ว", value: order.paid_satang },
+        { label: "คงค้าง", value: order.due_total_satang },
+        ...(canSeeMargin
+          ? [
+            { label: "กำไร", value: order.profit_satang },
+            { label: "กำไรเดิมจากสมุดงาน", value: order.legacy_profit_satang },
+          ]
+          : []),
+        { label: "ราคาป้ายรวม", value: order.list_price_total_satang },
+      ]
       : [];
 
   return (
@@ -347,7 +347,7 @@ export default function OrderDetailPage() {
                 </p>
                 {order.preferred_channel_label &&
                   order.preferred_channel_label !==
-                    order.delivery_channel_label && (
+                  order.delivery_channel_label && (
                     <p id="orders-id-p-3" data-testid="orders-id-p-3" className="text-xs text-muted-foreground">
                       ลูกค้าขอ {order.preferred_channel_label}
                     </p>
@@ -371,6 +371,14 @@ export default function OrderDetailPage() {
                   {order.source_label ?? "-"}
                 </p>
               </div>
+              {order.shipping_address && (
+                <div id="orders-id-shipping-address-wrap" data-testid="orders-id-shipping-address-wrap" className="space-y-1 sm:col-span-2 xl:col-span-4">
+                  <p id="orders-id-shipping-address-lbl" data-testid="orders-id-shipping-address-lbl" className="text-xs text-muted-foreground">
+                    ที่อยู่จัดส่ง / สถานที่นัดรับ
+                  </p>
+                  <p id="orders-id-shipping-address-val" data-testid="orders-id-shipping-address-val" className="whitespace-pre-line text-sm font-medium">{order.shipping_address}</p>
+                </div>
+              )}
               {order.settlement_note && (
                 <div id="orders-id-div-10" data-testid="orders-id-div-10" className="space-y-1 sm:col-span-2 xl:col-span-4">
                   <p id="orders-id-p-10" data-testid="orders-id-p-10" className="text-xs text-muted-foreground">

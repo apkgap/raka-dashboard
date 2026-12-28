@@ -2,13 +2,20 @@
 
 import { useEffect, useMemo, useState } from "react";
 
+import { getCustomers } from "@/lib/api/customers";
+import { getDimensions } from "@/lib/api/dimensions";
 import {
   orderStatusValues,
   updateOrder,
   type UpdateOrderInput,
 } from "@/lib/api/orders";
 import { formatTHB } from "@/lib/format";
-import type { OrderDetailResponse, OrderStatus } from "@/types/api";
+import type {
+  CustomerListItem,
+  Dimensions,
+  OrderDetailResponse,
+  OrderStatus,
+} from "@/types/api";
 import { orderStatusLabels } from "@/components/dashboard/order-status";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { EntitySheet } from "@/components/ui/entity-sheet";
@@ -57,6 +64,23 @@ export function OrderEditSheet({
   onUpdated: (next: OrderDetailResponse) => void;
 }) {
   const [status, setStatus] = useState<OrderStatus>(detail.order.status);
+  const [customerId, setCustomerId] = useState<number>(detail.order.customer_id);
+  const [customerLabel, setCustomerLabel] = useState<string>(detail.order.customer_name);
+  const [customerQuery, setCustomerQuery] = useState("");
+  const [customerOptions, setCustomerOptions] = useState<CustomerListItem[]>([]);
+  const [dimensions, setDimensions] = useState<Dimensions | null>(null);
+  const [saleDate, setSaleDate] = useState<string>(
+    detail.order.sale_date ?? `${detail.order.sale_day}T12:00`,
+  );
+  const [deliveryChannelCode, setDeliveryChannelCode] = useState<string>(
+    detail.order.delivery_channel_code ?? "",
+  );
+  const [paymentMethodCode, setPaymentMethodCode] = useState<string>(
+    detail.order.payment_method_code ?? "",
+  );
+  const [shippingAddress, setShippingAddress] = useState<string>(
+    detail.order.shipping_address ?? "",
+  );
   const [bargainedBaht, setBargainedBaht] = useState(
     satangToBahtInput(detail.order.revenue_satang),
   );
@@ -78,7 +102,16 @@ export function OrderEditSheet({
   useEffect(() => {
     if (!open) return;
     setStatus(detail.order.status);
+    setCustomerId(detail.order.customer_id);
+    setCustomerLabel(detail.order.customer_name);
+    setCustomerQuery("");
+    setCustomerOptions([]);
+    setSaleDate(detail.order.sale_date ?? `${detail.order.sale_day}T12:00`);
+    setDeliveryChannelCode(detail.order.delivery_channel_code ?? "");
+    setPaymentMethodCode(detail.order.payment_method_code ?? "");
+    setShippingAddress(detail.order.shipping_address ?? "");
     setBargainedBaht(satangToBahtInput(detail.order.revenue_satang));
+    void getDimensions().then(setDimensions).catch(() => {});
     setShippingPaidBaht(satangToBahtInput(detail.order.shipping_paid_satang));
     setShippingActualBaht(
       satangToBahtInput(detail.order.shipping_actual_satang),
@@ -98,6 +131,21 @@ export function OrderEditSheet({
     );
     setError(null);
   }, [open, detail]);
+
+  useEffect(() => {
+    if (!open) return;
+    const q = customerQuery.trim();
+    if (!q) {
+      setCustomerOptions([]);
+      return;
+    }
+    const timer = setTimeout(() => {
+      void getCustomers({ query: q, page: 1, limit: 8 })
+        .then((res) => setCustomerOptions(res.items))
+        .catch(() => setCustomerOptions([]));
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [open, customerQuery]);
 
   const preview = useMemo(() => {
     let itemsSubtotal = 0;
@@ -131,6 +179,11 @@ export function OrderEditSheet({
 
     try {
       const payload: UpdateOrderInput = {
+        customer_id: customerId,
+        sale_date: saleDate,
+        delivery_channel_code: deliveryChannelCode,
+        payment_method_code: paymentMethodCode,
+        shipping_address: shippingAddress,
         status,
         bargained_total_satang: parseBahtToSatang(bargainedBaht),
         shipping_paid_satang: parseBahtToSatang(shippingPaidBaht),
@@ -524,6 +577,131 @@ export function OrderEditSheet({
               value={trackingNo}
               onChange={(e) => setTrackingNo(e.target.value)}
               placeholder="เช่น TH0123456789"
+            />
+          </div>
+        </div>
+
+        <div
+          id="orders-edit-sheet-meta-section"
+          data-testid="orders-edit-sheet-meta-section"
+          className="space-y-3 rounded-lg border border-border/80 bg-muted/30 p-3 dark:border-border dark:bg-card"
+        >
+          <div id="orders-edit-sheet-customer-wrap" data-testid="orders-edit-sheet-customer-wrap" className="space-y-1.5">
+            <Label className="orders-edit-sheet-customer-label" id="orders-edit-sheet-customer-label" data-testid="orders-edit-sheet-customer-label" htmlFor="order-customer-search">
+              ลูกค้าเจ้าของออเดอร์ (ปัจจุบัน: {customerLabel})
+            </Label>
+            <Input className="orders-edit-sheet-customer-input"
+              id="order-customer-search"
+              data-testid="orders-edit-sheet-customer-input"
+              value={customerQuery}
+              onChange={(e) => setCustomerQuery(e.target.value)}
+              placeholder="พิมพ์ชื่อลูกค้าเพื่อย้ายเจ้าของออเดอร์..."
+            />
+            {customerOptions.length > 0 && (
+              <div id="orders-edit-sheet-customer-list" data-testid="orders-edit-sheet-customer-list" className="max-h-40 overflow-y-auto rounded-md border border-border bg-popover p-1">
+                {customerOptions.map((c) => (
+                  <button
+                    key={c.id}
+                    id={`orders-edit-sheet-customer-opt-${c.id}`}
+                    data-testid="orders-edit-sheet-customer-opt"
+                    type="button"
+                    onClick={() => {
+                      setCustomerId(c.id);
+                      setCustomerLabel(c.name);
+                      setCustomerQuery("");
+                      setCustomerOptions([]);
+                    }}
+                    className="flex w-full items-center justify-between rounded px-2.5 py-1.5 text-left text-xs hover:bg-muted"
+                  >
+                    <span id={`orders-edit-sheet-customer-opt-name-${c.id}`} data-testid="orders-edit-sheet-customer-opt-name" className="font-medium">{c.name}</span>
+                    <span id={`orders-edit-sheet-customer-opt-meta-${c.id}`} data-testid="orders-edit-sheet-customer-opt-meta" className="text-muted-foreground">{c.phone ?? c.slug}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div id="orders-edit-sheet-meta-grid" data-testid="orders-edit-sheet-meta-grid" className="grid gap-3 sm:grid-cols-3">
+            <div id="orders-edit-sheet-saledate-wrap" data-testid="orders-edit-sheet-saledate-wrap" className="space-y-1.5">
+              <Label className="orders-edit-sheet-saledate-label" id="orders-edit-sheet-saledate-label" data-testid="orders-edit-sheet-saledate-label" htmlFor="order-sale-date">
+                วันที่ขาย / เวลา
+              </Label>
+              <Input className="orders-edit-sheet-saledate-input"
+                id="order-sale-date"
+                data-testid="orders-edit-sheet-saledate-input"
+                type="datetime-local"
+                value={saleDate}
+                onChange={(e) => setSaleDate(e.target.value)}
+              />
+            </div>
+
+            <div id="orders-edit-sheet-channel-wrap" data-testid="orders-edit-sheet-channel-wrap" className="space-y-1.5">
+              <Label className="orders-edit-sheet-channel-label" id="orders-edit-sheet-channel-label" data-testid="orders-edit-sheet-channel-label" htmlFor="order-delivery-channel">
+                ประเภท / ช่องทางส่ง
+              </Label>
+              <Select
+                value={deliveryChannelCode || "__none__"}
+                onValueChange={(v) => setDeliveryChannelCode(v === "__none__" ? "" : v)}
+              >
+                <SelectTrigger className="orders-edit-sheet-channel-trigger" id="order-delivery-channel" data-testid="orders-edit-sheet-channel-trigger">
+                  <SelectValue className="orders-edit-sheet-channel-val" id="orders-edit-sheet-channel-val" data-testid="orders-edit-sheet-channel-val" placeholder="ไม่ระบุ" />
+                </SelectTrigger>
+                <SelectContent className="orders-edit-sheet-channel-content" id="orders-edit-sheet-channel-content" data-testid="orders-edit-sheet-channel-content">
+                  <SelectItem className="orders-edit-sheet-channel-none" id="orders-edit-sheet-channel-none" data-testid="orders-edit-sheet-channel-none" value="__none__">ไม่ระบุ</SelectItem>
+                  {(dimensions?.delivery_channels ?? []).map((ch) => (
+                    <SelectItem className="orders-edit-sheet-channel-item"
+                      key={ch.code}
+                      id={`orders-edit-sheet-channel-item-${ch.code}`}
+                      data-testid="orders-edit-sheet-channel-item"
+                      value={ch.code}
+                    >
+                      {ch.label_th}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div id="orders-edit-sheet-paymethod-wrap" data-testid="orders-edit-sheet-paymethod-wrap" className="space-y-1.5">
+              <Label className="orders-edit-sheet-paymethod-label" id="orders-edit-sheet-paymethod-label" data-testid="orders-edit-sheet-paymethod-label" htmlFor="order-payment-method">
+                ช่องทางชำระเงิน
+              </Label>
+              <Select
+                value={paymentMethodCode || "__none__"}
+                onValueChange={(v) => setPaymentMethodCode(v === "__none__" ? "" : v)}
+              >
+                <SelectTrigger className="orders-edit-sheet-paymethod-trigger" id="order-payment-method" data-testid="orders-edit-sheet-paymethod-trigger">
+                  <SelectValue className="orders-edit-sheet-paymethod-val" id="orders-edit-sheet-paymethod-val" data-testid="orders-edit-sheet-paymethod-val" placeholder="ไม่ระบุ" />
+                </SelectTrigger>
+                <SelectContent className="orders-edit-sheet-paymethod-content" id="orders-edit-sheet-paymethod-content" data-testid="orders-edit-sheet-paymethod-content">
+                  <SelectItem className="orders-edit-sheet-paymethod-none" id="orders-edit-sheet-paymethod-none" data-testid="orders-edit-sheet-paymethod-none" value="__none__">ไม่ระบุ</SelectItem>
+                  {(dimensions?.payment_methods ?? []).map((pm) => (
+                    <SelectItem className="orders-edit-sheet-paymethod-item"
+                      key={pm.code}
+                      id={`orders-edit-sheet-paymethod-item-${pm.code}`}
+                      data-testid="orders-edit-sheet-paymethod-item"
+                      value={pm.code}
+                    >
+                      {pm.label_th}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <div id="orders-edit-sheet-address-wrap" data-testid="orders-edit-sheet-address-wrap" className="space-y-1.5">
+            <Label className="orders-edit-sheet-address-label" id="orders-edit-sheet-address-label" data-testid="orders-edit-sheet-address-label" htmlFor="order-shipping-address">
+              ที่อยู่จัดส่ง / สถานที่นัดรับ
+            </Label>
+            <textarea
+              id="order-shipping-address"
+              data-testid="orders-edit-sheet-address-textarea"
+              rows={2}
+              value={shippingAddress}
+              onChange={(e) => setShippingAddress(e.target.value)}
+              placeholder="เช่น บ้านเลขที่ ซอย ถนน เขต/อำเภอ จังหวัด รหัสไปรษณีย์ หรือจุดนัดรับ"
+              className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
             />
           </div>
         </div>

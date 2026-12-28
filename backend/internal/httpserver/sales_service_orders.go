@@ -44,6 +44,10 @@ type orderSummary struct {
 
 type orderDetail struct {
 	orderSummary
+	SaleDate             string  `json:"sale_date"`
+	DeliveryChannelCode  *string `json:"delivery_channel_code"`
+	PaymentMethodCode    *string `json:"payment_method_code"`
+	ShippingAddress      *string `json:"shipping_address"`
 	TrackingNo           *string `json:"tracking_no"`
 	SettlementNote       *string `json:"settlement_note"`
 	Notes                *string `json:"notes"`
@@ -232,26 +236,32 @@ func (s *salesService) ResolveOrderID(ctx context.Context, ref string) (int64, e
 
 func (s *salesService) Order(ctx context.Context, id int64) (*orderDetailPayload, error) {
 	var detail orderDetail
-	err := s.pool.QueryRow(ctx, `SELECT v.id, v.order_no, to_char(v.sale_day, 'YYYY-MM-DD'), v.customer_id, c.slug, v.customer_name,
+	err := s.pool.QueryRow(ctx, `SELECT v.id, v.order_no, to_char(v.sale_day, 'YYYY-MM-DD'),
+       to_char(o.sale_date AT TIME ZONE 'Asia/Bangkok', 'YYYY-MM-DD"T"HH24:MI'),
+       v.customer_id, c.slug, v.customer_name,
        v.chat_name, v.price_grade_code, v.talk_grade_code, v.urgency_grade_code,
        c.overall_grade, c.overall_score::float8, c.overall_note,
-       v.delivery_channel_label, v.preferred_channel_code, v.preferred_channel_label,
-       v.payment_method_label, v.source_label,
+       dc.code, v.delivery_channel_label, v.preferred_channel_code, v.preferred_channel_label,
+       pm.code, v.payment_method_label, v.source_label,
        v.qty_total, v.bargained_total_satang, v.paid_total_satang, v.cost_total_satang, v.profit_satang,
-       v.status, v.payment_status, v.tracking_no, v.settlement_note, v.notes, v.external_ref,
+       v.status, v.payment_status, o.shipping_address, v.tracking_no, v.settlement_note, v.notes, v.external_ref,
        v.items_subtotal_satang, v.shipping_paid_satang, v.shipping_actual_satang, v.fees_satang,
        v.due_total_satang, v.legacy_profit_satang, v.list_price_total_satang, v.list_profit_satang,
        v.source_sheet, v.source_row
 FROM v_order_360 v
+JOIN orders o ON o.id = v.id
 JOIN customers c ON c.id = v.customer_id
+LEFT JOIN delivery_channels dc ON dc.id = o.delivery_channel_id
+LEFT JOIN payment_methods pm ON pm.id = o.payment_method_id
 WHERE v.id = $1`, id).Scan(
-		&detail.ID, &detail.OrderNo, &detail.SaleDay, &detail.CustomerID, &detail.CustomerSlug, &detail.CustomerName,
+		&detail.ID, &detail.OrderNo, &detail.SaleDay, &detail.SaleDate,
+		&detail.CustomerID, &detail.CustomerSlug, &detail.CustomerName,
 		&detail.ChatName, &detail.PriceGradeCode, &detail.TalkGradeCode, &detail.UrgencyGradeCode,
 		&detail.OverallGrade, &detail.OverallScore, &detail.OverallNote,
-		&detail.DeliveryChannelLabel, &detail.PreferredChannelCode, &detail.PreferredChannelLabel,
-		&detail.PaymentMethodLabel, &detail.SourceLabel,
+		&detail.DeliveryChannelCode, &detail.DeliveryChannelLabel, &detail.PreferredChannelCode, &detail.PreferredChannelLabel,
+		&detail.PaymentMethodCode, &detail.PaymentMethodLabel, &detail.SourceLabel,
 		&detail.QtyTotal, &detail.RevenueSatang, &detail.PaidSatang, &detail.CostSatang, &detail.ProfitSatang,
-		&detail.Status, &detail.PaymentStatus, &detail.TrackingNo, &detail.SettlementNote, &detail.Notes,
+		&detail.Status, &detail.PaymentStatus, &detail.ShippingAddress, &detail.TrackingNo, &detail.SettlementNote, &detail.Notes,
 		&detail.ExternalRef, &detail.ItemsSubtotalSatang, &detail.ShippingPaidSatang,
 		&detail.ShippingActualSatang, &detail.FeesSatang, &detail.DueTotalSatang,
 		&detail.LegacyProfitSatang, &detail.ListPriceTotalSatang, &detail.ListProfitSatang,

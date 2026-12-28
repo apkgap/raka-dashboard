@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 )
@@ -20,6 +21,11 @@ type OrderItemUpdateInput struct {
 }
 
 type OrderUpdateRequest struct {
+	CustomerID           *int64                 `json:"customer_id"`
+	SaleDate             *string                `json:"sale_date"`
+	DeliveryChannelCode  *string                `json:"delivery_channel_code"`
+	PaymentMethodCode    *string                `json:"payment_method_code"`
+	ShippingAddress      *string                `json:"shipping_address"`
 	Status               *string                `json:"status"`
 	BargainedTotalSatang *int64                 `json:"bargained_total_satang"`
 	ShippingPaidSatang   *int64                 `json:"shipping_paid_satang"`
@@ -46,6 +52,9 @@ func parseOrderUpdateRequest(w http.ResponseWriter, r *http.Request) (OrderUpdat
 		}
 	}
 
+	if req.CustomerID != nil && *req.CustomerID <= 0 {
+		return req, &requestError{code: apiCodeInvalidField, message: "customer_id must be positive"}
+	}
 	if req.Status != nil {
 		s := strings.TrimSpace(*req.Status)
 		switch s {
@@ -95,21 +104,33 @@ func (s *salesService) UpdateOrder(ctx context.Context, orderID int64, req Order
 	defer func() { _ = tx.Rollback(ctx) }()
 
 	var (
-		currentStatus  string
-		bargained      int64
-		shippingPaid   int64
-		shippingActual int64
-		fees           int64
-		trackingNo     *string
-		notes          *string
+		currentStatus     string
+		customerID        int64
+		saleDate          time.Time
+		deliveryChannelID *int16
+		deliveryMethod    *string
+		paymentMethodID   *int16
+		shippingAddress   *string
+		bargained         int64
+		shippingPaid      int64
+		shippingActual    int64
+		fees              int64
+		trackingNo        *string
+		notes             *string
 	)
 	err = tx.QueryRow(ctx, `
-		SELECT status, bargained_total_satang, shipping_paid_satang, shipping_actual_satang,
+		SELECT status, customer_id, sale_date, delivery_channel_id, delivery_method,
+		       payment_method_id, shipping_address,
+		       bargained_total_satang, shipping_paid_satang, shipping_actual_satang,
 		       fees_satang, tracking_no, notes
 		FROM orders
 		WHERE id = $1
 		FOR UPDATE
-	`, orderID).Scan(&currentStatus, &bargained, &shippingPaid, &shippingActual, &fees, &trackingNo, &notes)
+	`, orderID).Scan(
+		&currentStatus, &customerID, &saleDate, &deliveryChannelID, &deliveryMethod,
+		&paymentMethodID, &shippingAddress,
+		&bargained, &shippingPaid, &shippingActual, &fees, &trackingNo, &notes,
+	)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, errOrderNotFound
 	}
@@ -174,6 +195,80 @@ func (s *salesService) UpdateOrder(ctx context.Context, orderID int64, req Order
 			trackingNo = &trimmed
 		}
 	}
+	if req.CustomerID != nil {
+		var exists bool
+		if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM customers WHERE id = $1 AND deleted_at IS NULL)`, *req.CustomerID).Scan(&exists); err != nil {
+			return nil, fmt.Errorf("check customer %d: %w", *req.CustomerID, err)
+		}
+		if !exists {
+			return nil, &requestError{code: apiCodeInvalidField, message: "customer not found"}
+		}
+		customerID = *req.CustomerID
+	}
+
+	if req.SaleDate != nil {
+		raw := strings.TrimSpace(*req.SaleDate)
+		if raw != "" {
+			bkk := time.FixedZone("Asia/Bangkok", 7*3600)
+			parsed, parseErr := time.ParseInLocation("2006-01-02T15:04", raw, bkk)
+			if parseErr != nil {
+				parsed, parseErr = time.Parse(time.RFC3339, raw)
+			}
+			if parseErr != nil {
+				parsed, parseErr = time.ParseInLocation("2006-01-02", raw, bkk)
+			}
+			if parseErr != nil {
+				return nil, &requestError{code: apiCodeInvalidField, message: "invalid sale_date format"}
+			}
+			saleDate = parsed
+		}
+	}
+
+	if req.DeliveryChannelCode != nil {
+		code := strings.TrimSpace(*req.DeliveryChannelCode)
+		if code == "" {
+			deliveryChannelID = nil
+			deliveryMethod = nil
+		} else {
+			var id int16
+			err := tx.QueryRow(ctx, `SELECT id FROM delivery_channels WHERE code = $1`, code).Scan(&id)
+			if errors.Is(err, pgx.ErrNoRows) {
+				return nil, &requestError{code: apiCodeInvalidField, message: "invalid delivery_channel_code"}
+			}
+			if err != nil {
+				return nil, fmt.Errorf("lookup delivery channel %s: %w", code, err)
+			}
+			deliveryChannelID = &id
+			deliveryMethod = &code
+		}
+	}
+
+	if req.PaymentMethodCode != nil {
+		code := strings.TrimSpace(*req.PaymentMethodCode)
+		if code == "" {
+			paymentMethodID = nil
+		} else {
+			var id int16
+			err := tx.QueryRow(ctx, `SELECT id FROM payment_methods WHERE code = $1`, code).Scan(&id)
+			if errors.Is(err, pgx.ErrNoRows) {
+				return nil, &requestError{code: apiCodeInvalidField, message: "invalid payment_method_code"}
+			}
+			if err != nil {
+				return nil, fmt.Errorf("lookup payment method %s: %w", code, err)
+			}
+			paymentMethodID = &id
+		}
+	}
+
+	if req.ShippingAddress != nil {
+		trimmed := strings.TrimSpace(*req.ShippingAddress)
+		if trimmed == "" {
+			shippingAddress = nil
+		} else {
+			shippingAddress = &trimmed
+		}
+	}
+
 	if req.Notes != nil {
 		trimmed := strings.TrimSpace(*req.Notes)
 		if trimmed == "" {
@@ -186,17 +281,23 @@ func (s *salesService) UpdateOrder(ctx context.Context, orderID int64, req Order
 	if _, err := tx.Exec(ctx, `
 		UPDATE orders
 		SET status = $1,
-		    items_subtotal_satang = $2,
-		    bargained_total_satang = $3,
-		    shipping_paid_satang = $4,
-		    shipping_actual_satang = $5,
-		    fees_satang = $6,
-		    cost_total_satang = $7,
+		    customer_id = $2,
+		    sale_date = $3,
+		    delivery_channel_id = $4,
+		    delivery_method = $5,
+		    payment_method_id = $6,
+		    shipping_address = $7,
+		    items_subtotal_satang = $8,
+		    bargained_total_satang = $9,
+		    shipping_paid_satang = $10,
+		    shipping_actual_satang = $11,
+		    fees_satang = $12,
+		    cost_total_satang = $13,
 		    cost_source = 'items',
-		    tracking_no = $8,
-		    notes = $9
-		WHERE id = $10
-	`, nextStatus, itemsSubtotal, bargained, shippingPaid, shippingActual, fees, itemsCost, trackingNo, notes, orderID); err != nil {
+		    tracking_no = $14,
+		    notes = $15
+		WHERE id = $16
+	`, nextStatus, customerID, saleDate, deliveryChannelID, deliveryMethod, paymentMethodID, shippingAddress, itemsSubtotal, bargained, shippingPaid, shippingActual, fees, itemsCost, trackingNo, notes, orderID); err != nil {
 		return nil, fmt.Errorf("update order %d: %w", orderID, err)
 	}
 

@@ -75,6 +75,11 @@ export type UpdateOrderItemInput = {
 };
 
 export type UpdateOrderInput = {
+  customer_id?: number;
+  sale_date?: string;
+  delivery_channel_code?: string;
+  payment_method_code?: string;
+  shipping_address?: string;
   status?: OrderStatus;
   bargained_total_satang?: number;
   shipping_paid_satang?: number;

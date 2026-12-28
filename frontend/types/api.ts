@@ -398,6 +398,10 @@ export type OrderListResponse = {
 export type Order360 = OrderSummary & {
   preferred_channel_code: string | null;
   preferred_channel_label: string | null;
+  sale_date?: string;
+  delivery_channel_code?: string | null;
+  payment_method_code?: string | null;
+  shipping_address?: string | null;
   tracking_no: string | null;
   settlement_note: string | null;
   notes: string | null;
