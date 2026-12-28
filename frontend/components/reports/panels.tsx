@@ -21,6 +21,7 @@ import {
 import { LineChartTrend } from "@/components/charts/line-trend";
 import { StackedBars } from "@/components/charts/stacked-bars";
 import { StatCard } from "@/components/dashboard/stat-card";
+import { OrderCalendar } from "@/components/stats/order-calendar";
 import { useCanSeeMargin } from "@/hooks/use-can-see-margin";
 import {
   CategoryProfitChart,
@@ -860,6 +861,60 @@ function buildMonthWeekdayMatrix(
   };
 }
 
+function rangeDayCount(range?: { from?: string; to?: string }): number | null {
+  if (!range?.from || !range?.to) return null;
+  const start = new Date(`${range.from}T00:00:00`);
+  const end = new Date(`${range.to}T00:00:00`);
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return null;
+  return Math.max(1, Math.round((end.getTime() - start.getTime()) / 86_400_000) + 1);
+}
+
+function formatThaiShortDate(iso: string): string {
+  const d = new Date(`${iso}T00:00:00`);
+  if (Number.isNaN(d.getTime())) return iso;
+  return `${d.getDate()} ${d.toLocaleString("th-TH", { month: "short" })} ${d.getFullYear() + 543}`;
+}
+
+function SalesSummaryBanner({
+  summary,
+  range,
+}: {
+  summary: ReportSummary;
+  range?: { from?: string; to?: string };
+}) {
+  const canSeeMargin = useCanSeeMargin();
+  const avg =
+    summary.orders_count > 0
+      ? Math.round(summary.revenue_satang / summary.orders_count)
+      : 0;
+  const rangeLabel =
+    range?.from && range?.to
+      ? `${formatThaiShortDate(range.from)} – ${formatThaiShortDate(range.to)}`
+      : "ทั้งหมด";
+
+  return (
+    <div
+      id="reports-sales-summary-banner"
+      data-testid="reports-sales-summary-banner"
+      className="rounded-xl border border-border bg-card px-4 py-3 text-sm leading-relaxed text-foreground"
+    >
+      <span className="font-medium text-muted-foreground">ช่วงที่เลือก ({rangeLabel}): </span>
+      ขายได้ <strong className="tabular-nums">{formatCount(summary.orders_count)}</strong> ออเดอร์
+      {" · "}
+      รายได้ <strong className="tabular-nums">{formatTHB(summary.revenue_satang)}</strong>
+      {canSeeMargin ? (
+        <>
+          {" · "}
+          กำไรสุทธิ <strong className="tabular-nums">{formatTHB(summary.profit_satang)}</strong>{" "}
+          <span className="text-muted-foreground tabular-nums">({formatMargin(summary.margin_bp)})</span>
+        </>
+      ) : null}
+      {" · "}
+      เฉลี่ย <strong className="tabular-nums">{formatTHB(avg)}</strong>/ออเดอร์
+    </div>
+  );
+}
+
 function SalesTimeSection({
   heatmap,
   activityDays,
@@ -945,83 +1000,158 @@ function SalesTimeSection({
     }
   }
 
+  const spanDays = rangeDayCount(range);
+  const isShortDayRange = grain === "day" && spanDays !== null && spanDays <= 10;
+  const isMonthDayRange =
+    grain === "day" && spanDays !== null && spanDays > 10 && spanDays <= 62;
+
+  const shortDayBars = isShortDayRange
+    ? [...periods]
+        .sort((a, b) => a.key.localeCompare(b.key))
+        .map((period) => ({
+          label: formatThaiShortDate(period.key),
+          values: [period.revenue_satang],
+        }))
+    : [];
+
+  const shortDaySelections = new Map<string, HeatmapCellSelection>();
+  if (isShortDayRange) {
+    for (const period of periods) {
+      const label = formatThaiShortDate(period.key);
+      shortDaySelections.set(label, {
+        key: period.key,
+        label,
+        from: period.key,
+        to: period.key,
+        orders: period.orders_count,
+        revenue: period.revenue_satang,
+      });
+    }
+  }
+
+  const primaryDayChart = () => {
+    if (isShortDayRange) {
+      return (
+        <BarsChart
+          title="ยอดขายรายวัน (กราฟแท่ง)"
+          description={`ช่วง ${spanDays} วัน — แท่งแสดงรายได้ต่อวัน กดแท่งเพื่อดูออเดอร์ได้`}
+          rows={shortDayBars}
+          series={[{ label: "รายได้", valueKind: "baht" }]}
+          sort="none"
+          height="lg"
+          emptyMessage={emptyMessage}
+          onRowClick={(label) => {
+            const target = shortDaySelections.get(label);
+            if (target) setSelectedCell(target);
+          }}
+        />
+      );
+    }
+    if (isMonthDayRange) {
+      return (
+        <OrderCalendar
+          periods={periods}
+          range={{ from: range?.from, to: range?.to }}
+          hideMetricSwitch={false}
+          defaultMetric="revenue"
+        />
+      );
+    }
+    return (
+      <HeatmapCard
+        title={SALES_TIME_QUESTION.title}
+        description="จุดต่อวัน = จำนวนออเดอร์หรือรายได้ ยิ่งเข้มยิ่งมาก"
+        icon={<RiCalendarLine className="h-4 w-4" />}
+        layout={
+          grain === "day"
+            ? "day"
+            : grain === "year"
+              ? "year"
+              : grain === "weekday"
+                ? "matrix"
+                : "month"
+        }
+        periods={grain === "weekday" ? undefined : periods}
+        matrix={weekdayMatrix}
+        periodGrain={grain === "day" ? "day" : grain === "year" ? "year" : "month"}
+        grainOptions={SALES_GRAINS}
+        grain={grain}
+        onGrainChange={(id) => onGrainChange(id as SalesHeatmapGrain)}
+        range={range}
+        onCellClick={setSelectedCell}
+        periodNoun={grain === "year" ? "ปี" : grain === "month" ? "เดือน" : "วัน"}
+        emptyMessage={emptyMessage}
+        caveat={caveat}
+      />
+    );
+  };
+
   const options: ChartSectionOption[] = [
     {
       id: "heatmap",
-      label: "Heatmap",
-      render: () =>
-        withDataset(
-          state,
-          "ช่วงเวลาขายดี",
-          <HeatmapCard
-            title={SALES_TIME_QUESTION.title}
-            description="จุดต่อวัน = จำนวนออเดอร์หรือรายได้ ยิ่งเข้มยิ่งมาก"
-            icon={<RiCalendarLine className="h-4 w-4" />}
-            layout={
-              grain === "day"
-                ? "day"
-                : grain === "year"
-                  ? "year"
-                  : grain === "weekday"
-                    ? "matrix"
-                    : "month"
-            }
-            periods={grain === "weekday" ? undefined : periods}
-            matrix={weekdayMatrix}
-            periodGrain={grain === "day" ? "day" : grain === "year" ? "year" : "month"}
-            grainOptions={SALES_GRAINS}
-            grain={grain}
-            onGrainChange={(id) => onGrainChange(id as SalesHeatmapGrain)}
-            range={range}
-            onCellClick={setSelectedCell}
-            periodNoun={grain === "year" ? "ปี" : grain === "month" ? "เดือน" : "วัน"}
-            emptyMessage={emptyMessage}
-            caveat={caveat}
-          />,
-        ),
+      label: isShortDayRange ? "กราฟแท่ง" : isMonthDayRange ? "ปฏิทิน" : "Heatmap",
+      render: () => withDataset(state, "ช่วงเวลาขายดี", primaryDayChart()),
     },
-    grain === "day"
+    grain === "day" && !isShortDayRange
       ? {
           id: "bar",
           label: "Bar",
           disabled: true,
           reason:
-            "หนึ่งวันต่อหนึ่งแท่งมีเป็นร้อยแท่ง อ่านเทียบกันไม่ได้ — ปฏิทินคือรูปแบบที่อ่านข้อมูลรายวันได้",
+            "ช่วงยาวเกิน 10 วันแสดงเป็นปฏิทินหรือ Heatmap จะอ่านง่ายกว่า",
         }
-      : {
-          id: "bar",
-          label: "Bar",
-          render: () =>
-            withDataset(
-              state,
-              "ช่วงเวลาขายดี",
-              <BarsChart
-                title={`${SALES_TIME_QUESTION.title} (แท่ง)`}
-                description="เรียงตามลำดับเวลา ไม่ใช่ตามจำนวน"
-                rows={bars}
-                series={[{ label: "รายได้", valueKind: "baht" }]}
-                sort="none"
-                height="lg"
-                emptyMessage={emptyMessage}
-                onRowClick={(label) => {
-                  const target = barSelections.get(label);
-                  if (target) {
-                    setSelectedCell(target);
-                  }
-                }}
-              />,
-            ),
-        },
+      : isShortDayRange
+        ? {
+            id: "calendar",
+            label: "ปฏิทิน",
+            render: () =>
+              withDataset(
+                state,
+                "ช่วงเวลาขายดี",
+                <OrderCalendar
+                  periods={periods}
+                  range={{ from: range?.from, to: range?.to }}
+                  defaultMetric="revenue"
+                />,
+              ),
+          }
+        : {
+            id: "bar",
+            label: "กราฟแท่ง",
+            render: () =>
+              withDataset(
+                state,
+                "ช่วงเวลาขายดี",
+                <BarsChart
+                  title={`${SALES_TIME_QUESTION.title} (แท่ง)`}
+                  description="เรียงตามลำดับเวลา ไม่ใช่ตามจำนวน"
+                  rows={bars}
+                  series={[{ label: "รายได้", valueKind: "baht" }]}
+                  sort="none"
+                  height="lg"
+                  emptyMessage={emptyMessage}
+                  onRowClick={(label) => {
+                    const target = barSelections.get(label);
+                    if (target) {
+                      setSelectedCell(target);
+                    }
+                  }}
+                />,
+              ),
+          },
   ];
 
-  
+  const defaultOptionId = grain === "weekday" ? "bar" : "heatmap";
+  const sectionKey = `${grain}-${isShortDayRange ? "short" : isMonthDayRange ? "mid" : "long"}`;
+
   return (
     <>
       <ChartSection
+        key={sectionKey}
         title={SALES_TIME_QUESTION.title}
         description={SALES_TIME_QUESTION.description}
         options={options}
-        defaultId="heatmap"
+        defaultId={defaultOptionId}
       />
       <HeatmapOrdersSheet
         selection={selectedCell}
@@ -1478,6 +1608,12 @@ function SalesPanel({ base, extras, states, view, salesHeatmap }: ReportsPanelPr
   if (view === "time") {
     return (
       <>
+        {base.summary ? (
+          <>
+            <SalesSummaryBanner summary={base.summary} range={salesHeatmap.range} />
+            <SummaryCards summary={base.summary} monthly={base.monthly} range={salesHeatmap.range} />
+          </>
+        ) : null}
         <SalesTimeSection heatmap={salesHeatmap} activityDays={extras.activity?.by_day} />
         <TimePanel
           base={base}
@@ -1492,6 +1628,12 @@ function SalesPanel({ base, extras, states, view, salesHeatmap }: ReportsPanelPr
 
   return (
     <>
+      {base.summary ? (
+        <>
+          <SalesSummaryBanner summary={base.summary} range={salesHeatmap.range} />
+          <SummaryCards summary={base.summary} monthly={base.monthly} range={salesHeatmap.range} />
+        </>
+      ) : null}
       <SalesTimeSection heatmap={salesHeatmap} activityDays={extras.activity?.by_day} />
 
       <ChartSection

@@ -133,8 +133,8 @@ const MONTH_LABELS = [
 ];
 
 const DEFAULT_METRIC: ChartPickerOption[] = [
-  { id: "orders", label: "Orders" },
-  { id: "revenue", label: "Revenue" },
+  { id: "orders", label: "ออเดอร์" },
+  { id: "revenue", label: "รายได้" },
 ];
 
 const DEFAULT_GRAINS: ChartPickerOption[] = [
