@@ -14,6 +14,10 @@ import {
   type HeatmapPeriod,
 } from "@/components/charts/heatmap-card";
 import { HeatmapOrdersSheet } from "@/components/reports/heatmap-orders-sheet";
+import {
+  KpiDetailSheet,
+  type KpiPopupKind,
+} from "@/components/reports/kpi-detail-sheet";
 import { LineChartTrend } from "@/components/charts/line-trend";
 import { StackedBars } from "@/components/charts/stacked-bars";
 import { StatCard } from "@/components/dashboard/stat-card";
@@ -1043,110 +1047,113 @@ function SummaryCards({
 }) {
   const canSeeMargin = useCanSeeMargin();
   const openDrilldown = useReportDrilldown();
+  const [kpiPopup, setKpiPopup] = useState<KpiPopupKind | null>(null);
   const hasSpark = monthly.length >= 3;
   const spark = (pick: (row: MonthlyReportRow) => number, valueKind?: "baht" | "bp") =>
     hasSpark ? { values: monthly.map(pick), ...(valueKind ? { valueKind } : {}) } : undefined;
   const btnClass =
     "block w-full rounded-xl text-left transition hover:ring-1 hover:ring-ring/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
-  const openOrdersPopup = (key: string, label: string) => {
-    if (!openDrilldown) return;
+  const activeRange = (() => {
+    if (range?.from && range?.to) return range;
     const months = monthly.map((r) => r.month).sort();
-    const fallbackFrom = months[0] ? `${months[0]}-01` : "";
-    const fallbackTo = months[months.length - 1]
+    const from = months[0] ? `${months[0]}-01` : undefined;
+    const to = months[months.length - 1]
       ? (() => {
           const [y, m] = months[months.length - 1].split("-").map(Number);
           const last = new Date(y, m, 0).getDate();
           return `${y}-${String(m).padStart(2, "0")}-${String(last).padStart(2, "0")}`;
         })()
-      : "";
-    const from = range?.from || fallbackFrom;
-    const to = range?.to || fallbackTo;
-    if (!from || !to) return;
+      : undefined;
+    return from && to ? { from, to } : undefined;
+  })();
+
+  const openOrdersPopup = () => {
+    if (!openDrilldown || !activeRange?.from || !activeRange?.to) return;
     openDrilldown({
-      key: `kpi-${key}`,
-      label,
-      from,
-      to,
+      key: "kpi-orders",
+      label: "ทั้งหมดในช่วงนี้",
+      from: activeRange.from,
+      to: activeRange.to,
       orders: summary.orders_count,
       revenue: summary.revenue_satang,
     });
   };
 
   return (
-    <div id="reports-panels-div-1" data-testid="reports-panels-div-1" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <button type="button" id="reports-panels-kpi-orders" data-testid="reports-panels-kpi-orders" onClick={() => openOrdersPopup("orders", "ออเดอร์ทั้งหมดในช่วงนี้")} className={btnClass} title="กดเพื่อเปิดดูรายการออเดอร์">
-        <StatCard
-          label="จำนวนออเดอร์"
-          value={formatCount(summary.orders_count)}
-          hint="ไม่นับออเดอร์ที่ยกเลิกหรือคืนเงิน · กดดู"
-          sparkline={spark((row) => row.orders_count)}
-        />
-      </button>
-      <button type="button" id="reports-panels-kpi-qty" data-testid="reports-panels-kpi-qty" onClick={() => openOrdersPopup("qty", "ออเดอร์ตามจำนวนสินค้า")} className={btnClass} title="กดเพื่อเปิดดูรายการออเดอร์">
-        <StatCard
-          label="จำนวนสินค้า"
-          value={formatCount(summary.qty_total)}
-          hint="รวมทุกบรรทัดของออเดอร์ · กดดู"
-          sparkline={spark((row) => row.qty_total)}
-        />
-      </button>
-      <button type="button" id="reports-panels-kpi-revenue" data-testid="reports-panels-kpi-revenue" onClick={() => openOrdersPopup("revenue", "ออเดอร์ตามรายได้")} className={btnClass} title="กดเพื่อเปิดดูรายการออเดอร์">
-        <StatCard
-          label="รายได้"
-          value={formatTHB(summary.revenue_satang)}
-          hint="ยอดขายหลังต่อรอง · กดดู"
-          sparkline={spark((row) => row.revenue_satang, "baht")}
-        />
-      </button>
-      <button type="button" id="reports-panels-kpi-paid" data-testid="reports-panels-kpi-paid" onClick={() => openOrdersPopup("paid", "ออเดอร์ที่รับชำระแล้ว")} className={btnClass} title="กดเพื่อเปิดดูรายการออเดอร์">
-        <StatCard
-          label="ชำระแล้ว"
-          value={formatTHB(summary.paid_satang)}
-          hint="ยอดรับชำระจริง · กดดู"
-          sparkline={spark((row) => row.paid_satang, "baht")}
-        />
-      </button>
-      {canSeeMargin ? (
-        <>
-          <button type="button" id="reports-panels-kpi-cost" data-testid="reports-panels-kpi-cost" onClick={() => openOrdersPopup("cost", "ออเดอร์ตามต้นทุน")} className={btnClass} title="กดเพื่อเปิดดูรายการออเดอร์">
-            <StatCard
-              label="ต้นทุน"
-              value={formatTHB(summary.cost_satang)}
-              hint="ต้นทุนสินค้าตาม snapshot · กดดู"
-              sparkline={spark((row) => row.cost_satang, "baht")}
-            />
-          </button>
-          <button type="button" id="reports-panels-kpi-profit" data-testid="reports-panels-kpi-profit" onClick={() => openOrdersPopup("profit", "ออเดอร์ตามกำไร")} className={btnClass} title="กดเพื่อเปิดดูรายการออเดอร์">
-            <StatCard
-              label="กำไร"
-              value={formatTHB(summary.profit_satang)}
-              hint={
-                summary.legacy_profit_satang === null
-                  ? "กดดูรายการออเดอร์"
-                  : `กำไรเดิมจากสมุดงาน ${formatTHB(summary.legacy_profit_satang)}`
-              }
-              sparkline={spark((row) => row.profit_satang, "baht")}
-            />
-          </button>
-          <button type="button" id="reports-panels-kpi-margin" data-testid="reports-panels-kpi-margin" onClick={() => openOrdersPopup("margin", "ออเดอร์ตาม Margin")} className={btnClass} title="กดเพื่อเปิดดูรายการออเดอร์">
-            <StatCard
-              label="Margin"
-              value={formatMargin(summary.margin_bp)}
-              hint={`หลังหักค่าส่ง/ค่ากลางแล้ว · ตามไฟล์ ${formatMargin(summary.legacy_margin_bp)}`}
-              sparkline={spark((row) => row.margin_bp, "bp")}
-            />
-          </button>
-        </>
-      ) : null}
-      <button type="button" id="reports-panels-kpi-customers" data-testid="reports-panels-kpi-customers" onClick={() => openOrdersPopup("customers", "ออเดอร์ของลูกค้าในช่วงนี้")} className={btnClass} title="กดเพื่อเปิดดูรายการออเดอร์">
-        <StatCard
-          label="จำนวนลูกค้า"
-          value={formatCount(summary.customers_count)}
-          hint="ลูกค้าที่มีออเดอร์ในช่วงนี้ · กดดู"
-        />
-      </button>
-    </div>
+    <>
+      <div id="reports-panels-div-1" data-testid="reports-panels-div-1" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <button type="button" id="reports-panels-kpi-orders" data-testid="reports-panels-kpi-orders" onClick={openOrdersPopup} className={btnClass} title="กดเพื่อดูรายการออเดอร์">
+          <StatCard
+            label="จำนวนออเดอร์"
+            value={formatCount(summary.orders_count)}
+            hint="ไม่นับออเดอร์ที่ยกเลิกหรือคืนเงิน · กดดู"
+            sparkline={spark((row) => row.orders_count)}
+          />
+        </button>
+        <button type="button" id="reports-panels-kpi-qty" data-testid="reports-panels-kpi-qty" onClick={() => setKpiPopup("qty")} className={btnClass} title="กดเพื่อดูสินค้าที่ขายไป">
+          <StatCard
+            label="จำนวนสินค้า"
+            value={formatCount(summary.qty_total)}
+            hint="รวมทุกบรรทัดของออเดอร์ · กดดูสินค้า"
+            sparkline={spark((row) => row.qty_total)}
+          />
+        </button>
+        <button type="button" id="reports-panels-kpi-revenue" data-testid="reports-panels-kpi-revenue" onClick={() => setKpiPopup("revenue")} className={btnClass} title="กดเพื่อดูรายได้ต่อออเดอร์">
+          <StatCard
+            label="รายได้"
+            value={formatTHB(summary.revenue_satang)}
+            hint="ยอดขายหลังต่อรอง · กดดูรายละเอียด"
+            sparkline={spark((row) => row.revenue_satang, "baht")}
+          />
+        </button>
+        {canSeeMargin ? (
+          <>
+            <button type="button" id="reports-panels-kpi-cost" data-testid="reports-panels-kpi-cost" onClick={() => setKpiPopup("cost")} className={btnClass} title="กดเพื่อดูต้นทุนสินค้าต่อออเดอร์">
+              <StatCard
+                label="ต้นทุน"
+                value={formatTHB(summary.cost_satang)}
+                hint="ต้นทุนสินค้าตาม snapshot · กดดู"
+                sparkline={spark((row) => row.cost_satang, "baht")}
+              />
+            </button>
+            <button type="button" id="reports-panels-kpi-profit" data-testid="reports-panels-kpi-profit" onClick={() => setKpiPopup("profit")} className={btnClass} title="กดเพื่อดูกราฟเทียบกำไรและต้นทุน">
+              <StatCard
+                label="กำไร"
+                value={formatTHB(summary.profit_satang)}
+                hint={
+                  summary.legacy_profit_satang === null
+                    ? "กดดูกราฟเทียบกำไรกับต้นทุน"
+                    : `กำไรเดิมจากสมุดงาน ${formatTHB(summary.legacy_profit_satang)}`
+                }
+                sparkline={spark((row) => row.profit_satang, "baht")}
+              />
+            </button>
+            <button type="button" id="reports-panels-kpi-margin" data-testid="reports-panels-kpi-margin" onClick={() => setKpiPopup("margin")} className={btnClass} title="กดเพื่อดู Margin แต่ละออเดอร์">
+              <StatCard
+                label="Margin"
+                value={formatMargin(summary.margin_bp)}
+                hint={`หลังหักค่าส่ง/ค่ากลางแล้ว · ตามไฟล์ ${formatMargin(summary.legacy_margin_bp)}`}
+                sparkline={spark((row) => row.margin_bp, "bp")}
+              />
+            </button>
+          </>
+        ) : null}
+        <button type="button" id="reports-panels-kpi-customers" data-testid="reports-panels-kpi-customers" onClick={() => setKpiPopup("customers")} className={btnClass} title="กดเพื่อดูลูกค้าใหม่/เก่า/ซื้อซ้ำ">
+          <StatCard
+            label="จำนวนลูกค้า"
+            value={formatCount(summary.customers_count)}
+            hint="ลูกค้าที่มีออเดอร์ในช่วงนี้ · กดดูสรุป"
+          />
+        </button>
+      </div>
+      <KpiDetailSheet
+        kind={kpiPopup}
+        summary={summary}
+        range={activeRange}
+        onClose={() => setKpiPopup(null)}
+      />
+    </>
   );
 }
 
