@@ -457,11 +457,12 @@ export function ReportsSectionView({
       report: salesHeatmap,
       onGrainChange: setSalesGrain,
       range:
-        salesHeatmap?.from && salesHeatmap?.to
+        range ??
+        (salesHeatmap?.from && salesHeatmap?.to
           ? { from: salesHeatmap.from, to: salesHeatmap.to }
-          : undefined,
+          : undefined),
     }),
-    [salesGrain, salesHeatmap, salesHeatmapState],
+    [range, salesGrain, salesHeatmap, salesHeatmapState],
   );
 
   const sectionLabel = reportsSectionLabel(section);
