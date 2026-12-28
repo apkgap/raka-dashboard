@@ -1,8 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { format, isValid, parse } from "date-fns";
+import { format, isValid, parse, startOfDay } from "date-fns";
 import { th } from "date-fns/locale";
+import type { Matcher } from "react-day-picker";
 import { RiCalendarLine, RiCloseLine, RiTimeLine } from "@remixicon/react";
 
 import { cn } from "@/lib/utils";
@@ -15,12 +16,24 @@ function parseISODate(value: string | undefined): Date | undefined {
   const datePart = trimmed.slice(0, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(datePart)) return undefined;
   const d = parse(datePart, "yyyy-MM-dd", new Date());
-  return isValid(d) ? d : undefined;
+  return isValid(d) ? startOfDay(d) : undefined;
 }
 
 function formatThaiDisplay(date: Date): string {
   const dayMonth = format(date, "d MMM", { locale: th });
   return `${dayMonth} ${date.getFullYear() + 543}`;
+}
+
+function buildDisabledMatchers(
+  minDate?: string,
+  maxDate?: string,
+): Matcher[] | undefined {
+  const min = parseISODate(minDate);
+  const max = parseISODate(maxDate);
+  const matchers: Matcher[] = [];
+  if (min) matchers.push({ before: min });
+  if (max) matchers.push({ after: max });
+  return matchers.length > 0 ? matchers : undefined;
 }
 
 export interface DatePickerProps {
@@ -29,6 +42,8 @@ export interface DatePickerProps {
   "aria-label"?: string;
   value: string;
   onChange: (value: string) => void;
+  minDate?: string;
+  maxDate?: string;
   placeholder?: string;
   disabled?: boolean;
   clearable?: boolean;
@@ -42,6 +57,8 @@ export function DatePicker({
   "aria-label": ariaLabel,
   value,
   onChange,
+  minDate,
+  maxDate,
   placeholder = "เลือกวันที่",
   disabled = false,
   clearable = false,
@@ -50,6 +67,25 @@ export function DatePicker({
 }: DatePickerProps) {
   const [open, setOpen] = React.useState(false);
   const selected = React.useMemo(() => parseISODate(value), [value]);
+  const [displayMonth, setDisplayMonth] = React.useState<Date>(
+    () => selected ?? parseISODate(maxDate) ?? new Date(),
+  );
+
+  React.useEffect(() => {
+    if (open) {
+      setDisplayMonth(selected ?? parseISODate(maxDate) ?? new Date());
+    }
+  }, [open, selected, maxDate]);
+
+  const disabledMatchers = React.useMemo(
+    () => buildDisabledMatchers(minDate, maxDate),
+    [minDate, maxDate],
+  );
+  const maxObj = React.useMemo(() => parseISODate(maxDate), [maxDate]);
+  const minObj = React.useMemo(() => parseISODate(minDate), [minDate]);
+  const todayISO = format(new Date(), "yyyy-MM-dd");
+  const todayAllowed =
+    (!minDate || todayISO >= minDate) && (!maxDate || todayISO <= maxDate);
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -99,8 +135,12 @@ export function DatePicker({
       <PopoverContent align={align} className="w-auto p-2.5">
         <Calendar
           mode="single"
+          month={displayMonth}
+          onMonthChange={setDisplayMonth}
           selected={selected}
-          defaultMonth={selected}
+          disabled={disabledMatchers}
+          startMonth={minObj ? new Date(minObj.getFullYear(), 0) : new Date(2020, 0)}
+          endMonth={maxObj ? new Date(maxObj.getFullYear(), maxObj.getMonth()) : new Date(new Date().getFullYear() + 1, 11)}
           onSelect={(day) => {
             if (!day) {
               if (clearable) onChange("");
@@ -114,11 +154,13 @@ export function DatePicker({
         <div className="mt-2 flex items-center justify-between gap-2 border-t border-border/70 pt-2">
           <button
             type="button"
+            disabled={!todayAllowed}
             onClick={() => {
-              onChange(format(new Date(), "yyyy-MM-dd"));
+              if (!todayAllowed) return;
+              onChange(todayISO);
               setOpen(false);
             }}
-            className="rounded-md px-2 py-1 text-xs font-medium text-foreground hover:bg-accent"
+            className="rounded-md px-2 py-1 text-xs font-medium text-foreground hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
           >
             วันนี้
           </button>
@@ -146,6 +188,8 @@ export interface DateTimePickerProps {
   "aria-label"?: string;
   value: string;
   onChange: (value: string) => void;
+  minDate?: string;
+  maxDate?: string;
   placeholder?: string;
   disabled?: boolean;
   className?: string;
@@ -158,6 +202,8 @@ export function DateTimePicker({
   "aria-label": ariaLabel,
   value,
   onChange,
+  minDate,
+  maxDate,
   placeholder = "เลือกวันที่และเวลา",
   disabled = false,
   className,
@@ -165,6 +211,20 @@ export function DateTimePicker({
 }: DateTimePickerProps) {
   const [open, setOpen] = React.useState(false);
   const selected = React.useMemo(() => parseISODate(value), [value]);
+  const [displayMonth, setDisplayMonth] = React.useState<Date>(
+    () => selected ?? parseISODate(maxDate) ?? new Date(),
+  );
+
+  React.useEffect(() => {
+    if (open) {
+      setDisplayMonth(selected ?? parseISODate(maxDate) ?? new Date());
+    }
+  }, [open, selected, maxDate]);
+
+  const disabledMatchers = React.useMemo(
+    () => buildDisabledMatchers(minDate, maxDate),
+    [minDate, maxDate],
+  );
   const timePart = React.useMemo(() => {
     if (!value || value.length < 16) return "12:00";
     const t = value.slice(11, 16);
@@ -203,8 +263,10 @@ export function DateTimePicker({
       <PopoverContent align={align} className="w-auto p-2.5">
         <Calendar
           mode="single"
+          month={displayMonth}
+          onMonthChange={setDisplayMonth}
           selected={selected}
-          defaultMonth={selected}
+          disabled={disabledMatchers}
           onSelect={(day) => {
             if (!day) return;
             emit(day, timePart);

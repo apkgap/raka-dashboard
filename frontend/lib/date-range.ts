@@ -1,12 +1,13 @@
 import { daysAgo, toDateInput } from "@/lib/format";
 
-export type RangePreset = "7d" | "30d" | "month" | "year" | "custom";
+export type RangePreset = "7d" | "30d" | "month" | "year" | "all" | "custom";
 
 export const rangePresetLabels: Record<RangePreset, string> = {
   "7d": "7 วันล่าสุด",
   "30d": "30 วันล่าสุด",
   month: "เดือนนี้",
   year: "ปีนี้",
+  all: "ตลอดกาล",
   custom: "กำหนดเอง",
 };
 
@@ -35,6 +36,8 @@ export function resolveRange(
         from: toDateInput(new Date(today.getFullYear(), 0, 1)),
         to: toDateInput(today),
       };
+    case "all":
+      return { from: "", to: "" };
     case "custom":
       return { from: customFrom, to: customTo };
     case "30d":

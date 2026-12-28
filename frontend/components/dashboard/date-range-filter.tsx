@@ -1,5 +1,6 @@
 "use client";
 
+import { format } from "date-fns";
 import { RiCalendarLine } from "@remixicon/react";
 
 import {
@@ -27,6 +28,7 @@ export function DateRangeFilter({
   onCustomFromChange,
   onCustomToChange,
   invalid,
+  maxDate,
 }: {
   preset: RangePreset;
   onPresetChange: (preset: RangePreset) => void;
@@ -35,7 +37,13 @@ export function DateRangeFilter({
   onCustomFromChange: (value: string) => void;
   onCustomToChange: (value: string) => void;
   invalid: boolean;
+  maxDate?: string;
 }) {
+  const todayISO = format(new Date(), "yyyy-MM-dd");
+  const effectiveMax = maxDate && maxDate < todayISO ? maxDate : todayISO;
+  const fromMax =
+    customTo && customTo < effectiveMax ? customTo : effectiveMax;
+
   return (
     <div id="dashboard-date-range-filter-div-1" data-testid="dashboard-date-range-filter-div-1" className="flex min-w-0 flex-col gap-2">
       <div id="dashboard-date-range-filter-div-2" data-testid="dashboard-date-range-filter-div-2" className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
@@ -74,6 +82,7 @@ export function DateRangeFilter({
               placeholder="วันเริ่มต้น"
               className="h-11 w-full min-w-0 border-0 bg-muted sm:w-[168px] dark:border dark:border-border dark:bg-background/90"
               value={customFrom}
+              maxDate={fromMax}
               onChange={onCustomFromChange}
             />
             <span id="dashboard-date-range-filter-span-1" data-testid="dashboard-date-range-filter-span-1" className="text-xs text-muted-foreground">ถึง</span>
@@ -84,6 +93,8 @@ export function DateRangeFilter({
               placeholder="วันสิ้นสุด"
               className="h-11 w-full min-w-0 border-0 bg-muted sm:w-[168px] dark:border dark:border-border dark:bg-background/90"
               value={customTo}
+              minDate={customFrom || undefined}
+              maxDate={effectiveMax}
               onChange={onCustomToChange}
             />
           </div>

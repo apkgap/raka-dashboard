@@ -235,6 +235,10 @@ export function ReportsSectionView({
   }, [customFrom, customInvalid, customTo, preset]);
 
   const rangeKey = range ? `${range.from}|${range.to}` : "";
+  const apiScope = useMemo<ReportRange>(
+    () => (range && range.from && range.to ? { from: range.from, to: range.to } : {}),
+    [range],
+  );
 
   // Base reports: needed by every section, so they load once per range.
   useEffect(() => {
@@ -248,7 +252,7 @@ export function ReportsSectionView({
     }
 
     const controller = new AbortController();
-    const scope = { from: range.from, to: range.to };
+    const scope = apiScope;
 
     setLoading(true);
     setError(null);
@@ -324,7 +328,7 @@ export function ReportsSectionView({
           [key]: { status: "loading" },
         }));
 
-        fetchDataset(key, range, controller.signal)
+        fetchDataset(key, apiScope, controller.signal)
           .then((value) => {
             if (controller.signal.aborted || scopeRef.current !== scopeId) {
               return;
@@ -370,7 +374,7 @@ export function ReportsSectionView({
           });
       }
     },
-    [range],
+    [apiScope],
   );
 
   // Lazy per section: only the open section's extras are requested, and once.
@@ -400,7 +404,7 @@ export function ReportsSectionView({
     const scopeId = scopeRef.current;
     setSalesHeatmapState({ status: "loading" });
 
-    getSalesHeatmap(range, salesGrain, controller.signal)
+    getSalesHeatmap(apiScope, salesGrain, controller.signal)
       .then((report) => {
         if (controller.signal.aborted || scopeRef.current !== scopeId) {
           return;
@@ -426,7 +430,7 @@ export function ReportsSectionView({
       });
 
     return () => controller.abort();
-  }, [allowed, range, rangeKey, reloadKey, salesGrain, section]);
+  }, [allowed, apiScope, range, rangeKey, reloadKey, salesGrain, section]);
 
   const base = useMemo<BaseReports>(
     () => ({
@@ -458,12 +462,13 @@ export function ReportsSectionView({
       report: salesHeatmap,
       onGrainChange: setSalesGrain,
       range:
-        range ??
-        (salesHeatmap?.from && salesHeatmap?.to
-          ? { from: salesHeatmap.from, to: salesHeatmap.to }
-          : undefined),
+        apiScope.from && apiScope.to
+          ? apiScope
+          : salesHeatmap?.from && salesHeatmap?.to
+            ? { from: salesHeatmap.from, to: salesHeatmap.to }
+            : undefined,
     }),
-    [range, salesGrain, salesHeatmap, salesHeatmapState],
+    [apiScope, salesGrain, salesHeatmap, salesHeatmapState],
   );
 
   const sectionLabel = reportsSectionLabel(section);
@@ -514,7 +519,11 @@ export function ReportsSectionView({
           invalid={customInvalid}
         />
         <p id="reports-section-view-p-1" data-testid="reports-section-view-p-1" className="text-xs text-muted-foreground">
-          {range && `${formatDate(range.from)} - ${formatDate(range.to)}`}
+          {preset === "all"
+            ? "ตลอดกาล (รวมทุกปี)"
+            : range && range.from && range.to
+              ? `${formatDate(range.from)} - ${formatDate(range.to)}`
+              : ""}
         </p>
       </div>
 
@@ -551,7 +560,7 @@ export function ReportsSectionView({
       {!loading && base.summary ? (
         <RangeSummaryBanner
           summary={base.summary}
-          range={range ?? undefined}
+          range={apiScope}
           id={`reports-${section}-summary-banner`}
         />
       ) : null}

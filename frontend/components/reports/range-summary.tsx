@@ -58,7 +58,7 @@ export function RangeSummaryBanner({
   const rangeLabel =
     range?.from && range?.to
       ? `${formatThaiShortDate(range.from)} – ${formatThaiShortDate(range.to)}`
-      : "ทั้งหมด";
+      : "ตลอดกาล";
 
   const showProfit =
     canSeeMargin &&
