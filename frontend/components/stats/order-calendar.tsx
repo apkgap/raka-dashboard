@@ -176,8 +176,8 @@ export function OrderCalendar({
           >
             {(
               [
-                { id: "orders", label: "Orders" },
-                { id: "revenue", label: "Revenue" },
+                { id: "orders", label: "ออเดอร์" },
+                { id: "revenue", label: "รายได้" },
               ] as const
             ).map((opt) => (
               <button data-testid="stats-order-calendar-button-1"
