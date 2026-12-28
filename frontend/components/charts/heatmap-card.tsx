@@ -535,7 +535,7 @@ export function HeatmapCard({
       for (let weekday = 0; weekday < 7; weekday += 1) {
         const day = new Date(weekStart);
         day.setDate(day.getDate() + weekday);
-        const key = day.toISOString().slice(0, 10);
+        const key = isoDate(day);
         const buyers = byDay.get(key);
         if (!buyers) {
           continue;

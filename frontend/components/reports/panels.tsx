@@ -2048,12 +2048,29 @@ function categoryStack(rows: ProductReportRow[]): {
   rows: { label: string; values: number[] }[];
   series: { label: string; valueKind: "baht" }[];
 } {
-  const byCategory = new Map<string, { profit: number; cost: number }>();
+  const byCategory = new Map<string, { label: string; profit: number; cost: number }>();
   for (const row of rows) {
-    const entry = byCategory.get(row.category) ?? { profit: 0, cost: 0 };
+    const rawKey = (row.category || "unknown").toLowerCase();
+    const displayLabel =
+      rawKey === "unknown"
+        ? "ไม่ระบุ"
+        : rawKey === "mouse"
+          ? "เมาส์"
+          : rawKey === "keyboard"
+            ? "คีย์บอร์ด"
+            : rawKey === "headset"
+              ? "หูฟัง"
+              : rawKey === "keycap"
+                ? "คีย์แคป"
+                : rawKey === "mousepad"
+                  ? "แผ่นรองเมาส์"
+                  : rawKey === "accessory"
+                    ? "จอ / สาย / อุปกรณ์เสริม"
+                    : row.category;
+    const entry = byCategory.get(rawKey) ?? { label: displayLabel, profit: 0, cost: 0 };
     entry.profit += row.profit_satang;
     entry.cost += row.cost_satang;
-    byCategory.set(row.category, entry);
+    byCategory.set(rawKey, entry);
   }
 
   const ordered = [...byCategory.entries()].sort(
@@ -2062,8 +2079,8 @@ function categoryStack(rows: ProductReportRow[]): {
   );
 
   return {
-    rows: ordered.map(([label, entry]) => ({
-      label,
+    rows: ordered.map(([, entry]) => ({
+      label: entry.label,
       values: [entry.profit, entry.cost],
     })),
     series: [
