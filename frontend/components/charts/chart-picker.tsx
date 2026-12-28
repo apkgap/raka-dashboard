@@ -106,7 +106,7 @@ export function ChartPicker({
     <div id="charts-chart-picker-div-1" data-testid="charts-chart-picker-div-1"
       role="radiogroup"
       aria-label={label}
-      className="grid w-full grid-cols-2 items-center gap-1 rounded-lg border bg-muted/40 p-1 sm:inline-flex sm:w-auto sm:flex-wrap"
+      className="grid w-full grid-cols-2 items-center gap-1.5 rounded-lg border border-border bg-muted/70 p-1.5 sm:inline-flex sm:w-auto sm:flex-wrap sm:gap-1 sm:p-1"
     >
       {options.map((option, index) => {
         const checked = option.id === value;
@@ -134,13 +134,13 @@ export function ChartPicker({
             }}
             onKeyDown={(event) => handleKeyDown(event, index)}
             className={cn(
-              "shrink-0 rounded-md px-2.5 py-1 text-center text-xs font-medium transition-colors",
+              "min-h-9 shrink-0 rounded-md border px-3 py-1.5 text-center text-xs font-medium transition-colors sm:min-h-8 sm:px-2.5 sm:py-1",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
               checked
-                ? "bg-background text-foreground shadow-sm"
-                : "text-muted-foreground hover:bg-background/60 hover:text-foreground",
+                ? "border-primary bg-primary font-semibold text-primary-foreground"
+                : "border-border/80 bg-card text-foreground/80 hover:border-ring/60 hover:bg-accent hover:text-foreground",
               disabled &&
-              "cursor-not-allowed opacity-50 hover:bg-transparent hover:text-muted-foreground",
+                "cursor-not-allowed border-border/40 bg-transparent opacity-45 hover:border-border/40 hover:bg-transparent hover:text-muted-foreground",
             )}
           >
             {option.label}
