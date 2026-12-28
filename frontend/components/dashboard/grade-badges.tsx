@@ -1,5 +1,8 @@
 "use client";
 
+import { useState } from "react";
+import { createPortal } from "react-dom";
+
 import { cn } from "@/lib/utils";
 
 export type GradeValue = {
@@ -169,6 +172,11 @@ export function OverallGradeBadge({
   talkCode?: string | null;
   urgencyCode?: string | null;
 }) {
+  const [pos, setPos] = useState<{
+    left: number;
+    top: number;
+    placeAbove: boolean;
+  } | null>(null);
   const code = (grade ?? "").trim().toUpperCase();
 
   if (!code) {
@@ -189,16 +197,39 @@ export function OverallGradeBadge({
       ? `${score.toFixed(2)}/5`
       : null;
 
+  const showTooltip = (el: HTMLElement) => {
+    const rect = el.getBoundingClientRect();
+    const tooltipHeight = 128;
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const placeAbove = spaceBelow < tooltipHeight + 16 && rect.top > tooltipHeight;
+    const halfWidth = 112;
+    const left = Math.max(
+      halfWidth + 8,
+      Math.min(window.innerWidth - halfWidth - 8, rect.left + rect.width / 2),
+    );
+    setPos({
+      left,
+      top: placeAbove ? rect.top - 8 : rect.bottom + 8,
+      placeAbove,
+    });
+  };
+
+  const hideTooltip = () => setPos(null);
+
   return (
     <div
       id={`${id}-wrap`}
       data-testid="dashboard-overall-grade-wrap"
-      className="group relative inline-flex"
+      className="relative inline-flex"
     >
       <button
         id={id}
         data-testid="dashboard-overall-grade-btn"
         type="button"
+        onMouseEnter={(e) => showTooltip(e.currentTarget)}
+        onMouseLeave={hideTooltip}
+        onFocus={(e) => showTooltip(e.currentTarget)}
+        onBlur={hideTooltip}
         className={cn(
           "inline-flex cursor-help items-center gap-1 whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-light transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           step?.tone ?? "text-muted-foreground",
@@ -213,43 +244,52 @@ export function OverallGradeBadge({
         </span>
       </button>
 
-      <div
-        id={`${id}-tooltip`}
-        data-testid="dashboard-overall-grade-tooltip"
-        role="tooltip"
-        className="pointer-events-none absolute left-0 top-full z-50 mt-1.5 hidden w-56 max-w-[calc(100vw-2rem)] flex-col gap-1.5 rounded-lg border border-border bg-popover p-2.5 text-left text-xs text-popover-foreground shadow-lg group-hover:flex group-focus-within:flex sm:left-1/2 sm:-translate-x-1/2"
-      >
-        <div id={`${id}-tooltip-head`} data-testid="dashboard-overall-grade-tooltip-head" className="flex items-center justify-between border-b border-border/60 pb-1 font-medium">
-          <span className="dashboard-overall-grade-tooltip-title" id={`${id}-tooltip-title`} data-testid="dashboard-overall-grade-tooltip-title">
-            {gradeEmoji(code)} เกรดรวม {code}
-          </span>
-          {scoreText ? (
-            <span id={`${id}-tooltip-score`} data-testid="dashboard-overall-grade-tooltip-score" className="tabular-nums text-muted-foreground">
-              {scoreText}
-            </span>
-          ) : null}
-        </div>
-        <div id={`${id}-tooltip-rows`} data-testid="dashboard-overall-grade-tooltip-rows" className="space-y-1">
-          <div id={`${id}-row-price`} data-testid="dashboard-overall-grade-row-price" className="flex items-center justify-between">
-            <span id={`${id}-row-price-lbl`} data-testid="dashboard-overall-grade-row-price-lbl" className="text-muted-foreground">การต่อรอง (45%)</span>
-            <span id={`${id}-row-price-val`} data-testid="dashboard-overall-grade-row-price-val" className="font-medium">
-              {gradeEmoji(priceCode)} {priceCode ?? "-"}
-            </span>
-          </div>
-          <div id={`${id}-row-talk`} data-testid="dashboard-overall-grade-row-talk" className="flex items-center justify-between">
-            <span id={`${id}-row-talk-lbl`} data-testid="dashboard-overall-grade-row-talk-lbl" className="text-muted-foreground">การคุย (35%)</span>
-            <span id={`${id}-row-talk-val`} data-testid="dashboard-overall-grade-row-talk-val" className="font-medium">
-              {gradeEmoji(talkCode)} {talkCode ?? "-"}
-            </span>
-          </div>
-          <div id={`${id}-row-urgency`} data-testid="dashboard-overall-grade-row-urgency" className="flex items-center justify-between">
-            <span id={`${id}-row-urgency-lbl`} data-testid="dashboard-overall-grade-row-urgency-lbl" className="text-muted-foreground">ความด่วน (20%)</span>
-            <span id={`${id}-row-urgency-val`} data-testid="dashboard-overall-grade-row-urgency-val" className="font-medium">
-              {gradeEmoji(urgencyCode)} {urgencyCode ?? "-"}
-            </span>
-          </div>
-        </div>
-      </div>
+      {pos && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              id={`${id}-tooltip`}
+              data-testid="dashboard-overall-grade-tooltip"
+              role="tooltip"
+              style={{ left: pos.left, top: pos.top }}
+              className={cn(
+                "pointer-events-none fixed z-[100] flex w-56 max-w-[calc(100vw-1rem)] -translate-x-1/2 flex-col gap-1.5 rounded-lg border border-border bg-popover p-2.5 text-left text-xs text-popover-foreground shadow-lg",
+                pos.placeAbove && "-translate-y-full",
+              )}
+            >
+              <div id={`${id}-tooltip-head`} data-testid="dashboard-overall-grade-tooltip-head" className="flex items-center justify-between border-b border-border/60 pb-1 font-medium">
+                <span className="dashboard-overall-grade-tooltip-title" id={`${id}-tooltip-title`} data-testid="dashboard-overall-grade-tooltip-title">
+                  {gradeEmoji(code)} เกรดรวม {code}
+                </span>
+                {scoreText ? (
+                  <span id={`${id}-tooltip-score`} data-testid="dashboard-overall-grade-tooltip-score" className="tabular-nums text-muted-foreground">
+                    {scoreText}
+                  </span>
+                ) : null}
+              </div>
+              <div id={`${id}-tooltip-rows`} data-testid="dashboard-overall-grade-tooltip-rows" className="space-y-1">
+                <div id={`${id}-row-price`} data-testid="dashboard-overall-grade-row-price" className="flex items-center justify-between">
+                  <span id={`${id}-row-price-lbl`} data-testid="dashboard-overall-grade-row-price-lbl" className="text-muted-foreground">การต่อรอง (45%)</span>
+                  <span id={`${id}-row-price-val`} data-testid="dashboard-overall-grade-row-price-val" className="font-medium">
+                    {gradeEmoji(priceCode)} {priceCode ?? "-"}
+                  </span>
+                </div>
+                <div id={`${id}-row-talk`} data-testid="dashboard-overall-grade-row-talk" className="flex items-center justify-between">
+                  <span id={`${id}-row-talk-lbl`} data-testid="dashboard-overall-grade-row-talk-lbl" className="text-muted-foreground">การคุย (35%)</span>
+                  <span id={`${id}-row-talk-val`} data-testid="dashboard-overall-grade-row-talk-val" className="font-medium">
+                    {gradeEmoji(talkCode)} {talkCode ?? "-"}
+                  </span>
+                </div>
+                <div id={`${id}-row-urgency`} data-testid="dashboard-overall-grade-row-urgency" className="flex items-center justify-between">
+                  <span id={`${id}-row-urgency-lbl`} data-testid="dashboard-overall-grade-row-urgency-lbl" className="text-muted-foreground">ความด่วน (20%)</span>
+                  <span id={`${id}-row-urgency-val`} data-testid="dashboard-overall-grade-row-urgency-val" className="font-medium">
+                    {gradeEmoji(urgencyCode)} {urgencyCode ?? "-"}
+                  </span>
+                </div>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }
