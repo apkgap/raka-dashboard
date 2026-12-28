@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { RiCalendarScheduleLine, RiCalendarLine, RiGridLine } from "@remixicon/react";
 
 import { AreaTrend } from "@/components/charts/area-trend";
@@ -1040,80 +1041,85 @@ function SummaryCards({
   monthly: MonthlyReportRow[];
 }) {
   const canSeeMargin = useCanSeeMargin();
-  const spark = (pick: (row: MonthlyReportRow) => number) => monthly.map(pick);
+  const hasSpark = monthly.length >= 3;
+  const spark = (pick: (row: MonthlyReportRow) => number, valueKind?: "baht" | "bp") =>
+    hasSpark ? { values: monthly.map(pick), ...(valueKind ? { valueKind } : {}) } : undefined;
+  const linkClass =
+    "block rounded-xl transition hover:ring-1 hover:ring-ring/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
   return (
     <div id="reports-panels-div-1" data-testid="reports-panels-div-1" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <StatCard
-        label="จำนวนออเดอร์"
-        value={formatCount(summary.orders_count)}
-        hint="ไม่นับออเดอร์ที่ยกเลิกหรือคืนเงิน"
-        sparkline={{ values: spark((row) => row.orders_count) }}
-      />
-      <StatCard
-        label="จำนวนสินค้า"
-        value={formatCount(summary.qty_total)}
-        hint="รวมทุกบรรทัดของออเดอร์"
-        sparkline={{ values: spark((row) => row.qty_total) }}
-      />
-      <StatCard
-        label="รายได้"
-        value={formatTHB(summary.revenue_satang)}
-        hint="ยอดขายหลังต่อรอง"
-        sparkline={{
-          values: spark((row) => row.revenue_satang),
-          valueKind: "baht",
-        }}
-      />
-      <StatCard
-        label="ชำระแล้ว"
-        value={formatTHB(summary.paid_satang)}
-        hint="ยอดรับชำระจริง"
-        sparkline={{
-          values: spark((row) => row.paid_satang),
-          valueKind: "baht",
-        }}
-      />
+      <Link id="reports-panels-kpi-orders" data-testid="reports-panels-kpi-orders" href="/orders" className={linkClass} title="กดเพื่อดูรายการออเดอร์">
+        <StatCard
+          label="จำนวนออเดอร์"
+          value={formatCount(summary.orders_count)}
+          hint="ไม่นับออเดอร์ที่ยกเลิกหรือคืนเงิน · กดดูออเดอร์"
+          sparkline={spark((row) => row.orders_count)}
+        />
+      </Link>
+      <Link id="reports-panels-kpi-qty" data-testid="reports-panels-kpi-qty" href="/orders" className={linkClass} title="กดเพื่อดูรายการออเดอร์">
+        <StatCard
+          label="จำนวนสินค้า"
+          value={formatCount(summary.qty_total)}
+          hint="รวมทุกบรรทัดของออเดอร์ · กดดูออเดอร์"
+          sparkline={spark((row) => row.qty_total)}
+        />
+      </Link>
+      <Link id="reports-panels-kpi-revenue" data-testid="reports-panels-kpi-revenue" href="/orders" className={linkClass} title="กดเพื่อดูรายการออเดอร์">
+        <StatCard
+          label="รายได้"
+          value={formatTHB(summary.revenue_satang)}
+          hint="ยอดขายหลังต่อรอง · กดดูออเดอร์"
+          sparkline={spark((row) => row.revenue_satang, "baht")}
+        />
+      </Link>
+      <Link id="reports-panels-kpi-paid" data-testid="reports-panels-kpi-paid" href="/orders" className={linkClass} title="กดเพื่อดูรายการออเดอร์">
+        <StatCard
+          label="ชำระแล้ว"
+          value={formatTHB(summary.paid_satang)}
+          hint="ยอดรับชำระจริง · กดดูออเดอร์"
+          sparkline={spark((row) => row.paid_satang, "baht")}
+        />
+      </Link>
       {canSeeMargin ? (
         <>
-          <StatCard
-            label="ต้นทุน"
-            value={formatTHB(summary.cost_satang)}
-            hint="ต้นทุนสินค้าตาม snapshot"
-            sparkline={{
-              values: spark((row) => row.cost_satang),
-              valueKind: "baht",
-            }}
-          />
-          <StatCard
-            label="กำไร"
-            value={formatTHB(summary.profit_satang)}
-            hint={
-              summary.legacy_profit_satang === null
-                ? undefined
-                : `กำไรเดิมจากสมุดงาน ${formatTHB(summary.legacy_profit_satang)}`
-            }
-            sparkline={{
-              values: spark((row) => row.profit_satang),
-              valueKind: "baht",
-            }}
-          />
-          <StatCard
-            label="Margin"
-            value={formatMargin(summary.margin_bp)}
-            hint={`หลังหักค่าส่ง/ค่ากลางแล้ว · ตามไฟล์ ${formatMargin(summary.legacy_margin_bp)}`}
-            sparkline={{
-              values: spark((row) => row.margin_bp),
-              valueKind: "bp",
-            }}
-          />
+          <Link id="reports-panels-kpi-cost" data-testid="reports-panels-kpi-cost" href="/orders" className={linkClass} title="กดเพื่อดูรายการออเดอร์">
+            <StatCard
+              label="ต้นทุน"
+              value={formatTHB(summary.cost_satang)}
+              hint="ต้นทุนสินค้าตาม snapshot"
+              sparkline={spark((row) => row.cost_satang, "baht")}
+            />
+          </Link>
+          <Link id="reports-panels-kpi-profit" data-testid="reports-panels-kpi-profit" href="/orders" className={linkClass} title="กดเพื่อดูรายการออเดอร์">
+            <StatCard
+              label="กำไร"
+              value={formatTHB(summary.profit_satang)}
+              hint={
+                summary.legacy_profit_satang === null
+                  ? "กดเพื่อดูรายการออเดอร์"
+                  : `กำไรเดิมจากสมุดงาน ${formatTHB(summary.legacy_profit_satang)}`
+              }
+              sparkline={spark((row) => row.profit_satang, "baht")}
+            />
+          </Link>
+          <Link id="reports-panels-kpi-margin" data-testid="reports-panels-kpi-margin" href="/orders" className={linkClass} title="กดเพื่อดูรายการออเดอร์">
+            <StatCard
+              label="Margin"
+              value={formatMargin(summary.margin_bp)}
+              hint={`หลังหักค่าส่ง/ค่ากลางแล้ว · ตามไฟล์ ${formatMargin(summary.legacy_margin_bp)}`}
+              sparkline={spark((row) => row.margin_bp, "bp")}
+            />
+          </Link>
         </>
       ) : null}
-      <StatCard
-        label="จำนวนลูกค้า"
-        value={formatCount(summary.customers_count)}
-        hint="ลูกค้าที่มีออเดอร์ในช่วงนี้"
-      />
+      <Link id="reports-panels-kpi-customers" data-testid="reports-panels-kpi-customers" href="/customers" className={linkClass} title="กดเพื่อดูรายชื่อลูกค้า">
+        <StatCard
+          label="จำนวนลูกค้า"
+          value={formatCount(summary.customers_count)}
+          hint="ลูกค้าที่มีออเดอร์ในช่วงนี้ · กดดูลูกค้า"
+        />
+      </Link>
     </div>
   );
 }
