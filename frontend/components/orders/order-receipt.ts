@@ -594,7 +594,7 @@ export async function renderThermalReceiptCanvas({
     (sum, entry) => sum + Math.max(1, entry.lines.length) * 26 + 34,
     0,
   );
-  const H = 410 + itemsH + (hasDiscount ? 36 : 0) + (order.tracking_no ? 28 : 0) + 210;
+  const H = 410 + itemsH + (hasDiscount ? 36 : 0) + (order.tracking_no ? 28 : 0) + 268;
 
   const canvas = document.createElement("canvas");
   canvas.width = W;
