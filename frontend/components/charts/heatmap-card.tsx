@@ -521,11 +521,17 @@ export function HeatmapCard({
       }
     }
     const byCell = new Map<string, Map<string, HeatmapBuyer[]>>();
-    if (byDay.size === 0) {
+    if (byDay.size === 0 || activeLayout !== "day") {
       return byCell;
     }
     for (const col of grid.cols) {
+      if (!isIsoDate(col.key)) {
+        continue;
+      }
       const weekStart = new Date(`${col.key}T00:00:00`);
+      if (Number.isNaN(weekStart.getTime())) {
+        continue;
+      }
       for (let weekday = 0; weekday < 7; weekday += 1) {
         const day = new Date(weekStart);
         day.setDate(day.getDate() + weekday);
@@ -541,7 +547,7 @@ export function HeatmapCard({
       }
     }
     return byCell;
-  }, [grid.cols, periods]);
+  }, [activeLayout, grid.cols, periods]);
 
   const cellIndex = useMemo(
     () => new Map(grid.cells.map((cell) => [`${cell.row}|${cell.col}`, cell])),
