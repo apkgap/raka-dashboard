@@ -66,7 +66,7 @@ function NavList({
       "group flex h-11 items-center gap-3 rounded-md px-3.5 text-sm font-normal transition-colors",
       active
         ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground"
-        : "text-sidebar-foreground/85 hover:bg-sidebar-accent/65 hover:text-sidebar-accent-foreground",
+        : "text-sidebar-foreground hover:bg-sidebar-accent/65 hover:text-sidebar-accent-foreground",
       collapsed && "justify-center px-0",
     );
 
@@ -124,7 +124,7 @@ function NavList({
                   "flex h-11 flex-1 items-center gap-3 px-3.5 text-sm font-normal",
                   active
                     ? "font-medium text-sidebar-accent-foreground"
-                    : "text-sidebar-foreground/85 hover:text-sidebar-accent-foreground",
+                    : "text-sidebar-foreground hover:text-sidebar-accent-foreground",
                 )}
               >
                 <Icon className="h-4 w-4 shrink-0" />
@@ -137,7 +137,7 @@ function NavList({
                 }
                 aria-expanded={open}
                 aria-label={`${open ? "ย่อ" : "ขยาย"}เมนู ${item.title}`}
-                className="mr-1 flex h-7 w-7 items-center justify-center rounded text-sidebar-foreground/60 hover:bg-sidebar-accent/60"
+                className="mr-1 flex h-7 w-7 items-center justify-center rounded text-sidebar-foreground/85 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground"
               >
                 <RiArrowDownSLine data-testid="layout-app-sidebar-RiArrowDownSLine-1" id={`layout-app-sidebar-RiArrowDownSLine-1-${item.href}`}
                   className={cn("h-3.5 w-3.5 transition-transform", open && "rotate-180")}
@@ -159,7 +159,7 @@ function NavList({
                           "flex h-10 items-center rounded-md px-3 text-sm transition-colors",
                           childIsActive
                             ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground"
-                            : "text-sidebar-foreground/75 hover:bg-sidebar-accent/55 hover:text-sidebar-accent-foreground",
+                            : "text-sidebar-foreground/95 hover:bg-sidebar-accent/55 hover:text-sidebar-accent-foreground",
                         )}
                       >
                         <span id={`layout-app-sidebar-span-2-${child.href}`} data-testid="layout-app-sidebar-span-2" className="min-w-0 truncate">{child.title}</span>
@@ -207,7 +207,7 @@ export function AppSidebar() {
         </div>
         <div id="layout-app-sidebar-div-2" data-testid="layout-app-sidebar-div-2" className="shrink-0 border-t border-sidebar-border p-3.5">
           {!collapsed && (
-            <p id="layout-app-sidebar-p-1" data-testid="layout-app-sidebar-p-1" className="mb-2.5 px-1 text-xs leading-relaxed text-sidebar-foreground/70">
+            <p id="layout-app-sidebar-p-1" data-testid="layout-app-sidebar-p-1" className="mb-2.5 px-1 text-xs leading-relaxed text-sidebar-foreground/85">
               ระบบหลังบ้านแบบ Standalone
             </p>
           )}
