@@ -81,6 +81,8 @@ export type UpdateOrderInput = {
   payment_method_code?: string;
   shipping_address?: string;
   status?: OrderStatus;
+  payment_status?: "unpaid" | "partial" | "paid" | "refunded";
+  paid_total_satang?: number;
   bargained_total_satang?: number;
   shipping_paid_satang?: number;
   shipping_actual_satang?: number;

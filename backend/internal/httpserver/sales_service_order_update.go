@@ -27,6 +27,8 @@ type OrderUpdateRequest struct {
 	PaymentMethodCode    *string                `json:"payment_method_code"`
 	ShippingAddress      *string                `json:"shipping_address"`
 	Status               *string                `json:"status"`
+	PaymentStatus        *string                `json:"payment_status"`
+	PaidTotalSatang      *int64                 `json:"paid_total_satang"`
 	BargainedTotalSatang *int64                 `json:"bargained_total_satang"`
 	ShippingPaidSatang   *int64                 `json:"shipping_paid_satang"`
 	ShippingActualSatang *int64                 `json:"shipping_actual_satang"`
@@ -68,6 +70,21 @@ func parseOrderUpdateRequest(w http.ResponseWriter, r *http.Request) (OrderUpdat
 		}
 	}
 
+	if req.PaymentStatus != nil {
+		ps := strings.TrimSpace(*req.PaymentStatus)
+		switch ps {
+		case "unpaid", "partial", "paid", "refunded":
+			req.PaymentStatus = &ps
+		default:
+			return req, &requestError{
+				code:    apiCodeInvalidField,
+				message: "invalid payment_status",
+			}
+		}
+	}
+	if req.PaidTotalSatang != nil && *req.PaidTotalSatang < 0 {
+		return req, &requestError{code: apiCodeInvalidField, message: "paid_total_satang must be >= 0"}
+	}
 	if req.BargainedTotalSatang != nil && *req.BargainedTotalSatang < 0 {
 		return req, &requestError{code: apiCodeInvalidField, message: "bargained_total_satang must be >= 0"}
 	}
@@ -105,6 +122,8 @@ func (s *salesService) UpdateOrder(ctx context.Context, orderID int64, req Order
 
 	var (
 		currentStatus     string
+		paymentStatus     string
+		paidTotal         int64
 		customerID        int64
 		saleDate          time.Time
 		deliveryChannelID *int16
@@ -119,7 +138,8 @@ func (s *salesService) UpdateOrder(ctx context.Context, orderID int64, req Order
 		notes             *string
 	)
 	err = tx.QueryRow(ctx, `
-		SELECT status, customer_id, sale_date, delivery_channel_id, delivery_method,
+		SELECT status, payment_status, paid_total_satang,
+		       customer_id, sale_date, delivery_channel_id, delivery_method,
 		       payment_method_id, shipping_address,
 		       bargained_total_satang, shipping_paid_satang, shipping_actual_satang,
 		       fees_satang, tracking_no, notes
@@ -127,7 +147,8 @@ func (s *salesService) UpdateOrder(ctx context.Context, orderID int64, req Order
 		WHERE id = $1
 		FOR UPDATE
 	`, orderID).Scan(
-		&currentStatus, &customerID, &saleDate, &deliveryChannelID, &deliveryMethod,
+		&currentStatus, &paymentStatus, &paidTotal,
+		&customerID, &saleDate, &deliveryChannelID, &deliveryMethod,
 		&paymentMethodID, &shippingAddress,
 		&bargained, &shippingPaid, &shippingActual, &fees, &trackingNo, &notes,
 	)
@@ -278,26 +299,35 @@ func (s *salesService) UpdateOrder(ctx context.Context, orderID int64, req Order
 		}
 	}
 
+	if req.PaymentStatus != nil {
+		paymentStatus = *req.PaymentStatus
+	}
+	if req.PaidTotalSatang != nil {
+		paidTotal = *req.PaidTotalSatang
+	}
+
 	if _, err := tx.Exec(ctx, `
 		UPDATE orders
 		SET status = $1,
-		    customer_id = $2,
-		    sale_date = $3,
-		    delivery_channel_id = $4,
-		    delivery_method = $5,
-		    payment_method_id = $6,
-		    shipping_address = $7,
-		    items_subtotal_satang = $8,
-		    bargained_total_satang = $9,
-		    shipping_paid_satang = $10,
-		    shipping_actual_satang = $11,
-		    fees_satang = $12,
-		    cost_total_satang = $13,
+		    payment_status = $2,
+		    paid_total_satang = $3,
+		    customer_id = $4,
+		    sale_date = $5,
+		    delivery_channel_id = $6,
+		    delivery_method = $7,
+		    payment_method_id = $8,
+		    shipping_address = $9,
+		    items_subtotal_satang = $10,
+		    bargained_total_satang = $11,
+		    shipping_paid_satang = $12,
+		    shipping_actual_satang = $13,
+		    fees_satang = $14,
+		    cost_total_satang = $15,
 		    cost_source = 'items',
-		    tracking_no = $14,
-		    notes = $15
-		WHERE id = $16
-	`, nextStatus, customerID, saleDate, deliveryChannelID, deliveryMethod, paymentMethodID, shippingAddress, itemsSubtotal, bargained, shippingPaid, shippingActual, fees, itemsCost, trackingNo, notes, orderID); err != nil {
+		    tracking_no = $16,
+		    notes = $17
+		WHERE id = $18
+	`, nextStatus, paymentStatus, paidTotal, customerID, saleDate, deliveryChannelID, deliveryMethod, paymentMethodID, shippingAddress, itemsSubtotal, bargained, shippingPaid, shippingActual, fees, itemsCost, trackingNo, notes, orderID); err != nil {
 		return nil, fmt.Errorf("update order %d: %w", orderID, err)
 	}
 

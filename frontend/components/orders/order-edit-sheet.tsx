@@ -16,7 +16,10 @@ import type {
   OrderDetailResponse,
   OrderStatus,
 } from "@/types/api";
-import { orderStatusLabels } from "@/components/dashboard/order-status";
+import {
+  orderStatusLabels,
+  paymentStatusLabels,
+} from "@/components/dashboard/order-status";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { EntitySheet } from "@/components/ui/entity-sheet";
 import { Input } from "@/components/ui/input";
@@ -64,6 +67,12 @@ export function OrderEditSheet({
   onUpdated: (next: OrderDetailResponse) => void;
 }) {
   const [status, setStatus] = useState<OrderStatus>(detail.order.status);
+  const [paymentStatus, setPaymentStatus] = useState<
+    "unpaid" | "partial" | "paid" | "refunded"
+  >(detail.order.payment_status);
+  const [paidBaht, setPaidBaht] = useState<string>(
+    satangToBahtInput(detail.order.paid_satang),
+  );
   const [customerId, setCustomerId] = useState<number>(detail.order.customer_id);
   const [customerLabel, setCustomerLabel] = useState<string>(detail.order.customer_name);
   const [customerQuery, setCustomerQuery] = useState("");
@@ -102,6 +111,8 @@ export function OrderEditSheet({
   useEffect(() => {
     if (!open) return;
     setStatus(detail.order.status);
+    setPaymentStatus(detail.order.payment_status);
+    setPaidBaht(satangToBahtInput(detail.order.paid_satang));
     setCustomerId(detail.order.customer_id);
     setCustomerLabel(detail.order.customer_name);
     setCustomerQuery("");
@@ -185,6 +196,8 @@ export function OrderEditSheet({
         payment_method_code: paymentMethodCode,
         shipping_address: shippingAddress,
         status,
+        payment_status: paymentStatus,
+        paid_total_satang: parseBahtToSatang(paidBaht),
         bargained_total_satang: parseBahtToSatang(bargainedBaht),
         shipping_paid_satang: parseBahtToSatang(shippingPaidBaht),
         shipping_actual_satang: parseBahtToSatang(shippingActualBaht),
@@ -664,7 +677,7 @@ export function OrderEditSheet({
 
             <div id="orders-edit-sheet-paymethod-wrap" data-testid="orders-edit-sheet-paymethod-wrap" className="space-y-1.5">
               <Label className="orders-edit-sheet-paymethod-label" id="orders-edit-sheet-paymethod-label" data-testid="orders-edit-sheet-paymethod-label" htmlFor="order-payment-method">
-                ช่องทางชำระเงิน
+                ช่องทาง / รูปแบบชำระ
               </Label>
               <Select
                 value={paymentMethodCode || "__none__"}
@@ -687,6 +700,59 @@ export function OrderEditSheet({
                   ))}
                 </SelectContent>
               </Select>
+            </div>
+          </div>
+
+          <div id="orders-edit-sheet-paystatus-grid" data-testid="orders-edit-sheet-paystatus-grid" className="grid gap-3 sm:grid-cols-2">
+            <div id="orders-edit-sheet-paystatus-wrap" data-testid="orders-edit-sheet-paystatus-wrap" className="space-y-1.5">
+              <Label className="orders-edit-sheet-paystatus-label" id="orders-edit-sheet-paystatus-label" data-testid="orders-edit-sheet-paystatus-label" htmlFor="order-payment-status">
+                สถานะการชำระ (มัดจำ / ผ่อน / ครบ)
+              </Label>
+              <Select
+                value={paymentStatus}
+                onValueChange={(v) => {
+                  const next = v as "unpaid" | "partial" | "paid" | "refunded";
+                  setPaymentStatus(next);
+                  if (next === "paid") {
+                    const total = parseBahtToSatang(bargainedBaht) + parseBahtToSatang(shippingPaidBaht);
+                    setPaidBaht(satangToBahtInput(total));
+                  } else if (next === "unpaid") {
+                    setPaidBaht("0");
+                  }
+                }}
+              >
+                <SelectTrigger className="orders-edit-sheet-paystatus-trigger" id="order-payment-status" data-testid="orders-edit-sheet-paystatus-trigger">
+                  <SelectValue className="orders-edit-sheet-paystatus-val" id="orders-edit-sheet-paystatus-val" data-testid="orders-edit-sheet-paystatus-val" />
+                </SelectTrigger>
+                <SelectContent className="orders-edit-sheet-paystatus-content" id="orders-edit-sheet-paystatus-content" data-testid="orders-edit-sheet-paystatus-content">
+                  {(["unpaid", "partial", "paid", "refunded"] as const).map((ps) => (
+                    <SelectItem className="orders-edit-sheet-paystatus-item"
+                      key={ps}
+                      id={`orders-edit-sheet-paystatus-item-${ps}`}
+                      data-testid="orders-edit-sheet-paystatus-item"
+                      value={ps}
+                    >
+                      {paymentStatusLabels[ps]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div id="orders-edit-sheet-paid-wrap" data-testid="orders-edit-sheet-paid-wrap" className="space-y-1.5">
+              <Label className="orders-edit-sheet-paid-label" id="orders-edit-sheet-paid-label" data-testid="orders-edit-sheet-paid-label" htmlFor="order-paid-baht">
+                ยอดที่รับชำระแล้ว (บาท)
+              </Label>
+              <Input
+                id="order-paid-baht"
+                data-testid="orders-edit-sheet-paid-input"
+                type="number"
+                min={0}
+                step="0.01"
+                value={paidBaht}
+                onChange={(e) => setPaidBaht(e.target.value)}
+                className="tabular-nums"
+              />
             </div>
           </div>
 
