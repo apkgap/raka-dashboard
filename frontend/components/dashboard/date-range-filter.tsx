@@ -6,7 +6,7 @@ import {
   rangePresetLabels,
   type RangePreset,
 } from "@/lib/date-range";
-import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -67,20 +67,24 @@ export function DateRangeFilter({
 
         {preset === "custom" && (
           <div id="dashboard-date-range-filter-div-3" data-testid="dashboard-date-range-filter-div-3" className="flex flex-wrap items-center gap-2">
-            <Input data-testid="dashboard-date-range-filter-Input-1" id="dashboard-date-range-filter-Input-1"
-              type="date"
+            <DatePicker
+              id="dashboard-date-range-filter-Input-1"
+              data-testid="dashboard-date-range-filter-Input-1"
               aria-label="วันที่เริ่มต้น"
-              className="h-11 w-full min-w-0 border-0 bg-muted sm:w-[156px] dark:border dark:border-border dark:bg-background/90"
+              placeholder="วันเริ่มต้น"
+              className="h-11 w-full min-w-0 border-0 bg-muted sm:w-[168px] dark:border dark:border-border dark:bg-background/90"
               value={customFrom}
-              onChange={(event) => onCustomFromChange(event.target.value)}
+              onChange={onCustomFromChange}
             />
             <span id="dashboard-date-range-filter-span-1" data-testid="dashboard-date-range-filter-span-1" className="text-xs text-muted-foreground">ถึง</span>
-            <Input data-testid="dashboard-date-range-filter-Input-2" id="dashboard-date-range-filter-Input-2"
-              type="date"
+            <DatePicker
+              id="dashboard-date-range-filter-Input-2"
+              data-testid="dashboard-date-range-filter-Input-2"
               aria-label="วันที่สิ้นสุด"
-              className="h-11 w-full min-w-0 border-0 bg-muted sm:w-[156px] dark:border dark:border-border dark:bg-background/90"
+              placeholder="วันสิ้นสุด"
+              className="h-11 w-full min-w-0 border-0 bg-muted sm:w-[168px] dark:border dark:border-border dark:bg-background/90"
               value={customTo}
-              onChange={(event) => onCustomToChange(event.target.value)}
+              onChange={onCustomToChange}
             />
           </div>
         )}

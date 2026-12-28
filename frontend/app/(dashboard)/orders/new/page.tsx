@@ -33,6 +33,7 @@ import { PosOrderLines } from "@/components/pos/order-lines";
 import { PosOrderSummary } from "@/components/pos/order-summary";
 import { PosPaymentSheet, type PaymentSubmit } from "@/components/pos/payment-dialog";
 import { PosProductPicker } from "@/components/pos/product-picker";
+import { DatePicker } from "@/components/ui/date-picker";
 import {
   bahtOrZero,
   lineCostSatang,
@@ -562,15 +563,17 @@ export default function NewOrderPage() {
                 <PosField
                   label="วันที่ขาย"
                   htmlFor="pos-sale-date"
-                  hint="รูปแบบ YYYY-MM-DD"
+                  hint="เลือกจากปฏิทิน"
                   error={fieldErrors.rest.sale_date}
                 >
-                  <Input data-testid="orders-new-Input-1" className="orders-new-Input-1 h-11 border-0 bg-muted dark:border dark:border-border dark:bg-background/90"
+                  <DatePicker
                     id="pos-sale-date"
-                    type="date"
+                    data-testid="orders-new-Input-1"
+                    aria-label="วันที่ขาย"
+                    className="orders-new-Input-1 h-11 border-0 bg-muted dark:border dark:border-border dark:bg-background/90"
                     value={saleDate}
                     disabled={saving}
-                    onChange={(event) => setSaleDate(event.target.value)}
+                    onChange={setSaleDate}
                   />
                 </PosField>
 

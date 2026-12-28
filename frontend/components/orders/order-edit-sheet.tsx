@@ -21,6 +21,7 @@ import {
   paymentStatusLabels,
 } from "@/components/dashboard/order-status";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { DatePicker, DateTimePicker } from "@/components/ui/date-picker";
 import { EntitySheet } from "@/components/ui/entity-sheet";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -393,8 +394,8 @@ export function OrderEditSheet({
                       htmlFor={`item-price-${item.id}`}
                       className="whitespace-nowrap text-xs text-muted-foreground"
                     >
-                      <span data-testid="orders-order-edit-sheet-span-1" id={`orders-order-edit-sheet-span-1-${item.id}`} className="sm:hidden">ราคาขาย</span>
-                      <span data-testid="orders-order-edit-sheet-span-2" id={`orders-order-edit-sheet-span-2-${item.id}`} className="hidden sm:inline">ราคาขาย/หน่วย (บาท)</span>
+                      <span className="sm:hidden">ราคาขาย</span>
+                      <span className="hidden sm:inline">ราคาขาย/หน่วย (บาท)</span>
                     </Label>
                     <Input
                       id={`item-price-${item.id}`}
@@ -421,8 +422,8 @@ export function OrderEditSheet({
                         htmlFor={`item-cost-${item.id}`}
                         className="whitespace-nowrap text-xs text-muted-foreground"
                       >
-                        <span data-testid="orders-order-edit-sheet-span-3" id={`orders-order-edit-sheet-span-3-${item.id}`} className="sm:hidden">ต้นทุน</span>
-                        <span data-testid="orders-order-edit-sheet-span-4" id={`orders-order-edit-sheet-span-4-${item.id}`} className="hidden sm:inline">ต้นทุน/หน่วย (บาท)</span>
+                        <span className="sm:hidden">ต้นทุน</span>
+                        <span className="hidden sm:inline">ต้นทุน/หน่วย (บาท)</span>
                       </Label>
                       <Input
                         id={`item-cost-${item.id}`}
@@ -672,12 +673,13 @@ export function OrderEditSheet({
               <Label className="orders-edit-sheet-saledate-label" id="orders-edit-sheet-saledate-label" data-testid="orders-edit-sheet-saledate-label" htmlFor="order-sale-date">
                 วันที่ขาย / เวลา
               </Label>
-              <Input className="orders-edit-sheet-saledate-input"
+              <DateTimePicker
                 id="order-sale-date"
                 data-testid="orders-edit-sheet-saledate-input"
-                type="datetime-local"
+                aria-label="วันที่ขาย / เวลา"
+                className="orders-edit-sheet-saledate-input"
                 value={saleDate}
-                onChange={(e) => setSaleDate(e.target.value)}
+                onChange={setSaleDate}
               />
             </div>
 
@@ -857,12 +859,14 @@ export function OrderEditSheet({
                     <Label className="orders-edit-sheet-inst-due-lbl" id="orders-edit-sheet-inst-due-lbl" data-testid="orders-edit-sheet-inst-due-lbl" htmlFor="order-inst-due">
                       ครบกำหนดชำระ
                     </Label>
-                    <Input className="orders-edit-sheet-inst-due-input"
+                    <DatePicker
                       id="order-inst-due"
                       data-testid="orders-edit-sheet-inst-due-input"
-                      type="date"
+                      aria-label="ครบกำหนดชำระ"
+                      className="orders-edit-sheet-inst-due-input"
+                      clearable
                       value={installmentDueDate}
-                      onChange={(e) => setInstallmentDueDate(e.target.value)}
+                      onChange={setInstallmentDueDate}
                     />
                   </div>
                 </div>
