@@ -350,7 +350,11 @@ export function OrderEditSheet({
                 <div
                   id={`orders-edit-sheet-div-5-${item.id}`}
                   data-testid="orders-edit-sheet-div-5"
-                  className="grid gap-2 sm:grid-cols-3"
+                  className={
+                    canSeeMargin
+                      ? "grid grid-cols-[68px_1fr_1fr] items-end gap-2 sm:grid-cols-3"
+                      : "grid grid-cols-[76px_1fr] items-end gap-2 sm:grid-cols-2"
+                  }
                 >
                   <div
                     id={`orders-edit-sheet-div-6-${item.id}`}
@@ -387,9 +391,10 @@ export function OrderEditSheet({
                       id={`orders-edit-sheet-Label-3-${item.id}`}
                       data-testid="orders-edit-sheet-Label-3"
                       htmlFor={`item-price-${item.id}`}
-                      className="text-xs text-muted-foreground"
+                      className="whitespace-nowrap text-xs text-muted-foreground"
                     >
-                      ราคาขาย/หน่วย (บาท)
+                      <span data-testid="orders-order-edit-sheet-span-1" id={`orders-order-edit-sheet-span-1-${item.id}`} className="sm:hidden">ราคาขาย</span>
+                      <span data-testid="orders-order-edit-sheet-span-2" id={`orders-order-edit-sheet-span-2-${item.id}`} className="hidden sm:inline">ราคาขาย/หน่วย (บาท)</span>
                     </Label>
                     <Input
                       id={`item-price-${item.id}`}
@@ -414,9 +419,10 @@ export function OrderEditSheet({
                         id={`orders-edit-sheet-Label-4-${item.id}`}
                         data-testid="orders-edit-sheet-Label-4"
                         htmlFor={`item-cost-${item.id}`}
-                        className="text-xs text-muted-foreground"
+                        className="whitespace-nowrap text-xs text-muted-foreground"
                       >
-                        ต้นทุน/หน่วย (บาท)
+                        <span data-testid="orders-order-edit-sheet-span-3" id={`orders-order-edit-sheet-span-3-${item.id}`} className="sm:hidden">ต้นทุน</span>
+                        <span data-testid="orders-order-edit-sheet-span-4" id={`orders-order-edit-sheet-span-4-${item.id}`} className="hidden sm:inline">ต้นทุน/หน่วย (บาท)</span>
                       </Label>
                       <Input
                         id={`item-cost-${item.id}`}
