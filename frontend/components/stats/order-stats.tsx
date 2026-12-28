@@ -69,9 +69,15 @@ export function OrderStatsPanel({
   const [stats, setStats] = useState<OrderStats>(EMPTY_STATS);
   const [loading, setLoading] = useState(true);
   const [reloadKey, setReloadKey] = useState(0);
-  const [dailyTab, setDailyTab] = useState<"day" | "week">("day");
+  const [dailyTab, setDailyTab] = useState<"day" | "week" | "month">("day");
   const [openDaily, setOpenDaily] = useState(true);
   const [openMonthly, setOpenMonthly] = useState(false);
+
+  const isAllOrders = !showFinancialBars;
+  const secondTab = isAllOrders
+    ? ({ id: "month", label: "Month" } as const)
+    : ({ id: "week", label: "Week" } as const);
+  const activeDailyTab = dailyTab === "day" ? "day" : secondTab.id;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -260,11 +266,15 @@ export function OrderStatsPanel({
               )}
             />
             <div data-testid="stats-order-stats-div-2" id="stats-order-stats-div-2" className="min-w-0">
-              <p data-testid="stats-order-stats-p-1" id="stats-order-stats-p-1" className="truncate text-sm font-medium">ออเดอร์รายวัน</p>
+              <p data-testid="stats-order-stats-p-1" id="stats-order-stats-p-1" className="truncate text-sm font-medium">
+                {activeDailyTab === "month" ? "ออเดอร์รายเดือน" : "ออเดอร์รายวัน"}
+              </p>
               <p data-testid="stats-order-stats-p-2" id="stats-order-stats-p-2" className="truncate text-xs text-muted-foreground">
                 {bestDay
                   ? `${formatCount(totalOrders)} ออเดอร์ · ขายดีที่สุดวัน${bestDay.label} ${formatCount(bestDay.value)} ออเดอร์`
-                  : "ดูยอดออเดอร์รายวันหรือแยกตามวันในสัปดาห์"}
+                  : isAllOrders
+                    ? "ดูยอดออเดอร์รายวันหรือแยกตามเดือน"
+                    : "ดูยอดออเดอร์รายวันหรือแยกตามวันในสัปดาห์"}
               </p>
             </div>
           </button>
@@ -272,16 +282,16 @@ export function OrderStatsPanel({
           <div data-testid="stats-order-stats-div-3"
             id="order-stats-daily-tabs"
             role="tablist"
-            aria-label="มุมมองออเดอร์รายวัน"
+            aria-label={isAllOrders ? "มุมมองออเดอร์รายวันหรือรายเดือน" : "มุมมองออเดอร์รายวัน"}
             className="inline-flex shrink-0 items-center rounded-md border bg-muted/40 p-0.5 text-xs"
           >
             {(
               [
                 { id: "day", label: "Day" },
-                { id: "week", label: "Week" },
+                secondTab,
               ] as const
             ).map((tab) => {
-              const active = dailyTab === tab.id;
+              const active = activeDailyTab === tab.id;
               return (
                 <button data-testid="stats-order-stats-button-2"
                   id={`order-stats-daily-tab-${tab.id}`}
@@ -312,7 +322,7 @@ export function OrderStatsPanel({
             id="order-stats-panel-daily"
             className="border-t px-3 py-3 sm:px-4"
           >
-            {dailyTab === "day" ? (
+            {activeDailyTab === "day" ? (
               stats.heatmap ? (
                 showFinancialBars ? (
                   <OrderCalendar
@@ -334,6 +344,19 @@ export function OrderStatsPanel({
                   {stats.heatmapError ?? "ยังไม่มีข้อมูลรายวัน"}
                 </p>
               )
+            ) : activeDailyTab === "month" ? (
+              <BarsChart
+                title="ออเดอร์รายเดือน"
+                description="จำนวนออเดอร์รวมของแต่ละเดือนทั้งหมด"
+                rows={stats.monthly.map((row) => ({
+                  label: formatMonth(row.month),
+                  values: [row.orders_count],
+                }))}
+                series={[{ label: "ออเดอร์", valueKind: "count" }]}
+                sort="none"
+                height="sm"
+                emptyMessage="ยังไม่มีข้อมูลรายเดือน"
+              />
             ) : (
               <BarsChart
                 title="ออเดอร์ตามวันในสัปดาห์"
