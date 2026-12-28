@@ -1,7 +1,6 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import Link from "next/link";
 import { RiCalendarScheduleLine, RiCalendarLine, RiGridLine } from "@remixicon/react";
 
 import { AreaTrend } from "@/components/charts/area-trend";
@@ -1036,90 +1035,117 @@ function SalesTimeSection({
 function SummaryCards({
   summary,
   monthly,
+  range,
 }: {
   summary: ReportSummary;
   monthly: MonthlyReportRow[];
+  range?: { from?: string; to?: string };
 }) {
   const canSeeMargin = useCanSeeMargin();
+  const openDrilldown = useReportDrilldown();
   const hasSpark = monthly.length >= 3;
   const spark = (pick: (row: MonthlyReportRow) => number, valueKind?: "baht" | "bp") =>
     hasSpark ? { values: monthly.map(pick), ...(valueKind ? { valueKind } : {}) } : undefined;
-  const linkClass =
-    "block rounded-xl transition hover:ring-1 hover:ring-ring/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  const btnClass =
+    "block w-full rounded-xl text-left transition hover:ring-1 hover:ring-ring/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
+  const openOrdersPopup = (key: string, label: string) => {
+    if (!openDrilldown) return;
+    const months = monthly.map((r) => r.month).sort();
+    const fallbackFrom = months[0] ? `${months[0]}-01` : "";
+    const fallbackTo = months[months.length - 1]
+      ? (() => {
+          const [y, m] = months[months.length - 1].split("-").map(Number);
+          const last = new Date(y, m, 0).getDate();
+          return `${y}-${String(m).padStart(2, "0")}-${String(last).padStart(2, "0")}`;
+        })()
+      : "";
+    const from = range?.from || fallbackFrom;
+    const to = range?.to || fallbackTo;
+    if (!from || !to) return;
+    openDrilldown({
+      key: `kpi-${key}`,
+      label,
+      from,
+      to,
+      orders: summary.orders_count,
+      revenue: summary.revenue_satang,
+    });
+  };
 
   return (
     <div id="reports-panels-div-1" data-testid="reports-panels-div-1" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <Link id="reports-panels-kpi-orders" data-testid="reports-panels-kpi-orders" href="/orders" className={linkClass} title="กดเพื่อดูรายการออเดอร์">
+      <button type="button" id="reports-panels-kpi-orders" data-testid="reports-panels-kpi-orders" onClick={() => openOrdersPopup("orders", "ออเดอร์ทั้งหมดในช่วงนี้")} className={btnClass} title="กดเพื่อเปิดดูรายการออเดอร์">
         <StatCard
           label="จำนวนออเดอร์"
           value={formatCount(summary.orders_count)}
-          hint="ไม่นับออเดอร์ที่ยกเลิกหรือคืนเงิน · กดดูออเดอร์"
+          hint="ไม่นับออเดอร์ที่ยกเลิกหรือคืนเงิน · กดดู"
           sparkline={spark((row) => row.orders_count)}
         />
-      </Link>
-      <Link id="reports-panels-kpi-qty" data-testid="reports-panels-kpi-qty" href="/orders" className={linkClass} title="กดเพื่อดูรายการออเดอร์">
+      </button>
+      <button type="button" id="reports-panels-kpi-qty" data-testid="reports-panels-kpi-qty" onClick={() => openOrdersPopup("qty", "ออเดอร์ตามจำนวนสินค้า")} className={btnClass} title="กดเพื่อเปิดดูรายการออเดอร์">
         <StatCard
           label="จำนวนสินค้า"
           value={formatCount(summary.qty_total)}
-          hint="รวมทุกบรรทัดของออเดอร์ · กดดูออเดอร์"
+          hint="รวมทุกบรรทัดของออเดอร์ · กดดู"
           sparkline={spark((row) => row.qty_total)}
         />
-      </Link>
-      <Link id="reports-panels-kpi-revenue" data-testid="reports-panels-kpi-revenue" href="/orders" className={linkClass} title="กดเพื่อดูรายการออเดอร์">
+      </button>
+      <button type="button" id="reports-panels-kpi-revenue" data-testid="reports-panels-kpi-revenue" onClick={() => openOrdersPopup("revenue", "ออเดอร์ตามรายได้")} className={btnClass} title="กดเพื่อเปิดดูรายการออเดอร์">
         <StatCard
           label="รายได้"
           value={formatTHB(summary.revenue_satang)}
-          hint="ยอดขายหลังต่อรอง · กดดูออเดอร์"
+          hint="ยอดขายหลังต่อรอง · กดดู"
           sparkline={spark((row) => row.revenue_satang, "baht")}
         />
-      </Link>
-      <Link id="reports-panels-kpi-paid" data-testid="reports-panels-kpi-paid" href="/orders" className={linkClass} title="กดเพื่อดูรายการออเดอร์">
+      </button>
+      <button type="button" id="reports-panels-kpi-paid" data-testid="reports-panels-kpi-paid" onClick={() => openOrdersPopup("paid", "ออเดอร์ที่รับชำระแล้ว")} className={btnClass} title="กดเพื่อเปิดดูรายการออเดอร์">
         <StatCard
           label="ชำระแล้ว"
           value={formatTHB(summary.paid_satang)}
-          hint="ยอดรับชำระจริง · กดดูออเดอร์"
+          hint="ยอดรับชำระจริง · กดดู"
           sparkline={spark((row) => row.paid_satang, "baht")}
         />
-      </Link>
+      </button>
       {canSeeMargin ? (
         <>
-          <Link id="reports-panels-kpi-cost" data-testid="reports-panels-kpi-cost" href="/orders" className={linkClass} title="กดเพื่อดูรายการออเดอร์">
+          <button type="button" id="reports-panels-kpi-cost" data-testid="reports-panels-kpi-cost" onClick={() => openOrdersPopup("cost", "ออเดอร์ตามต้นทุน")} className={btnClass} title="กดเพื่อเปิดดูรายการออเดอร์">
             <StatCard
               label="ต้นทุน"
               value={formatTHB(summary.cost_satang)}
-              hint="ต้นทุนสินค้าตาม snapshot"
+              hint="ต้นทุนสินค้าตาม snapshot · กดดู"
               sparkline={spark((row) => row.cost_satang, "baht")}
             />
-          </Link>
-          <Link id="reports-panels-kpi-profit" data-testid="reports-panels-kpi-profit" href="/orders" className={linkClass} title="กดเพื่อดูรายการออเดอร์">
+          </button>
+          <button type="button" id="reports-panels-kpi-profit" data-testid="reports-panels-kpi-profit" onClick={() => openOrdersPopup("profit", "ออเดอร์ตามกำไร")} className={btnClass} title="กดเพื่อเปิดดูรายการออเดอร์">
             <StatCard
               label="กำไร"
               value={formatTHB(summary.profit_satang)}
               hint={
                 summary.legacy_profit_satang === null
-                  ? "กดเพื่อดูรายการออเดอร์"
+                  ? "กดดูรายการออเดอร์"
                   : `กำไรเดิมจากสมุดงาน ${formatTHB(summary.legacy_profit_satang)}`
               }
               sparkline={spark((row) => row.profit_satang, "baht")}
             />
-          </Link>
-          <Link id="reports-panels-kpi-margin" data-testid="reports-panels-kpi-margin" href="/orders" className={linkClass} title="กดเพื่อดูรายการออเดอร์">
+          </button>
+          <button type="button" id="reports-panels-kpi-margin" data-testid="reports-panels-kpi-margin" onClick={() => openOrdersPopup("margin", "ออเดอร์ตาม Margin")} className={btnClass} title="กดเพื่อเปิดดูรายการออเดอร์">
             <StatCard
               label="Margin"
               value={formatMargin(summary.margin_bp)}
               hint={`หลังหักค่าส่ง/ค่ากลางแล้ว · ตามไฟล์ ${formatMargin(summary.legacy_margin_bp)}`}
               sparkline={spark((row) => row.margin_bp, "bp")}
             />
-          </Link>
+          </button>
         </>
       ) : null}
-      <Link id="reports-panels-kpi-customers" data-testid="reports-panels-kpi-customers" href="/customers" className={linkClass} title="กดเพื่อดูรายชื่อลูกค้า">
+      <button type="button" id="reports-panels-kpi-customers" data-testid="reports-panels-kpi-customers" onClick={() => openOrdersPopup("customers", "ออเดอร์ของลูกค้าในช่วงนี้")} className={btnClass} title="กดเพื่อเปิดดูรายการออเดอร์">
         <StatCard
           label="จำนวนลูกค้า"
           value={formatCount(summary.customers_count)}
-          hint="ลูกค้าที่มีออเดอร์ในช่วงนี้ · กดดูลูกค้า"
+          hint="ลูกค้าที่มีออเดอร์ในช่วงนี้ · กดดู"
         />
-      </Link>
+      </button>
     </div>
   );
 }
@@ -1146,7 +1172,7 @@ function SummaryFallback() {
 // ภาพรวม
 // ---------------------------------------------------------------------------
 
-function OverviewPanel({ base, view }: ReportsPanelProps) {
+function OverviewPanel({ base, view, salesHeatmap }: ReportsPanelProps) {
   const canSeeMargin = useCanSeeMargin();
   const openDrilldown = useReportDrilldown();
   const monthMap = buildMonthLabelMap(base.monthly.map((row) => row.month));
@@ -1277,7 +1303,7 @@ function OverviewPanel({ base, view }: ReportsPanelProps) {
   return (
     <>
       {base.summary ? (
-        <SummaryCards summary={base.summary} monthly={base.monthly} />
+        <SummaryCards summary={base.summary} monthly={base.monthly} range={salesHeatmap.range} />
       ) : (
         <SummaryFallback />
       )}
