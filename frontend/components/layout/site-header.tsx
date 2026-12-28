@@ -58,7 +58,7 @@ export function SiteHeader() {
   }
 
   return (
-    <header id="layout-site-header-header-1" data-testid="layout-site-header-header-1" className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b bg-background/95 px-4 backdrop-blur md:px-6">
+    <header id="layout-site-header-header-1" data-testid="layout-site-header-header-1" className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b bg-background px-4 transform-gpu [will-change:transform] md:px-6">
       <Button data-testid="layout-site-header-Button-1" id="layout-site-header-Button-1"
         variant="ghost"
         size="icon"
