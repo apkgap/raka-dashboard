@@ -39,7 +39,9 @@ function Calendar({
         month_caption:
           "relative z-10 flex h-9 items-center justify-center px-9",
         caption_label:
-          "inline-flex items-center gap-1 text-sm font-semibold text-foreground",
+          captionLayout === "dropdown"
+            ? "sr-only"
+            : "inline-flex items-center gap-1 text-sm font-semibold text-foreground",
         dropdowns: "relative z-20 inline-flex items-center gap-1.5",
         dropdown_root: "relative inline-flex items-center",
         dropdown: cn(
