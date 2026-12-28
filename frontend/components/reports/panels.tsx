@@ -245,10 +245,10 @@ const WEEKDAY_HOUR_QUESTION = {
 const WEEKDAY_LABELS = ["จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส.", "อา."];
 
 const MATRIX_GRAIN = [
-  { id: "day", label: "Day" },
-  { id: "week", label: "Week" },
-  { id: "month", label: "Month" },
-  { id: "year", label: "Year" },
+  { id: "day", label: "รายวัน" },
+  { id: "week", label: "รายสัปดาห์" },
+  { id: "month", label: "รายเดือน" },
+  { id: "year", label: "รายปี" },
 ];
 
 /** The sales card's grains. */
@@ -472,6 +472,7 @@ function DrilldownMatrixHeatmap({
   const openDrilldown = drillCtx?.open ?? null;
   const activeRange = drillCtx?.range;
   const [grain, setGrain] = useState<MatrixGrain>("month");
+  const [dayMonth, setDayMonth] = useState<string>("");
   const [grainReport, setGrainReport] = useState<MatrixReport | null>(null);
   const [grainLoading, setGrainLoading] = useState(false);
   const cacheRef = useRef(new Map<string, MatrixReport>());
@@ -483,6 +484,7 @@ function DrilldownMatrixHeatmap({
   useEffect(() => {
     cacheRef.current.clear();
     setGrainReport(null);
+    setDayMonth("");
   }, [dimension, rangeFrom, rangeTo]);
 
   useEffect(() => {
@@ -528,55 +530,72 @@ function DrilldownMatrixHeatmap({
   const activeReport = grain === "month" ? report : grainReport;
   const baseGrid = matrixGrid(activeReport);
 
-  // Fill every consecutive calendar day so Day view shows full months (28-31 days)
-  // in exact chronological order instead of skipping days with zero orders.
+  // Collect available YYYY-MM months for Day view so we paginate one readable
+  // month (28-31 columns) at a time instead of squishing 300+ slivers.
+  const isoRe = /^\d{4}-\d{2}-\d{2}$/;
+  const availableDayMonths =
+    grain === "day"
+      ? [
+          ...new Set(
+            baseGrid.cols
+              .map((col) => col.key)
+              .filter((key) => isoRe.test(key))
+              .map((key) => key.slice(0, 7)),
+          ),
+        ].sort()
+      : [];
+
+  const activeDayMonth =
+    grain === "day" && availableDayMonths.length > 0
+      ? availableDayMonths.includes(dayMonth)
+        ? dayMonth
+        : availableDayMonths[availableDayMonths.length - 1]
+      : "";
+
+  const activeDayMonthIdx = activeDayMonth
+    ? availableDayMonths.indexOf(activeDayMonth)
+    : -1;
+
   const fullDayCols = (() => {
-    if (grain !== "day" || baseGrid.cols.length === 0) {
+    if (grain !== "day" || !activeDayMonth) {
       return null;
     }
-    const isoRe = /^\d{4}-\d{2}-\d{2}$/;
-    const validKeys = baseGrid.cols
-      .map((col) => col.key)
-      .filter((key) => isoRe.test(key))
-      .sort();
-    if (validKeys.length === 0) {
-      return null;
-    }
-    const first = new Date(`${validKeys[0].slice(0, 7)}-01T00:00:00`);
-    const lastYM = validKeys[validKeys.length - 1].slice(0, 7);
-    const [lastY, lastM] = lastYM.split("-").map(Number);
-    const last = new Date(lastY, lastM, 0); // last calendar day of that month
-    const cols: { key: string; label: string; month: string }[] = [];
-    const cursor = new Date(first);
-    let prevMonth = "";
-    while (cursor <= last) {
-      const y = cursor.getFullYear();
-      const m = String(cursor.getMonth() + 1).padStart(2, "0");
-      const d = String(cursor.getDate()).padStart(2, "0");
-      const key = `${y}-${m}-${d}`;
-      const monthKey = `${y}-${m}`;
+    const [y, m] = activeDayMonth.split("-").map(Number);
+    if (!y || !m) return null;
+    const daysInMonth = new Date(y, m, 0).getDate();
+    const cols: { key: string; label: string }[] = [];
+    for (let day = 1; day <= daysInMonth; day += 1) {
       cols.push({
-        key,
-        label: monthKey !== prevMonth ? formatMonth(monthKey) : "",
-        month: monthKey,
+        key: `${activeDayMonth}-${String(day).padStart(2, "0")}`,
+        label: String(day),
       });
-      prevMonth = monthKey;
-      cursor.setDate(cursor.getDate() + 1);
     }
     return cols;
   })();
 
+  const normalizeRowLabel = (label: string) =>
+    label.toLowerCase() === "unknown" ? "ไม่ระบุหมวด" : label;
+
+  const filteredCells =
+    grain === "day" && activeDayMonth
+      ? baseGrid.cells.filter((cell) => cell.col.startsWith(`${activeDayMonth}-`))
+      : baseGrid.cells;
+
   const enrichedMatrix: HeatmapMatrix = {
-    rows: baseGrid.rows,
+    rows: baseGrid.rows.map((row) => ({
+      ...row,
+      label: normalizeRowLabel(row.label),
+    })),
     cols: fullDayCols
-      ? fullDayCols.map((col) => ({ key: col.key, label: col.label }))
+      ? fullDayCols
       : baseGrid.cols.map((col) => ({
           key: col.key,
           label: colLabelForGrain(col.key, grain),
         })),
-    cells: baseGrid.cells.map((cell) => {
+    cells: filteredCells.map((cell) => {
       const bounds = colBoundsForGrain(cell.col, grain);
-      const rowLabel = baseGrid.rows.find((row) => row.key === cell.row)?.label;
+      const rawRowLabel = baseGrid.rows.find((row) => row.key === cell.row)?.label;
+      const rowLabel = rawRowLabel ? normalizeRowLabel(rawRowLabel) : undefined;
       const colLabel = colLabelForGrain(cell.col, grain);
       return {
         ...cell,
@@ -596,21 +615,58 @@ function DrilldownMatrixHeatmap({
           : "เดือน";
 
   return (
-    <HeatmapCard
-      title={title}
-      description={description}
-      icon={<RiGridLine className="h-4 w-4" />}
-      layout="matrix"
-      matrix={enrichedMatrix}
-      grainOptions={MATRIX_GRAIN}
-      grain={grain}
-      onGrainChange={(next) => setGrain(next as MatrixGrain)}
-      periodNoun={periodNoun}
-      onCellClick={openDrilldown ?? undefined}
-      emptyMessage={
-        grainLoading ? "กำลังโหลดข้อมูล..." : "ยังไม่มีข้อมูลพอสำหรับเมทริกซ์"
-      }
-    />
+    <div className="space-y-2">
+      {grain === "day" && activeDayMonth && availableDayMonths.length > 0 && (
+        <div
+          id={`reports-matrix-day-pager-${dimension ?? "default"}`}
+          data-testid="reports-matrix-day-pager"
+          className="flex items-center justify-between gap-2 rounded-lg border border-border bg-card px-3 py-2 text-xs"
+        >
+          <button
+            type="button"
+            disabled={activeDayMonthIdx <= 0}
+            onClick={() => {
+              if (activeDayMonthIdx > 0) {
+                setDayMonth(availableDayMonths[activeDayMonthIdx - 1]);
+              }
+            }}
+            className="rounded-md border border-border bg-background px-2.5 py-1 font-medium text-foreground transition hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            ← เดือนก่อน
+          </button>
+          <span className="font-semibold text-foreground">
+            รายวัน: {formatMonth(activeDayMonth)} ({activeDayMonthIdx + 1}/{availableDayMonths.length})
+          </span>
+          <button
+            type="button"
+            disabled={activeDayMonthIdx < 0 || activeDayMonthIdx >= availableDayMonths.length - 1}
+            onClick={() => {
+              if (activeDayMonthIdx >= 0 && activeDayMonthIdx < availableDayMonths.length - 1) {
+                setDayMonth(availableDayMonths[activeDayMonthIdx + 1]);
+              }
+            }}
+            className="rounded-md border border-border bg-background px-2.5 py-1 font-medium text-foreground transition hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            เดือนถัดไป →
+          </button>
+        </div>
+      )}
+      <HeatmapCard
+        title={title}
+        description={description}
+        icon={<RiGridLine className="h-4 w-4" />}
+        layout="matrix"
+        matrix={enrichedMatrix}
+        grainOptions={MATRIX_GRAIN}
+        grain={grain}
+        onGrainChange={(next) => setGrain(next as MatrixGrain)}
+        periodNoun={periodNoun}
+        onCellClick={openDrilldown ?? undefined}
+        emptyMessage={
+          grainLoading ? "กำลังโหลดข้อมูล..." : "ยังไม่มีข้อมูลพอสำหรับเมทริกซ์"
+        }
+      />
+    </div>
   );
 }
 
