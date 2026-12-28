@@ -138,9 +138,9 @@ const DEFAULT_METRIC: ChartPickerOption[] = [
 ];
 
 const DEFAULT_GRAINS: ChartPickerOption[] = [
-  { id: "day", label: "Day" },
-  { id: "month", label: "Month" },
-  { id: "year", label: "Year" },
+  { id: "day", label: "รายวัน" },
+  { id: "month", label: "รายเดือน" },
+  { id: "year", label: "รายปี" },
 ];
 
 type GridCell = {

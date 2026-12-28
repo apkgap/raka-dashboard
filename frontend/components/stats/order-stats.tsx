@@ -11,6 +11,11 @@ import { LineChartTrend } from "@/components/charts/line-trend";
 import { reasonText } from "@/components/stats/errors";
 import { MonthlyFinancialBars } from "@/components/stats/monthly-financial-bars";
 import { OrderCalendar } from "@/components/stats/order-calendar";
+import {
+  RangeSummaryBanner,
+  formatThaiShortDate,
+  getDailyVisualMode,
+} from "@/components/reports/range-summary";
 import { StatSection, type StatOption } from "@/components/stats/stat-section";
 import { getSalesHeatmap } from "@/lib/api/analytics";
 import { getActivityReport, getMonthlyReport, getReportSummary } from "@/lib/api/reports";
@@ -75,9 +80,10 @@ export function OrderStatsPanel({
 
   const isAllOrders = !showFinancialBars;
   const secondTab = isAllOrders
-    ? ({ id: "month", label: "Month" } as const)
-    : ({ id: "week", label: "Week" } as const);
+    ? ({ id: "month", label: "รายเดือน" } as const)
+    : ({ id: "week", label: "วันในสัปดาห์" } as const);
   const activeDailyTab = dailyTab === "day" ? "day" : secondTab.id;
+  const dailyVisualMode = getDailyVisualMode(range);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -245,7 +251,16 @@ export function OrderStatsPanel({
 
   return (
     <div id="stats-order-stats-div-1" data-testid="stats-order-stats-div-1" className="space-y-3">
-      {/* Accordion 1: ออเดอร์รายวัน (Day Heatmap / Week Weekday Bars) */}
+      {stats.summary ? (
+        <RangeSummaryBanner
+          summary={stats.summary}
+          range={range}
+          prefix={isAllOrders ? "สรุปออเดอร์รวม" : "ช่วงที่เลือก"}
+          id="order-stats-summary-banner"
+        />
+      ) : null}
+
+      {/* Accordion 1: ออเดอร์รายวัน (Adaptive: Bars / Calendar / Heatmap) */}
       <section data-testid="stats-order-stats-section-1"
         id="order-stats-accordion-daily"
         className="overflow-hidden rounded-lg border bg-card"
@@ -287,7 +302,7 @@ export function OrderStatsPanel({
           >
             {(
               [
-                { id: "day", label: "Day" },
+                { id: "day", label: "รายวัน" },
                 secondTab,
               ] as const
             ).map((tab) => {
@@ -324,7 +339,22 @@ export function OrderStatsPanel({
           >
             {activeDailyTab === "day" ? (
               stats.heatmap ? (
-                showFinancialBars ? (
+                dailyVisualMode === "bars" ? (
+                  <BarsChart
+                    title="ยอดขายรายวัน (กราฟแท่ง)"
+                    description="ช่วงสั้นแสดงเป็นแท่งเพื่อให้เทียบแต่ละวันได้ง่าย"
+                    rows={[...stats.heatmap]
+                      .sort((a, b) => a.key.localeCompare(b.key))
+                      .map((p) => ({
+                        label: formatThaiShortDate(p.key),
+                        values: [p.orders_count],
+                      }))}
+                    series={[{ label: "ออเดอร์", valueKind: "count" }]}
+                    sort="none"
+                    height="sm"
+                    emptyMessage="ยังไม่มีออเดอร์ในช่วงนี้"
+                  />
+                ) : dailyVisualMode === "calendar" ? (
                   <OrderCalendar
                     periods={stats.heatmap}
                     range={{ from: range.from, to: range.to }}

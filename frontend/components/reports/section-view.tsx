@@ -40,6 +40,7 @@ import {
 import { LoadError } from "@/components/dashboard/load-error";
 import { NoAccess } from "@/components/dashboard/no-access";
 import { PageHeader } from "@/components/layout/page-header";
+import { RangeSummaryBanner } from "@/components/reports/range-summary";
 import {
   ReportsPanel,
   type BaseReports,
@@ -546,6 +547,14 @@ export function ReportsSectionView({
       )}
 
       <ReportsSubNav section={section} active={view} />
+
+      {!loading && base.summary ? (
+        <RangeSummaryBanner
+          summary={base.summary}
+          range={range ?? undefined}
+          id={`reports-${section}-summary-banner`}
+        />
+      ) : null}
 
       {loading && !reports ? (
         <SectionSkeleton />

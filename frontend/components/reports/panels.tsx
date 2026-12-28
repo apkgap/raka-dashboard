@@ -18,6 +18,10 @@ import {
   KpiDetailSheet,
   type KpiPopupKind,
 } from "@/components/reports/kpi-detail-sheet";
+import {
+  formatThaiShortDate,
+  rangeDayCount,
+} from "@/components/reports/range-summary";
 import { LineChartTrend } from "@/components/charts/line-trend";
 import { StackedBars } from "@/components/charts/stacked-bars";
 import { StatCard } from "@/components/dashboard/stat-card";
@@ -249,10 +253,10 @@ const MATRIX_GRAIN = [
 
 /** The sales card's grains. */
 const SALES_GRAINS = [
-  { id: "day", label: "Day" },
-  { id: "weekday", label: "Weekday" },
-  { id: "month", label: "Month" },
-  { id: "year", label: "Year" },
+  { id: "day", label: "รายวัน" },
+  { id: "weekday", label: "วันในสัปดาห์" },
+  { id: "month", label: "รายเดือน" },
+  { id: "year", label: "รายปี" },
 ];
 
 // ---------------------------------------------------------------------------
@@ -859,60 +863,6 @@ function buildMonthWeekdayMatrix(
       };
     }),
   };
-}
-
-function rangeDayCount(range?: { from?: string; to?: string }): number | null {
-  if (!range?.from || !range?.to) return null;
-  const start = new Date(`${range.from}T00:00:00`);
-  const end = new Date(`${range.to}T00:00:00`);
-  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return null;
-  return Math.max(1, Math.round((end.getTime() - start.getTime()) / 86_400_000) + 1);
-}
-
-function formatThaiShortDate(iso: string): string {
-  const d = new Date(`${iso}T00:00:00`);
-  if (Number.isNaN(d.getTime())) return iso;
-  return `${d.getDate()} ${d.toLocaleString("th-TH", { month: "short" })} ${d.getFullYear() + 543}`;
-}
-
-function SalesSummaryBanner({
-  summary,
-  range,
-}: {
-  summary: ReportSummary;
-  range?: { from?: string; to?: string };
-}) {
-  const canSeeMargin = useCanSeeMargin();
-  const avg =
-    summary.orders_count > 0
-      ? Math.round(summary.revenue_satang / summary.orders_count)
-      : 0;
-  const rangeLabel =
-    range?.from && range?.to
-      ? `${formatThaiShortDate(range.from)} – ${formatThaiShortDate(range.to)}`
-      : "ทั้งหมด";
-
-  return (
-    <div
-      id="reports-sales-summary-banner"
-      data-testid="reports-sales-summary-banner"
-      className="rounded-xl border border-border bg-card px-4 py-3 text-sm leading-relaxed text-foreground"
-    >
-      <span className="font-medium text-muted-foreground">ช่วงที่เลือก ({rangeLabel}): </span>
-      ขายได้ <strong className="tabular-nums">{formatCount(summary.orders_count)}</strong> ออเดอร์
-      {" · "}
-      รายได้ <strong className="tabular-nums">{formatTHB(summary.revenue_satang)}</strong>
-      {canSeeMargin ? (
-        <>
-          {" · "}
-          กำไรสุทธิ <strong className="tabular-nums">{formatTHB(summary.profit_satang)}</strong>{" "}
-          <span className="text-muted-foreground tabular-nums">({formatMargin(summary.margin_bp)})</span>
-        </>
-      ) : null}
-      {" · "}
-      เฉลี่ย <strong className="tabular-nums">{formatTHB(avg)}</strong>/ออเดอร์
-    </div>
-  );
 }
 
 function SalesTimeSection({
@@ -1609,10 +1559,7 @@ function SalesPanel({ base, extras, states, view, salesHeatmap }: ReportsPanelPr
     return (
       <>
         {base.summary ? (
-          <>
-            <SalesSummaryBanner summary={base.summary} range={salesHeatmap.range} />
-            <SummaryCards summary={base.summary} monthly={base.monthly} range={salesHeatmap.range} />
-          </>
+          <SummaryCards summary={base.summary} monthly={base.monthly} range={salesHeatmap.range} />
         ) : null}
         <SalesTimeSection heatmap={salesHeatmap} activityDays={extras.activity?.by_day} />
         <TimePanel
@@ -1629,10 +1576,7 @@ function SalesPanel({ base, extras, states, view, salesHeatmap }: ReportsPanelPr
   return (
     <>
       {base.summary ? (
-        <>
-          <SalesSummaryBanner summary={base.summary} range={salesHeatmap.range} />
-          <SummaryCards summary={base.summary} monthly={base.monthly} range={salesHeatmap.range} />
-        </>
+        <SummaryCards summary={base.summary} monthly={base.monthly} range={salesHeatmap.range} />
       ) : null}
       <SalesTimeSection heatmap={salesHeatmap} activityDays={extras.activity?.by_day} />
 
