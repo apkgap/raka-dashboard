@@ -146,9 +146,9 @@ export function HeatmapOrdersSheet({
       description={
         activeFrom && activeTo
           ? activeFrom === activeTo
-            ? `วันที่ ${formatShortDate(activeFrom)}`
-            : `ช่วง ${formatShortDate(activeFrom)} – ${formatShortDate(activeTo)}`
-          : undefined
+            ? `วันที่ ${formatShortDate(activeFrom)} · แสดงเฉพาะออเดอร์ในวันนั้น (กดที่เลขออเดอร์เพื่อดูรายละเอียด)`
+            : `ช่วง ${formatShortDate(activeFrom)} – ${formatShortDate(activeTo)} · รวมออเดอร์ตามช่วงวันที่เลือกในหน้าหลัก (กดที่เลขออเดอร์เพื่อดูรายละเอียด)`
+          : "แสดงรายการออเดอร์ตามตัวกรองที่เลือก (กดที่เลขออเดอร์เพื่อดูรายละเอียด)"
       }
       size="lg"
       desktopCentered
