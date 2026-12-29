@@ -290,7 +290,7 @@ export default function DispositionsPage() {
         }}
         filterFields={
           <div className="min-w-0 space-y-1 sm:col-span-2">
-            <span className="text-[11px] font-medium text-muted-foreground">ประเภท</span>
+            <span className="text-[13px] font-medium text-muted-foreground">ประเภท</span>
             <FilterSelect
               value={type}
               onChange={(value) => {
@@ -311,7 +311,7 @@ export default function DispositionsPage() {
 
       {range && (
         <p id="dispositions-p-1" data-testid="dispositions-p-1" className="text-xs text-muted-foreground">
-          ช่วงวันที่: {formatDate(range.from)} - {formatDate(range.to)} · บางรายการเป็นช่วงเวลา (เช่น &ldquo;ต.ค. 2026&rdquo;) แทนวันที่เจาะจง
+          ช่วงวันที่: {formatDate(range.from)} - {formatDate(range.to)} · บางรายการเป็นช่วงเวลา (เช่น &ldquo;ต.ค. 2569&rdquo;) แทนวันที่เจาะจง
         </p>
       )}
 
@@ -396,7 +396,7 @@ export default function DispositionsPage() {
                     )}
                   </TableCell>
                   <TableCell data-testid="dispositions-TableCell-6" id={`dispositions-TableCell-6-${disposition.id}`} className="dispositions-TableCell-6">
-                    <Badge data-testid="dispositions-Badge-2" id={`dispositions-Badge-2-${disposition.id}`} className="dispositions-Badge-2" variant="outline">{disposition.type_label}</Badge>
+                    <Badge data-testid="dispositions-Badge-2" id={`dispositions-Badge-2-${disposition.id}`} className="dispositions-Badge-2 whitespace-nowrap" variant="outline">{disposition.type_label}</Badge>
                   </TableCell>
                   <TableCell data-testid="dispositions-TableCell-7" id={`dispositions-TableCell-7-${disposition.id}`} className="max-w-[320px]">
                     <span id={`dispositions-span-2-${disposition.id}`} data-testid="dispositions-span-2" className="line-clamp-2">{disposition.detail}</span>

@@ -368,7 +368,7 @@ export default function ProductsPage() {
         filterFields={
           <>
             <div className="min-w-0 space-y-1">
-              <span className="text-[11px] font-medium text-muted-foreground">สถานะ</span>
+              <span className="text-[13px] font-medium text-muted-foreground">สถานะ</span>
               <FilterSelect
                 value={status}
                 onChange={(value) => {
@@ -385,7 +385,7 @@ export default function ProductsPage() {
               />
             </div>
             <div className="min-w-0 space-y-1">
-              <span className="text-[11px] font-medium text-muted-foreground">หมวดหมู่</span>
+              <span className="text-[13px] font-medium text-muted-foreground">หมวดหมู่</span>
               <FilterSelect
                 value={category}
                 onChange={(value) => {
@@ -402,7 +402,7 @@ export default function ProductsPage() {
               />
             </div>
             <div className="min-w-0 space-y-1">
-              <span className="text-[11px] font-medium text-muted-foreground">แบรนด์</span>
+              <span className="text-[13px] font-medium text-muted-foreground">แบรนด์</span>
               <FilterSelect
                 value={brand}
                 onChange={(value) => {
@@ -419,7 +419,7 @@ export default function ProductsPage() {
               />
             </div>
             <div className="min-w-0 space-y-1">
-              <span className="text-[11px] font-medium text-muted-foreground">สต็อก</span>
+              <span className="text-[13px] font-medium text-muted-foreground">สต็อก</span>
               <FilterSelect
                 value={stock}
                 onChange={(value) => {
@@ -432,7 +432,7 @@ export default function ProductsPage() {
               />
             </div>
             <div className="min-w-0 space-y-1 sm:col-span-2">
-              <span className="text-[11px] font-medium text-muted-foreground">เรียงตาม</span>
+              <span className="text-[13px] font-medium text-muted-foreground">เรียงตาม</span>
               <FilterSelect
                 value={sort}
                 onChange={(value) => {
@@ -664,7 +664,7 @@ export default function ProductsPage() {
                 <SortableHead loading={loading} id="products-TableHead-6" label="สต็อก" align="right" active={sort === "stock"} dir={sortDir} onSort={() => handleSort("stock", "asc")} />
                 <SortableHead loading={loading} id="products-TableHead-7" label="ขายแล้ว" align="right" active={sort === "sold"} dir={sortDir} onSort={() => handleSort("sold", "desc")} />
                 <SortableHead loading={loading} id="products-TableHead-8" label="สถานะ" active={sort === "status"} dir={sortDir} onSort={() => handleSort("status", "asc")} />
-                <TableHead data-testid="products-TableHead-9" id="products-TableHead-9" className="text-right">รายละเอียด</TableHead>
+                <TableHead data-testid="products-TableHead-9" id="products-TableHead-9" className="whitespace-nowrap text-right">รายละเอียด</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody data-testid="products-TableBody-1" id="products-TableBody-1" className="products-TableBody-1">

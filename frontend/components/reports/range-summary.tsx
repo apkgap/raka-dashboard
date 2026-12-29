@@ -73,25 +73,33 @@ export function RangeSummaryBanner({
       <span className="font-medium text-muted-foreground">
         {prefix} ({rangeLabel}):{" "}
       </span>
-      ขายได้ <strong className="tabular-nums">{formatCount(summary.orders_count)}</strong> ออเดอร์
+      <span className="whitespace-nowrap">
+        ขายได้ <strong className="tabular-nums">{formatCount(summary.orders_count)}</strong> ออเดอร์
+      </span>
       {" · "}
-      รายได้ <strong className="tabular-nums">{formatTHB(summary.revenue_satang)}</strong>
+      <span className="whitespace-nowrap">
+        รายได้ <strong className="tabular-nums">{formatTHB(summary.revenue_satang)}</strong>
+      </span>
       {showProfit ? (
         <>
           {" · "}
-          กำไรสุทธิ <strong className="tabular-nums">{formatTHB(summary.profit_satang as number)}</strong>
-          {typeof summary.margin_bp === "number" ? (
-            <>
-              {" "}
-              <span className="tabular-nums text-muted-foreground">
-                ({formatMargin(summary.margin_bp)})
-              </span>
-            </>
-          ) : null}
+          <span className="whitespace-nowrap">
+            กำไรสุทธิ <strong className="tabular-nums">{formatTHB(summary.profit_satang as number)}</strong>
+            {typeof summary.margin_bp === "number" ? (
+              <>
+                {" "}
+                <span className="tabular-nums text-muted-foreground">
+                  ({formatMargin(summary.margin_bp)})
+                </span>
+              </>
+            ) : null}
+          </span>
         </>
       ) : null}
       {" · "}
-      เฉลี่ย <strong className="tabular-nums">{formatTHB(avg)}</strong>/ออเดอร์
+      <span className="whitespace-nowrap">
+        เฉลี่ย <strong className="tabular-nums">{formatTHB(avg)}</strong>/ออเดอร์
+      </span>
     </div>
   );
 }

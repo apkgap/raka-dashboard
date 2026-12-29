@@ -392,7 +392,7 @@ export default function CustomersPage() {
         filterFields={
           <>
             <div className="min-w-0 space-y-1">
-              <span className="text-[11px] font-medium text-muted-foreground">เกรดราคา</span>
+              <span className="text-[13px] font-medium text-muted-foreground">เกรดราคา</span>
               <FilterSelect
                 value={priceGrade}
                 onChange={(value) => {
@@ -409,7 +409,7 @@ export default function CustomersPage() {
               />
             </div>
             <div className="min-w-0 space-y-1">
-              <span className="text-[11px] font-medium text-muted-foreground">เกรดการคุย</span>
+              <span className="text-[13px] font-medium text-muted-foreground">เกรดการคุย</span>
               <FilterSelect
                 value={talkGrade}
                 onChange={(value) => {
@@ -426,7 +426,7 @@ export default function CustomersPage() {
               />
             </div>
             <div className="min-w-0 space-y-1">
-              <span className="text-[11px] font-medium text-muted-foreground">เกรดความเร่งด่วน</span>
+              <span className="text-[13px] font-medium text-muted-foreground">เกรดความเร่งด่วน</span>
               <FilterSelect
                 value={urgencyGrade}
                 onChange={(value) => {
@@ -443,7 +443,7 @@ export default function CustomersPage() {
               />
             </div>
             <div className="min-w-0 space-y-1">
-              <span className="text-[11px] font-medium text-muted-foreground">ประเภทลูกค้า</span>
+              <span className="text-[13px] font-medium text-muted-foreground">ประเภทลูกค้า</span>
               <FilterSelect
                 value={customerType}
                 onChange={(value) => {
@@ -460,7 +460,7 @@ export default function CustomersPage() {
               />
             </div>
             <div className="min-w-0 space-y-1">
-              <span className="text-[11px] font-medium text-muted-foreground">ช่องทางที่ชอบ</span>
+              <span className="text-[13px] font-medium text-muted-foreground">ช่องทางที่ชอบ</span>
               <FilterSelect
                 value={channel}
                 onChange={(value) => {
@@ -477,7 +477,7 @@ export default function CustomersPage() {
               />
             </div>
             <div className="min-w-0 space-y-1">
-              <span className="text-[11px] font-medium text-muted-foreground">เรียงตาม</span>
+              <span className="text-[13px] font-medium text-muted-foreground">เรียงตาม</span>
               <FilterSelect
                 value={sort}
                 onChange={(value) => {

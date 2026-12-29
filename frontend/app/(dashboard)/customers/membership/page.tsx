@@ -740,7 +740,7 @@ export default function CustomerMembershipPage() {
               filterFields={
                 <>
                   <div className="min-w-0 space-y-1">
-                    <span className="text-[11px] font-medium text-muted-foreground">ระดับสมาชิก</span>
+                    <span className="text-[13px] font-medium text-muted-foreground">ระดับสมาชิก</span>
                     <FilterSelect
                       value={tierFilter}
                       onChange={setTierFilter}
@@ -755,7 +755,7 @@ export default function CustomerMembershipPage() {
                     />
                   </div>
                   <div className="min-w-0 space-y-1">
-                    <span className="text-[11px] font-medium text-muted-foreground">กลุ่มคำแนะนำ</span>
+                    <span className="text-[13px] font-medium text-muted-foreground">กลุ่มคำแนะนำ</span>
                     <FilterSelect
                       value={segmentFilter}
                       onChange={setSegmentFilter}
@@ -765,7 +765,7 @@ export default function CustomerMembershipPage() {
                     />
                   </div>
                   <div className="min-w-0 space-y-1 sm:col-span-2">
-                    <span className="text-[11px] font-medium text-muted-foreground">หมวดสินค้า</span>
+                    <span className="text-[13px] font-medium text-muted-foreground">หมวดสินค้า</span>
                     <FilterSelect
                       value={categoryFilter}
                       onChange={setCategoryFilter}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   RiArrowDownSLine,
   RiCalendarLine,
@@ -75,6 +75,17 @@ export function CompactFilterBar({
   const [desktopFiltersOpen, setDesktopFiltersOpen] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
+  useEffect(() => {
+    if (!mobileFiltersOpen) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setMobileFiltersOpen(false);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileFiltersOpen]);
+
   const hasMoreFilters = Boolean(filterFields);
   const todayISO = toDateInput(new Date());
 
@@ -126,7 +137,10 @@ export function CompactFilterBar({
                 <RiArrowDownSLine className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
               </button>
             </PopoverTrigger>
-            <PopoverContent align="end" className="w-[320px] space-y-3 p-3.5 sm:w-[340px]">
+            <PopoverContent
+              align={searchSlot ? "end" : "start"}
+              className="w-[320px] space-y-3 p-3.5 sm:w-[340px]"
+            >
               <div className="flex flex-wrap gap-1.5">
                 {presetList.map((p) => {
                   const active = dateRange.preset === p;
@@ -136,7 +150,10 @@ export function CompactFilterBar({
                       type="button"
                       onClick={() => {
                         dateRange.onPresetChange(p);
-                        if (p !== "all") {
+                        if (p === "all") {
+                          dateRange.onCustomFromChange("");
+                          dateRange.onCustomToChange("");
+                        } else {
                           const r = resolveRange(p, "", "");
                           dateRange.onCustomFromChange(r.from);
                           dateRange.onCustomToChange(r.to);
@@ -157,7 +174,7 @@ export function CompactFilterBar({
 
               <div className="grid grid-cols-1 gap-2 border-t border-border/60 pt-3 sm:grid-cols-2">
                 <div className="space-y-1">
-                  <span className="text-[11px] text-muted-foreground">ตั้งแต่วันที่</span>
+                  <span className="text-[13px] font-medium text-muted-foreground">ตั้งแต่วันที่</span>
                   <DatePicker
                     id={`${id}-date-from`}
                     aria-label="ตั้งแต่วันที่"
@@ -178,7 +195,7 @@ export function CompactFilterBar({
                   />
                 </div>
                 <div className="space-y-1">
-                  <span className="text-[11px] text-muted-foreground">ถึงวันที่</span>
+                  <span className="text-[13px] font-medium text-muted-foreground">ถึงวันที่</span>
                   <DatePicker
                     id={`${id}-date-to`}
                     aria-label="ถึงวันที่"
@@ -324,13 +341,13 @@ export function CompactFilterBar({
           aria-modal="true"
           aria-label="ตัวกรองเพิ่มเติม"
           onClick={() => setMobileFiltersOpen(false)}
-          className="animate-sheet-backdrop fixed inset-0 z-[75] flex items-end justify-center bg-[#121A14]/45 p-0 backdrop-blur-sm sm:items-center sm:p-4 dark:bg-black/65 lg:hidden"
+          className="animate-sheet-backdrop fixed inset-0 z-[75] flex items-end justify-center bg-[#121A14]/45 p-0 backdrop-blur-sm dark:bg-black/65 lg:hidden"
         >
           <div
             onClick={(event) => event.stopPropagation()}
-            className="animate-sheet-slide-up w-full max-w-md space-y-4 rounded-t-2xl border border-border bg-popover p-4 text-popover-foreground shadow-xl sm:rounded-2xl sm:p-5"
+            className="animate-sheet-slide-up w-full max-w-lg space-y-4 rounded-t-2xl border border-b-0 border-border bg-popover p-4 text-popover-foreground shadow-xl sm:p-5"
           >
-            <div className="mx-auto h-1 w-10 rounded-full bg-border sm:hidden" aria-hidden />
+            <div className="mx-auto h-1 w-10 rounded-full bg-border" aria-hidden />
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-base font-semibold text-foreground">ตัวกรองเพิ่มเติม</h3>
               <button

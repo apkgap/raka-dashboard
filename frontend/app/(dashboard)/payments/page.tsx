@@ -396,7 +396,7 @@ export default function PaymentsPage() {
         filterFields={
           <>
             <div className="min-w-0 space-y-1">
-              <span className="text-[11px] font-medium text-muted-foreground">ทิศทาง</span>
+              <span className="text-[13px] font-medium text-muted-foreground">ทิศทาง</span>
               <FilterSelect
                 value={direction}
                 onChange={(value) => {
@@ -409,7 +409,7 @@ export default function PaymentsPage() {
               />
             </div>
             <div className="min-w-0 space-y-1">
-              <span className="text-[11px] font-medium text-muted-foreground">วิธีชำระ</span>
+              <span className="text-[13px] font-medium text-muted-foreground">วิธีชำระ</span>
               <FilterSelect
                 value={method}
                 onChange={(value) => {
