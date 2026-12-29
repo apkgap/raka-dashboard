@@ -9,7 +9,6 @@ import { getDispositions } from "@/lib/api/dispositions";
 import { isRangeInvalid, resolveRange } from "@/lib/date-range";
 import {
   daysAgo,
-  formatCount,
   formatDate,
   formatShortDate,
   formatTHB,
@@ -18,10 +17,10 @@ import {
 import { useAuthStore } from "@/stores/auth";
 import type { Dimensions, DispositionListResponse } from "@/types/api";
 import {
-  DateRangeFilter,
-  type RangePreset,
-} from "@/components/dashboard/date-range-filter";
-import { FilterCard } from "@/components/dashboard/filter-card";
+  CompactFilterBar,
+  type ActiveFilterChip,
+} from "@/components/dashboard/compact-filter-bar";
+import { type RangePreset } from "@/components/dashboard/date-range-filter";
 import { FilterSelect } from "@/components/dashboard/filter-select";
 import { LoadError } from "@/components/dashboard/load-error";
 import { NoAccess } from "@/components/dashboard/no-access";
@@ -220,6 +219,38 @@ export default function DispositionsPage() {
     setPage(1);
   }
 
+  function resetAllFilters() {
+    const defaultFrom = toDateInput(daysAgo(364));
+    const defaultTo = toDateInput(new Date());
+    setType("");
+    setPreset("year");
+    setCustomFrom(defaultFrom);
+    setCustomTo(defaultTo);
+    setApplied({
+      type: "",
+      preset: "year",
+      customFrom: defaultFrom,
+      customTo: defaultTo,
+    });
+    resetPage();
+  }
+
+  const activeChips: ActiveFilterChip[] = [];
+  if (applied.type) {
+    const match = (dimensions?.disposition_types ?? []).find(
+      (o) => o.code === applied.type,
+    );
+    activeChips.push({
+      key: "type",
+      label: `ประเภท: ${match ? match.label_th : applied.type}`,
+      onClear: () => {
+        setType("");
+        setApplied((prev) => ({ ...prev, type: "" }));
+        resetPage();
+      },
+    });
+  }
+
   return (
     <div id="dispositions-div-2" data-testid="dispositions-div-2" className="space-y-4">
       <PageHeader
@@ -240,66 +271,49 @@ export default function DispositionsPage() {
         }
       />
 
-      <FilterCard
-        title="ตัวกรอง"
-        description='บางรายการเป็นช่วงเวลา (เช่น "ต.ค. 2026") แทนวันที่เจาะจง'
-        countLabel={data ? `${formatCount(total)} รายการ` : undefined}
+      <CompactFilterBar
+        id="dispositions-filter-bar"
         loading={loading}
         dirty={filterDirty}
         onApply={applyFilters}
-        activeCount={applied.type ? 1 : 0}
-        onReset={() => {
-          setType("");
-          setPreset("year");
-          setApplied({
-            type: "",
-            preset: "year",
-            customFrom: toDateInput(daysAgo(364)),
-            customTo: toDateInput(new Date()),
-          });
-          resetPage();
+        onReset={resetAllFilters}
+        activeCount={type ? 1 : 0}
+        chips={activeChips}
+        dateRange={{
+          preset,
+          customFrom,
+          customTo,
+          onPresetChange: setPreset,
+          onCustomFromChange: setCustomFrom,
+          onCustomToChange: setCustomTo,
+          onAnyChange: resetPage,
         }}
-      >
-        <div id="dispositions-div-4" data-testid="dispositions-div-4" className="flex flex-wrap items-center gap-2">
-          <FilterSelect
-            value={type}
-            onChange={(value) => {
-              setType(value);
-              resetPage();
-            }}
-            placeholder="ประเภท: ทั้งหมด"
-            disabled={!dimensions}
-            options={(dimensions?.disposition_types ?? []).map((option) => ({
-              value: option.code,
-              label: option.label_th,
-            }))}
-          />
-          <DateRangeFilter
-            preset={preset}
-            onPresetChange={(value) => {
-              setPreset(value);
-              resetPage();
-            }}
-            customFrom={customFrom}
-            customTo={customTo}
-            onCustomFromChange={(value) => {
-              setCustomFrom(value);
-              resetPage();
-            }}
-            onCustomToChange={(value) => {
-              setCustomTo(value);
-              resetPage();
-            }}
-            invalid={customInvalid}
-          />
-        </div>
+        filterFields={
+          <div className="min-w-0 space-y-1 sm:col-span-2">
+            <span className="text-[11px] font-medium text-muted-foreground">ประเภท</span>
+            <FilterSelect
+              value={type}
+              onChange={(value) => {
+                setType(value);
+                resetPage();
+              }}
+              placeholder="ทั้งหมด"
+              disabled={!dimensions}
+              className="h-9 w-full sm:w-full sm:min-w-0"
+              options={(dimensions?.disposition_types ?? []).map((option) => ({
+                value: option.code,
+                label: option.label_th,
+              }))}
+            />
+          </div>
+        }
+      />
 
-        {range && (
-          <p id="dispositions-p-1" data-testid="dispositions-p-1" className="text-xs text-muted-foreground">
-            ช่วงวันที่: {formatDate(range.from)} - {formatDate(range.to)}
-          </p>
-        )}
-      </FilterCard>
+      {range && (
+        <p id="dispositions-p-1" data-testid="dispositions-p-1" className="text-xs text-muted-foreground">
+          ช่วงวันที่: {formatDate(range.from)} - {formatDate(range.to)} · บางรายการเป็นช่วงเวลา (เช่น &ldquo;ต.ค. 2026&rdquo;) แทนวันที่เจาะจง
+        </p>
+      )}
 
       {customInvalid && (
         <Alert data-testid="dispositions-Alert-1" id="dispositions-Alert-1" className="dispositions-Alert-1" variant="warning">
