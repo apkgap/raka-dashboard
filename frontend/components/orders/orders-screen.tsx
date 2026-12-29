@@ -6,8 +6,9 @@ import {
   RiArrowDownSLine,
   RiArrowRightSLine,
   RiCalendarLine,
+  RiCloseLine,
+  RiEqualizerLine,
   RiErrorWarningLine,
-  RiFilter3Line,
   RiLoader4Line,
   RiRefreshLine,
   RiSearchLine,
@@ -610,27 +611,166 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
             </PopoverContent>
           </Popover>
 
-          <button
-            id="orders-filters-toggle"
-            data-testid="orders-filters-toggle"
-            type="button"
-            aria-expanded={filtersOpen}
-            aria-controls="orders-div-5"
-            onClick={() => setFiltersOpen((prev) => !prev)}
-            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-md border border-border bg-background px-3.5 text-sm font-medium text-foreground transition-colors hover:border-ring/60 hover:bg-accent/50"
-          >
-            <RiFilter3Line className="h-4 w-4 text-muted-foreground" aria-hidden />
-            <span>ตัวกรอง</span>
-            {activeFilterCount > 0 ? (
-              <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-semibold tabular-nums text-primary-foreground">
-                {activeFilterCount}
-              </span>
-            ) : null}
-            <RiArrowDownSLine
-              className={`h-4 w-4 text-muted-foreground transition-transform duration-200 ${filtersOpen ? "rotate-180" : ""}`}
-              aria-hidden
-            />
-          </button>
+          <Popover open={filtersOpen} onOpenChange={setFiltersOpen}>
+            <PopoverTrigger asChild>
+              <button
+                id="orders-filters-toggle"
+                data-testid="orders-filters-toggle"
+                type="button"
+                className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-md border border-border bg-background px-3.5 text-sm font-medium text-foreground transition-colors hover:border-ring/60 hover:bg-accent/50"
+              >
+                <RiEqualizerLine className="h-4 w-4 text-muted-foreground" aria-hidden />
+                <span>ตัวกรองเพิ่มเติม</span>
+                {activeFilterCount > 0 ? (
+                  <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-semibold tabular-nums text-primary-foreground">
+                    {activeFilterCount}
+                  </span>
+                ) : null}
+              </button>
+            </PopoverTrigger>
+            <PopoverContent align="end" className="w-[330px] space-y-4 p-4 sm:w-[400px]">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold text-foreground">ตัวกรองเพิ่มเติม</h3>
+                <button
+                  type="button"
+                  aria-label="ปิดตัวกรอง"
+                  onClick={() => setFiltersOpen(false)}
+                  className="rounded-md p-1 text-muted-foreground transition hover:bg-accent hover:text-foreground"
+                >
+                  <RiCloseLine className="h-4 w-4" aria-hidden />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="space-y-1">
+                  <span className="text-xs text-muted-foreground">สถานะ</span>
+                  <FilterSelect
+                    className="h-9 w-full"
+                    value={status}
+                    onChange={(value) => {
+                      setStatus(value as OrderStatus | "");
+                      resetPage();
+                    }}
+                    placeholder="ทั้งหมด"
+                    options={orderStatusValues.map((value) => ({
+                      value,
+                      label: orderStatusLabels[value] ?? value,
+                    }))}
+                  />
+                </div>
+                <div className="space-y-1">
+                  <span className="text-xs text-muted-foreground">ช่องทางส่ง</span>
+                  <FilterSelect
+                    className="h-9 w-full"
+                    value={channel}
+                    onChange={(value) => {
+                      setChannel(value);
+                      resetPage();
+                    }}
+                    placeholder="ทั้งหมด"
+                    disabled={!dimensions}
+                    options={(dimensions?.delivery_channels ?? []).map((option) => ({
+                      value: option.code,
+                      label: option.label_th,
+                    }))}
+                  />
+                </div>
+                <div className="space-y-1">
+                  <span className="text-xs text-muted-foreground">เกรดราคา</span>
+                  <FilterSelect
+                    className="h-9 w-full"
+                    value={priceGrade}
+                    onChange={(value) => {
+                      setPriceGrade(value);
+                      resetPage();
+                    }}
+                    placeholder="ทั้งหมด"
+                    disabled={!dimensions}
+                    options={(dimensions?.price_grades ?? []).map((grade) => ({
+                      value: grade.code,
+                      label: `${grade.code} - ${grade.label_th}`,
+                    }))}
+                  />
+                </div>
+                <div className="space-y-1">
+                  <span className="text-xs text-muted-foreground">เกรดการคุย</span>
+                  <FilterSelect
+                    className="h-9 w-full"
+                    value={talkGrade}
+                    onChange={(value) => {
+                      setTalkGrade(value);
+                      resetPage();
+                    }}
+                    placeholder="ทั้งหมด"
+                    disabled={!dimensions}
+                    options={(dimensions?.talk_grades ?? []).map((grade) => ({
+                      value: grade.code,
+                      label: `${grade.code} - ${grade.label_th}`,
+                    }))}
+                  />
+                </div>
+                <div className="space-y-1">
+                  <span className="text-xs text-muted-foreground">เกรดความเร่งด่วน</span>
+                  <FilterSelect
+                    className="h-9 w-full"
+                    value={urgencyGrade}
+                    onChange={(value) => {
+                      setUrgencyGrade(value);
+                      resetPage();
+                    }}
+                    placeholder="ทั้งหมด"
+                    disabled={!dimensions}
+                    options={(dimensions?.urgency_grades ?? []).map((grade) => ({
+                      value: grade.code,
+                      label: `${grade.code} - ${grade.label_th}`,
+                    }))}
+                  />
+                </div>
+                <div className="space-y-1">
+                  <span className="text-xs text-muted-foreground">แหล่งที่มา</span>
+                  <FilterSelect
+                    className="h-9 w-full"
+                    value={source}
+                    onChange={(value) => {
+                      setSource(value);
+                      resetPage();
+                    }}
+                    placeholder="ทั้งหมด"
+                    disabled={!dimensions}
+                    options={(dimensions?.sales_sources ?? []).map((option) => ({
+                      value: option.code,
+                      label: option.label_th,
+                    }))}
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 border-t border-border/60 pt-3">
+                <button
+                  id="orders-reset-filters"
+                  type="button"
+                  onClick={() => {
+                    resetAllFilters();
+                    setFiltersOpen(false);
+                  }}
+                  className="text-xs font-medium text-[#8B3A35] transition hover:underline dark:text-[#EED1D1]"
+                >
+                  ล้างค่า
+                </button>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => {
+                    applyFilters();
+                    setFiltersOpen(false);
+                  }}
+                  className="h-9 px-5 text-xs font-medium"
+                >
+                  ใช้ตัวกรอง
+                </Button>
+              </div>
+            </PopoverContent>
+          </Popover>
 
           <Button
             id="dashboard-filter-card-apply"
@@ -648,121 +788,110 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
           </Button>
         </div>
 
-        {filtersOpen && (
-          <div className="space-y-3 border-t border-border/60 pt-3">
-            <div
-              id="orders-div-5"
-              data-testid="orders-div-5"
-              className="grid grid-cols-2 gap-2 sm:grid-cols-3"
-            >
-          <FilterSelect
-            className="h-10 lg:flex-1"
-            value={status}
-            onChange={(value) => {
-              setStatus(value as OrderStatus | "");
-              resetPage();
-            }}
-            placeholder="สถานะ: ทั้งหมด"
-            options={orderStatusValues.map((value) => ({
-              value,
-              label: orderStatusLabels[value] ?? value,
-            }))}
-          />
-          <FilterSelect
-            className="h-10 lg:flex-1"
-            value={priceGrade}
-            onChange={(value) => {
-              setPriceGrade(value);
-              resetPage();
-            }}
-            placeholder="เกรดราคา: ทั้งหมด"
-            disabled={!dimensions}
-            options={(dimensions?.price_grades ?? []).map((grade) => ({
-              value: grade.code,
-              label: `${grade.code} - ${grade.label_th}`,
-            }))}
-          />
-          <FilterSelect
-            className="h-10 lg:flex-1"
-            value={talkGrade}
-            onChange={(value) => {
-              setTalkGrade(value);
-              resetPage();
-            }}
-            placeholder="เกรดการคุย: ทั้งหมด"
-            disabled={!dimensions}
-            options={(dimensions?.talk_grades ?? []).map((grade) => ({
-              value: grade.code,
-              label: `${grade.code} - ${grade.label_th}`,
-            }))}
-          />
-          <FilterSelect
-            className="h-10 lg:flex-1"
-            value={urgencyGrade}
-            onChange={(value) => {
-              setUrgencyGrade(value);
-              resetPage();
-            }}
-            placeholder="เกรดความเร่งด่วน: ทั้งหมด"
-            disabled={!dimensions}
-            options={(dimensions?.urgency_grades ?? []).map((grade) => ({
-              value: grade.code,
-              label: `${grade.code} - ${grade.label_th}`,
-            }))}
-          />
-          <FilterSelect
-            className="h-10 lg:flex-1"
-            value={channel}
-            onChange={(value) => {
-              setChannel(value);
-              resetPage();
-            }}
-            placeholder="ช่องทางส่ง: ทั้งหมด"
-            disabled={!dimensions}
-            options={(dimensions?.delivery_channels ?? []).map((option) => ({
-              value: option.code,
-              label: option.label_th,
-            }))}
-          />
-          <FilterSelect
-            className="h-10 lg:flex-1"
-            value={source}
-            onChange={(value) => {
-              setSource(value);
-              resetPage();
-            }}
-            placeholder="แหล่งที่มา: ทั้งหมด"
-            disabled={!dimensions}
-            options={(dimensions?.sales_sources ?? []).map((option) => ({
-              value: option.code,
-              label: option.label_th,
-            }))}
-          />
-        </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-              <div className="min-w-0 text-xs text-[#8C6D37] dark:text-[#C9A461]">
-                {filterDirty && !loading
-                  ? "มีการเปลี่ยนตัวกรอง — กด \"ค้นหา\" เพื่อแสดงผลใหม่"
-                  : null}
-              </div>
-              <button
-                id="orders-reset-filters"
-                type="button"
-                onClick={resetAllFilters}
-                disabled={activeFilterCount === 0 && !filterDirty}
-                className="ml-auto inline-flex h-8 shrink-0 items-center rounded-md border border-[#8B3A35]/45 bg-[#FBF2F1] px-3 text-xs font-medium text-[#8B3A35] transition hover:bg-[#F3DDD9] disabled:cursor-not-allowed disabled:opacity-45 dark:border-[#783B3B] dark:bg-[#341C1C] dark:text-[#EED1D1] dark:hover:bg-[#422323]"
-              >
-                ล้างตัวกรอง
-              </button>
+        {/* Active filter chips bar directly under search */}
+        {(() => {
+          const chips: { key: string; label: string; onClear: () => void }[] = [];
+          if (status) {
+            chips.push({
+              key: "status",
+              label: `สถานะ: ${orderStatusLabels[status] ?? status}`,
+              onClear: () => {
+                setStatus("");
+                setApplied((prev) => ({ ...prev, status: "" }));
+                resetPage();
+              },
+            });
+          }
+          if (priceGrade) {
+            chips.push({
+              key: "price",
+              label: `เกรดราคา: ${priceGrade}`,
+              onClear: () => {
+                setPriceGrade("");
+                setApplied((prev) => ({ ...prev, priceGrade: "" }));
+                resetPage();
+              },
+            });
+          }
+          if (talkGrade) {
+            chips.push({
+              key: "talk",
+              label: `เกรดการคุย: ${talkGrade}`,
+              onClear: () => {
+                setTalkGrade("");
+                setApplied((prev) => ({ ...prev, talkGrade: "" }));
+                resetPage();
+              },
+            });
+          }
+          if (urgencyGrade) {
+            chips.push({
+              key: "urgency",
+              label: `เกรดความเร่งด่วน: ${urgencyGrade}`,
+              onClear: () => {
+                setUrgencyGrade("");
+                setApplied((prev) => ({ ...prev, urgencyGrade: "" }));
+                resetPage();
+              },
+            });
+          }
+          if (channel) {
+            const label =
+              dimensions?.delivery_channels.find((c) => c.code === channel)?.label_th ?? channel;
+            chips.push({
+              key: "channel",
+              label: `ช่องทางส่ง: ${label}`,
+              onClear: () => {
+                setChannel("");
+                setApplied((prev) => ({ ...prev, channel: "" }));
+                resetPage();
+              },
+            });
+          }
+          if (source) {
+            const label =
+              dimensions?.sales_sources.find((s) => s.code === source)?.label_th ?? source;
+            chips.push({
+              key: "source",
+              label: `แหล่งที่มา: ${label}`,
+              onClear: () => {
+                setSource("");
+                setApplied((prev) => ({ ...prev, source: "" }));
+                resetPage();
+              },
+            });
+          }
+          if (chips.length === 0 && !(filterDirty && !loading)) return null;
+          return (
+            <div className="flex flex-wrap items-center gap-2 pt-0.5">
+              {chips.map((chip) => (
+                <button
+                  key={chip.key}
+                  type="button"
+                  onClick={chip.onClear}
+                  className="inline-flex items-center gap-1 rounded-md border border-[#1F3123]/20 bg-[#DCE8DF] px-2.5 py-1 text-xs font-medium text-[#1F3123] transition hover:bg-[#CEE0D2] dark:border-[#3A5243] dark:bg-[#223027] dark:text-[#DCE8DF] dark:hover:bg-[#2B3D31]"
+                >
+                  <span>{chip.label}</span>
+                  <RiCloseLine className="h-3.5 w-3.5" aria-hidden />
+                </button>
+              ))}
+              {filterDirty && !loading ? (
+                <span className="text-xs text-[#8C6D37] dark:text-[#C9A461]">
+                  กด &ldquo;ค้นหา&rdquo; เพื่ออัปเดตผลลัพธ์
+                </span>
+              ) : null}
+              {chips.length > 0 ? (
+                <button
+                  type="button"
+                  onClick={resetAllFilters}
+                  className="ml-auto inline-flex h-7 items-center rounded-md border border-[#8B3A35]/40 bg-[#FBF2F1] px-2.5 text-xs font-medium text-[#8B3A35] transition hover:bg-[#F3DDD9] dark:border-[#783B3B] dark:bg-[#341C1C] dark:text-[#EED1D1] dark:hover:bg-[#422323]"
+                >
+                  ล้างทั้งหมด
+                </button>
+              ) : null}
             </div>
-          </div>
-        )}
-        {!filtersOpen && filterDirty && !loading && (
-          <p className="text-xs text-[#8C6D37] dark:text-[#C9A461]">
-            มีการเปลี่ยนตัวกรอง — กด &ldquo;ค้นหา&rdquo; เพื่อแสดงผลใหม่
-          </p>
-        )}
+          );
+        })()}
       </form>
 
       {customInvalid && (
