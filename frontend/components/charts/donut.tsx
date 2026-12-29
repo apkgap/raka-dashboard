@@ -120,7 +120,7 @@ export function DonutShare({
       table={isEmpty ? undefined : table}
     >
       {!isEmpty ? (
-        <div id="charts-donut-div-1" data-testid="charts-donut-div-1" className="flex min-w-0 flex-col items-center gap-5 lg:flex-row">
+        <div id="charts-donut-div-1" data-testid="charts-donut-div-1" className="flex min-w-0 flex-col items-center gap-4">
           <div className="relative flex w-full max-w-[240px] shrink-0 items-center justify-center">
             <ChartContainer data-testid="charts-donut-ChartContainer-1" id="charts-donut-ChartContainer-1"
               config={{}}

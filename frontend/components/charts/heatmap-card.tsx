@@ -561,7 +561,7 @@ export function HeatmapCard({
     activeLayout === "matrix"
       ? isWideMatrix
         ? 18
-        : 58
+        : 72
       : 14;
   const labelWidthPx = activeLayout === "matrix" ? 156 : 56;
   const labelWidthCss = activeLayout === "matrix" ? "9.75rem" : "3.5rem";
