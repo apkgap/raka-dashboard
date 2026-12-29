@@ -712,22 +712,24 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
               label: option.label_th,
             }))}
           />
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+          <div className="min-w-0 text-xs text-[#8C6D37] dark:text-[#C9A461]">
+            {filterDirty && !loading
+              ? "มีการเปลี่ยนตัวกรอง — กด \"ค้นหา\" เพื่อแสดงผลใหม่"
+              : null}
+          </div>
           <button
             id="orders-reset-filters"
             type="button"
             onClick={resetAllFilters}
             disabled={activeFilterCount === 0 && !filterDirty}
-            className="ml-auto shrink-0 px-2 py-1 text-xs font-medium text-muted-foreground transition hover:text-foreground disabled:opacity-40"
+            className="ml-auto inline-flex h-8 shrink-0 items-center rounded-md border border-[#8B3A35]/45 bg-[#FBF2F1] px-3 text-xs font-medium text-[#8B3A35] transition hover:bg-[#F3DDD9] disabled:cursor-not-allowed disabled:opacity-45 dark:border-[#783B3B] dark:bg-[#341C1C] dark:text-[#EED1D1] dark:hover:bg-[#422323]"
           >
             ล้างตัวกรอง
           </button>
         </div>
-
-        {filterDirty && !loading && (
-          <p className="text-xs text-[#8C6D37] dark:text-[#C9A461]">
-            มีการเปลี่ยนตัวกรอง — กด &ldquo;ค้นหา&rdquo; เพื่อแสดงผลใหม่
-          </p>
-        )}
       </form>
 
       {customInvalid && (
