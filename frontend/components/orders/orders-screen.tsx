@@ -7,6 +7,7 @@ import {
   RiArrowRightSLine,
   RiCalendarLine,
   RiErrorWarningLine,
+  RiFilter3Line,
   RiLoader4Line,
   RiRefreshLine,
   RiSearchLine,
@@ -88,6 +89,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
   const [source, setSource] = useState("");
   const [status, setStatus] = useState<OrderStatus | "">("");
   const [datePopoverOpen, setDatePopoverOpen] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   // "ออเดอร์รวม" is the whole ledger: the same table, no date window, so a
   // search can reach an order older than the last 30 days.
@@ -608,6 +610,28 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
             </PopoverContent>
           </Popover>
 
+          <button
+            id="orders-filters-toggle"
+            data-testid="orders-filters-toggle"
+            type="button"
+            aria-expanded={filtersOpen}
+            aria-controls="orders-div-5"
+            onClick={() => setFiltersOpen((prev) => !prev)}
+            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-md border border-border bg-background px-3.5 text-sm font-medium text-foreground transition-colors hover:border-ring/60 hover:bg-accent/50"
+          >
+            <RiFilter3Line className="h-4 w-4 text-muted-foreground" aria-hidden />
+            <span>ตัวกรอง</span>
+            {activeFilterCount > 0 ? (
+              <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-semibold tabular-nums text-primary-foreground">
+                {activeFilterCount}
+              </span>
+            ) : null}
+            <RiArrowDownSLine
+              className={`h-4 w-4 text-muted-foreground transition-transform duration-200 ${filtersOpen ? "rotate-180" : ""}`}
+              aria-hidden
+            />
+          </button>
+
           <Button
             id="dashboard-filter-card-apply"
             data-testid="dashboard-filter-card-apply"
@@ -624,11 +648,13 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
           </Button>
         </div>
 
-        <div
-          id="orders-div-5"
-          data-testid="orders-div-5"
-          className="grid grid-cols-2 gap-2 sm:grid-cols-3"
-        >
+        {filtersOpen && (
+          <div className="space-y-3 border-t border-border/60 pt-3">
+            <div
+              id="orders-div-5"
+              data-testid="orders-div-5"
+              className="grid grid-cols-2 gap-2 sm:grid-cols-3"
+            >
           <FilterSelect
             className="h-10 lg:flex-1"
             value={status}
@@ -714,22 +740,29 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
           />
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-          <div className="min-w-0 text-xs text-[#8C6D37] dark:text-[#C9A461]">
-            {filterDirty && !loading
-              ? "มีการเปลี่ยนตัวกรอง — กด \"ค้นหา\" เพื่อแสดงผลใหม่"
-              : null}
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+              <div className="min-w-0 text-xs text-[#8C6D37] dark:text-[#C9A461]">
+                {filterDirty && !loading
+                  ? "มีการเปลี่ยนตัวกรอง — กด \"ค้นหา\" เพื่อแสดงผลใหม่"
+                  : null}
+              </div>
+              <button
+                id="orders-reset-filters"
+                type="button"
+                onClick={resetAllFilters}
+                disabled={activeFilterCount === 0 && !filterDirty}
+                className="ml-auto inline-flex h-8 shrink-0 items-center rounded-md border border-[#8B3A35]/45 bg-[#FBF2F1] px-3 text-xs font-medium text-[#8B3A35] transition hover:bg-[#F3DDD9] disabled:cursor-not-allowed disabled:opacity-45 dark:border-[#783B3B] dark:bg-[#341C1C] dark:text-[#EED1D1] dark:hover:bg-[#422323]"
+              >
+                ล้างตัวกรอง
+              </button>
+            </div>
           </div>
-          <button
-            id="orders-reset-filters"
-            type="button"
-            onClick={resetAllFilters}
-            disabled={activeFilterCount === 0 && !filterDirty}
-            className="ml-auto inline-flex h-8 shrink-0 items-center rounded-md border border-[#8B3A35]/45 bg-[#FBF2F1] px-3 text-xs font-medium text-[#8B3A35] transition hover:bg-[#F3DDD9] disabled:cursor-not-allowed disabled:opacity-45 dark:border-[#783B3B] dark:bg-[#341C1C] dark:text-[#EED1D1] dark:hover:bg-[#422323]"
-          >
-            ล้างตัวกรอง
-          </button>
-        </div>
+        )}
+        {!filtersOpen && filterDirty && !loading && (
+          <p className="text-xs text-[#8C6D37] dark:text-[#C9A461]">
+            มีการเปลี่ยนตัวกรอง — กด &ldquo;ค้นหา&rdquo; เพื่อแสดงผลใหม่
+          </p>
+        )}
       </form>
 
       {customInvalid && (
