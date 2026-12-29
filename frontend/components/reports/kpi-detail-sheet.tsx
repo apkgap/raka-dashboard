@@ -47,7 +47,7 @@ const KPI_META: Record<KpiPopupKind, { title: string; subtitle: string }> = {
   },
   revenue: {
     title: "รายละเอียดรายได้สุทธิต่อออเดอร์",
-    subtitle: "ยอดขายหลังต่อรอง เรียงจากยอดสูงสุดไปต่ำสุด (กดเลขออเดอร์เพื่อเปิดดู)",
+    subtitle: "ยอดขายหลังต่อรอง เรียงจากสูงสุดไปต่ำสุด (กดเลขออเดอร์เพื่อเปิดดู)",
   },
   cost: {
     title: "รายละเอียดต้นทุนต่อออเดอร์",
@@ -315,22 +315,22 @@ export function KpiDetailSheet({
         const tableSum = sorted.reduce((s, o) => s + o.revenue_satang, 0);
         return (
           <div id="reports-kpi-rev-wrap" data-testid="reports-kpi-rev-wrap" className="space-y-4">
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              <div className="rounded-lg border border-border bg-muted/30 p-3">
-                <p className="text-[11px] text-muted-foreground">รายได้รวมสุทธิ</p>
-                <p className="mt-0.5 text-sm font-semibold tabular-nums">{formatTHB(revenueTotal)}</p>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-lg border border-border bg-muted/30 p-4">
+                <p className="text-xs text-muted-foreground">รายได้รวมสุทธิ</p>
+                <p className="mt-1 text-lg font-semibold leading-tight tabular-nums">{formatTHB(revenueTotal)}</p>
               </div>
-              <div className="rounded-lg border border-border bg-muted/30 p-3">
-                <p className="text-[11px] text-muted-foreground">เฉลี่ย / ออเดอร์</p>
-                <p className="mt-0.5 text-sm font-semibold tabular-nums">{formatTHB(avg)}</p>
+              <div className="rounded-lg border border-border bg-muted/30 p-4">
+                <p className="text-xs text-muted-foreground">เฉลี่ย / ออเดอร์</p>
+                <p className="mt-1 text-lg font-semibold leading-tight tabular-nums">{formatTHB(avg)}</p>
               </div>
-              <div className="rounded-lg border border-border bg-muted/30 p-3">
-                <p className="text-[11px] text-muted-foreground">บิลสูงสุด</p>
-                <p className="mt-0.5 text-sm font-semibold tabular-nums">{formatTHB(maxRev)}</p>
+              <div className="rounded-lg border border-border bg-muted/30 p-4">
+                <p className="text-xs text-muted-foreground">บิลสูงสุด</p>
+                <p className="mt-1 text-lg font-semibold leading-tight tabular-nums">{formatTHB(maxRev)}</p>
               </div>
-              <div className="rounded-lg border border-border bg-muted/30 p-3">
-                <p className="text-[11px] text-muted-foreground">บิลต่ำสุด</p>
-                <p className="mt-0.5 text-sm font-semibold tabular-nums">{formatTHB(minRev)}</p>
+              <div className="rounded-lg border border-border bg-muted/30 p-4">
+                <p className="text-xs text-muted-foreground">บิลต่ำสุด</p>
+                <p className="mt-1 text-lg font-semibold leading-tight tabular-nums">{formatTHB(minRev)}</p>
               </div>
             </div>
             <div className="max-h-[360px] overflow-auto rounded-lg border border-border">
@@ -387,18 +387,18 @@ export function KpiDetailSheet({
         const tableSum = sorted.reduce((s, o) => s + o.cost_satang, 0);
         return (
           <div id="reports-kpi-cost-wrap" data-testid="reports-kpi-cost-wrap" className="space-y-4">
-            <div className="grid grid-cols-3 gap-2">
-              <div className="rounded-lg border border-border bg-muted/30 p-3">
-                <p className="text-[11px] text-muted-foreground">ต้นทุนรวม</p>
-                <p className="mt-0.5 text-sm font-semibold tabular-nums">{formatTHB(costTotal)}</p>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="rounded-lg border border-border bg-muted/30 p-4">
+                <p className="text-xs text-muted-foreground">ต้นทุนรวม</p>
+                <p className="mt-1 text-lg font-semibold leading-tight tabular-nums">{formatTHB(costTotal)}</p>
               </div>
-              <div className="rounded-lg border border-border bg-muted/30 p-3">
-                <p className="text-[11px] text-muted-foreground">สัดส่วนทุน / รายได้</p>
-                <p className="mt-0.5 text-sm font-semibold tabular-nums">{costRatio.toFixed(1)}%</p>
+              <div className="rounded-lg border border-border bg-muted/30 p-4">
+                <p className="text-xs text-muted-foreground">สัดส่วนทุน / รายได้</p>
+                <p className="mt-1 text-lg font-semibold leading-tight tabular-nums">{costRatio.toFixed(1)}%</p>
               </div>
-              <div className="rounded-lg border border-border bg-muted/30 p-3">
-                <p className="text-[11px] text-muted-foreground">ต้นทุนเฉลี่ย / บิล</p>
-                <p className="mt-0.5 text-sm font-semibold tabular-nums">{formatTHB(avgCost)}</p>
+              <div className="rounded-lg border border-border bg-muted/30 p-4">
+                <p className="text-xs text-muted-foreground">ต้นทุนเฉลี่ย / บิล</p>
+                <p className="mt-1 text-lg font-semibold leading-tight tabular-nums">{formatTHB(avgCost)}</p>
               </div>
             </div>
             <div className="max-h-[360px] overflow-auto rounded-lg border border-border">
