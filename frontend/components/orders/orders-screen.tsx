@@ -2,12 +2,18 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { RiArrowRightSLine, RiErrorWarningLine, RiRefreshLine } from "@remixicon/react";
+import {
+  RiArrowRightSLine,
+  RiErrorWarningLine,
+  RiLoader4Line,
+  RiRefreshLine,
+  RiSearchLine,
+} from "@remixicon/react";
 
 import { getDimensions } from "@/lib/api/dimensions";
 import { getOrders, orderStatusValues } from "@/lib/api/orders";
 import { isRangeInvalid, resolveRange } from "@/lib/date-range";
-import { daysAgo, formatCount, formatDate, formatShortDate, formatTHB, toDateInput } from "@/lib/format";
+import { daysAgo, formatCount, formatShortDate, formatTHB, toDateInput } from "@/lib/format";
 import { useAuthStore } from "@/stores/auth";
 import type {
   Dimensions,
@@ -15,11 +21,7 @@ import type {
   OrderStatus,
   OrderSummary,
 } from "@/types/api";
-import {
-  DateRangeFilter,
-  type RangePreset,
-} from "@/components/dashboard/date-range-filter";
-import { FilterCard } from "@/components/dashboard/filter-card";
+import { type RangePreset } from "@/components/dashboard/date-range-filter";
 import { FilterSelect } from "@/components/dashboard/filter-select";
 import { OverallGradeBadge } from "@/components/dashboard/grade-badges";
 import { useCanSeeMargin } from "@/hooks/use-can-see-margin";
@@ -353,141 +355,181 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
     setPage(1);
   }
 
+  const activeFilterCount = [
+    applied.query.trim(),
+    applied.status,
+    applied.priceGrade,
+    applied.talkGrade,
+    applied.urgencyGrade,
+    applied.channel,
+    applied.source,
+    ...(scope === "all"
+      ? [applied.customFrom, applied.customTo]
+      : []),
+  ].filter(Boolean).length;
+
+  function resetAllFilters() {
+    setQuery("");
+    setStatus("");
+    setPriceGrade("");
+    setTalkGrade("");
+    setUrgencyGrade("");
+    setChannel("");
+    setSource("");
+    if (scope === "all") {
+      setPreset("all");
+      setCustomFrom("");
+      setCustomTo("");
+      setApplied({
+        query: "",
+        status: "",
+        priceGrade: "",
+        talkGrade: "",
+        urgencyGrade: "",
+        channel: "",
+        source: "",
+        preset: "all",
+        customFrom: "",
+        customTo: "",
+      });
+    } else {
+      setPreset("30d");
+      const f = toDateInput(daysAgo(29));
+      const t = toDateInput(new Date());
+      setCustomFrom(f);
+      setCustomTo(t);
+      setApplied({
+        query: "",
+        status: "",
+        priceGrade: "",
+        talkGrade: "",
+        urgencyGrade: "",
+        channel: "",
+        source: "",
+        preset: "30d",
+        customFrom: f,
+        customTo: t,
+      });
+    }
+    resetPage();
+  }
+
   return (
     <div id="orders-div-2" data-testid="orders-div-2" className="space-y-4">
-      <PageHeader
-        title="ออเดอร์"
-        description="ค้นหาและกรองออเดอร์ตามวันที่ สถานะ เกรด และช่องทาง"
-        actions={
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setReloadKey((value) => value + 1)}
-            disabled={loading}
-          >
-            <RiRefreshLine
-              className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"}
-            />
-            รีเฟรช
-          </Button>
-        }
-      />
-
-      <FilterCard
-        title="ตัวกรอง"
-        description="วันที่อ้างอิงจากวันขาย และยอดขายเป็นยอดหลังต่อรองแล้ว"
-        countLabel={data ? `${formatCount(total)} ออเดอร์` : undefined}
-        loading={loading}
-        dirty={filterDirty}
-        onApply={applyFilters}
-        activeCount={
-          [
-            applied.query.trim(),
-            applied.status,
-            applied.priceGrade,
-            applied.talkGrade,
-            applied.urgencyGrade,
-            applied.channel,
-            applied.source,
-          ].filter(Boolean).length
-        }
-        onReset={() => {
-          setQuery("");
-          setStatus("");
-          setPriceGrade("");
-          setTalkGrade("");
-          setUrgencyGrade("");
-          setChannel("");
-          setSource("");
-          setPreset("30d");
-          setApplied({
-            query: "",
-            status: "",
-            priceGrade: "",
-            talkGrade: "",
-            urgencyGrade: "",
-            channel: "",
-            source: "",
-            preset: "30d",
-            customFrom: toDateInput(daysAgo(29)),
-            customTo: toDateInput(new Date()),
-          });
-          resetPage();
-        }}
-      >
-        <div id="orders-div-4" data-testid="orders-div-4" className="grid gap-2 lg:grid-cols-[minmax(0,1fr)_auto]">
-          <SearchInput
-            value={query}
-            onChange={(value) => {
-              setQuery(value);
-              resetPage();
-            }}
-            placeholder="ค้นหาเลขออเดอร์ ชื่อแชท หรือชื่อลูกค้า"
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+            {scope === "all" ? "ออเดอร์รวม" : "ออเดอร์"}
+          </h1>
+          {data ? (
+            <span className="inline-flex items-center rounded-md border border-border bg-card px-2.5 py-0.5 text-xs font-medium text-muted-foreground tabular-nums">
+              {formatCount(total)} ออเดอร์
+            </span>
+          ) : null}
+        </div>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setReloadKey((value) => value + 1)}
+          disabled={loading}
+          className="h-9 gap-1.5"
+        >
+          <RiRefreshLine
+            className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"}
           />
-          {scope === "range" ? (
-            <DateRangeFilter
-              preset={preset}
-              onPresetChange={(value) => {
-                setPreset(value);
+          รีเฟรช
+        </Button>
+      </div>
+
+      <form
+        id="orders-compact-filter"
+        data-testid="orders-compact-filter"
+        onSubmit={(event) => {
+          event.preventDefault();
+          applyFilters();
+        }}
+        className="space-y-3 rounded-xl border border-border bg-card p-3 sm:p-4"
+      >
+        <div
+          id="orders-div-4"
+          data-testid="orders-div-4"
+          className="flex flex-col gap-2 lg:flex-row lg:items-center"
+        >
+          <div className="min-w-0 flex-1">
+            <SearchInput
+              value={query}
+              onChange={(value) => {
+                setQuery(value);
                 resetPage();
               }}
-              customFrom={customFrom}
-              customTo={customTo}
-              onCustomFromChange={(value) => {
+              placeholder="ค้นหาเลขออเดอร์ ชื่อแชท หรือชื่อลูกค้า"
+            />
+          </div>
+
+          <div
+            id="orders-all-date-range"
+            data-testid="orders-all-date-range"
+            className="flex flex-wrap items-center gap-2 sm:flex-nowrap"
+          >
+            <DatePicker
+              id="orders-all-date-from"
+              data-testid="orders-all-date-from"
+              aria-label="ตั้งแต่วันที่"
+              placeholder="ตั้งแต่วันที่"
+              clearable={scope === "all"}
+              className="h-11 w-[calc(50%-10px)] min-w-[140px] flex-1 border-border bg-background sm:w-[162px] sm:flex-none"
+              value={scope === "all" ? customFrom : preset === "custom" ? customFrom : (range?.from ?? "")}
+              maxDate={
+                customTo && customTo < toDateInput(new Date())
+                  ? customTo
+                  : toDateInput(new Date())
+              }
+              onChange={(value) => {
+                if (scope !== "all") setPreset("custom");
                 setCustomFrom(value);
                 resetPage();
               }}
-              onCustomToChange={(value) => {
+            />
+            <span className="text-xs text-muted-foreground">–</span>
+            <DatePicker
+              id="orders-all-date-to"
+              data-testid="orders-all-date-to"
+              aria-label="ถึงวันที่"
+              placeholder="ถึงวันที่"
+              clearable={scope === "all"}
+              className="h-11 w-[calc(50%-10px)] min-w-[140px] flex-1 border-border bg-background sm:w-[162px] sm:flex-none"
+              value={scope === "all" ? customTo : preset === "custom" ? customTo : (range?.to ?? "")}
+              minDate={customFrom || undefined}
+              maxDate={toDateInput(new Date())}
+              onChange={(value) => {
+                if (scope !== "all") setPreset("custom");
                 setCustomTo(value);
                 resetPage();
               }}
-              invalid={customInvalid}
             />
-          ) : (
-            <div
-              id="orders-all-date-range"
-              data-testid="orders-all-date-range"
-              className="flex flex-wrap items-center gap-2"
-            >
-              <DatePicker
-                id="orders-all-date-from"
-                data-testid="orders-all-date-from"
-                aria-label="ตั้งแต่วันที่"
-                placeholder="ตั้งแต่วันที่"
-                clearable
-                className="h-11 w-full min-w-0 border-0 bg-muted sm:w-[168px] dark:border dark:border-border dark:bg-background/90"
-                value={customFrom}
-                maxDate={
-                  customTo && customTo < toDateInput(new Date())
-                    ? customTo
-                    : toDateInput(new Date())
-                }
-                onChange={(value) => {
-                  setCustomFrom(value);
-                  resetPage();
-                }}
-              />
-              <span className="text-xs text-muted-foreground">ถึง</span>
-              <DatePicker
-                id="orders-all-date-to"
-                data-testid="orders-all-date-to"
-                aria-label="ถึงวันที่"
-                placeholder="ถึงวันที่"
-                clearable
-                className="h-11 w-full min-w-0 border-0 bg-muted sm:w-[168px] dark:border dark:border-border dark:bg-background/90"
-                value={customTo}
-                minDate={customFrom || undefined}
-                maxDate={toDateInput(new Date())}
-                onChange={(value) => {
-                  setCustomTo(value);
-                  resetPage();
-                }}
-              />
-            </div>
-          )}
+          </div>
+
+          <Button
+            id="dashboard-filter-card-apply"
+            data-testid="dashboard-filter-card-apply"
+            type="submit"
+            disabled={loading}
+            className="h-11 shrink-0 gap-2 rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+          >
+            {loading ? (
+              <RiLoader4Line className="h-4 w-4 animate-spin" />
+            ) : (
+              <RiSearchLine className="h-4 w-4" />
+            )}
+            {loading ? "กำลังค้นหา..." : "ค้นหา"}
+          </Button>
         </div>
 
-        <div id="orders-div-5" data-testid="orders-div-5" className="flex flex-wrap items-center gap-2">
+        <div
+          id="orders-div-5"
+          data-testid="orders-div-5"
+          className="flex flex-wrap items-center gap-2"
+        >
           <FilterSelect
             value={status}
             onChange={(value) => {
@@ -565,21 +607,23 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
               label: option.label_th,
             }))}
           />
+          <button
+            id="orders-reset-filters"
+            type="button"
+            onClick={resetAllFilters}
+            disabled={activeFilterCount === 0 && !filterDirty}
+            className="ml-auto px-2 py-1 text-xs font-medium text-muted-foreground transition hover:text-foreground disabled:opacity-40"
+          >
+            ล้างตัวกรอง
+          </button>
         </div>
 
-        {range && (
-          <p id="orders-p-1" data-testid="orders-p-1" className="text-xs text-muted-foreground">
-            ช่วงวันที่:{" "}
-            {range.from && range.to
-              ? `${formatDate(range.from)} - ${formatDate(range.to)}`
-              : range.from
-                ? `ตั้งแต่ ${formatDate(range.from)}`
-                : range.to
-                  ? `ถึง ${formatDate(range.to)}`
-                  : "ตลอดกาล (รวมทุกปี)"}
+        {filterDirty && !loading && (
+          <p className="text-xs text-[#8C6D37] dark:text-[#C9A461]">
+            มีการเปลี่ยนตัวกรอง — กด &ldquo;ค้นหา&rdquo; เพื่อแสดงผลใหม่
           </p>
         )}
-      </FilterCard>
+      </form>
 
       {customInvalid && (
         <Alert data-testid="orders-orders-screen-Alert-1" id="orders-orders-screen-Alert-1" className="orders-orders-screen-Alert-1" variant="warning">
