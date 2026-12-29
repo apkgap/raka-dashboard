@@ -7,13 +7,13 @@
 import type { ChartConfig } from "@/components/ui/chart";
 import { formatCount, formatMargin, formatTHB } from "@/lib/format";
 
-/** The five categorical colours, in priority order. */
+/** The five categorical colours (muted luxury — zero neon), in priority order. */
 export const CHART_CATEGORICAL = [
   "hsl(var(--primary))",
-  "hsl(199 89% 48%)",
-  "hsl(24 95% 53%)",
-  "hsl(142 71% 45%)",
-  "hsl(280 65% 60%)",
+  "hsl(207 24% 48%)",
+  "hsl(37 46% 47%)",
+  "hsl(138 18% 44%)",
+  "hsl(4 32% 48%)",
 ] as const;
 
 /** Anything that is not one of the five: "อื่น ๆ", axes, grid, empty cells. */

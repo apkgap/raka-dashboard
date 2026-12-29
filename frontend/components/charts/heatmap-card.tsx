@@ -557,7 +557,12 @@ export function HeatmapCard({
   const isWideMatrix = activeLayout === "matrix" && grid.cols.length > 20;
   const hasSparseMonthLabels =
     isWideMatrix && grid.cols.some((col) => !col.label);
-  const colMinPx = isWideMatrix ? 10 : 14;
+  const colMinPx =
+    activeLayout === "matrix"
+      ? isWideMatrix
+        ? 18
+        : 58
+      : 14;
   const labelWidthPx = activeLayout === "matrix" ? 156 : 56;
   const labelWidthCss = activeLayout === "matrix" ? "9.75rem" : "3.5rem";
 

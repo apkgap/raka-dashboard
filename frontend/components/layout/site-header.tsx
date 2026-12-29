@@ -14,8 +14,10 @@ import { Button } from "@/components/ui/button";
 const titles: Record<string, string> = {
   "/": "ภาพรวม",
   "/orders": "ออเดอร์",
+  "/orders/all": "ออเดอร์รวม",
   "/orders/new": "สร้างออเดอร์ (POS)",
   "/customers": "ลูกค้า",
+  "/customers/membership": "ประเมินสมาชิกลูกค้า",
   "/products": "สินค้า",
   "/payments": "รับชำระ",
   "/dispositions": "แชทที่ไม่ปิดการขาย",

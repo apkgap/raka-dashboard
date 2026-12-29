@@ -120,12 +120,13 @@ export function DonutShare({
       table={isEmpty ? undefined : table}
     >
       {!isEmpty ? (
-        <div id="charts-donut-div-1" data-testid="charts-donut-div-1" className="flex min-w-0 flex-col items-center gap-4 md:flex-row">
-          <ChartContainer data-testid="charts-donut-ChartContainer-1" id="charts-donut-ChartContainer-1"
-            config={{}}
-            className={`${DONUT_HEIGHTS[height]} aspect-square max-w-full shrink-0`}
-            {...a11yProps(ariaLabel)}
-          >
+        <div id="charts-donut-div-1" data-testid="charts-donut-div-1" className="flex min-w-0 flex-col items-center gap-5 lg:flex-row">
+          <div className="relative flex w-full max-w-[240px] shrink-0 items-center justify-center">
+            <ChartContainer data-testid="charts-donut-ChartContainer-1" id="charts-donut-ChartContainer-1"
+              config={{}}
+              className={`${DONUT_HEIGHTS[height]} aspect-square w-full max-w-[240px] shrink-0`}
+              {...a11yProps(ariaLabel)}
+            >
             <PieChart>
               <ChartTooltip
                 content={
@@ -161,7 +162,8 @@ export function DonutShare({
               </Pie>
             </PieChart>
           </ChartContainer>
-          <ul id="charts-donut-ul-1" data-testid="charts-donut-ul-1" className="flex w-full min-w-0 flex-col gap-1.5 text-sm">
+          </div>
+          <ul id="charts-donut-ul-1" data-testid="charts-donut-ul-1" className="flex w-full min-w-0 flex-1 flex-col gap-1.5 text-sm">
             {data.map((row, index) => (
               <li id={`charts-donut-li-1-${row.label}`} data-testid="charts-donut-li-1" key={row.label} className="flex min-w-0 items-center gap-2">
                 <span id={`charts-donut-span-1-${row.label}`} data-testid="charts-donut-span-1"
@@ -195,6 +197,16 @@ export function DonutShare({
                 </span>
               </li>
             ))}
+            <li className="mt-1 flex min-w-0 items-center gap-2 border-t border-border/70 pt-2 font-semibold text-foreground">
+              <span aria-hidden className="h-2.5 w-2.5 shrink-0" />
+              <span className="min-w-0 flex-1 truncate">รวมทั้งหมด</span>
+              <span className="shrink-0 whitespace-nowrap text-xs tabular-nums sm:text-sm">
+                {formatValue(valueKind, total)}
+              </span>
+              <span className="w-11 shrink-0 text-right text-xs tabular-nums text-muted-foreground sm:w-14">
+                {total > 0 ? "100.0%" : "-"}
+              </span>
+            </li>
           </ul>
         </div>
       ) : null}
