@@ -18,6 +18,10 @@ import {
   MembershipScoreBadge,
   MembershipTierBadge,
 } from "@/components/customers/membership-badge";
+import {
+  CompactFilterBar,
+  type ActiveFilterChip,
+} from "@/components/dashboard/compact-filter-bar";
 import { FilterSelect } from "@/components/dashboard/filter-select";
 import { LoadError } from "@/components/dashboard/load-error";
 import { NoAccess } from "@/components/dashboard/no-access";
@@ -223,6 +227,48 @@ export default function CustomerMembershipPage() {
     return [...set].sort().map((s) => ({ value: s, label: s }));
   }, [data]);
 
+  const directoryTotalRevenue = useMemo(
+    () => filteredDirectory.reduce((sum, c) => sum + c.revenue_satang, 0),
+    [filteredDirectory],
+  );
+
+  const directoryTotalOrders = useMemo(
+    () => filteredDirectory.reduce((sum, c) => sum + c.orders_count, 0),
+    [filteredDirectory],
+  );
+
+  const directoryChips: ActiveFilterChip[] = [];
+  if (tierFilter) {
+    const labels: Record<string, string> = {
+      vip: "VIP",
+      gold: "Gold",
+      silver: "Silver",
+      member: "Member",
+    };
+    directoryChips.push({
+      key: "tier",
+      label: `ระดับ: ${labels[tierFilter] ?? tierFilter}`,
+      onClear: () => setTierFilter(""),
+    });
+  }
+  if (segmentFilter) {
+    directoryChips.push({
+      key: "segment",
+      label: `กลุ่ม: ${segmentFilter}`,
+      onClear: () => setSegmentFilter(""),
+    });
+  }
+  if (categoryFilter) {
+    directoryChips.push({
+      key: "category",
+      label: `หมวด: ${catLabel(categoryFilter)}`,
+      onClear: () => setCategoryFilter(""),
+    });
+  }
+  const directoryActiveCount = [tierFilter, segmentFilter, categoryFilter].filter(
+    Boolean,
+  ).length;
+
   if (!allowed) {
     return (
       <div data-testid="customers-membership-div-1" id="customers-membership-div-1" className="space-y-4">
@@ -319,10 +365,14 @@ export default function CustomerMembershipPage() {
 
       {loading && !data && (
         <div data-testid="customers-membership-div-3" id="customers-membership-div-3" className="space-y-4">
-          <div data-testid="customers-membership-div-4" id="customers-membership-div-4" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <Skeleton data-testid="customers-membership-Skeleton-1" id={`customers-membership-Skeleton-1-${i}`} key={i} className="h-24 w-full" />
+          <div data-testid="customers-membership-div-4" id="customers-membership-div-4" className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <Skeleton data-testid="customers-membership-Skeleton-1" id={`customers-membership-Skeleton-1-${i}`} key={i} className={cn("h-28 w-full", i === 2 && "col-span-2 sm:col-span-1")} />
             ))}
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:gap-4">
+            <Skeleton className="h-28 w-full" />
+            <Skeleton className="h-28 w-full" />
           </div>
           <Skeleton data-testid="customers-membership-Skeleton-2" id="customers-membership-Skeleton-2" className="h-72 w-full" />
         </div>
@@ -330,36 +380,42 @@ export default function CustomerMembershipPage() {
 
       {data && tab === "overview" && (
         <div data-testid="customers-membership-div-5" id="customers-membership-div-5" className="space-y-4">
-          <div data-testid="customers-membership-div-6" id="customers-membership-div-6" className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-5">
-            <StatCard
-              label="ลูกค้าทั้งหมด"
-              value={formatCount(data.total_customers)}
-              hint={`ซื้อจริง ${formatCount(data.buyers_count)} คน`}
-            />
-            <StatCard
-              label="อัตราซื้อซ้ำ"
-              value={`${data.repeat_rate_percent.toFixed(1)}%`}
-              hint={`ขาประจำ ${formatCount(data.repeat_buyers_count)} คน`}
-            />
-            <StatCard
-              label="รอบซื้อซ้ำเฉลี่ย"
-              value={
-                data.avg_days_between_orders !== null
-                  ? `${data.avg_days_between_orders} วัน`
-                  : "-"
-              }
-              hint="ระยะห่างระหว่างออเดอร์ของขาประจำ"
-            />
-            <StatCard
-              label="ขาประจำหายหน้า (> 60 วัน)"
-              value={formatCount(data.dormant_repeat_count)}
-              hint="ควรทักโปรโมชันดึงกลับมา"
-            />
-            <StatCard
-              label="ใกล้เลื่อนขั้น"
-              value={formatCount(data.near_upgrade_count)}
-              hint="ขาดยอดอีกนิดจะขึ้น Tier ถัดไป"
-            />
+          <div data-testid="customers-membership-div-6" id="customers-membership-div-6" className="space-y-3 sm:space-y-4">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+              <StatCard
+                label="ลูกค้าทั้งหมด"
+                value={formatCount(data.total_customers)}
+                hint={`ซื้อจริง ${formatCount(data.buyers_count)} คน`}
+              />
+              <StatCard
+                label="อัตราซื้อซ้ำ"
+                value={`${data.repeat_rate_percent.toFixed(1)}%`}
+                hint={`ขาประจำ ${formatCount(data.repeat_buyers_count)} คน`}
+              />
+              <div className="col-span-2 sm:col-span-1">
+                <StatCard
+                  label="รอบซื้อซ้ำเฉลี่ย"
+                  value={
+                    data.avg_days_between_orders !== null
+                      ? `${data.avg_days_between_orders} วัน`
+                      : "-"
+                  }
+                  hint="ระยะห่างเฉลี่ยของขาประจำ"
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3 sm:gap-4">
+              <StatCard
+                label="ขาประจำหายหน้า"
+                value={formatCount(data.dormant_repeat_count)}
+                hint="ไม่ซื้อเกิน 60 วัน · ควรทักโปรโมชันดึงกลับ"
+              />
+              <StatCard
+                label="ใกล้เลื่อนขั้น"
+                value={formatCount(data.near_upgrade_count)}
+                hint="ขาดยอดอีกนิดจะขึ้น Tier ถัดไป"
+              />
+            </div>
           </div>
 
           <div data-testid="customers-membership-div-7" id="customers-membership-div-7" className="grid gap-4 lg:grid-cols-2">
@@ -660,38 +716,79 @@ export default function CustomerMembershipPage() {
             </CardDescription>
           </CardHeader>
           <CardContent data-testid="customers-membership-CardContent-3" id="customers-membership-CardContent-3" className="space-y-4">
-            <div data-testid="customers-membership-div-11" id="customers-membership-div-11" className="grid gap-2.5 rounded-lg border border-border/80 bg-muted/35 p-3 sm:grid-cols-2 lg:grid-cols-4 dark:border-border dark:bg-card">
-              <SearchInput
-                value={search}
-                onChange={setSearch}
-                placeholder="ค้นหาชื่อ แบรนด์ หรือกลุ่ม..."
-              />
-              <FilterSelect
-                value={tierFilter}
-                onChange={setTierFilter}
-                placeholder="ทุกระดับสมาชิก"
-                options={[
-                  { value: "vip", label: "VIP" },
-                  { value: "gold", label: "Gold" },
-                  { value: "silver", label: "Silver" },
-                  { value: "member", label: "Member" },
-                ]}
-              />
-              <FilterSelect
-                value={segmentFilter}
-                onChange={setSegmentFilter}
-                placeholder="ทุกกลุ่มคำแนะนำ"
-                options={segmentOptions}
-              />
-              <FilterSelect
-                value={categoryFilter}
-                onChange={setCategoryFilter}
-                placeholder="ทุกหมวดสินค้า"
-                options={data.categories.map((c) => ({
-                  value: c,
-                  label: catLabel(c),
-                }))}
-              />
+            <CompactFilterBar
+              id="customers-membership-filter-bar"
+              className="border-border/70 bg-muted/25 p-2.5 sm:p-3 dark:bg-background/40"
+              activeCount={directoryActiveCount}
+              chips={directoryChips}
+              onApply={() => {
+                // Directory filtering is reactive on local state.
+              }}
+              onReset={() => {
+                setSearch("");
+                setTierFilter("");
+                setSegmentFilter("");
+                setCategoryFilter("");
+              }}
+              searchSlot={
+                <SearchInput
+                  value={search}
+                  onChange={setSearch}
+                  placeholder="ค้นหาชื่อ แบรนด์ หรือกลุ่ม..."
+                />
+              }
+              filterFields={
+                <>
+                  <div className="min-w-0 space-y-1">
+                    <span className="text-[11px] font-medium text-muted-foreground">ระดับสมาชิก</span>
+                    <FilterSelect
+                      value={tierFilter}
+                      onChange={setTierFilter}
+                      placeholder="ทุกระดับสมาชิก"
+                      className="h-9 w-full sm:w-full sm:min-w-0"
+                      options={[
+                        { value: "vip", label: "VIP" },
+                        { value: "gold", label: "Gold" },
+                        { value: "silver", label: "Silver" },
+                        { value: "member", label: "Member" },
+                      ]}
+                    />
+                  </div>
+                  <div className="min-w-0 space-y-1">
+                    <span className="text-[11px] font-medium text-muted-foreground">กลุ่มคำแนะนำ</span>
+                    <FilterSelect
+                      value={segmentFilter}
+                      onChange={setSegmentFilter}
+                      placeholder="ทุกกลุ่มคำแนะนำ"
+                      className="h-9 w-full sm:w-full sm:min-w-0"
+                      options={segmentOptions}
+                    />
+                  </div>
+                  <div className="min-w-0 space-y-1 sm:col-span-2">
+                    <span className="text-[11px] font-medium text-muted-foreground">หมวดสินค้า</span>
+                    <FilterSelect
+                      value={categoryFilter}
+                      onChange={setCategoryFilter}
+                      placeholder="ทุกหมวดสินค้า"
+                      className="h-9 w-full sm:w-full sm:min-w-0"
+                      options={data.categories.map((c) => ({
+                        value: c,
+                        label: catLabel(c),
+                      }))}
+                    />
+                  </div>
+                </>
+              }
+            />
+
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/70 bg-muted/30 px-3 py-2 text-xs text-muted-foreground tabular-nums">
+              <span>
+                แสดง {formatCount(filteredDirectory.length)} ราย
+                {filteredDirectory.length > 100 ? " (ตารางแสดงสูงสุด 100 รายแรก)" : ""}
+              </span>
+              <span className="font-medium text-foreground">
+                รวม {formatCount(directoryTotalOrders)} ออเดอร์ · ยอดซื้อรวม {formatTHB(directoryTotalRevenue)}
+              </span>
             </div>
 
             {/* Mobile accordion directory */}
