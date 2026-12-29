@@ -266,8 +266,8 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
     getOrders(
       {
         query: applied.query,
-        from: scope === "all" ? undefined : range.from,
-        to: scope === "all" ? undefined : range.to,
+        from: scope === "all" || !range.from ? undefined : range.from,
+        to: scope === "all" || !range.to ? undefined : range.to,
         price_grade: applied.priceGrade,
         talk_grade: applied.talkGrade,
         urgency_grade: applied.urgencyGrade,
@@ -518,7 +518,10 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
 
         {range && (
           <p id="orders-p-1" data-testid="orders-p-1" className="text-xs text-muted-foreground">
-            ช่วงวันที่: {formatDate(range.from)} - {formatDate(range.to)}
+            ช่วงวันที่:{" "}
+            {range.from && range.to
+              ? `${formatDate(range.from)} - ${formatDate(range.to)}`
+              : "ตลอดกาล (รวมทุกปี)"}
           </p>
         )}
       </FilterCard>
@@ -546,7 +549,9 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
         description="ออเดอร์และรายได้รายเดือน ช่วงเวลาที่ขายดี และเส้นทางจากรายได้ถึงกำไร — โหลดเมื่อกดแสดงสถิติ"
       >
         <OrderStatsPanel
-          range={scope === "all" ? {} : (range ?? {})}
+          range={
+            scope === "all" || !range?.from || !range?.to ? {} : range
+          }
           showFinancialBars={scope !== "all"}
         />
       </StatsPanel>

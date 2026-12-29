@@ -4,7 +4,11 @@ import { useMemo, useState } from "react";
 import { RiArrowLeftSLine, RiArrowRightSLine } from "@remixicon/react";
 
 import { heatCellStyle, heatLevel } from "@/components/charts/theme";
-import type { HeatmapBuyer, HeatmapPeriod } from "@/components/charts/heatmap-card";
+import type {
+  HeatmapBuyer,
+  HeatmapCellSelection,
+  HeatmapPeriod,
+} from "@/components/charts/heatmap-card";
 import { Button } from "@/components/ui/button";
 import { formatCount, formatMonth, formatShortDate, formatTHB } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -20,11 +24,13 @@ export function OrderCalendar({
   range,
   defaultMetric = "orders",
   hideMetricSwitch = false,
+  onDayClick,
 }: {
   periods: HeatmapPeriod[];
   range?: { from?: string; to?: string };
   defaultMetric?: "orders" | "revenue";
   hideMetricSwitch?: boolean;
+  onDayClick?: (selection: HeatmapCellSelection) => void;
 }) {
   const [metric, setMetric] = useState<"orders" | "revenue">(defaultMetric);
   const [hovered, setHovered] = useState<{
@@ -292,10 +298,24 @@ export function OrderCalendar({
                 });
               }}
               onBlur={() => setHovered(null)}
+              onClick={() => {
+                if (hasData && onDayClick) {
+                  onDayClick({
+                    key: cell.key,
+                    label: formatShortDate(cell.key),
+                    from: cell.key,
+                    to: cell.key,
+                    orders,
+                    revenue,
+                  });
+                }
+              }}
               style={hasData ? heatCellStyle(level) : undefined}
               className={cn(
                 "flex min-h-[52px] flex-col items-start justify-between rounded-md border p-1.5 text-left transition hover:ring-2 hover:ring-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-[68px] sm:p-2",
-                hasData ? "border-[#38574A]/35 dark:border-[#3A5243]/70" : "border-border/60 bg-muted/20",
+                hasData
+                  ? "cursor-pointer border-[#38574A]/35 dark:border-[#3A5243]/70"
+                  : "border-border/60 bg-muted/20",
               )}
             >
               <span data-testid="stats-order-calendar-span-2" id={`stats-order-calendar-span-2-${cell.key}`}

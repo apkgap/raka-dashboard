@@ -6,7 +6,12 @@ import { RiArrowDownSLine } from "@remixicon/react";
 import { AreaTrend } from "@/components/charts/area-trend";
 import { BarsChart } from "@/components/charts/bars";
 import { ComboChart } from "@/components/charts/combo";
-import { HeatmapCard, type HeatmapPeriod } from "@/components/charts/heatmap-card";
+import {
+  HeatmapCard,
+  type HeatmapCellSelection,
+  type HeatmapPeriod,
+} from "@/components/charts/heatmap-card";
+import { HeatmapOrdersSheet } from "@/components/reports/heatmap-orders-sheet";
 import { LineChartTrend } from "@/components/charts/line-trend";
 import { reasonText } from "@/components/stats/errors";
 import { MonthlyFinancialBars } from "@/components/stats/monthly-financial-bars";
@@ -77,6 +82,7 @@ export function OrderStatsPanel({
   const [dailyTab, setDailyTab] = useState<"day" | "week" | "month">("day");
   const [openDaily, setOpenDaily] = useState(true);
   const [openMonthly, setOpenMonthly] = useState(false);
+  const [selectedCell, setSelectedCell] = useState<HeatmapCellSelection | null>(null);
 
   const isAllOrders = !showFinancialBars;
   const secondTab = isAllOrders
@@ -342,7 +348,7 @@ export function OrderStatsPanel({
                 dailyVisualMode === "bars" ? (
                   <BarsChart
                     title="ยอดขายรายวัน (กราฟแท่ง)"
-                    description="ช่วงสั้นแสดงเป็นแท่งเพื่อให้เทียบแต่ละวันได้ง่าย"
+                    description="ช่วงสั้นแสดงเป็นแท่งเพื่อให้เทียบแต่ละวันได้ง่าย · กดแท่งเพื่อดูออเดอร์"
                     rows={[...stats.heatmap]
                       .sort((a, b) => a.key.localeCompare(b.key))
                       .map((p) => ({
@@ -353,19 +359,36 @@ export function OrderStatsPanel({
                     sort="none"
                     height="sm"
                     emptyMessage="ยังไม่มีออเดอร์ในช่วงนี้"
+                    onRowClick={(label) => {
+                      const period = stats.heatmap?.find(
+                        (p) => formatThaiShortDate(p.key) === label,
+                      );
+                      if (period) {
+                        setSelectedCell({
+                          key: period.key,
+                          label,
+                          from: period.key,
+                          to: period.key,
+                          orders: period.orders_count,
+                          revenue: period.revenue_satang,
+                        });
+                      }
+                    }}
                   />
                 ) : dailyVisualMode === "calendar" ? (
                   <OrderCalendar
                     periods={stats.heatmap}
                     range={{ from: range.from, to: range.to }}
+                    onDayClick={setSelectedCell}
                   />
                 ) : (
                   <HeatmapCard
                     title="ออเดอร์รายวัน"
-                    description="หนึ่งช่องต่อหนึ่งวัน สีเข้มคือวันที่ขายได้มาก"
+                    description="หนึ่งช่องต่อหนึ่งวัน สีเข้มคือวันที่ขายได้มาก · กดช่องเพื่อดูออเดอร์"
                     periods={stats.heatmap}
                     periodGrain="day"
                     range={{ from: range.from, to: range.to }}
+                    onCellClick={setSelectedCell}
                     emptyMessage="ยังไม่มีออเดอร์ในช่วงนี้"
                   />
                 )
@@ -377,7 +400,7 @@ export function OrderStatsPanel({
             ) : activeDailyTab === "month" ? (
               <BarsChart
                 title="ออเดอร์รายเดือน"
-                description="จำนวนออเดอร์รวมของแต่ละเดือนทั้งหมด"
+                description="จำนวนออเดอร์รวมของแต่ละเดือนทั้งหมด · กดแท่งเพื่อดูออเดอร์"
                 rows={stats.monthly.map((row) => ({
                   label: formatMonth(row.month),
                   values: [row.orders_count],
@@ -386,16 +409,51 @@ export function OrderStatsPanel({
                 sort="none"
                 height="sm"
                 emptyMessage="ยังไม่มีข้อมูลรายเดือน"
+                onRowClick={(label) => {
+                  const row = stats.monthly.find(
+                    (item) => formatMonth(item.month) === label,
+                  );
+                  if (row) {
+                    const [y, m] = row.month.split("-").map(Number);
+                    const lastDay = y && m ? new Date(y, m, 0).getDate() : 28;
+                    setSelectedCell({
+                      key: row.month,
+                      label,
+                      from: `${row.month}-01`,
+                      to: `${row.month}-${String(lastDay).padStart(2, "0")}`,
+                      orders: row.orders_count,
+                      revenue: row.revenue_satang,
+                    });
+                  }
+                }}
               />
             ) : (
               <BarsChart
                 title="ออเดอร์ตามวันในสัปดาห์"
-                description="รวมทุกชั่วโมงของแต่ละวัน · เรียง จ. ถึง อา."
+                description="รวมทุกชั่วโมงของแต่ละวัน · เรียง จ. ถึง อา. · กดแท่งเพื่อดูออเดอร์"
                 rows={byWeekday.map((row) => ({ label: row.label, values: [row.value] }))}
                 series={[{ label: "ออเดอร์", valueKind: "count" }]}
                 sort="none"
                 height="sm"
                 emptyMessage="ยังไม่มีข้อมูลวันในสัปดาห์"
+                onRowClick={(label) => {
+                  const weekdayIdx = WEEKDAYS.indexOf(label);
+                  const fallbackFrom = stats.heatmap?.[0]?.key;
+                  const fallbackTo = stats.heatmap?.[stats.heatmap.length - 1]?.key;
+                  const from = range.from ?? fallbackFrom;
+                  const to = range.to ?? fallbackTo;
+                  if (weekdayIdx >= 0 && from && to) {
+                    setSelectedCell({
+                      key: `weekday-${weekdayIdx}`,
+                      label: `วัน${label}`,
+                      from,
+                      to,
+                      orders: byWeekday[weekdayIdx]?.value ?? 0,
+                      revenue: 0,
+                      weekday: weekdayIdx,
+                    });
+                  }
+                }}
               />
             )}
           </div>
@@ -467,6 +525,11 @@ export function OrderStatsPanel({
           </div>
         )}
       </section>
+
+      <HeatmapOrdersSheet
+        selection={selectedCell}
+        onClose={() => setSelectedCell(null)}
+      />
     </div>
   );
 }
