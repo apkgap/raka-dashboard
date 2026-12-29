@@ -72,28 +72,34 @@ export function Sparkline({
   )} ถึง ${formatValue(valueKind, path.max)}`;
 
   return (
-    <svg id="charts-sparkline-svg-1" data-testid="charts-sparkline-svg-1"
-      className={cn("h-8 w-full overflow-visible", className)}
-      viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
-      preserveAspectRatio="none"
-      {...a11yProps(ariaLabel)}
-    >
-      <polyline id="charts-sparkline-polyline-1" className="charts-sparkline-polyline-1" data-testid="charts-sparkline-polyline-1"
-        points={path.line}
-        fill="none"
-        stroke={seriesColor(0)}
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        vectorEffect="non-scaling-stroke"
+    <div className={cn("relative h-8 w-full", className)}>
+      <svg id="charts-sparkline-svg-1" data-testid="charts-sparkline-svg-1"
+        className="h-full w-full overflow-visible"
+        viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
+        preserveAspectRatio="none"
+        {...a11yProps(ariaLabel)}
+      >
+        <polyline id="charts-sparkline-polyline-1" className="charts-sparkline-polyline-1" data-testid="charts-sparkline-polyline-1"
+          points={path.line}
+          fill="none"
+          stroke={seriesColor(0)}
+          strokeWidth={2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+      <span
+        id="charts-sparkline-circle-1"
+        data-testid="charts-sparkline-circle-1"
+        aria-hidden
+        className="pointer-events-none absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full"
+        style={{
+          backgroundColor: seriesColor(0),
+          left: `${(Number(path.last[0]) / VIEW_WIDTH) * 100}%`,
+          top: `${(Number(path.last[1]) / VIEW_HEIGHT) * 100}%`,
+        }}
       />
-      <circle id="charts-sparkline-circle-1" className="charts-sparkline-circle-1" data-testid="charts-sparkline-circle-1"
-        cx={path.last[0]}
-        cy={path.last[1]}
-        r={2}
-        fill={seriesColor(0)}
-        vectorEffect="non-scaling-stroke"
-      />
-    </svg>
+    </div>
   );
 }

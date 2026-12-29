@@ -112,7 +112,19 @@ export function PaymentsMethodBreakdown({
               {methods.map((method) => (
                 <TableRow data-testid="payments-payments-summary-TableRow-2" id={`payments-payments-summary-TableRow-2-${method.code}`} className="payments-payments-summary-TableRow-2" key={method.code}>
                   <TableCell data-testid="payments-payments-summary-TableCell-1" id={`payments-payments-summary-TableCell-1-${method.code}`} className="payments-payments-summary-TableCell-1">
-                    <p id={`payments-payments-summary-p-2-${method.code}`} data-testid="payments-payments-summary-p-2" className="font-medium">{method.label}</p>
+                    <p id={`payments-payments-summary-p-2-${method.code}`} data-testid="payments-payments-summary-p-2" className="font-medium">
+                      {({
+                        cash: "เงินสด",
+                        transfer: "โอนเงิน",
+                        scb: "SCB",
+                        kbank: "KBank",
+                        krungsri: "Krungsri",
+                        slip: "ตามสลิป",
+                        deposit: "มัดจำ",
+                        admin_group: "กลางแอดมินกลุ่ม",
+                        other: "อื่นๆ",
+                      } as Record<string, string>)[method.label.toLowerCase()] ?? method.label}
+                    </p>
                     <p id={`payments-payments-summary-p-3-${method.code}`} data-testid="payments-payments-summary-p-3" className="text-xs text-muted-foreground">
                       {method.code}
                     </p>
