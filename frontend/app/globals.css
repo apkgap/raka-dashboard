@@ -160,4 +160,32 @@
   .dark .sidebar-scroll::-webkit-scrollbar-button:single-button:vertical:increment {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 7.5L1 2.5H9Z' fill='%23EDE0C4'/%3E%3C/svg%3E");
   }
+
+  @keyframes rakaSheetFadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes rakaSheetSlideUp {
+    from {
+      opacity: 0;
+      transform: translateY(48px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .animate-sheet-backdrop {
+    animation: rakaSheetFadeIn 220ms ease-out both;
+  }
+
+  .animate-sheet-slide-up {
+    animation: rakaSheetSlideUp 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
 }

@@ -825,12 +825,13 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
             aria-modal="true"
             aria-label="ตัวกรองเพิ่มเติม"
             onClick={() => setMobileFiltersOpen(false)}
-            className="fixed inset-0 z-[75] flex items-end justify-center bg-[#121A14]/45 p-0 backdrop-blur-sm sm:items-center sm:p-4 dark:bg-black/65 lg:hidden"
+            className="animate-sheet-backdrop fixed inset-0 z-[75] flex items-end justify-center bg-[#121A14]/45 p-0 backdrop-blur-sm sm:items-center sm:p-4 dark:bg-black/65 lg:hidden"
           >
             <div
               onClick={(event) => event.stopPropagation()}
-              className="w-full max-w-md space-y-4 rounded-t-2xl border border-border bg-popover p-4 text-popover-foreground shadow-xl sm:rounded-2xl sm:p-5"
+              className="animate-sheet-slide-up w-full max-w-md space-y-4 rounded-t-2xl border border-border bg-popover p-4 text-popover-foreground shadow-xl sm:rounded-2xl sm:p-5"
             >
+              <div className="mx-auto h-1 w-10 rounded-full bg-border sm:hidden" aria-hidden />
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-base font-semibold text-foreground">ตัวกรองเพิ่มเติม</h3>
                 <button
