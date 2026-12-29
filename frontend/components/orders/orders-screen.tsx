@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
+  RiArrowDownSLine,
   RiArrowRightSLine,
+  RiCalendarLine,
   RiErrorWarningLine,
   RiLoader4Line,
   RiRefreshLine,
@@ -21,7 +23,7 @@ import type {
   OrderStatus,
   OrderSummary,
 } from "@/types/api";
-import { type RangePreset } from "@/components/dashboard/date-range-filter";
+import { type RangePreset, rangePresetLabels } from "@/components/dashboard/date-range-filter";
 import { FilterSelect } from "@/components/dashboard/filter-select";
 import { OverallGradeBadge } from "@/components/dashboard/grade-badges";
 import { useCanSeeMargin } from "@/hooks/use-can-see-margin";
@@ -34,6 +36,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { OrderStatsPanel } from "@/components/stats/order-stats";
 import { StatsPanel } from "@/components/stats/stats-panel";
 import { DatePicker } from "@/components/ui/date-picker";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   Alert,
   AlertDescription,
@@ -84,6 +87,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
   const [channel, setChannel] = useState("");
   const [source, setSource] = useState("");
   const [status, setStatus] = useState<OrderStatus | "">("");
+  const [datePopoverOpen, setDatePopoverOpen] = useState(false);
 
   // "ออเดอร์รวม" is the whole ledger: the same table, no date window, so a
   // search can reach an order older than the last 30 days.
@@ -466,48 +470,143 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
             />
           </div>
 
-          <div
-            id="orders-all-date-range"
-            data-testid="orders-all-date-range"
-            className="flex flex-wrap items-center gap-2 sm:flex-nowrap"
-          >
-            <DatePicker
-              id="orders-all-date-from"
-              data-testid="orders-all-date-from"
-              aria-label="ตั้งแต่วันที่"
-              placeholder="ตั้งแต่วันที่"
-              clearable={scope === "all"}
-              className="h-11 w-[calc(50%-10px)] min-w-[140px] flex-1 border-border bg-background sm:w-[162px] sm:flex-none"
-              value={scope === "all" ? customFrom : preset === "custom" ? customFrom : (range?.from ?? "")}
-              maxDate={
-                customTo && customTo < toDateInput(new Date())
-                  ? customTo
-                  : toDateInput(new Date())
-              }
-              onChange={(value) => {
-                if (scope !== "all") setPreset("custom");
-                setCustomFrom(value);
-                resetPage();
-              }}
-            />
-            <span className="text-xs text-muted-foreground">–</span>
-            <DatePicker
-              id="orders-all-date-to"
-              data-testid="orders-all-date-to"
-              aria-label="ถึงวันที่"
-              placeholder="ถึงวันที่"
-              clearable={scope === "all"}
-              className="h-11 w-[calc(50%-10px)] min-w-[140px] flex-1 border-border bg-background sm:w-[162px] sm:flex-none"
-              value={scope === "all" ? customTo : preset === "custom" ? customTo : (range?.to ?? "")}
-              minDate={customFrom || undefined}
-              maxDate={toDateInput(new Date())}
-              onChange={(value) => {
-                if (scope !== "all") setPreset("custom");
-                setCustomTo(value);
-                resetPage();
-              }}
-            />
-          </div>
+          <Popover open={datePopoverOpen} onOpenChange={setDatePopoverOpen}>
+            <PopoverTrigger asChild>
+              <button
+                id="orders-date-range-trigger"
+                data-testid="orders-date-range-trigger"
+                type="button"
+                className="flex h-11 w-full shrink-0 items-center justify-between gap-3 rounded-md border border-border bg-background px-3.5 text-sm text-foreground transition-colors hover:border-ring/60 hover:bg-accent/50 lg:w-[270px]"
+              >
+                <span className="flex min-w-0 items-center gap-2 truncate tabular-nums">
+                  <RiCalendarLine className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                  <span className="truncate">
+                    {(() => {
+                      const f =
+                        scope === "all"
+                          ? customFrom
+                          : preset === "custom"
+                            ? customFrom
+                            : (resolveRange(preset, customFrom, customTo).from || "");
+                      const t =
+                        scope === "all"
+                          ? customTo
+                          : preset === "custom"
+                            ? customTo
+                            : (resolveRange(preset, customFrom, customTo).to || "");
+                      const fmt = (iso: string) => {
+                        const d = new Date(`${iso}T00:00:00`);
+                        if (Number.isNaN(d.getTime())) return iso;
+                        return `${d.getDate()} ${d.toLocaleString("th-TH", { month: "short" })} ${d.getFullYear() + 543}`;
+                      };
+                      if (f && t) return `${fmt(f)} – ${fmt(t)}`;
+                      if (f) return `ตั้งแต่ ${fmt(f)}`;
+                      if (t) return `ถึง ${fmt(t)}`;
+                      return "ตลอดกาล (ทั้งหมด)";
+                    })()}
+                  </span>
+                </span>
+                <RiArrowDownSLine className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+              </button>
+            </PopoverTrigger>
+            <PopoverContent align="end" className="w-[320px] space-y-3 p-3.5 sm:w-[340px]">
+              <div className="flex flex-wrap gap-1.5">
+                {(["7d", "30d", "month", "year", "all"] as RangePreset[]).map((p) => {
+                  const active = scope === "all"
+                    ? p === "all" && !customFrom && !customTo
+                    : preset === p;
+                  return (
+                    <button
+                      key={p}
+                      type="button"
+                      onClick={() => {
+                        if (scope === "all") {
+                          if (p === "all") {
+                            setCustomFrom("");
+                            setCustomTo("");
+                          } else {
+                            const r = resolveRange(p, "", "");
+                            setCustomFrom(r.from);
+                            setCustomTo(r.to);
+                          }
+                        } else {
+                          setPreset(p);
+                          if (p !== "all") {
+                            const r = resolveRange(p, "", "");
+                            setCustomFrom(r.from);
+                            setCustomTo(r.to);
+                          }
+                        }
+                        resetPage();
+                      }}
+                      className={
+                        active
+                          ? "rounded-md border border-primary bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground"
+                          : "rounded-md border border-border bg-background px-2.5 py-1 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
+                      }
+                    >
+                      {rangePresetLabels[p]}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="grid grid-cols-1 gap-2 border-t border-border/60 pt-3 sm:grid-cols-2">
+                <div className="space-y-1">
+                  <span className="text-[11px] text-muted-foreground">ตั้งแต่วันที่</span>
+                  <DatePicker
+                    id="orders-all-date-from"
+                    data-testid="orders-all-date-from"
+                    aria-label="ตั้งแต่วันที่"
+                    placeholder="เริ่มต้น"
+                    clearable
+                    className="h-9 border-border bg-background text-xs"
+                    value={customFrom}
+                    maxDate={
+                      customTo && customTo < toDateInput(new Date())
+                        ? customTo
+                        : toDateInput(new Date())
+                    }
+                    onChange={(value) => {
+                      if (scope !== "all") setPreset("custom");
+                      setCustomFrom(value);
+                      resetPage();
+                    }}
+                  />
+                </div>
+                <div className="space-y-1">
+                  <span className="text-[11px] text-muted-foreground">ถึงวันที่</span>
+                  <DatePicker
+                    id="orders-all-date-to"
+                    data-testid="orders-all-date-to"
+                    aria-label="ถึงวันที่"
+                    placeholder="สิ้นสุด"
+                    clearable
+                    className="h-9 border-border bg-background text-xs"
+                    value={customTo}
+                    minDate={customFrom || undefined}
+                    maxDate={toDateInput(new Date())}
+                    onChange={(value) => {
+                      if (scope !== "all") setPreset("custom");
+                      setCustomTo(value);
+                      resetPage();
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div className="flex justify-end border-t border-border/60 pt-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => setDatePopoverOpen(false)}
+                  className="h-8 px-4 text-xs"
+                >
+                  ตกลง
+                </Button>
+              </div>
+            </PopoverContent>
+          </Popover>
 
           <Button
             id="dashboard-filter-card-apply"
@@ -528,9 +627,10 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
         <div
           id="orders-div-5"
           data-testid="orders-div-5"
-          className="flex flex-wrap items-center gap-2"
+          className="flex flex-wrap items-center gap-2 lg:flex-nowrap"
         >
           <FilterSelect
+            className="h-10 lg:flex-1"
             value={status}
             onChange={(value) => {
               setStatus(value as OrderStatus | "");
@@ -543,6 +643,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
             }))}
           />
           <FilterSelect
+            className="h-10 lg:flex-1"
             value={priceGrade}
             onChange={(value) => {
               setPriceGrade(value);
@@ -556,6 +657,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
             }))}
           />
           <FilterSelect
+            className="h-10 lg:flex-1"
             value={talkGrade}
             onChange={(value) => {
               setTalkGrade(value);
@@ -569,6 +671,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
             }))}
           />
           <FilterSelect
+            className="h-10 lg:flex-1"
             value={urgencyGrade}
             onChange={(value) => {
               setUrgencyGrade(value);
@@ -582,6 +685,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
             }))}
           />
           <FilterSelect
+            className="h-10 lg:flex-1"
             value={channel}
             onChange={(value) => {
               setChannel(value);
@@ -595,6 +699,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
             }))}
           />
           <FilterSelect
+            className="h-10 lg:flex-1"
             value={source}
             onChange={(value) => {
               setSource(value);
@@ -612,7 +717,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
             type="button"
             onClick={resetAllFilters}
             disabled={activeFilterCount === 0 && !filterDirty}
-            className="ml-auto px-2 py-1 text-xs font-medium text-muted-foreground transition hover:text-foreground disabled:opacity-40"
+            className="ml-auto shrink-0 px-2 py-1 text-xs font-medium text-muted-foreground transition hover:text-foreground disabled:opacity-40"
           >
             ล้างตัวกรอง
           </button>
