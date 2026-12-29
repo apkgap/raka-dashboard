@@ -31,6 +31,7 @@ import { SearchInput } from "@/components/dashboard/search-input";
 import { PageHeader } from "@/components/layout/page-header";
 import { OrderStatsPanel } from "@/components/stats/order-stats";
 import { StatsPanel } from "@/components/stats/stats-panel";
+import { DatePicker } from "@/components/ui/date-picker";
 import {
   Alert,
   AlertDescription,
@@ -84,9 +85,9 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
 
   // "ออเดอร์รวม" is the whole ledger: the same table, no date window, so a
   // search can reach an order older than the last 30 days.
-  const [preset, setPreset] = useState<RangePreset>("30d");
-  const [customFrom, setCustomFrom] = useState(toDateInput(daysAgo(29)));
-  const [customTo, setCustomTo] = useState(toDateInput(new Date()));
+  const [preset, setPreset] = useState<RangePreset>(scope === "all" ? "all" : "30d");
+  const [customFrom, setCustomFrom] = useState(scope === "all" ? "" : toDateInput(daysAgo(29)));
+  const [customTo, setCustomTo] = useState(scope === "all" ? "" : toDateInput(new Date()));
 
   const [applied, setApplied] = useState(() => ({
     query: "",
@@ -96,9 +97,9 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
     channel: "",
     source: "",
     status: "" as OrderStatus | "",
-    preset: "30d" as RangePreset,
-    customFrom: toDateInput(daysAgo(29)),
-    customTo: toDateInput(new Date()),
+    preset: (scope === "all" ? "all" : "30d") as RangePreset,
+    customFrom: scope === "all" ? "" : toDateInput(daysAgo(29)),
+    customTo: scope === "all" ? "" : toDateInput(new Date()),
   }));
 
   useEffect(() => {
@@ -188,19 +189,26 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
   const [reloadKey, setReloadKey] = useState(0);
   const [selectedOrder, setSelectedOrder] = useState<OrderSummary | null>(null);
 
-  const customInvalid = isRangeInvalid(preset, customFrom, customTo);
-  const appliedCustomInvalid = isRangeInvalid(
-    applied.preset,
-    applied.customFrom,
-    applied.customTo,
-  );
+  const allDateInvalid =
+    scope === "all" && Boolean(customFrom && customTo && customFrom > customTo);
+  const customInvalid =
+    scope === "all"
+      ? allDateInvalid
+      : isRangeInvalid(preset, customFrom, customTo);
+  const appliedCustomInvalid =
+    scope === "all"
+      ? Boolean(applied.customFrom && applied.customTo && applied.customFrom > applied.customTo)
+      : isRangeInvalid(applied.preset, applied.customFrom, applied.customTo);
 
   const range = useMemo(() => {
     if (appliedCustomInvalid) {
       return null;
     }
+    if (scope === "all") {
+      return { from: applied.customFrom, to: applied.customTo };
+    }
     return resolveRange(applied.preset, applied.customFrom, applied.customTo);
-  }, [applied.customFrom, applied.customTo, applied.preset, appliedCustomInvalid]);
+  }, [applied.customFrom, applied.customTo, applied.preset, appliedCustomInvalid, scope]);
 
   const filterDirty =
     query.trim() !== applied.query.trim() ||
@@ -210,9 +218,11 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
     channel !== applied.channel ||
     source !== applied.source ||
     status !== applied.status ||
-    preset !== applied.preset ||
-    (preset === "custom" &&
-      (customFrom !== applied.customFrom || customTo !== applied.customTo));
+    (scope === "all"
+      ? customFrom !== applied.customFrom || customTo !== applied.customTo
+      : preset !== applied.preset ||
+        (preset === "custom" &&
+          (customFrom !== applied.customFrom || customTo !== applied.customTo)));
 
   function applyFilters() {
     if (customInvalid) return;
@@ -266,8 +276,8 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
     getOrders(
       {
         query: applied.query,
-        from: scope === "all" || !range.from ? undefined : range.from,
-        to: scope === "all" || !range.to ? undefined : range.to,
+        from: !range.from ? undefined : range.from,
+        to: !range.to ? undefined : range.to,
         price_grade: applied.priceGrade,
         talk_grade: applied.talkGrade,
         urgency_grade: applied.urgencyGrade,
@@ -433,7 +443,48 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
               }}
               invalid={customInvalid}
             />
-          ) : null}
+          ) : (
+            <div
+              id="orders-all-date-range"
+              data-testid="orders-all-date-range"
+              className="flex flex-wrap items-center gap-2"
+            >
+              <DatePicker
+                id="orders-all-date-from"
+                data-testid="orders-all-date-from"
+                aria-label="ตั้งแต่วันที่"
+                placeholder="ตั้งแต่วันที่"
+                clearable
+                className="h-11 w-full min-w-0 border-0 bg-muted sm:w-[168px] dark:border dark:border-border dark:bg-background/90"
+                value={customFrom}
+                maxDate={
+                  customTo && customTo < toDateInput(new Date())
+                    ? customTo
+                    : toDateInput(new Date())
+                }
+                onChange={(value) => {
+                  setCustomFrom(value);
+                  resetPage();
+                }}
+              />
+              <span className="text-xs text-muted-foreground">ถึง</span>
+              <DatePicker
+                id="orders-all-date-to"
+                data-testid="orders-all-date-to"
+                aria-label="ถึงวันที่"
+                placeholder="ถึงวันที่"
+                clearable
+                className="h-11 w-full min-w-0 border-0 bg-muted sm:w-[168px] dark:border dark:border-border dark:bg-background/90"
+                value={customTo}
+                minDate={customFrom || undefined}
+                maxDate={toDateInput(new Date())}
+                onChange={(value) => {
+                  setCustomTo(value);
+                  resetPage();
+                }}
+              />
+            </div>
+          )}
         </div>
 
         <div id="orders-div-5" data-testid="orders-div-5" className="flex flex-wrap items-center gap-2">
@@ -521,7 +572,11 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
             ช่วงวันที่:{" "}
             {range.from && range.to
               ? `${formatDate(range.from)} - ${formatDate(range.to)}`
-              : "ตลอดกาล (รวมทุกปี)"}
+              : range.from
+                ? `ตั้งแต่ ${formatDate(range.from)}`
+                : range.to
+                  ? `ถึง ${formatDate(range.to)}`
+                  : "ตลอดกาล (รวมทุกปี)"}
           </p>
         )}
       </FilterCard>
@@ -549,10 +604,11 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
         description="ออเดอร์และรายได้รายเดือน ช่วงเวลาที่ขายดี และเส้นทางจากรายได้ถึงกำไร — โหลดเมื่อกดแสดงสถิติ"
       >
         <OrderStatsPanel
-          range={
-            scope === "all" || !range?.from || !range?.to ? {} : range
-          }
-          showFinancialBars={scope !== "all"}
+          range={{
+            from: range?.from || undefined,
+            to: range?.to || undefined,
+          }}
+          showFinancialBars={scope !== "all" || Boolean(range?.from && range?.to)}
         />
       </StatsPanel>
 
