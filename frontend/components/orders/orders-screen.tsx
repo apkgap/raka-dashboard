@@ -419,7 +419,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
   }
 
   return (
-    <div id="orders-div-2" data-testid="orders-div-2" className="space-y-4">
+    <div id="orders-div-2" data-testid="orders-div-2" className="mx-auto w-full max-w-[1200px] space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
           <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
@@ -761,7 +761,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
         />
       </StatsPanel>
 
-      <Card data-testid="orders-orders-screen-Card-2" id="orders-orders-screen-Card-2" className="orders-orders-screen-Card-2 max-w-[1200px]">
+      <Card data-testid="orders-orders-screen-Card-2" id="orders-orders-screen-Card-2" className="orders-orders-screen-Card-2">
         <CardHeader data-testid="orders-orders-screen-CardHeader-2" id="orders-orders-screen-CardHeader-2" className="orders-orders-screen-CardHeader-2">
           <CardTitle data-testid="orders-orders-screen-CardTitle-2" id="orders-orders-screen-CardTitle-2" className="orders-orders-screen-CardTitle-2">รายการออเดอร์</CardTitle>
           <CardDescription data-testid="orders-orders-screen-CardDescription-2" id="orders-orders-screen-CardDescription-2" className="orders-orders-screen-CardDescription-2">
