@@ -628,7 +628,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
                 ) : null}
               </button>
             </PopoverTrigger>
-            <PopoverContent align="end" className="w-[330px] space-y-4 p-4 sm:w-[400px]">
+            <PopoverContent align="end" className="w-[330px] space-y-4 p-4 sm:w-[440px]">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-sm font-semibold text-foreground">ตัวกรองเพิ่มเติม</h3>
                 <button
@@ -642,7 +642,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="space-y-1">
+                <div className="min-w-0 space-y-1">
                   <span className="text-xs text-muted-foreground">สถานะ</span>
                   <FilterSelect
                     className="h-9 w-full"
@@ -658,7 +658,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
                     }))}
                   />
                 </div>
-                <div className="space-y-1">
+                <div className="min-w-0 space-y-1">
                   <span className="text-xs text-muted-foreground">ช่องทางส่ง</span>
                   <FilterSelect
                     className="h-9 w-full"
@@ -675,7 +675,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
                     }))}
                   />
                 </div>
-                <div className="space-y-1">
+                <div className="min-w-0 space-y-1">
                   <span className="text-xs text-muted-foreground">เกรดราคา</span>
                   <FilterSelect
                     className="h-9 w-full"
@@ -692,7 +692,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
                     }))}
                   />
                 </div>
-                <div className="space-y-1">
+                <div className="min-w-0 space-y-1">
                   <span className="text-xs text-muted-foreground">เกรดการคุย</span>
                   <FilterSelect
                     className="h-9 w-full"
@@ -709,7 +709,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
                     }))}
                   />
                 </div>
-                <div className="space-y-1">
+                <div className="min-w-0 space-y-1">
                   <span className="text-xs text-muted-foreground">เกรดความเร่งด่วน</span>
                   <FilterSelect
                     className="h-9 w-full"
@@ -726,7 +726,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
                     }))}
                   />
                 </div>
-                <div className="space-y-1">
+                <div className="min-w-0 space-y-1">
                   <span className="text-xs text-muted-foreground">แหล่งที่มา</span>
                   <FilterSelect
                     className="h-9 w-full"
