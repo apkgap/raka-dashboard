@@ -783,185 +783,29 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
           </Popover>
           </div>
 
+          <div className="grid grid-cols-2 gap-2 lg:flex lg:items-center">
           <button
             id="orders-filters-toggle-mobile"
             data-testid="orders-filters-toggle-mobile"
             type="button"
             onClick={openMoreFilters}
-            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-md border border-border bg-background px-3.5 text-sm font-medium text-foreground transition-colors hover:border-ring/60 hover:bg-accent/50 lg:hidden"
+            className="inline-flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-md border border-border bg-background px-3 text-sm font-medium text-foreground transition-colors hover:border-ring/60 hover:bg-accent/50 lg:hidden"
           >
-            <RiEqualizerLine className="h-4 w-4 text-muted-foreground" aria-hidden />
-            <span>ตัวกรองเพิ่มเติม</span>
+            <RiEqualizerLine className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+            <span className="truncate">ตัวกรองเพิ่มเติม</span>
             {activeFilterCount > 0 ? (
-              <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-semibold tabular-nums text-primary-foreground">
+              <span className="inline-flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-semibold tabular-nums text-primary-foreground">
                 {activeFilterCount}
               </span>
             ) : null}
           </button>
-
-          {mobileFiltersOpen ? (
-            <div
-              id="orders-mobile-filters-overlay"
-              data-testid="orders-mobile-filters-overlay"
-              role="dialog"
-              aria-modal="true"
-              aria-label="ตัวกรองเพิ่มเติม"
-              onClick={() => setMobileFiltersOpen(false)}
-              className="fixed inset-0 z-[75] flex items-end justify-center bg-[#121A14]/45 p-0 backdrop-blur-sm sm:items-center sm:p-4 dark:bg-black/65 lg:hidden"
-            >
-              <div
-                onClick={(event) => event.stopPropagation()}
-                className="w-full max-w-md space-y-4 rounded-t-2xl border border-border bg-popover p-4 text-popover-foreground shadow-xl sm:rounded-2xl sm:p-5"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-base font-semibold text-foreground">ตัวกรองเพิ่มเติม</h3>
-                  <button
-                    type="button"
-                    aria-label="ปิดตัวกรอง"
-                    onClick={() => setMobileFiltersOpen(false)}
-                    className="rounded-md p-1.5 text-muted-foreground transition hover:bg-accent hover:text-foreground"
-                  >
-                    <RiCloseLine className="h-4 w-4" aria-hidden />
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div className="min-w-0 space-y-1">
-                    <span className="text-xs text-muted-foreground">สถานะ</span>
-                    <FilterSelect
-                      className="h-10 w-full sm:w-full sm:min-w-0"
-                      value={status}
-                      onChange={(value) => {
-                        setStatus(value as OrderStatus | "");
-                        resetPage();
-                      }}
-                      placeholder="ทั้งหมด"
-                      options={orderStatusValues.map((value) => ({
-                        value,
-                        label: orderStatusLabels[value] ?? value,
-                      }))}
-                    />
-                  </div>
-                  <div className="min-w-0 space-y-1">
-                    <span className="text-xs text-muted-foreground">ช่องทางส่ง</span>
-                    <FilterSelect
-                      className="h-10 w-full sm:w-full sm:min-w-0"
-                      value={channel}
-                      onChange={(value) => {
-                        setChannel(value);
-                        resetPage();
-                      }}
-                      placeholder="ทั้งหมด"
-                      disabled={!dimensions}
-                      options={(dimensions?.delivery_channels ?? []).map((option) => ({
-                        value: option.code,
-                        label: option.label_th,
-                      }))}
-                    />
-                  </div>
-                  <div className="min-w-0 space-y-1">
-                    <span className="text-xs text-muted-foreground">เกรดราคา</span>
-                    <FilterSelect
-                      className="h-10 w-full sm:w-full sm:min-w-0"
-                      value={priceGrade}
-                      onChange={(value) => {
-                        setPriceGrade(value);
-                        resetPage();
-                      }}
-                      placeholder="ทั้งหมด"
-                      disabled={!dimensions}
-                      options={(dimensions?.price_grades ?? []).map((grade) => ({
-                        value: grade.code,
-                        label: `${grade.code} - ${grade.label_th}`,
-                      }))}
-                    />
-                  </div>
-                  <div className="min-w-0 space-y-1">
-                    <span className="text-xs text-muted-foreground">เกรดการคุย</span>
-                    <FilterSelect
-                      className="h-10 w-full sm:w-full sm:min-w-0"
-                      value={talkGrade}
-                      onChange={(value) => {
-                        setTalkGrade(value);
-                        resetPage();
-                      }}
-                      placeholder="ทั้งหมด"
-                      disabled={!dimensions}
-                      options={(dimensions?.talk_grades ?? []).map((grade) => ({
-                        value: grade.code,
-                        label: `${grade.code} - ${grade.label_th}`,
-                      }))}
-                    />
-                  </div>
-                  <div className="min-w-0 space-y-1">
-                    <span className="text-xs text-muted-foreground">เกรดความเร่งด่วน</span>
-                    <FilterSelect
-                      className="h-10 w-full sm:w-full sm:min-w-0"
-                      value={urgencyGrade}
-                      onChange={(value) => {
-                        setUrgencyGrade(value);
-                        resetPage();
-                      }}
-                      placeholder="ทั้งหมด"
-                      disabled={!dimensions}
-                      options={(dimensions?.urgency_grades ?? []).map((grade) => ({
-                        value: grade.code,
-                        label: `${grade.code} - ${grade.label_th}`,
-                      }))}
-                    />
-                  </div>
-                  <div className="min-w-0 space-y-1">
-                    <span className="text-xs text-muted-foreground">แหล่งที่มา</span>
-                    <FilterSelect
-                      className="h-10 w-full sm:w-full sm:min-w-0"
-                      value={source}
-                      onChange={(value) => {
-                        setSource(value);
-                        resetPage();
-                      }}
-                      placeholder="ทั้งหมด"
-                      disabled={!dimensions}
-                      options={(dimensions?.sales_sources ?? []).map((option) => ({
-                        value: option.code,
-                        label: option.label_th,
-                      }))}
-                    />
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between gap-2 border-t border-border/60 pt-3">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      resetAllFilters();
-                      setMobileFiltersOpen(false);
-                    }}
-                    className="inline-flex h-9 items-center rounded-md border border-[#8B3A35]/40 bg-[#FBF2F1] px-3 text-xs font-medium text-[#8B3A35] transition hover:bg-[#F3DDD9] dark:border-[#783B3B] dark:bg-[#341C1C] dark:text-[#EED1D1]"
-                  >
-                    ล้างค่า
-                  </button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    onClick={() => {
-                      applyFilters();
-                      setMobileFiltersOpen(false);
-                    }}
-                    className="h-10 px-6 text-sm font-medium"
-                  >
-                    ใช้ตัวกรอง
-                  </Button>
-                </div>
-              </div>
-            </div>
-          ) : null}
 
           <Button
             id="dashboard-filter-card-apply"
             data-testid="dashboard-filter-card-apply"
             type="submit"
             disabled={loading}
-            className="h-11 shrink-0 gap-2 rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+            className="h-11 w-full shrink-0 gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 lg:w-auto lg:px-6"
           >
             {loading ? (
               <RiLoader4Line className="h-4 w-4 animate-spin" />
@@ -970,7 +814,165 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
             )}
             {loading ? "กำลังค้นหา..." : "ค้นหา"}
           </Button>
+          </div>
         </div>
+
+        {mobileFiltersOpen ? (
+          <div
+            id="orders-mobile-filters-overlay"
+            data-testid="orders-mobile-filters-overlay"
+            role="dialog"
+            aria-modal="true"
+            aria-label="ตัวกรองเพิ่มเติม"
+            onClick={() => setMobileFiltersOpen(false)}
+            className="fixed inset-0 z-[75] flex items-end justify-center bg-[#121A14]/45 p-0 backdrop-blur-sm sm:items-center sm:p-4 dark:bg-black/65 lg:hidden"
+          >
+            <div
+              onClick={(event) => event.stopPropagation()}
+              className="w-full max-w-md space-y-4 rounded-t-2xl border border-border bg-popover p-4 text-popover-foreground shadow-xl sm:rounded-2xl sm:p-5"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-base font-semibold text-foreground">ตัวกรองเพิ่มเติม</h3>
+                <button
+                  type="button"
+                  aria-label="ปิดตัวกรอง"
+                  onClick={() => setMobileFiltersOpen(false)}
+                  className="rounded-md p-1.5 text-muted-foreground transition hover:bg-accent hover:text-foreground"
+                >
+                  <RiCloseLine className="h-4 w-4" aria-hidden />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="min-w-0 space-y-1">
+                  <span className="text-xs text-muted-foreground">สถานะ</span>
+                  <FilterSelect
+                    className="h-10 w-full sm:w-full sm:min-w-0"
+                    value={status}
+                    onChange={(value) => {
+                      setStatus(value as OrderStatus | "");
+                      resetPage();
+                    }}
+                    placeholder="ทั้งหมด"
+                    options={orderStatusValues.map((value) => ({
+                      value,
+                      label: orderStatusLabels[value] ?? value,
+                    }))}
+                  />
+                </div>
+                <div className="min-w-0 space-y-1">
+                  <span className="text-xs text-muted-foreground">ช่องทางส่ง</span>
+                  <FilterSelect
+                    className="h-10 w-full sm:w-full sm:min-w-0"
+                    value={channel}
+                    onChange={(value) => {
+                      setChannel(value);
+                      resetPage();
+                    }}
+                    placeholder="ทั้งหมด"
+                    disabled={!dimensions}
+                    options={(dimensions?.delivery_channels ?? []).map((option) => ({
+                      value: option.code,
+                      label: option.label_th,
+                    }))}
+                  />
+                </div>
+                <div className="min-w-0 space-y-1">
+                  <span className="text-xs text-muted-foreground">เกรดราคา</span>
+                  <FilterSelect
+                    className="h-10 w-full sm:w-full sm:min-w-0"
+                    value={priceGrade}
+                    onChange={(value) => {
+                      setPriceGrade(value);
+                      resetPage();
+                    }}
+                    placeholder="ทั้งหมด"
+                    disabled={!dimensions}
+                    options={(dimensions?.price_grades ?? []).map((grade) => ({
+                      value: grade.code,
+                      label: `${grade.code} - ${grade.label_th}`,
+                    }))}
+                  />
+                </div>
+                <div className="min-w-0 space-y-1">
+                  <span className="text-xs text-muted-foreground">เกรดการคุย</span>
+                  <FilterSelect
+                    className="h-10 w-full sm:w-full sm:min-w-0"
+                    value={talkGrade}
+                    onChange={(value) => {
+                      setTalkGrade(value);
+                      resetPage();
+                    }}
+                    placeholder="ทั้งหมด"
+                    disabled={!dimensions}
+                    options={(dimensions?.talk_grades ?? []).map((grade) => ({
+                      value: grade.code,
+                      label: `${grade.code} - ${grade.label_th}`,
+                    }))}
+                  />
+                </div>
+                <div className="min-w-0 space-y-1">
+                  <span className="text-xs text-muted-foreground">เกรดความเร่งด่วน</span>
+                  <FilterSelect
+                    className="h-10 w-full sm:w-full sm:min-w-0"
+                    value={urgencyGrade}
+                    onChange={(value) => {
+                      setUrgencyGrade(value);
+                      resetPage();
+                    }}
+                    placeholder="ทั้งหมด"
+                    disabled={!dimensions}
+                    options={(dimensions?.urgency_grades ?? []).map((grade) => ({
+                      value: grade.code,
+                      label: `${grade.code} - ${grade.label_th}`,
+                    }))}
+                  />
+                </div>
+                <div className="min-w-0 space-y-1">
+                  <span className="text-xs text-muted-foreground">แหล่งที่มา</span>
+                  <FilterSelect
+                    className="h-10 w-full sm:w-full sm:min-w-0"
+                    value={source}
+                    onChange={(value) => {
+                      setSource(value);
+                      resetPage();
+                    }}
+                    placeholder="ทั้งหมด"
+                    disabled={!dimensions}
+                    options={(dimensions?.sales_sources ?? []).map((option) => ({
+                      value: option.code,
+                      label: option.label_th,
+                    }))}
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 border-t border-border/60 pt-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    resetAllFilters();
+                    setMobileFiltersOpen(false);
+                  }}
+                  className="inline-flex h-9 items-center rounded-md border border-[#8B3A35]/40 bg-[#FBF2F1] px-3 text-xs font-medium text-[#8B3A35] transition hover:bg-[#F3DDD9] dark:border-[#783B3B] dark:bg-[#341C1C] dark:text-[#EED1D1]"
+                >
+                  ล้างค่า
+                </button>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => {
+                    applyFilters();
+                    setMobileFiltersOpen(false);
+                  }}
+                  className="h-10 px-6 text-sm font-medium"
+                >
+                  ใช้ตัวกรอง
+                </Button>
+              </div>
+            </div>
+          </div>
+        ) : null}
 
         {/* Active filter chips bar directly under search */}
         {(() => {
