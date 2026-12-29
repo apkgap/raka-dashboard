@@ -58,7 +58,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         <AppSidebar />
         <div className="flex min-w-0 flex-1 flex-col">
           <SiteHeader />
-          <main className="flex-1 p-4 md:p-6">{children}</main>
+          <main className="mx-auto w-full max-w-[1200px] flex-1 p-4 md:p-6">{children}</main>
         </div>
       </div>
     </SidebarProvider>

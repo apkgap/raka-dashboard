@@ -419,7 +419,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
   }
 
   return (
-    <div id="orders-div-2" data-testid="orders-div-2" className="mx-auto w-full max-w-[1200px] space-y-4">
+    <div id="orders-div-2" data-testid="orders-div-2" className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
           <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
