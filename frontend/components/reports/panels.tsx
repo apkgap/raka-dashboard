@@ -811,8 +811,9 @@ function salesHeatmapBars(
       .filter((cell) => typeof cell.weekday === "number")
       .sort((left, right) => (left.weekday ?? 0) - (right.weekday ?? 0))
       .map((cell) => ({
-        label: cell.label ?? WEEKDAY_LABELS[cell.weekday ?? 0],
-        values: [cell.revenue_satang],
+        x: cell.label ?? WEEKDAY_LABELS[cell.weekday ?? 0],
+        bar: cell.revenue_satang,
+        line: cell.orders_count,
       }));
   }
 
@@ -824,10 +825,11 @@ function salesHeatmapBars(
           (left.month ?? 0) - (right.month ?? 0),
       )
       .map((cell) => ({
-        label: formatMonth(
+        x: formatMonth(
           cell.label ?? `${cell.year}-${String(cell.month ?? 0).padStart(2, "0")}`,
         ),
-        values: [cell.revenue_satang],
+        bar: cell.revenue_satang,
+        line: cell.orders_count,
       }));
   }
 
@@ -835,8 +837,9 @@ function salesHeatmapBars(
     return cells
       .sort((left, right) => (left.year ?? 0) - (right.year ?? 0))
       .map((cell) => ({
-        label: String(cell.year ?? ""),
-        values: [cell.revenue_satang],
+        x: String(cell.year ?? ""),
+        bar: cell.revenue_satang,
+        line: cell.orders_count,
       }));
   }
 
@@ -1118,15 +1121,17 @@ function SalesTimeSection({
               withDataset(
                 state,
                 "ช่วงเวลาขายดี",
-                <BarsChart
-                  title={`${SALES_TIME_QUESTION.title} (แท่ง)`}
-                  description="เรียงตามลำดับเวลา ไม่ใช่ตามจำนวน"
+                <ComboChart
+                  title={`${SALES_TIME_QUESTION.title} (รายได้ + จำนวนออเดอร์)`}
+                  description="แท่งแสดงรายได้ (บาท) · เส้นแสดงจำนวนออเดอร์ — เรียงตามลำดับเวลา"
                   rows={bars}
-                  series={[{ label: "รายได้", valueKind: "baht" }]}
-                  sort="none"
+                  barLabel="รายได้"
+                  lineLabel="จำนวนออเดอร์"
+                  barKind="baht"
+                  lineKind="count"
                   height="lg"
                   emptyMessage={emptyMessage}
-                  onRowClick={(label) => {
+                  onSelect={(label) => {
                     const target = barSelections.get(label);
                     if (target) {
                       setSelectedCell(target);
