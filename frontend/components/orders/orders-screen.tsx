@@ -645,7 +645,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
                 <div className="min-w-0 space-y-1">
                   <span className="text-xs text-muted-foreground">สถานะ</span>
                   <FilterSelect
-                    className="h-9 w-full"
+                    className="h-9 w-full sm:w-full sm:min-w-0"
                     value={status}
                     onChange={(value) => {
                       setStatus(value as OrderStatus | "");
@@ -661,7 +661,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
                 <div className="min-w-0 space-y-1">
                   <span className="text-xs text-muted-foreground">ช่องทางส่ง</span>
                   <FilterSelect
-                    className="h-9 w-full"
+                    className="h-9 w-full sm:w-full sm:min-w-0"
                     value={channel}
                     onChange={(value) => {
                       setChannel(value);
@@ -678,7 +678,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
                 <div className="min-w-0 space-y-1">
                   <span className="text-xs text-muted-foreground">เกรดราคา</span>
                   <FilterSelect
-                    className="h-9 w-full"
+                    className="h-9 w-full sm:w-full sm:min-w-0"
                     value={priceGrade}
                     onChange={(value) => {
                       setPriceGrade(value);
@@ -695,7 +695,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
                 <div className="min-w-0 space-y-1">
                   <span className="text-xs text-muted-foreground">เกรดการคุย</span>
                   <FilterSelect
-                    className="h-9 w-full"
+                    className="h-9 w-full sm:w-full sm:min-w-0"
                     value={talkGrade}
                     onChange={(value) => {
                       setTalkGrade(value);
@@ -712,7 +712,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
                 <div className="min-w-0 space-y-1">
                   <span className="text-xs text-muted-foreground">เกรดความเร่งด่วน</span>
                   <FilterSelect
-                    className="h-9 w-full"
+                    className="h-9 w-full sm:w-full sm:min-w-0"
                     value={urgencyGrade}
                     onChange={(value) => {
                       setUrgencyGrade(value);
@@ -729,7 +729,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
                 <div className="min-w-0 space-y-1">
                   <span className="text-xs text-muted-foreground">แหล่งที่มา</span>
                   <FilterSelect
-                    className="h-9 w-full"
+                    className="h-9 w-full sm:w-full sm:min-w-0"
                     value={source}
                     onChange={(value) => {
                       setSource(value);
