@@ -627,7 +627,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
         <div
           id="orders-div-5"
           data-testid="orders-div-5"
-          className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-3 2xl:flex 2xl:flex-nowrap 2xl:items-center"
+          className="grid grid-cols-2 gap-2 sm:grid-cols-3"
         >
           <FilterSelect
             className="h-10 lg:flex-1"
