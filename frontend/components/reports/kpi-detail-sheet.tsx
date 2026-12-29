@@ -307,9 +307,246 @@ export function KpiDetailSheet({
         </div>
       )}
 
+      {!loading && !error && kind === "revenue" && (() => {
+        const sorted = [...activeOrders].sort((a, b) => b.revenue_satang - a.revenue_satang);
+        const avg = summary.orders_count > 0 ? Math.round(revenueTotal / summary.orders_count) : 0;
+        const maxRev = sorted[0]?.revenue_satang ?? 0;
+        const minRev = sorted[sorted.length - 1]?.revenue_satang ?? 0;
+        const tableSum = sorted.reduce((s, o) => s + o.revenue_satang, 0);
+        return (
+          <div id="reports-kpi-rev-wrap" data-testid="reports-kpi-rev-wrap" className="space-y-4">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <div className="rounded-lg border border-border bg-muted/30 p-3">
+                <p className="text-[11px] text-muted-foreground">รายได้รวมสุทธิ</p>
+                <p className="mt-0.5 text-sm font-semibold tabular-nums">{formatTHB(revenueTotal)}</p>
+              </div>
+              <div className="rounded-lg border border-border bg-muted/30 p-3">
+                <p className="text-[11px] text-muted-foreground">เฉลี่ย / ออเดอร์</p>
+                <p className="mt-0.5 text-sm font-semibold tabular-nums">{formatTHB(avg)}</p>
+              </div>
+              <div className="rounded-lg border border-border bg-muted/30 p-3">
+                <p className="text-[11px] text-muted-foreground">บิลสูงสุด</p>
+                <p className="mt-0.5 text-sm font-semibold tabular-nums">{formatTHB(maxRev)}</p>
+              </div>
+              <div className="rounded-lg border border-border bg-muted/30 p-3">
+                <p className="text-[11px] text-muted-foreground">บิลต่ำสุด</p>
+                <p className="mt-0.5 text-sm font-semibold tabular-nums">{formatTHB(minRev)}</p>
+              </div>
+            </div>
+            <div className="max-h-[360px] overflow-auto rounded-lg border border-border">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>ออเดอร์ / ลูกค้า</TableHead>
+                    <TableHead className="text-right">ยอดขายสุทธิ</TableHead>
+                    <TableHead className="text-right">สัดส่วน %</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {sorted.map((o) => {
+                    const share = revenueTotal > 0 ? (o.revenue_satang / revenueTotal) * 100 : 0;
+                    return (
+                      <TableRow key={o.id}>
+                        <TableCell>
+                          <Link href={`/orders/${o.order_no}`} className="font-medium underline-offset-4 hover:underline">
+                            {o.order_no}
+                          </Link>
+                          <span className="block text-xs text-muted-foreground">
+                            {o.customer_name} · {formatShortDate(o.sale_day)}
+                          </span>
+                        </TableCell>
+                        <TableCell className="text-right font-medium tabular-nums">
+                          {formatTHB(o.revenue_satang)}
+                        </TableCell>
+                        <TableCell className="text-right text-xs tabular-nums text-muted-foreground">
+                          {share.toFixed(1)}%
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+                <tfoot>
+                  <tr className="border-t border-border bg-muted/40 text-xs font-semibold">
+                    <td className="px-4 py-2.5">รวมในตาราง ({formatCount(sorted.length)} บิล)</td>
+                    <td className="px-4 py-2.5 text-right tabular-nums">{formatTHB(tableSum)}</td>
+                    <td className="px-4 py-2.5 text-right tabular-nums">
+                      {revenueTotal > 0 ? `${((tableSum / revenueTotal) * 100).toFixed(1)}%` : "0%"}
+                    </td>
+                  </tr>
+                </tfoot>
+              </Table>
+            </div>
+          </div>
+        );
+      })()}
+
+      {!loading && !error && kind === "cost" && (() => {
+        const sorted = [...activeOrders].sort((a, b) => b.cost_satang - a.cost_satang);
+        const costRatio = revenueTotal > 0 ? (costTotal / revenueTotal) * 100 : 0;
+        const avgCost = summary.orders_count > 0 ? Math.round(costTotal / summary.orders_count) : 0;
+        const tableSum = sorted.reduce((s, o) => s + o.cost_satang, 0);
+        return (
+          <div id="reports-kpi-cost-wrap" data-testid="reports-kpi-cost-wrap" className="space-y-4">
+            <div className="grid grid-cols-3 gap-2">
+              <div className="rounded-lg border border-border bg-muted/30 p-3">
+                <p className="text-[11px] text-muted-foreground">ต้นทุนรวม</p>
+                <p className="mt-0.5 text-sm font-semibold tabular-nums">{formatTHB(costTotal)}</p>
+              </div>
+              <div className="rounded-lg border border-border bg-muted/30 p-3">
+                <p className="text-[11px] text-muted-foreground">สัดส่วนทุน / รายได้</p>
+                <p className="mt-0.5 text-sm font-semibold tabular-nums">{costRatio.toFixed(1)}%</p>
+              </div>
+              <div className="rounded-lg border border-border bg-muted/30 p-3">
+                <p className="text-[11px] text-muted-foreground">ต้นทุนเฉลี่ย / บิล</p>
+                <p className="mt-0.5 text-sm font-semibold tabular-nums">{formatTHB(avgCost)}</p>
+              </div>
+            </div>
+            <div className="max-h-[360px] overflow-auto rounded-lg border border-border">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>ออเดอร์ / ลูกค้า</TableHead>
+                    <TableHead className="text-right">ต้นทุนสินค้า</TableHead>
+                    <TableHead className="text-right">% ของทุนรวม</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {sorted.map((o) => {
+                    const share = costTotal > 0 ? (o.cost_satang / costTotal) * 100 : 0;
+                    return (
+                      <TableRow key={o.id}>
+                        <TableCell>
+                          <Link href={`/orders/${o.order_no}`} className="font-medium underline-offset-4 hover:underline">
+                            {o.order_no}
+                          </Link>
+                          <span className="block text-xs text-muted-foreground">
+                            {o.customer_name} · {formatShortDate(o.sale_day)}
+                          </span>
+                        </TableCell>
+                        <TableCell className="text-right font-medium tabular-nums">
+                          {formatTHB(o.cost_satang)}
+                        </TableCell>
+                        <TableCell className="text-right text-xs tabular-nums text-muted-foreground">
+                          {share.toFixed(1)}%
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+                <tfoot>
+                  <tr className="border-t border-border bg-muted/40 text-xs font-semibold">
+                    <td className="px-4 py-2.5">รวมในตาราง ({formatCount(sorted.length)} บิล)</td>
+                    <td className="px-4 py-2.5 text-right tabular-nums">{formatTHB(tableSum)}</td>
+                    <td className="px-4 py-2.5 text-right tabular-nums">
+                      {costTotal > 0 ? `${((tableSum / costTotal) * 100).toFixed(1)}%` : "0%"}
+                    </td>
+                  </tr>
+                </tfoot>
+              </Table>
+            </div>
+          </div>
+        );
+      })()}
+
+      {!loading && !error && kind === "margin" && (() => {
+        const sorted = [...activeOrders].sort((a, b) => {
+          const ma = a.revenue_satang > 0 ? a.profit_satang / a.revenue_satang : -99;
+          const mb = b.revenue_satang > 0 ? b.profit_satang / b.revenue_satang : -99;
+          return mb - ma;
+        });
+        const buckets = [
+          { label: "ดีมาก (≥25%)", count: 0, color: "bg-[#284231] dark:bg-[#6D8C76]" },
+          { label: "ปกติ (15–25%)", count: 0, color: "bg-[#35526B] dark:bg-[#6B839B]" },
+          { label: "บาง (0–15%)", count: 0, color: "bg-[#9B6E29] dark:bg-[#B38A4C]" },
+          { label: "ขาดทุน (<0%)", count: 0, color: "bg-[#8B3A35] dark:bg-[#A85E58]" },
+        ];
+        for (const o of activeOrders) {
+          const pct = o.revenue_satang > 0 ? (o.profit_satang / o.revenue_satang) * 100 : (o.profit_satang < 0 ? -1 : 0);
+          if (pct >= 25) buckets[0].count += 1;
+          else if (pct >= 15) buckets[1].count += 1;
+          else if (pct >= 0) buckets[2].count += 1;
+          else buckets[3].count += 1;
+        }
+        const totalCnt = Math.max(1, activeOrders.length);
+        return (
+          <div id="reports-kpi-margin-wrap" data-testid="reports-kpi-margin-wrap" className="space-y-4">
+            <div className="space-y-2 rounded-lg border border-border bg-muted/30 p-3.5 text-xs">
+              <p className="font-medium text-foreground">
+                การกระจาย Margin ({formatCount(activeOrders.length)} บิล) · เฉลี่ยรวม{" "}
+                <strong className="tabular-nums">{formatMargin(summary.margin_bp)}</strong>
+              </p>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {buckets.map((b) => (
+                  <div key={b.label} className="space-y-1">
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">{b.label}</span>
+                      <span className="font-semibold tabular-nums">
+                        {formatCount(b.count)} บิล ({((b.count / totalCnt) * 100).toFixed(0)}%)
+                      </span>
+                    </div>
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+                      <div
+                        className={`h-full rounded-full ${b.color}`}
+                        style={{ width: `${Math.max(b.count > 0 ? 4 : 0, (b.count / totalCnt) * 100)}%` }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="max-h-[340px] overflow-auto rounded-lg border border-border">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>ออเดอร์ / ลูกค้า</TableHead>
+                    <TableHead className="text-right">ยอดขาย</TableHead>
+                    <TableHead className="text-right">กำไร</TableHead>
+                    <TableHead className="text-right">Margin %</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {sorted.map((o) => {
+                    const mPct = o.revenue_satang > 0 ? (o.profit_satang / o.revenue_satang) * 100 : 0;
+                    return (
+                      <TableRow key={o.id}>
+                        <TableCell>
+                          <Link href={`/orders/${o.order_no}`} className="font-medium underline-offset-4 hover:underline">
+                            {o.order_no}
+                          </Link>
+                          <span className="block text-xs text-muted-foreground">
+                            {o.customer_name} · {formatShortDate(o.sale_day)}
+                          </span>
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums text-muted-foreground">
+                          {formatTHB(o.revenue_satang)}
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums">
+                          {formatTHB(o.profit_satang)}
+                        </TableCell>
+                        <TableCell
+                          className={`text-right font-semibold tabular-nums ${
+                            mPct >= 15
+                              ? "text-[#284231] dark:text-[#8FB098]"
+                              : mPct >= 0
+                                ? "text-[#9B6E29] dark:text-[#D9B675]"
+                                : "text-[#8B3A35] dark:text-[#D58C86]"
+                          }`}
+                        >
+                          {mPct.toFixed(1)}%
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </div>
+          </div>
+        );
+      })()}
+
       {!loading &&
         !error &&
-        (kind === "profit" || kind === "margin" || kind === "cost" || kind === "revenue") && (
+        kind === "profit" && (
           <div
             id="reports-kpi-fin-wrap"
             data-testid="reports-kpi-fin-wrap"
@@ -455,7 +692,7 @@ export function KpiDetailSheet({
                       data-testid="reports-kpi-fin-h4"
                       className="text-right"
                     >
-                      {kind === "margin" ? "Margin" : "กำไร"}
+                      กำไรสุทธิ
                     </TableHead>
                   </TableRow>
                 </TableHeader>
@@ -464,78 +701,75 @@ export function KpiDetailSheet({
                   data-testid="reports-kpi-fin-tbody"
                 >
                   {[...activeOrders]
-                    .sort((a, b) =>
-                      kind === "cost"
-                        ? b.cost_satang - a.cost_satang
-                        : kind === "profit"
-                          ? b.profit_satang - a.profit_satang
-                          : kind === "margin"
-                            ? (b.revenue_satang > 0 ? b.profit_satang / b.revenue_satang : -1) -
-                              (a.revenue_satang > 0 ? a.profit_satang / a.revenue_satang : -1)
-                            : b.revenue_satang - a.revenue_satang,
-                    )
-                    .map((o) => {
-                      const mPct =
-                        o.revenue_satang > 0
-                          ? (o.profit_satang / o.revenue_satang) * 100
-                          : 0;
-                      return (
-                        <TableRow
-                          key={o.id}
-                          id={`reports-kpi-fin-row-${o.id}`}
-                          data-testid="reports-kpi-fin-row"
+                    .sort((a, b) => b.profit_satang - a.profit_satang)
+                    .map((o) => (
+                      <TableRow
+                        key={o.id}
+                        id={`reports-kpi-fin-row-${o.id}`}
+                        data-testid="reports-kpi-fin-row"
+                      >
+                        <TableCell
+                          id={`reports-kpi-fin-c1-${o.id}`}
+                          data-testid="reports-kpi-fin-c1"
                         >
-                          <TableCell
-                            id={`reports-kpi-fin-c1-${o.id}`}
-                            data-testid="reports-kpi-fin-c1"
+                          <Link
+                            id={`reports-kpi-fin-link-${o.id}`}
+                            data-testid="reports-kpi-fin-link"
+                            href={`/orders/${o.order_no}`}
+                            className="font-medium underline-offset-4 hover:underline"
                           >
-                            <Link
-                              id={`reports-kpi-fin-link-${o.id}`}
-                              data-testid="reports-kpi-fin-link"
-                              href={`/orders/${o.order_no}`}
-                              className="font-medium underline-offset-4 hover:underline"
-                            >
-                              {o.order_no}
-                            </Link>
-                            <span
-                              id={`reports-kpi-fin-cust-${o.id}`}
-                              data-testid="reports-kpi-fin-cust"
-                              className="block text-xs text-muted-foreground"
-                            >
-                              {o.customer_name} · {formatShortDate(o.sale_day)}
-                            </span>
-                          </TableCell>
-                          <TableCell
-                            id={`reports-kpi-fin-c2-${o.id}`}
-                            data-testid="reports-kpi-fin-c2"
-                            className="text-right tabular-nums"
+                            {o.order_no}
+                          </Link>
+                          <span
+                            id={`reports-kpi-fin-cust-${o.id}`}
+                            data-testid="reports-kpi-fin-cust"
+                            className="block text-xs text-muted-foreground"
                           >
-                            {formatTHB(o.revenue_satang)}
-                          </TableCell>
-                          <TableCell
-                            id={`reports-kpi-fin-c3-${o.id}`}
-                            data-testid="reports-kpi-fin-c3"
-                            className="text-right tabular-nums text-muted-foreground"
-                          >
-                            {formatTHB(o.cost_satang)}
-                          </TableCell>
-                          <TableCell
-                            id={`reports-kpi-fin-c4-${o.id}`}
-                            data-testid="reports-kpi-fin-c4"
-                            className={`text-right font-medium tabular-nums ${
-                              o.profit_satang >= 0
-                                ? "text-[#284231] dark:text-[#8FB098]"
-                                : "text-[#8B3A35] dark:text-[#D58C86]"
-                            }`}
-                          >
-                            {kind === "margin"
-                              ? `${mPct.toFixed(1)}%`
-                              : formatTHB(o.profit_satang)}
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })}
+                            {o.customer_name} · {formatShortDate(o.sale_day)}
+                          </span>
+                        </TableCell>
+                        <TableCell
+                          id={`reports-kpi-fin-c2-${o.id}`}
+                          data-testid="reports-kpi-fin-c2"
+                          className="text-right tabular-nums"
+                        >
+                          {formatTHB(o.revenue_satang)}
+                        </TableCell>
+                        <TableCell
+                          id={`reports-kpi-fin-c3-${o.id}`}
+                          data-testid="reports-kpi-fin-c3"
+                          className="text-right tabular-nums text-muted-foreground"
+                        >
+                          {formatTHB(o.cost_satang)}
+                        </TableCell>
+                        <TableCell
+                          id={`reports-kpi-fin-c4-${o.id}`}
+                          data-testid="reports-kpi-fin-c4"
+                          className={`text-right font-medium tabular-nums ${
+                            o.profit_satang >= 0
+                              ? "text-[#284231] dark:text-[#8FB098]"
+                              : "text-[#8B3A35] dark:text-[#D58C86]"
+                          }`}
+                        >
+                          {formatTHB(o.profit_satang)}
+                        </TableCell>
+                      </TableRow>
+                    ))}
                 </TableBody>
+                <tfoot>
+                  <tr className="border-t border-border bg-muted/40 text-xs font-semibold">
+                    <td className="px-4 py-2.5">รวมในตาราง ({formatCount(activeOrders.length)} บิล)</td>
+                    <td className="px-4 py-2.5 text-right tabular-nums">
+                      {formatTHB(activeOrders.reduce((s, o) => s + o.revenue_satang, 0))}
+                    </td>
+                    <td className="px-4 py-2.5 text-right tabular-nums">
+                      {formatTHB(activeOrders.reduce((s, o) => s + o.cost_satang, 0))}
+                    </td>
+                    <td className="px-4 py-2.5 text-right tabular-nums">
+                      {formatTHB(activeOrders.reduce((s, o) => s + o.profit_satang, 0))}
+                    </td>
+                  </tr>
+                </tfoot>
               </Table>
             </div>
           </div>
