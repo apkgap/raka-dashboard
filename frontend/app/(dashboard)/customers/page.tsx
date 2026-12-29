@@ -644,9 +644,7 @@ export default function CustomersPage() {
             {selectedCustomer && (
               <div id="customers-sheet-body" data-testid="customers-sheet-body" className="space-y-4">
                 <div id="customers-sheet-badges" data-testid="customers-sheet-badges" className="flex flex-wrap items-center gap-2">
-                  {selectedCustomer.flag && (
-                    <CustomerFlagBadge flag={selectedCustomer.flag} />
-                  )}
+                  <CustomerFlagBadge flag={selectedCustomer.flag} showUnverified />
                   <OverallGradeBadge
                     id="customers-sheet-overall-grade"
                     grade={selectedCustomer.overall_grade}
@@ -775,7 +773,7 @@ export default function CustomersPage() {
                       >
                         {customer.name}
                       </Link>
-                      {customer.flag && <CustomerFlagBadge flag={customer.flag} />}
+                      <CustomerFlagBadge flag={customer.flag} showUnverified />
                     </div>
                     <p id={`customers-p-1-${customer.id}`} data-testid="customers-p-1" className="text-xs text-muted-foreground">
                       {customer.phone ?? customer.gender_label ?? "-"}

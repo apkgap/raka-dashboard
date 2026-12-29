@@ -1,9 +1,14 @@
 "use client";
 
-import { RiFlagLine } from "@remixicon/react";
+import {
+  RiCloseCircleFill,
+  RiFlagLine,
+  RiVerifiedBadgeFill,
+} from "@remixicon/react";
 
 import type { CustomerFlag } from "@/types/api";
 import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 
 export const customerFlagOptions: { value: CustomerFlag; label: string }[] = [
   { value: "suspicious", label: "น่าสงสัย" },
@@ -24,13 +29,31 @@ export function customerFlagLabel(flag: string): string {
 
 export function CustomerFlagBadge({
   flag,
+  showUnverified = false,
   className,
 }: {
   flag: string;
+  showUnverified?: boolean;
   className?: string;
 }) {
   if (!flag) {
-    return null;
+    if (!showUnverified) {
+      return null;
+    }
+    return (
+      <span
+        data-testid="customers-customer-flag-unverified"
+        id="customers-customer-flag-unverified"
+        title="ยังไม่ยืนยันตัวตน"
+        aria-label="ยังไม่ยืนยันตัวตน"
+        className={cn(
+          "inline-flex shrink-0 items-center text-[#B42318] dark:text-[#E56A64]",
+          className,
+        )}
+      >
+        <RiCloseCircleFill className="h-[18px] w-[18px]" aria-hidden />
+      </span>
+    );
   }
 
   if (flag === "scammer") {
@@ -47,9 +70,18 @@ export function CustomerFlagBadge({
 
   if (flag === "verified") {
     return (
-      <Badge data-testid="customers-customer-flag-Badge-2" id="customers-customer-flag-Badge-2" variant="success" className={className}>
-        {customerFlagLabel(flag)}
-      </Badge>
+      <span
+        data-testid="customers-customer-flag-Badge-2"
+        id="customers-customer-flag-Badge-2"
+        title={customerFlagLabel(flag)}
+        aria-label={customerFlagLabel(flag)}
+        className={cn(
+          "inline-flex shrink-0 items-center text-[#1D9BF0] dark:text-[#38BDF8]",
+          className,
+        )}
+      >
+        <RiVerifiedBadgeFill className="h-[18px] w-[18px]" aria-hidden />
+      </span>
     );
   }
 
