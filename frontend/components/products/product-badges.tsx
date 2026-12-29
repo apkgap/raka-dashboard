@@ -14,7 +14,7 @@ const lowStockClassName =
 
 export function ProductStatusBadge({ status }: { status: ProductStatus }) {
   return (
-    <Badge data-testid="products-product-badges-Badge-1" id="products-product-badges-Badge-1" className="products-product-badges-Badge-1" variant={status === "active" ? "success" : "secondary"}>
+    <Badge data-testid="products-product-badges-Badge-1" id="products-product-badges-Badge-1" className="products-product-badges-Badge-1 whitespace-nowrap" variant={status === "active" ? "success" : "secondary"}>
       {productStatusLabels[status]}
     </Badge>
   );
@@ -33,7 +33,7 @@ export function StockBadge({
   // "sold out". A red badge there would be a lie about 134 products.
   if (!tracked) {
     return (
-      <Badge data-testid="products-product-badges-Badge-2" id="products-product-badges-Badge-2" variant="outline" className="text-muted-foreground" title="ยังไม่เคยนับสต็อกสินค้านี้">
+      <Badge data-testid="products-product-badges-Badge-2" id="products-product-badges-Badge-2" variant="outline" className="whitespace-nowrap text-muted-foreground" title="ยังไม่เคยนับสต็อกสินค้านี้">
         ยังไม่นับ
       </Badge>
     );
@@ -76,7 +76,7 @@ export function NeedsDataBadge() {
   return (
     <Badge data-testid="products-product-badges-Badge-6" id="products-product-badges-Badge-6"
       variant="outline"
-      className="text-muted-foreground"
+      className="whitespace-nowrap text-muted-foreground"
       title="ข้อมูลจากไฟล์นำเข้า ยังไม่ได้เติม SKU และต้นทุน"
     >
       ต้องเติมข้อมูล

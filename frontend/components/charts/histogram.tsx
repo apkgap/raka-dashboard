@@ -179,7 +179,8 @@ export function Histogram({
               dataKey="label"
               tickLine={false}
               axisLine={false}
-              interval={0}
+              interval="preserveStartEnd"
+              minTickGap={20}
               angle={-25}
               textAnchor="end"
               height={56}

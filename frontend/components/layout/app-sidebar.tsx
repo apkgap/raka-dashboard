@@ -202,7 +202,7 @@ export function AppSidebar() {
         )}
       >
         <SidebarBrand collapsed={collapsed} />
-        <div id="layout-app-sidebar-div-1" data-testid="layout-app-sidebar-div-1" className="sidebar-scroll flex-1 overflow-y-auto py-4">
+        <div id="layout-app-sidebar-div-1" data-testid="layout-app-sidebar-div-1" className="sidebar-scroll min-h-0 flex-1 overflow-y-auto pt-4 pb-6">
           <NavList collapsed={collapsed} />
         </div>
         <div id="layout-app-sidebar-div-2" data-testid="layout-app-sidebar-div-2" className="shrink-0 border-t border-sidebar-border p-3.5">

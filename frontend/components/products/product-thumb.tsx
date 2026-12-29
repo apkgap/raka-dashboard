@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { RiImageLine } from "@remixicon/react";
 
 import { productImageUrl } from "@/lib/media";
 import { cn } from "@/lib/utils";
@@ -23,11 +24,12 @@ export function ProductThumb({
       <div id="products-product-thumb-div-1" data-testid="products-product-thumb-div-1"
         className={cn(
           box,
-          "flex shrink-0 items-center justify-center overflow-hidden rounded-md border border-dashed px-1 text-center text-xs leading-[1.1] text-muted-foreground",
+          "flex shrink-0 items-center justify-center overflow-hidden rounded-md border border-dashed border-border bg-muted/40 text-muted-foreground/70",
         )}
         aria-hidden
+        title="ไม่มีรูปสินค้า"
       >
-        ไม่มีรูป
+        <RiImageLine className={size === "lg" ? "h-8 w-8" : "h-4 w-4"} />
       </div>
     );
   }

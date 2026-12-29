@@ -217,7 +217,8 @@ export function StackedBars({
               dataKey="label"
               tickLine={false}
               axisLine={false}
-              interval={0}
+              interval="preserveStartEnd"
+              minTickGap={24}
               tick={{ fontSize: 11 }}
             />
             <YAxis

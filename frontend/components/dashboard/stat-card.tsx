@@ -34,7 +34,7 @@ export function StatCard({
   const hasSparkline = (sparkline?.values.length ?? 0) >= 2;
 
   return (
-    <Card data-testid="dashboard-stat-card-Card-1" id="dashboard-stat-card-Card-1" className="dashboard-stat-card-Card-1">
+    <Card data-testid="dashboard-stat-card-Card-1" id="dashboard-stat-card-Card-1" className="dashboard-stat-card-Card-1 flex h-full flex-col justify-between">
       <CardHeader data-testid="dashboard-stat-card-CardHeader-1" id="dashboard-stat-card-CardHeader-1" className="flex flex-row items-start justify-between space-y-0 pb-2">
         <div id="dashboard-stat-card-div-1" data-testid="dashboard-stat-card-div-1" className="space-y-1">
           <CardDescription data-testid="dashboard-stat-card-CardDescription-1" id="dashboard-stat-card-CardDescription-1" className="dashboard-stat-card-CardDescription-1">{label}</CardDescription>
