@@ -75,7 +75,7 @@ export default function LoginPage() {
               เข้าสู่ระบบ
             </CardTitle>
             <CardDescription data-testid="login-CardDescription-1" id="login-CardDescription-1" className="login-CardDescription-1">
-              ใช้บัญชีผู้ใช้หลังบ้านที่สร้างจาก Go API
+              กรอกอีเมลและรหัสผ่านเพื่อเข้าใช้งานระบบ
             </CardDescription>
           </CardHeader>
           <CardContent data-testid="login-CardContent-1" id="login-CardContent-1" className="login-CardContent-1">
@@ -126,10 +126,6 @@ export default function LoginPage() {
                 เข้าสู่ระบบ
               </Button>
             </form>
-
-            <p id="login-p-3" data-testid="login-p-3" className="mt-4 text-center text-xs text-muted-foreground">
-              Session และสิทธิ์ถูกจัดการโดย Go API
-            </p>
           </CardContent>
         </Card>
       </div>

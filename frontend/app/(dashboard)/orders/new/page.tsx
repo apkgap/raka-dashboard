@@ -310,7 +310,7 @@ export default function NewOrderPage() {
     if (
       hasDraft &&
       !window.confirm(
-        "ยกเลิกออเดอร์นี้? รายการสินค้า ลูกค้า และข้อมูลทั้งหมดที่กรอกจะถูกล้าง (ยังไม่มีข้อมูลถูกบันทึกบนเซิร์ฟเวอร์)",
+        "ยกเลิกออเดอร์นี้? รายการสินค้า ลูกค้า และข้อมูลทั้งหมดที่กรอกจะถูกล้าง (ยังไม่ได้บันทึก)",
       )
     ) {
       return;
@@ -630,7 +630,6 @@ export default function NewOrderPage() {
               </div>
               <CardDescription data-testid="orders-new-CardDescription-3" id="orders-new-CardDescription-3" className="orders-new-CardDescription-3">
                 ค้นหาสินค้าที่เปิดขาย ปรับจำนวน ราคา และต้นทุนต่อหน่วยได้
-                ต้นทุนที่กรอกจะถูกส่งเป็น unit_cost_satang เพื่อให้กำไรตรงกับที่เห็น
               </CardDescription>
             </CardHeader>
             <CardContent data-testid="orders-new-CardContent-3" id="orders-new-CardContent-3" className="space-y-4">

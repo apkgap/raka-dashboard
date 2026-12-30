@@ -300,7 +300,6 @@ export function ProductStatsPanel() {
       <StatSection
         className="xl:col-span-2"
         title="รายได้และกำไรรายเดือน"
-        description="แนวโน้มจิ๋วใน StatCard อ่านจาก /reports/monthly ชุดเดียวกับกราฟอื่น"
         options={monthlyOptions}
         onRetry={retry}
       />

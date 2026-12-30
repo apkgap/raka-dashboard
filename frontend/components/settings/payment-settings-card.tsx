@@ -183,7 +183,7 @@ export function PaymentSettingsCard() {
         </CardTitle>
         <CardDescription data-testid="settings-payment-settings-card-CardDescription-1" id="settings-payment-settings-card-CardDescription-1" className="settings-payment-settings-card-CardDescription-1">
           ตั้งค่า PromptPay และบัญชีธนาคารที่ใช้แสดงในหน้าชำระเงินของร้าน
-          ช่องที่ว่างจะใช้ค่าจาก environment ของเซิร์ฟเวอร์ถ้ามี
+          ช่องที่ว่างจะใช้ค่าเริ่มต้นของระบบ
         </CardDescription>
       </CardHeader>
       <CardContent data-testid="settings-payment-settings-card-CardContent-1" id="settings-payment-settings-card-CardContent-1" className="space-y-4">
