@@ -36,8 +36,8 @@ export function PosOrderLines({
 }) {
   return (
     <div id="pos-order-lines-root" data-testid="pos-order-lines-root" className="w-full">
-      {/* Mobile card list */}
-      <div id="pos-order-lines-mobile" data-testid="pos-order-lines-mobile" className="flex flex-col gap-3 md:hidden">
+      {/* Mobile & Tablet card list */}
+      <div id="pos-order-lines-mobile" data-testid="pos-order-lines-mobile" className="flex flex-col gap-3 xl:hidden">
         {lines.length === 0 && (
           <div id="pos-order-lines-empty-mobile" data-testid="pos-order-lines-empty-mobile" className="flex h-24 items-center justify-center rounded-lg border border-dashed px-4 text-center text-sm text-muted-foreground">
             ยังไม่มีรายการสินค้า ใช้ช่องค้นหาด้านบนเพื่อเพิ่มสินค้า
@@ -231,17 +231,17 @@ export function PosOrderLines({
       </div>
 
       {/* Desktop table */}
-      <div id="pos-order-lines-desktop" data-testid="pos-order-lines-desktop" className="hidden md:block">
+      <div id="pos-order-lines-desktop" data-testid="pos-order-lines-desktop" className="hidden xl:block">
         <Table data-testid="pos-order-lines-Table-1" id="pos-order-lines-Table-1" className="pos-order-lines-Table-1">
       <TableHeader data-testid="pos-order-lines-TableHeader-1" id="pos-order-lines-TableHeader-1" className="pos-order-lines-TableHeader-1">
         <TableRow data-testid="pos-order-lines-TableRow-1" id="pos-order-lines-TableRow-1" className="pos-order-lines-TableRow-1">
-          <TableHead data-testid="pos-order-lines-TableHead-1" id="pos-order-lines-TableHead-1" className="pos-order-lines-TableHead-1">สินค้า</TableHead>
-          <TableHead data-testid="pos-order-lines-TableHead-2" id="pos-order-lines-TableHead-2" className="w-[90px] text-right">จำนวน</TableHead>
-          <TableHead data-testid="pos-order-lines-TableHead-3" id="pos-order-lines-TableHead-3" className="w-[140px] text-right">ราคา/หน่วย (บาท)</TableHead>
-          <TableHead data-testid="pos-order-lines-TableHead-4" id="pos-order-lines-TableHead-4" className="w-[140px] text-right">ต้นทุน/หน่วย (บาท)</TableHead>
-          <TableHead data-testid="pos-order-lines-TableHead-5" id="pos-order-lines-TableHead-5" className="text-right">กำไร/หน่วย</TableHead>
-          <TableHead data-testid="pos-order-lines-TableHead-6" id="pos-order-lines-TableHead-6" className="text-right">รวม</TableHead>
-          <TableHead data-testid="pos-order-lines-TableHead-7" id="pos-order-lines-TableHead-7" className="w-[56px]" />
+          <TableHead data-testid="pos-order-lines-TableHead-1" id="pos-order-lines-TableHead-1" className="pos-order-lines-TableHead-1 whitespace-nowrap">สินค้า</TableHead>
+          <TableHead data-testid="pos-order-lines-TableHead-2" id="pos-order-lines-TableHead-2" className="w-[72px] whitespace-nowrap text-right">จำนวน</TableHead>
+          <TableHead data-testid="pos-order-lines-TableHead-3" id="pos-order-lines-TableHead-3" className="w-[104px] whitespace-nowrap text-right">ราคาขาย</TableHead>
+          <TableHead data-testid="pos-order-lines-TableHead-4" id="pos-order-lines-TableHead-4" className="w-[104px] whitespace-nowrap text-right">ต้นทุน</TableHead>
+          <TableHead data-testid="pos-order-lines-TableHead-5" id="pos-order-lines-TableHead-5" className="whitespace-nowrap text-right">กำไร</TableHead>
+          <TableHead data-testid="pos-order-lines-TableHead-6" id="pos-order-lines-TableHead-6" className="whitespace-nowrap text-right">รวม</TableHead>
+          <TableHead data-testid="pos-order-lines-TableHead-7" id="pos-order-lines-TableHead-7" className="w-[44px]" />
         </TableRow>
       </TableHeader>
       <TableBody data-testid="pos-order-lines-TableBody-1" id="pos-order-lines-TableBody-1" className="pos-order-lines-TableBody-1">
@@ -272,7 +272,7 @@ export function PosOrderLines({
 
           return (
             <TableRow data-testid="pos-order-lines-TableRow-3" id={`pos-order-lines-TableRow-3-${line.key}`} className="pos-order-lines-TableRow-3" key={line.key}>
-              <TableCell data-testid="pos-order-lines-TableCell-2" id={`pos-order-lines-TableCell-2-${line.key}`} className="min-w-[200px]">
+              <TableCell data-testid="pos-order-lines-TableCell-2" id={`pos-order-lines-TableCell-2-${line.key}`} className="min-w-[140px]">
                 <p id={`pos-order-lines-p-1-${line.key}`} data-testid="pos-order-lines-p-1" className="font-medium">{line.product.name}</p>
                 <p id={`pos-order-lines-p-2-${line.key}`} data-testid="pos-order-lines-p-2" className="text-xs text-muted-foreground">
                   {line.product.sku ?? "ไม่มี SKU"}
@@ -305,7 +305,7 @@ export function PosOrderLines({
                   step={1}
                   inputMode="numeric"
                   aria-label={`จำนวนของ ${line.product.name}`}
-                  className="h-8 w-[76px] text-right tabular-nums"
+                  className="h-8 w-[64px] text-right tabular-nums"
                   value={line.qty}
                   aria-invalid={!!errors.qty}
                   onChange={(event) => {
@@ -326,7 +326,7 @@ export function PosOrderLines({
                   step="0.01"
                   inputMode="decimal"
                   aria-label={`ราคาต่อหน่วยของ ${line.product.name}`}
-                  className="h-8 w-[120px] text-right tabular-nums"
+                  className="h-8 w-[96px] text-right tabular-nums"
                   value={line.priceBaht}
                   aria-invalid={!!errors.unit_price_satang}
                   onChange={(event) =>
@@ -349,7 +349,7 @@ export function PosOrderLines({
                   placeholder={
                     line.product.cost_source === "unknown" ? "ยังไม่ทราบ" : undefined
                   }
-                  className="h-8 w-[120px] text-right tabular-nums"
+                  className="h-8 w-[96px] text-right tabular-nums"
                   value={line.costBaht}
                   aria-invalid={!!errors.unit_cost_satang}
                   onChange={(event) =>
