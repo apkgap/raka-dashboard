@@ -268,9 +268,9 @@ export default function QualityPage() {
             <Table data-testid="quality-Table-1" id={`quality-Table-1-${group.issue}`} className="quality-Table-1">
               <TableHeader data-testid="quality-TableHeader-1" id={`quality-TableHeader-1-${group.issue}`} className="quality-TableHeader-1">
                 <TableRow data-testid="quality-TableRow-1" id={`quality-TableRow-1-${group.issue}`} className="quality-TableRow-1">
-                  <TableHead data-testid="quality-TableHead-1" id={`quality-TableHead-1-${group.issue}`} className="quality-TableHead-1">รหัสอ้างอิง</TableHead>
-                  <TableHead data-testid="quality-TableHead-2" id={`quality-TableHead-2-${group.issue}`} className="quality-TableHead-2">เอกสาร</TableHead>
-                  <TableHead data-testid="quality-TableHead-3" id={`quality-TableHead-3-${group.issue}`} className="quality-TableHead-3">รายละเอียด</TableHead>
+                  <TableHead data-testid="quality-TableHead-1" id={`quality-TableHead-1-${group.issue}`} className="quality-TableHead-1 whitespace-nowrap">รหัสอ้างอิง</TableHead>
+                  <TableHead data-testid="quality-TableHead-2" id={`quality-TableHead-2-${group.issue}`} className="quality-TableHead-2 whitespace-nowrap">เอกสาร</TableHead>
+                  <TableHead data-testid="quality-TableHead-3" id={`quality-TableHead-3-${group.issue}`} className="quality-TableHead-3 whitespace-nowrap">รายละเอียด</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody data-testid="quality-TableBody-1" id={`quality-TableBody-1-${group.issue}`} className="quality-TableBody-1">

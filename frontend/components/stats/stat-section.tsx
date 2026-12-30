@@ -58,7 +58,7 @@ export function StatSection({
   const multiple = pickerOptions.length > 1;
 
   return (
-    <section id="stats-stat-section-section-1" data-testid="stats-stat-section-section-1" className={cn("space-y-2", className)}>
+    <section id="stats-stat-section-section-1" data-testid="stats-stat-section-section-1" className={cn("min-w-0 max-w-full space-y-2 overflow-hidden", className)}>
       <div id="stats-stat-section-div-1" data-testid="stats-stat-section-div-1" className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
         <div id="stats-stat-section-div-2" data-testid="stats-stat-section-div-2" className="min-w-0 space-y-0.5">
           <h3 id="stats-stat-section-h3-1" data-testid="stats-stat-section-h3-1" className="text-sm font-semibold">

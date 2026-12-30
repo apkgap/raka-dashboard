@@ -297,7 +297,7 @@ export function CompactFilterBar({
 
         <div
           className={cn(
-            hasMoreFilters ? "grid grid-cols-2 gap-2" : "flex",
+            hasMoreFilters ? "grid grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] gap-2" : "flex",
             "lg:flex lg:items-center",
           )}
         >
@@ -306,10 +306,10 @@ export function CompactFilterBar({
               id={`${id}-more-trigger-mobile`}
               type="button"
               onClick={() => setMobileFiltersOpen(true)}
-              className="inline-flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-md border border-border bg-background px-3 text-sm font-medium text-foreground transition-colors hover:border-ring/60 hover:bg-accent/50 lg:hidden"
+              className="inline-flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-md border border-border bg-background px-2.5 text-[13px] font-medium text-foreground transition-colors hover:border-ring/60 hover:bg-accent/50 lg:hidden"
             >
               <RiEqualizerLine className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
-              <span className="truncate">ตัวกรองเพิ่มเติม</span>
+              <span className="whitespace-nowrap">ตัวกรองเพิ่มเติม</span>
               {activeCount > 0 ? (
                 <span className="inline-flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-semibold tabular-nums text-primary-foreground">
                   {activeCount}

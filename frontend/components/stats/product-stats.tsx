@@ -296,7 +296,7 @@ export function ProductStatsPanel() {
   }, [loading, stats.mix, stats.mixError]);
 
   return (
-    <div id="stats-product-stats-div-2" data-testid="stats-product-stats-div-2" className="grid gap-5 xl:grid-cols-2">
+    <div id="stats-product-stats-div-2" data-testid="stats-product-stats-div-2" className="grid min-w-0 gap-5 xl:grid-cols-2">
       <StatSection
         className="xl:col-span-2"
         title="รายได้และกำไรรายเดือน"
