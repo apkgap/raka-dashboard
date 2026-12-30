@@ -1,6 +1,6 @@
 "use client";
 
-import { RiAlertLine, RiInformationLine } from "@remixicon/react";
+import { RiAlertLine } from "@remixicon/react";
 
 import { formatCount, formatTHB } from "@/lib/format";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -188,15 +188,6 @@ export function PosOrderSummary({
           </AlertDescription>
         </Alert>
       )}
-
-      <Alert data-testid="pos-order-summary-Alert-2" id="pos-order-summary-Alert-2" className="pos-order-summary-Alert-2">
-        <RiInformationLine data-testid="pos-order-summary-RiInformationLine-1" id="pos-order-summary-RiInformationLine-1" className="h-4 w-4" />
-        <AlertTitle data-testid="pos-order-summary-AlertTitle-2" id="pos-order-summary-AlertTitle-2" className="pos-order-summary-AlertTitle-2">ยอดนี้เป็นเพียงการคำนวณเบื้องต้น</AlertTitle>
-        <AlertDescription data-testid="pos-order-summary-AlertDescription-2" id="pos-order-summary-AlertDescription-2" className="pos-order-summary-AlertDescription-2">
-          ระบบหลังบ้านเป็นผู้คำนวณยอดขายจริง ต้นทุน ณ วันขาย และเลขที่ออเดอร์
-          หน้าจอนี้ไม่ได้ส่งยอดรวมไปให้เซิร์ฟเวอร์
-        </AlertDescription>
-      </Alert>
 
       {belowCost.length > 0 && (
         <Alert data-testid="pos-order-summary-Alert-3" id="pos-order-summary-Alert-3" className="pos-order-summary-Alert-3" variant="warning">

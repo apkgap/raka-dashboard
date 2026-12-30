@@ -732,14 +732,6 @@ export default function NewOrderPage() {
                 <RiBankCardLine data-testid="orders-new-RiBankCardLine-1" id="orders-new-RiBankCardLine-1" className="h-4 w-4" />
                 ชำระเงิน
               </Button>
-
-              <p id="orders-new-p-3" data-testid="orders-new-p-3" className="text-xs text-muted-foreground">
-                เซิร์ฟเวอร์เป็นผู้คำนวณยอดขาย ต้นทุน และเลขออเดอร์
-                หน้าจอนี้ไม่ได้ส่งยอดรวมไป
-                {previewTotalSatang > 0
-                  ? ` (ยอดประมาณการ ${formatTHB(previewTotalSatang)})`
-                  : ""}
-              </p>
             </CardContent>
           </Card>
         </div>

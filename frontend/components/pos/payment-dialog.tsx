@@ -325,7 +325,7 @@ export function PosPaymentSheet({
       open={open}
       onOpenChange={handleOpenChange}
       title="ชำระเงิน"
-      description="ตรวจยอดและสแกน PromptPay หรือบันทึกออเดอร์โดยไม่รับชำระ ระบบหลังบ้านเป็นผู้คำนวณยอดจริงและเลขออเดอร์"
+      description="ตรวจยอดและสแกน PromptPay หรือบันทึกออเดอร์โดยไม่รับชำระ"
       size="lg"
       desktopCentered={desktopCentered}
       busy={saving}
