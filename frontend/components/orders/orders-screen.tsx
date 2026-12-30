@@ -45,9 +45,6 @@ import { EntitySheet } from "@/components/ui/entity-sheet";
 import {
   Card,
   CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -148,10 +145,10 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
       setApplied((prev) => ({
         ...prev,
         ...(scope === "range" &&
-        fromParam &&
-        toParam &&
-        isoRe.test(fromParam) &&
-        isoRe.test(toParam)
+          fromParam &&
+          toParam &&
+          isoRe.test(fromParam) &&
+          isoRe.test(toParam)
           ? { preset: "custom" as RangePreset, customFrom: fromParam, customTo: toParam }
           : {}),
         ...(channelParam ? { channel: channelParam } : {}),
@@ -224,8 +221,8 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
     (scope === "all"
       ? customFrom !== applied.customFrom || customTo !== applied.customTo
       : preset !== applied.preset ||
-        (preset === "custom" &&
-          (customFrom !== applied.customFrom || customTo !== applied.customTo)));
+      (preset === "custom" &&
+        (customFrom !== applied.customFrom || customTo !== applied.customTo)));
 
   function applyFilters() {
     if (customInvalid) return;
@@ -676,13 +673,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
       </StatsPanel>
 
       <Card data-testid="orders-orders-screen-Card-2" id="orders-orders-screen-Card-2" className="orders-orders-screen-Card-2">
-        <CardHeader data-testid="orders-orders-screen-CardHeader-2" id="orders-orders-screen-CardHeader-2" className="orders-orders-screen-CardHeader-2">
-          <CardTitle data-testid="orders-orders-screen-CardTitle-2" id="orders-orders-screen-CardTitle-2" className="orders-orders-screen-CardTitle-2">รายการออเดอร์</CardTitle>
-          <CardDescription data-testid="orders-orders-screen-CardDescription-2" id="orders-orders-screen-CardDescription-2" className="orders-orders-screen-CardDescription-2">
-            แสดงชื่อลูกค้าและชื่อแชทแยกกัน เพื่อให้ตรงกับสมุดงานเดิม
-          </CardDescription>
-        </CardHeader>
-        <CardContent data-testid="orders-orders-screen-CardContent-2" id="orders-orders-screen-CardContent-2" className="space-y-4">
+        <CardContent data-testid="orders-orders-screen-CardContent-2" id="orders-orders-screen-CardContent-2" className="space-y-4 pt-6">
           {/* Mobile & Tablet cards (tap to open popup) */}
           <div id="orders-mobile-list" data-testid="orders-mobile-list" className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:hidden">
             {loading &&
@@ -844,99 +835,99 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
 
           {/* Desktop table */}
           <div id="orders-desktop-table" data-testid="orders-desktop-table" className="hidden overflow-x-auto lg:block">
-          <Table data-testid="orders-orders-screen-Table-1" id="orders-orders-screen-Table-1" className="w-full">
-            <TableHeader data-testid="orders-orders-screen-TableHeader-1" id="orders-orders-screen-TableHeader-1" className="orders-orders-screen-TableHeader-1">
-              <TableRow data-testid="orders-orders-screen-TableRow-1" id="orders-orders-screen-TableRow-1" className="orders-orders-screen-TableRow-1">
-                <SortableHead loading={loading} id="orders-orders-screen-TableHead-1" label="เลขออเดอร์" active={sort === "order_no"} dir={sortDir} onSort={() => handleSort("order_no", "desc")} />
-                <SortableHead loading={loading} id="orders-orders-screen-TableHead-2" label="วันที่ขาย" active={sort === "date"} dir={sortDir} onSort={() => handleSort("date", "desc")} className="hidden md:table-cell" />
-                <SortableHead loading={loading} id="orders-orders-screen-TableHead-3" label="ลูกค้า / แชท" active={sort === "customer"} dir={sortDir} onSort={() => handleSort("customer", "asc")} />
-                <SortableHead loading={loading} id="orders-orders-screen-TableHead-4" label="เกรดรวม" active={sort === "overall_grade"} dir={sortDir} onSort={() => handleSort("overall_grade", "desc")} className="whitespace-nowrap" />
-                <TableHead data-testid="orders-orders-screen-TableHead-7" id="orders-orders-screen-TableHead-7" className="hidden whitespace-nowrap 2xl:table-cell">ช่องทางส่ง</TableHead>
-                <SortableHead loading={loading} id="orders-orders-screen-TableHead-8" label="จำนวน" align="right" active={sort === "qty"} dir={sortDir} onSort={() => handleSort("qty", "desc")} className="whitespace-nowrap" />
-                <SortableHead loading={loading} id="orders-orders-screen-TableHead-9" label="รายได้" align="right" active={sort === "revenue"} dir={sortDir} onSort={() => handleSort("revenue", "desc")} className="whitespace-nowrap" />
-                {canSeeMargin ? (
-                  <SortableHead loading={loading} id="orders-orders-screen-TableHead-10" label="กำไร" align="right" active={sort === "profit"} dir={sortDir} onSort={() => handleSort("profit", "desc")} className="whitespace-nowrap" />
-                ) : null}
-                <SortableHead loading={loading} id="orders-orders-screen-TableHead-11" label="สถานะ" active={sort === "status"} dir={sortDir} onSort={() => handleSort("status", "asc")} className="whitespace-nowrap" />
-              </TableRow>
-            </TableHeader>
-            <TableBody data-testid="orders-orders-screen-TableBody-1" id="orders-orders-screen-TableBody-1" className="orders-orders-screen-TableBody-1">
-              {loading &&
-                Array.from({ length: 6 }).map((_, index) => (
-                  <TableRow data-testid="orders-orders-screen-TableRow-2" id={`orders-orders-screen-TableRow-2-${`skeleton-${index}`}`} className="orders-orders-screen-TableRow-2" key={`skeleton-${index}`}>
-                    <TableCell data-testid="orders-orders-screen-TableCell-1" id={`orders-orders-screen-TableCell-1-${`skeleton-${index}`}`} className="orders-orders-screen-TableCell-1" colSpan={columnCount}>
-                      <Skeleton data-testid="orders-orders-screen-Skeleton-1" id={`orders-orders-screen-Skeleton-1-${`skeleton-${index}`}`} className="h-6 w-full" />
+            <Table data-testid="orders-orders-screen-Table-1" id="orders-orders-screen-Table-1" className="w-full">
+              <TableHeader data-testid="orders-orders-screen-TableHeader-1" id="orders-orders-screen-TableHeader-1" className="orders-orders-screen-TableHeader-1">
+                <TableRow data-testid="orders-orders-screen-TableRow-1" id="orders-orders-screen-TableRow-1" className="orders-orders-screen-TableRow-1">
+                  <SortableHead loading={loading} id="orders-orders-screen-TableHead-1" label="เลขออเดอร์" active={sort === "order_no"} dir={sortDir} onSort={() => handleSort("order_no", "desc")} />
+                  <SortableHead loading={loading} id="orders-orders-screen-TableHead-2" label="วันที่ขาย" active={sort === "date"} dir={sortDir} onSort={() => handleSort("date", "desc")} className="hidden md:table-cell" />
+                  <SortableHead loading={loading} id="orders-orders-screen-TableHead-3" label="ลูกค้า / แชท" active={sort === "customer"} dir={sortDir} onSort={() => handleSort("customer", "asc")} />
+                  <SortableHead loading={loading} id="orders-orders-screen-TableHead-4" label="เกรดรวม" active={sort === "overall_grade"} dir={sortDir} onSort={() => handleSort("overall_grade", "desc")} className="whitespace-nowrap" />
+                  <TableHead data-testid="orders-orders-screen-TableHead-7" id="orders-orders-screen-TableHead-7" className="hidden whitespace-nowrap 2xl:table-cell">ช่องทางส่ง</TableHead>
+                  <SortableHead loading={loading} id="orders-orders-screen-TableHead-8" label="จำนวน" align="right" active={sort === "qty"} dir={sortDir} onSort={() => handleSort("qty", "desc")} className="whitespace-nowrap" />
+                  <SortableHead loading={loading} id="orders-orders-screen-TableHead-9" label="รายได้" align="right" active={sort === "revenue"} dir={sortDir} onSort={() => handleSort("revenue", "desc")} className="whitespace-nowrap" />
+                  {canSeeMargin ? (
+                    <SortableHead loading={loading} id="orders-orders-screen-TableHead-10" label="กำไร" align="right" active={sort === "profit"} dir={sortDir} onSort={() => handleSort("profit", "desc")} className="whitespace-nowrap" />
+                  ) : null}
+                  <SortableHead loading={loading} id="orders-orders-screen-TableHead-11" label="สถานะ" active={sort === "status"} dir={sortDir} onSort={() => handleSort("status", "asc")} className="whitespace-nowrap" />
+                </TableRow>
+              </TableHeader>
+              <TableBody data-testid="orders-orders-screen-TableBody-1" id="orders-orders-screen-TableBody-1" className="orders-orders-screen-TableBody-1">
+                {loading &&
+                  Array.from({ length: 6 }).map((_, index) => (
+                    <TableRow data-testid="orders-orders-screen-TableRow-2" id={`orders-orders-screen-TableRow-2-${`skeleton-${index}`}`} className="orders-orders-screen-TableRow-2" key={`skeleton-${index}`}>
+                      <TableCell data-testid="orders-orders-screen-TableCell-1" id={`orders-orders-screen-TableCell-1-${`skeleton-${index}`}`} className="orders-orders-screen-TableCell-1" colSpan={columnCount}>
+                        <Skeleton data-testid="orders-orders-screen-Skeleton-1" id={`orders-orders-screen-Skeleton-1-${`skeleton-${index}`}`} className="h-6 w-full" />
+                      </TableCell>
+                    </TableRow>
+                  ))}
+
+                {!loading && !error && items.length === 0 && (
+                  <TableRow data-testid="orders-orders-screen-TableRow-3" id="orders-orders-screen-TableRow-3" className="orders-orders-screen-TableRow-3">
+                    <TableCell data-testid="orders-orders-screen-TableCell-2" id="orders-orders-screen-TableCell-2"
+                      colSpan={columnCount}
+                      className="h-24 text-center text-sm text-muted-foreground"
+                    >
+                      ไม่พบออเดอร์ที่ตรงกับเงื่อนไข
+                    </TableCell>
+                  </TableRow>
+                )}
+
+                {!loading && items.map((order) => (
+                  <TableRow data-testid="orders-orders-screen-TableRow-4" id={`orders-orders-screen-TableRow-4-${order.id}`} className="orders-orders-screen-TableRow-4" key={order.id}>
+                    <TableCell data-testid="orders-orders-screen-TableCell-3" id={`orders-orders-screen-TableCell-3-${order.id}`} className="whitespace-nowrap font-medium">
+                      <Link data-testid="orders-orders-screen-Link-1" id={`orders-orders-screen-Link-1-${order.id}`}
+                        href={`/orders/${order.order_no}`}
+                        className="underline-offset-4 hover:underline"
+                      >
+                        {order.order_no}
+                      </Link>
+                    </TableCell>
+                    <TableCell data-testid="orders-orders-screen-TableCell-4" id={`orders-orders-screen-TableCell-4-${order.id}`} className="hidden whitespace-nowrap text-muted-foreground md:table-cell">
+                      {formatShortDate(order.sale_day)}
+                    </TableCell>
+                    <TableCell data-testid="orders-orders-screen-TableCell-5" id={`orders-orders-screen-TableCell-5-${order.id}`} className="max-w-[170px]">
+                      <Link data-testid="orders-orders-screen-Link-2" id={`orders-orders-screen-Link-2-${order.id}`}
+                        href={`/customers/${order.customer_slug}`}
+                        className="block max-w-[160px] truncate font-medium underline-offset-4 hover:underline"
+                      >
+                        {order.customer_name}
+                      </Link>
+                      <span id={`orders-span-1-${order.id}`} data-testid="orders-span-1" className="block max-w-[160px] truncate text-xs text-muted-foreground">
+                        {order.chat_name ?? "-"}
+                      </span>
+                    </TableCell>
+                    <TableCell data-testid="orders-orders-screen-TableCell-6" id={`orders-orders-screen-TableCell-6-${order.id}`} className="orders-orders-screen-TableCell-6">
+                      <OverallGradeBadge
+                        id={`orders-grade-overall-${order.id}`}
+                        grade={order.overall_grade}
+                        score={order.overall_score}
+                        note={order.overall_note}
+                        priceCode={order.price_grade_code}
+                        talkCode={order.talk_grade_code}
+                        urgencyCode={order.urgency_grade_code}
+                      />
+                    </TableCell>
+                    <TableCell data-testid="orders-orders-screen-TableCell-9" id={`orders-orders-screen-TableCell-9-${order.id}`} className="hidden whitespace-nowrap text-muted-foreground 2xl:table-cell">
+                      {order.delivery_channel_label ?? "-"}
+                    </TableCell>
+                    <TableCell data-testid="orders-orders-screen-TableCell-10" id={`orders-orders-screen-TableCell-10-${order.id}`} className="text-right tabular-nums">
+                      {formatCount(order.qty_total)}
+                    </TableCell>
+                    <TableCell data-testid="orders-orders-screen-TableCell-11" id={`orders-orders-screen-TableCell-11-${order.id}`} className="whitespace-nowrap text-right tabular-nums">
+                      {formatTHB(order.revenue_satang)}
+                    </TableCell>
+                    {canSeeMargin ? (
+                      <TableCell data-testid="orders-orders-screen-TableCell-12" id={`orders-orders-screen-TableCell-12-${order.id}`} className="whitespace-nowrap text-right tabular-nums">
+                        {formatTHB(order.profit_satang)}
+                      </TableCell>
+                    ) : null}
+                    <TableCell data-testid="orders-orders-screen-TableCell-13" id={`orders-orders-screen-TableCell-13-${order.id}`} className="whitespace-nowrap">
+                      <OrderStatusBadge status={order.status} />
                     </TableCell>
                   </TableRow>
                 ))}
-
-              {!loading && !error && items.length === 0 && (
-                <TableRow data-testid="orders-orders-screen-TableRow-3" id="orders-orders-screen-TableRow-3" className="orders-orders-screen-TableRow-3">
-                  <TableCell data-testid="orders-orders-screen-TableCell-2" id="orders-orders-screen-TableCell-2"
-                    colSpan={columnCount}
-                    className="h-24 text-center text-sm text-muted-foreground"
-                  >
-                    ไม่พบออเดอร์ที่ตรงกับเงื่อนไข
-                  </TableCell>
-                </TableRow>
-              )}
-
-              {!loading && items.map((order) => (
-                <TableRow data-testid="orders-orders-screen-TableRow-4" id={`orders-orders-screen-TableRow-4-${order.id}`} className="orders-orders-screen-TableRow-4" key={order.id}>
-                  <TableCell data-testid="orders-orders-screen-TableCell-3" id={`orders-orders-screen-TableCell-3-${order.id}`} className="whitespace-nowrap font-medium">
-                    <Link data-testid="orders-orders-screen-Link-1" id={`orders-orders-screen-Link-1-${order.id}`}
-                      href={`/orders/${order.order_no}`}
-                      className="underline-offset-4 hover:underline"
-                    >
-                      {order.order_no}
-                    </Link>
-                  </TableCell>
-                  <TableCell data-testid="orders-orders-screen-TableCell-4" id={`orders-orders-screen-TableCell-4-${order.id}`} className="hidden whitespace-nowrap text-muted-foreground md:table-cell">
-                    {formatShortDate(order.sale_day)}
-                  </TableCell>
-                  <TableCell data-testid="orders-orders-screen-TableCell-5" id={`orders-orders-screen-TableCell-5-${order.id}`} className="max-w-[170px]">
-                    <Link data-testid="orders-orders-screen-Link-2" id={`orders-orders-screen-Link-2-${order.id}`}
-                      href={`/customers/${order.customer_slug}`}
-                      className="block max-w-[160px] truncate font-medium underline-offset-4 hover:underline"
-                    >
-                      {order.customer_name}
-                    </Link>
-                    <span id={`orders-span-1-${order.id}`} data-testid="orders-span-1" className="block max-w-[160px] truncate text-xs text-muted-foreground">
-                      {order.chat_name ?? "-"}
-                    </span>
-                  </TableCell>
-                  <TableCell data-testid="orders-orders-screen-TableCell-6" id={`orders-orders-screen-TableCell-6-${order.id}`} className="orders-orders-screen-TableCell-6">
-                    <OverallGradeBadge
-                      id={`orders-grade-overall-${order.id}`}
-                      grade={order.overall_grade}
-                      score={order.overall_score}
-                      note={order.overall_note}
-                      priceCode={order.price_grade_code}
-                      talkCode={order.talk_grade_code}
-                      urgencyCode={order.urgency_grade_code}
-                    />
-                  </TableCell>
-                  <TableCell data-testid="orders-orders-screen-TableCell-9" id={`orders-orders-screen-TableCell-9-${order.id}`} className="hidden whitespace-nowrap text-muted-foreground 2xl:table-cell">
-                    {order.delivery_channel_label ?? "-"}
-                  </TableCell>
-                  <TableCell data-testid="orders-orders-screen-TableCell-10" id={`orders-orders-screen-TableCell-10-${order.id}`} className="text-right tabular-nums">
-                    {formatCount(order.qty_total)}
-                  </TableCell>
-                  <TableCell data-testid="orders-orders-screen-TableCell-11" id={`orders-orders-screen-TableCell-11-${order.id}`} className="whitespace-nowrap text-right tabular-nums">
-                    {formatTHB(order.revenue_satang)}
-                  </TableCell>
-                  {canSeeMargin ? (
-                    <TableCell data-testid="orders-orders-screen-TableCell-12" id={`orders-orders-screen-TableCell-12-${order.id}`} className="whitespace-nowrap text-right tabular-nums">
-                      {formatTHB(order.profit_satang)}
-                    </TableCell>
-                  ) : null}
-                  <TableCell data-testid="orders-orders-screen-TableCell-13" id={`orders-orders-screen-TableCell-13-${order.id}`} className="whitespace-nowrap">
-                    <OrderStatusBadge status={order.status} />
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableBody>
+            </Table>
           </div>
 
           <Pagination
