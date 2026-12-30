@@ -673,7 +673,7 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
       </StatsPanel>
 
       <Card data-testid="orders-orders-screen-Card-2" id="orders-orders-screen-Card-2" className="orders-orders-screen-Card-2">
-        <CardContent data-testid="orders-orders-screen-CardContent-2" id="orders-orders-screen-CardContent-2" className="mt-0 space-y-4 pt-0">
+        <CardContent data-testid="orders-orders-screen-CardContent-2" id="orders-orders-screen-CardContent-2" className="space-y-4 p-4 sm:p-6">
           {/* Mobile & Tablet cards (tap to open popup) */}
           <div id="orders-mobile-list" data-testid="orders-mobile-list" className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:hidden">
             {loading &&
