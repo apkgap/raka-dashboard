@@ -16,6 +16,7 @@ customers.txt
 *.dump
 *.backup
 backend/data/products/enrichment-merged.json
+backend/data/attachments/
 
 # --- build output ---
 node_modules/
@@ -34,3 +35,4 @@ __pycache__/
 # --- tooling ---
 .crush/
 .tmp*/
+.neon

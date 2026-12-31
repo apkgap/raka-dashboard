@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { RiErrorWarningLine, RiBankCardLine, RiRefreshLine, RiCloseLine } from "@remixicon/react";
 
 import { getDimensions } from "@/lib/api/dimensions";
+import { uploadOrderAttachment } from "@/lib/api/attachments";
 import { createOrder } from "@/lib/api/orders";
 import {
   formatBahtInput,
@@ -30,6 +31,10 @@ import { CreateProductSheet } from "@/components/products/product-create-sheet";
 import { PosCustomerPicker } from "@/components/pos/customer-picker";
 import { PosField } from "@/components/pos/pos-field";
 import { PosOrderLines } from "@/components/pos/order-lines";
+import {
+  OrderPhotosPicker,
+  type PendingOrderPhoto,
+} from "@/components/pos/order-photos-picker";
 import { PosOrderSummary } from "@/components/pos/order-summary";
 import { PosPaymentSheet, type PaymentSubmit } from "@/components/pos/payment-dialog";
 import { PosProductPicker } from "@/components/pos/product-picker";
@@ -110,6 +115,7 @@ export default function NewOrderPage() {
   const [saleDate, setSaleDate] = useState(toDateInput(new Date()));
   const [deliveryChannel, setDeliveryChannel] = useState("");
   const [notes, setNotes] = useState("");
+  const [photos, setPhotos] = useState<PendingOrderPhoto[]>([]);
 
   const [discount, setDiscount] = useState("0");
   const [shippingPaid, setShippingPaid] = useState("0");
@@ -283,6 +289,10 @@ export default function NewOrderPage() {
     setSaleDate(toDateInput(new Date()));
     setDeliveryChannel("");
     setNotes("");
+    setPhotos((current) => {
+      current.forEach((p) => URL.revokeObjectURL(p.previewUrl));
+      return [];
+    });
     setDiscount("0");
     setShippingPaid("0");
     setShippingActual("0");
@@ -300,6 +310,7 @@ export default function NewOrderPage() {
     const hasDraft =
       !!customer ||
       lines.length > 0 ||
+      photos.length > 0 ||
       notes.trim() !== "" ||
       deliveryChannel !== "" ||
       discount !== "0" ||
@@ -402,6 +413,16 @@ export default function NewOrderPage() {
     setSaving(true);
     try {
       const response = await createOrder(input);
+      if (photos.length > 0) {
+        const orderRef = response.order.order.order_no || response.order.order.id;
+        for (const photo of photos) {
+          try {
+            await uploadOrderAttachment(orderRef, photo.blob, photo.filename, "evidence");
+          } catch {
+            // Do not fail the already-created order if an optional photo upload fails.
+          }
+        }
+      }
       setResult(response);
     } catch (err: unknown) {
       setSubmitError(
@@ -650,6 +671,22 @@ export default function NewOrderPage() {
                 rowErrors={fieldErrors.rows}
                 onChange={handleLineChange}
                 onRemove={handleRemoveLine}
+              />
+            </CardContent>
+          </Card>
+
+          <Card data-testid="orders-new-photos-card" id="orders-new-photos-card">
+            <CardHeader>
+              <CardTitle className="text-base">รูปภาพ / หลักฐาน (ไม่บังคับ)</CardTitle>
+              <CardDescription>
+                ถ่ายรูปจากกล้องหรือเลือกจากเครื่อง — รูปจะถูกบีบเป็น WebP ≤ 100 KB และอัปโหลดตอนบันทึกออเดอร์เสร็จสิ้น
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <OrderPhotosPicker
+                photos={photos}
+                onChange={setPhotos}
+                disabled={saving}
               />
             </CardContent>
           </Card>

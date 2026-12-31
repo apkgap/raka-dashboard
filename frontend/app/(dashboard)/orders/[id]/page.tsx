@@ -24,6 +24,7 @@ import {
   PaymentStatusBadge,
 } from "@/components/dashboard/order-status";
 import { PageHeader } from "@/components/layout/page-header";
+import { OrderAttachmentsCard } from "@/components/orders/order-attachments-card";
 import { OrderEditSheet } from "@/components/orders/order-edit-sheet";
 import { OrderReceiptSheet } from "@/components/orders/order-receipt-sheet";
 import { OrderSlipSheet } from "@/components/orders/order-slip-sheet";
@@ -707,6 +708,11 @@ export default function OrderDetailPage() {
               </Table>
             </CardContent>
           </Card>
+
+          <OrderAttachmentsCard
+            orderRef={detail.order.order_no}
+            canWrite={canWrite}
+          />
         </>
       )}
 

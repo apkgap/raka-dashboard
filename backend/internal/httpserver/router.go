@@ -38,6 +38,11 @@ func (s *Server) routes() http.Handler {
 	r.Get("/healthz", s.handleHealthz)
 	r.Get("/media/products/{file}", s.handleProductImage)
 	r.Get("/readyz", s.handleReadyz)
+	r.Group(func(r chi.Router) {
+		r.Use(s.requireAuth)
+		r.Use(s.requireRole("owner", "admin", "manager"))
+		r.Get("/media/attachments/{file}", s.handleAttachmentFile)
+	})
 
 	r.Route("/api/v1", func(r chi.Router) {
 		r.Use(s.csrfProtect)
@@ -95,6 +100,7 @@ func (s *Server) routes() http.Handler {
 			r.Get("/customers/{id}", s.handleCustomerDetail)
 			r.Get("/orders", s.handleOrderList)
 			r.Get("/orders/{id}", s.handleOrderDetail)
+			r.Get("/orders/{id}/attachments", s.handleOrderAttachmentList)
 			// The literal path is registered before any /payments/{id} route
 			// would be, so the summary is never read as an id.
 			r.Get("/payments", s.handlePaymentList)
@@ -144,6 +150,8 @@ func (s *Server) routes() http.Handler {
 			r.Patch("/customers/{id}", s.handleCustomerUpdate)
 			r.Post("/orders", s.handleOrderCreate)
 			r.Patch("/orders/{id}", s.handleOrderUpdate)
+			r.Post("/orders/{id}/attachments", s.handleOrderAttachmentUpload)
+			r.Delete("/orders/{id}/attachments/{attachmentId}", s.handleOrderAttachmentDelete)
 			r.Post("/products", s.handleProductCreate)
 			r.Patch("/products/{id}", s.handleProductUpdate)
 			r.Post("/products/{id}/stock", s.handleProductStock)
