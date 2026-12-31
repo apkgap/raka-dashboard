@@ -1,3 +1,4 @@
+-- +goose Up
 -- Separate installment plan fields on orders (days / weeks / months).
 ALTER TABLE orders
   ADD COLUMN IF NOT EXISTS is_installment boolean NOT NULL DEFAULT false,
@@ -6,6 +7,7 @@ ALTER TABLE orders
   ADD COLUMN IF NOT EXISTS installment_count integer,
   ADD COLUMN IF NOT EXISTS installment_due_date date;
 
+-- +goose StatementBegin
 DO $$
 BEGIN
   IF NOT EXISTS (
@@ -30,3 +32,4 @@ BEGIN
       CHECK (installment_count IS NULL OR installment_count >= 1);
   END IF;
 END $$;
+-- +goose StatementEnd

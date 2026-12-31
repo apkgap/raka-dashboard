@@ -1,3 +1,4 @@
+-- +goose Up
 -- Allow custom codes in all customer condition dimension tables from Settings > เงื่อนไขลูกค้า.
 -- genders allows any non-empty code.
 -- Grade tables keep char(1) to avoid breaking dependent views (e.g. v_customer_360),
