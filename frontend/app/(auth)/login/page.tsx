@@ -296,7 +296,7 @@ export default function LoginPage() {
               <Button
                 id="login-Button-1"
                 data-testid="login-Button-1"
-                className="h-[52px] w-full gap-3 rounded-xl text-[17px] text-[#FFFCF2] focus-visible:outline focus-visible:outline-ring dark:border dark:border-[#D6AC6A]/60 dark:bg-[#09251B] dark:text-[#F4CC83] dark:hover:bg-[#182D1F]"
+                className="h-[52px] w-full gap-3 rounded-xl text-[17px] text-[#FFFCF2] focus-visible:outline focus-visible:outline-ring dark:bg-[#09251B] dark:text-[#F4CC83] dark:hover:bg-[#182D1F]"
                 type="submit"
                 disabled={submitting}
               >
