@@ -2281,17 +2281,10 @@ function TimePanel({ extras, states }: ReportsPanelProps) {
                       icon={<RiCalendarScheduleLine className="h-4 w-4" />}
                       layout="matrix"
                       matrix={weekdayHourMatrix(activity.by_weekday_hour)}
-                      grainOptions={[
-                        {
-                          id: "hours",
-                          label: "Day × Hour",
-                          disabled: true,
-                          reason: "การ์ดนี้ตรึงที่ วัน × ชั่วโมง",
-                        },
-                      ]}
-                      grain="hours"
+                      grainOptions={[]}
                       periodNoun="ชั่วโมง"
                       emptyMessage="ยังไม่มีข้อมูลเพียงพอสำหรับ heatmap"
+                      caveat="ออเดอร์เก่าที่นำเข้าจาก Excel ไม่มีเวลาซื้อ (เก็บมาแค่วันที่) เลยยังดูช่วงเวลาขายดีรายชั่วโมงไม่ได้"
                     />
                   ),
                 },
@@ -2317,9 +2310,11 @@ function TimePanel({ extras, states }: ReportsPanelProps) {
         ) : null}
       </DatasetBoundary>
 
-      <CaveatNote>
-        ออเดอร์เก่าที่นำเข้าจาก Excel ไม่มีเวลาซื้อ (เก็บมาแค่วันที่) เลยยังดูช่วงเวลาขายดีรายชั่วโมงไม่ได้
-      </CaveatNote>
+      {!activity?.has_time_data && (
+        <CaveatNote>
+          ออเดอร์เก่าที่นำเข้าจาก Excel ไม่มีเวลาซื้อ (เก็บมาแค่วันที่) เลยยังดูช่วงเวลาขายดีรายชั่วโมงไม่ได้
+        </CaveatNote>
+      )}
     </>
   );
 }

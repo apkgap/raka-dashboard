@@ -580,8 +580,22 @@ export function HeatmapCard({
         ? 18
         : 72
       : 14;
-  const labelWidthPx = activeLayout === "matrix" ? 156 : 56;
-  const labelWidthCss = activeLayout === "matrix" ? "9.75rem" : "3.5rem";
+  const maxRowLabelLen = useMemo(
+    () => grid.rows.reduce((longest, row) => Math.max(longest, row.label.length), 0),
+    [grid.rows],
+  );
+  const labelWidthPx =
+    activeLayout === "matrix"
+      ? maxRowLabelLen <= 6
+        ? 48
+        : 156
+      : 56;
+  const labelWidthCss =
+    activeLayout === "matrix"
+      ? maxRowLabelLen <= 6
+        ? "3rem"
+        : "9.75rem"
+      : "3.5rem";
 
   const columnLabels = useMemo(() => {
     const nodes: ReactNode[] = [];

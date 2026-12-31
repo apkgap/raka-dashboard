@@ -136,11 +136,11 @@ export function ChartPicker({
             className={cn(
               "min-h-9 shrink-0 rounded-md border px-3 py-1.5 text-center text-xs font-medium transition-colors sm:min-h-8 sm:px-2.5 sm:py-1",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
-              checked
+              checked && !disabled
                 ? "border-primary bg-primary font-semibold text-primary-foreground"
                 : "border-border/80 bg-card text-foreground/80 hover:border-ring/60 hover:bg-accent hover:text-foreground",
               disabled &&
-                "cursor-not-allowed border-border/40 bg-transparent opacity-45 hover:border-border/40 hover:bg-transparent hover:text-muted-foreground",
+                "cursor-not-allowed border-border/50 bg-muted/40 text-muted-foreground opacity-70 hover:border-border/50 hover:bg-muted/40 hover:text-muted-foreground",
             )}
           >
             {option.label}
