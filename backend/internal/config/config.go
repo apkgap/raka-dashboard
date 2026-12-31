@@ -2,6 +2,7 @@ package config
 
 import (
 	"fmt"
+	"net/http"
 	"os"
 	"strconv"
 	"strings"
@@ -15,6 +16,7 @@ type Config struct {
 	CORSAllowedOrigins    []string
 	CookieDomain          string
 	CookieSecure          bool
+	CookieSameSite        http.SameSite
 	SessionTTL            time.Duration
 	TelegramBotToken      string
 	TelegramChatID        string
@@ -66,6 +68,28 @@ func Load() (Config, error) {
 	}
 	if cfg.AppEnv == "production" && !cfg.CookieSecure {
 		return Config{}, fmt.Errorf("COOKIE_SECURE must be true in production")
+	}
+
+	// Render/Vercel cross-site deployments require SameSite=None + Secure=true.
+	switch strings.ToLower(getenv("COOKIE_SAMESITE", "lax")) {
+	case "lax":
+		cfg.CookieSameSite = http.SameSiteLaxMode
+	case "strict":
+		cfg.CookieSameSite = http.SameSiteStrictMode
+	case "none":
+		if !cfg.CookieSecure {
+			return Config{}, fmt.Errorf("COOKIE_SAMESITE=none requires COOKIE_SECURE=true")
+		}
+		cfg.CookieSameSite = http.SameSiteNoneMode
+	default:
+		return Config{}, fmt.Errorf("invalid COOKIE_SAMESITE: must be lax, strict, or none")
+	}
+
+	// Render injects PORT automatically; honor it when HTTP_ADDR is unset.
+	if strings.TrimSpace(os.Getenv("HTTP_ADDR")) == "" {
+		if port := strings.TrimSpace(os.Getenv("PORT")); port != "" {
+			cfg.HTTPAddr = ":" + port
+		}
 	}
 
 	// A working day used to expire the cookie mid-task. The shop is one office

@@ -81,7 +81,11 @@ func (s *Server) securityHeaders(next http.Handler) http.Handler {
 		h.Set("X-Frame-Options", "DENY")
 		h.Set("Referrer-Policy", "strict-origin-when-cross-origin")
 		h.Set("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
-		h.Set("Cross-Origin-Resource-Policy", "same-site")
+		if s.cfg.CookieSameSite == http.SameSiteNoneMode {
+			h.Set("Cross-Origin-Resource-Policy", "cross-origin")
+		} else {
+			h.Set("Cross-Origin-Resource-Policy", "same-site")
+		}
 		if s.cfg.AppEnv == "production" {
 			h.Set("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
 		}
