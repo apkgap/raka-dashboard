@@ -17,6 +17,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
+const REMEMBER_EMAIL_KEY = "raka_remember_email";
+
 export default function LoginPage() {
   const router = useRouter();
   const status = useAuthStore((state) => state.status);
@@ -28,7 +30,20 @@ export default function LoginPage() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [remember, setRemember] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(REMEMBER_EMAIL_KEY);
+      if (saved) {
+        setEmail(saved);
+        setRemember(true);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
 
   useEffect(() => {
     if (status === "idle") {
@@ -47,6 +62,15 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       await login(email.trim(), password);
+      try {
+        if (remember) {
+          window.localStorage.setItem(REMEMBER_EMAIL_KEY, email.trim());
+        } else {
+          window.localStorage.removeItem(REMEMBER_EMAIL_KEY);
+        }
+      } catch {
+        // ignore storage errors
+      }
       router.replace("/");
     } catch {
       // error is stored in the auth store
@@ -120,6 +144,20 @@ export default function LoginPage() {
                   required
                 />
               </div>
+
+              <label
+                htmlFor="remember"
+                className="flex cursor-pointer select-none items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
+              >
+                <input
+                  id="remember"
+                  type="checkbox"
+                  checked={remember}
+                  onChange={(event) => setRemember(event.target.checked)}
+                  className="h-4 w-4 rounded border-border accent-primary"
+                />
+                <span>จดจำอีเมลไว้</span>
+              </label>
 
               <Button data-testid="login-Button-1" id="login-Button-1" className="w-full" type="submit" disabled={submitting}>
                 {submitting && <RiLoader4Line data-testid="login-RiLoader4Line-1" id="login-RiLoader4Line-1" className="h-4 w-4 animate-spin" />}
