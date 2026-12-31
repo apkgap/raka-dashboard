@@ -140,8 +140,11 @@ export default function OverviewPage() {
 
   const notReady =
     error instanceof ApiError && (error.status === 404 || error.status === 501);
+  const isAllPreset = preset === "all";
   const currentOverview =
-    !error && overview?.from === range?.from && overview?.to === range?.to
+    !error &&
+    overview &&
+    (isAllPreset || (overview.from === range?.from && overview.to === range?.to))
       ? overview
       : null;
 
@@ -174,7 +177,13 @@ export default function OverviewPage() {
           invalid={customInvalid}
         />
         <p id="home-p-1" data-testid="home-p-1" className="text-xs text-muted-foreground">
-          {range && `${formatDate(range.from)} - ${formatDate(range.to)}`}
+          {isAllPreset
+            ? currentOverview
+              ? `ตลอดกาล (${formatDate(currentOverview.from)} - ${formatDate(currentOverview.to)})`
+              : "ตลอดกาล (ทั้งหมด)"
+            : range && range.from && range.to
+              ? `${formatDate(range.from)} - ${formatDate(range.to)}`
+              : ""}
         </p>
       </div>
 

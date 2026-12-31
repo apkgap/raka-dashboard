@@ -16,7 +16,7 @@ func (s *Server) handleOverview(w http.ResponseWriter, r *http.Request) {
 
 	now := time.Now().In(loc)
 	to := now
-	from := to.AddDate(0, 0, -29)
+	from := to.AddDate(0, 0, -365)
 
 	if value := r.URL.Query().Get("from"); value != "" {
 		parsed, err := time.ParseInLocation("2006-01-02", value, loc)
