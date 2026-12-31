@@ -1,4 +1,4 @@
-import { RiBarChart2Line, RiHistoryLine, RiDashboardLine, RiChatOffLine, RiInboxLine, RiAddCircleLine, RiQrCodeLine, RiSettings3Line, RiShieldCheckLine, RiShoppingCartLine, RiGroupLine, RiWalletLine, RiWrenchLine } from "@remixicon/react";
+import { RiBarChart2Line, RiDownload2Line, RiHistoryLine, RiDashboardLine, RiChatOffLine, RiInboxLine, RiAddCircleLine, RiQrCodeLine, RiSettings3Line, RiShieldCheckLine, RiShoppingCartLine, RiGroupLine, RiWalletLine, RiWrenchLine } from "@remixicon/react";
 import type { RemixiconComponentType } from "@remixicon/react";
 
 import type { Role } from "@/types/api";
@@ -96,6 +96,12 @@ export const navItems: NavItem[] = [
     title: "ข้อมูลย้อนหลัง",
     href: "/workbook",
     icon: RiHistoryLine,
+    roles: ["owner", "admin", "manager"],
+  },
+  {
+    title: "ส่งออกข้อมูล",
+    href: "/exports",
+    icon: RiDownload2Line,
     roles: ["owner", "admin", "manager"],
   },
   {

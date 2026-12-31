@@ -24,6 +24,7 @@ const titles: Record<string, string> = {
   "/reports": "รายงาน",
   "/quality": "คุณภาพข้อมูล",
   "/workbook": "ข้อมูลย้อนหลัง",
+  "/exports": "ส่งออกข้อมูล",
   "/settings": "ตั้งค่า",
   "/tools": "เครื่องมือ",
 };

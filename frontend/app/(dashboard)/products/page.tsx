@@ -31,6 +31,7 @@ import {
   CompactFilterBar,
   type ActiveFilterChip,
 } from "@/components/dashboard/compact-filter-bar";
+import { ExportMenu } from "@/components/exports/export-menu";
 import { FilterSelect } from "@/components/dashboard/filter-select";
 import { LoadError } from "@/components/dashboard/load-error";
 import { NoAccess } from "@/components/dashboard/no-access";
@@ -331,6 +332,16 @@ export default function ProductsPage() {
             <CreateProductSheet
               disabled={!canWrite}
               onCreated={() => setReloadKey((value) => value + 1)}
+            />
+            <ExportMenu
+              module="products"
+              params={{
+                query: applied.query || undefined,
+                status: applied.status || undefined,
+                category: applied.category || undefined,
+                brand: applied.brand || undefined,
+                stock: applied.stock || undefined,
+              }}
             />
             <Button
               variant="outline"

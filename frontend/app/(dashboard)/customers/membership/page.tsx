@@ -22,6 +22,7 @@ import {
   CompactFilterBar,
   type ActiveFilterChip,
 } from "@/components/dashboard/compact-filter-bar";
+import { ExportMenu } from "@/components/exports/export-menu";
 import { FilterSelect } from "@/components/dashboard/filter-select";
 import { LoadError } from "@/components/dashboard/load-error";
 import { NoAccess } from "@/components/dashboard/no-access";
@@ -309,6 +310,10 @@ export default function CustomerMembershipPage() {
             >
               <Link href="/customers">รายชื่อลูกค้า</Link>
             </Button>
+            <ExportMenu
+              module="membership"
+              className="h-10 shrink-0 gap-1.5 px-3 text-sm"
+            />
             <Button
               id="customers-membership-header-refresh-btn"
               data-testid="customers-membership-header-refresh-btn"

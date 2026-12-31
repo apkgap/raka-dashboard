@@ -25,6 +25,7 @@ import {
   CompactFilterBar,
   type ActiveFilterChip,
 } from "@/components/dashboard/compact-filter-bar";
+import { ExportMenu } from "@/components/exports/export-menu";
 import { FilterSelect } from "@/components/dashboard/filter-select";
 import {
   GradeBadge,
@@ -355,6 +356,17 @@ export default function CustomersPage() {
             <CustomerCreateSheet
               disabled={!canWrite}
               onCreated={() => setReloadKey((value) => value + 1)}
+            />
+            <ExportMenu
+              module="customers"
+              params={{
+                query: applied.query || undefined,
+                price_grade: applied.priceGrade || undefined,
+                talk_grade: applied.talkGrade || undefined,
+                urgency_grade: applied.urgencyGrade || undefined,
+                type: applied.customerType || undefined,
+                channel: applied.channel || undefined,
+              }}
             />
             <Button
               variant="outline"

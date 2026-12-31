@@ -25,7 +25,7 @@ func (s *Server) routes() http.Handler {
 		AllowedOrigins:   s.cfg.CORSAllowedOrigins,
 		AllowedMethods:   []string{http.MethodGet, http.MethodPost, http.MethodPatch, http.MethodDelete, http.MethodOptions},
 		AllowedHeaders:   []string{"Accept", "Content-Type", "X-CSRF-Token", "Idempotency-Key"},
-		ExposedHeaders:   []string{"X-Request-Id"},
+		ExposedHeaders:   []string{"X-Request-Id", "Content-Disposition", "X-Margin-Redacted"},
 		AllowCredentials: true,
 		MaxAge:           300,
 	}))
@@ -124,6 +124,7 @@ func (s *Server) routes() http.Handler {
 			r.Get("/reports/product-mix", s.handleReportProductMix)
 			r.Get("/workbook/reconciliations", s.handleWorkbookReconciliations)
 			r.Get("/data-quality", s.handleDataQuality)
+			r.Get("/exports/{module}", s.handleExport)
 			// Status only: the token itself is never exposed.
 			r.Get("/notifications/telegram", s.handleTelegramStatus)
 		})

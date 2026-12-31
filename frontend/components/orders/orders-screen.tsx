@@ -24,6 +24,7 @@ import {
   type ActiveFilterChip,
 } from "@/components/dashboard/compact-filter-bar";
 import { type RangePreset } from "@/components/dashboard/date-range-filter";
+import { ExportMenu } from "@/components/exports/export-menu";
 import { FilterSelect } from "@/components/dashboard/filter-select";
 import { OverallGradeBadge } from "@/components/dashboard/grade-badges";
 import { useCanSeeMargin } from "@/hooks/use-can-see-margin";
@@ -493,18 +494,34 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
             </span>
           ) : null}
         </div>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setReloadKey((value) => value + 1)}
-          disabled={loading}
-          className="h-9 gap-1.5"
-        >
-          <RiRefreshLine
-            className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"}
+        <div className="flex items-center gap-2">
+          <ExportMenu
+            module="orders"
+            params={{
+              from: range?.from || undefined,
+              to: range?.to || undefined,
+              query: applied.query || undefined,
+              status: applied.status || undefined,
+              price_grade: applied.priceGrade || undefined,
+              talk_grade: applied.talkGrade || undefined,
+              urgency_grade: applied.urgencyGrade || undefined,
+              channel: applied.channel || undefined,
+              source: applied.source || undefined,
+            }}
           />
-          รีเฟรช
-        </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setReloadKey((value) => value + 1)}
+            disabled={loading}
+            className="h-9 gap-1.5"
+          >
+            <RiRefreshLine
+              className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"}
+            />
+            รีเฟรช
+          </Button>
+        </div>
       </div>
 
       <CompactFilterBar

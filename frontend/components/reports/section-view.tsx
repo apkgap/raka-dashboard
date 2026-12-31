@@ -21,6 +21,8 @@ import {
   getTopCustomersReport,
   type ReportRange,
 } from "@/lib/api/reports";
+import { ExportMenu } from "@/components/exports/export-menu";
+import type { ExportModule } from "@/lib/api/exports";
 import { ApiError, apiFetch } from "@/lib/api/client";
 import { toQuery } from "@/lib/api/query";
 import { isRangeInvalid, resolveRange } from "@/lib/date-range";
@@ -494,17 +496,26 @@ export function ReportsSectionView({
         title={`รายงาน · ${sectionLabel}`}
         description="พื้นที่วิเคราะห์ของแต่ละหัวข้อ — เลือกหัวข้ออื่นได้จากเมนูด้านข้าง"
         actions={
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setReloadKey((value) => value + 1)}
-            disabled={loading}
-          >
-            <RiRefreshLine
-              className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"}
+          <div className="flex items-center gap-2">
+            <ExportMenu
+              module={`reports-${section}` as ExportModule}
+              params={{
+                from: apiScope.from || undefined,
+                to: apiScope.to || undefined,
+              }}
             />
-            รีเฟรช
-          </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setReloadKey((value) => value + 1)}
+              disabled={loading}
+            >
+              <RiRefreshLine
+                className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"}
+              />
+              รีเฟรช
+            </Button>
+          </div>
         }
       />
 

@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { RiArrowDownSLine, RiTableLine } from "@remixicon/react";
+import { useRef, useState, type ReactNode } from "react";
+import { RiArrowDownSLine, RiDownload2Line, RiTableLine } from "@remixicon/react";
 
+import { exportElementChartPNG } from "@/lib/chart-export";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -178,22 +179,54 @@ export function ChartCard({
   children,
 }: ChartCardProps) {
   const isEmpty = typeof empty === "string" && empty.length > 0;
+  const chartWrapRef = useRef<HTMLDivElement | null>(null);
+  const [exporting, setExporting] = useState(false);
+
+  async function handleExportPng() {
+    if (exporting || isEmpty) return;
+    setExporting(true);
+    try {
+      await exportElementChartPNG(chartWrapRef.current, title);
+    } finally {
+      setExporting(false);
+    }
+  }
 
   return (
     <Card data-testid="charts-chart-card-Card-1" id="charts-chart-card-Card-1" className={cn("flex min-w-0 flex-col overflow-hidden", className)}>
       <CardHeader data-testid="charts-chart-card-CardHeader-1" id="charts-chart-card-CardHeader-1" className="charts-chart-card-CardHeader-1">
         <div id="charts-chart-card-div-3" data-testid="charts-chart-card-div-3" className="flex flex-wrap items-start justify-between gap-2">
-          <div id="charts-chart-card-div-4" data-testid="charts-chart-card-div-4" className="min-w-0 space-y-1">
+          <div id="charts-chart-card-div-4" data-testid="charts-chart-card-div-4" className="min-w-0 flex-1 space-y-1">
             <CardTitle data-testid="charts-chart-card-CardTitle-1" id="charts-chart-card-CardTitle-1" className="text-base font-semibold">{title}</CardTitle>
             {description ? (
               <CardDescription data-testid="charts-chart-card-CardDescription-1" id="charts-chart-card-CardDescription-1" className="charts-chart-card-CardDescription-1">{description}</CardDescription>
             ) : null}
           </div>
-          {headerExtra}
+          <div className="flex shrink-0 items-center gap-1.5">
+            {headerExtra}
+            {!isEmpty ? (
+              <button
+                type="button"
+                onClick={handleExportPng}
+                disabled={exporting}
+                title="บันทึกรูปกราฟ (PNG)"
+                aria-label={`บันทึกรูปกราฟ ${title} เป็น PNG`}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-background text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-50"
+              >
+                <RiDownload2Line className="h-3.5 w-3.5" aria-hidden />
+              </button>
+            ) : null}
+          </div>
         </div>
       </CardHeader>
       <CardContent data-testid="charts-chart-card-CardContent-1" id="charts-chart-card-CardContent-1" className="min-w-0 flex-1">
-        {isEmpty ? <ChartEmpty message={empty} /> : children}
+        {isEmpty ? (
+          <ChartEmpty message={empty} />
+        ) : (
+          <div ref={chartWrapRef} className="min-w-0 bg-card">
+            {children}
+          </div>
+        )}
         {caveat ? <ChartCaveat>{caveat}</ChartCaveat> : null}
         {table ? <ChartDataTable table={table} /> : null}
       </CardContent>

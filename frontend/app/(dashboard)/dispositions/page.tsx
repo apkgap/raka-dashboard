@@ -21,6 +21,7 @@ import {
   type ActiveFilterChip,
 } from "@/components/dashboard/compact-filter-bar";
 import { type RangePreset } from "@/components/dashboard/date-range-filter";
+import { ExportMenu } from "@/components/exports/export-menu";
 import { FilterSelect } from "@/components/dashboard/filter-select";
 import { LoadError } from "@/components/dashboard/load-error";
 import { NoAccess } from "@/components/dashboard/no-access";
@@ -257,17 +258,27 @@ export default function DispositionsPage() {
         title="แชทที่ไม่ปิดการขาย"
         description="แชทที่คุยแล้วไม่จบยอด พร้อมสาเหตุและยอดเงินที่เกี่ยวข้อง"
         actions={
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setReloadKey((value) => value + 1)}
-            disabled={loading}
-          >
-            <RiRefreshLine
-              className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"}
+          <div className="flex items-center gap-2">
+            <ExportMenu
+              module="dispositions"
+              params={{
+                from: range?.from || undefined,
+                to: range?.to || undefined,
+                type: applied.type || undefined,
+              }}
             />
-            รีเฟรช
-          </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setReloadKey((value) => value + 1)}
+              disabled={loading}
+            >
+              <RiRefreshLine
+                className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"}
+              />
+              รีเฟรช
+            </Button>
+          </div>
         }
       />
 
