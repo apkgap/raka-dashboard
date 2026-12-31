@@ -22,6 +22,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { useCanSeeMargin } from "@/hooks/use-can-see-margin";
 import { cn } from "@/lib/utils";
 import { formatCount, formatMonth, formatShortDate, formatTHB } from "@/lib/format";
 
@@ -32,7 +33,7 @@ import { formatCount, formatMonth, formatShortDate, formatTHB } from "@/lib/form
  * all in one card. Every heatmap in the reports tabs is drawn by this file; a
  * page never draws its own grid.
  */
-export type HeatmapMetric = "orders" | "revenue";
+export type HeatmapMetric = "orders" | "revenue" | "profit";
 
 /** What the grid is: the three time layouts, or an explicit two-dimension grid. */
 export type HeatmapLayout = "day" | "month" | "year" | "matrix";
@@ -44,6 +45,7 @@ export type HeatmapPeriod = {
   key: string;
   orders_count: number;
   revenue_satang: number;
+  profit_satang?: number;
   units_sold?: number;
   /** Who bought that day, busiest first (day grain only). */
   customers?: HeatmapBuyer[];
@@ -58,6 +60,7 @@ export type HeatmapMatrix = {
     col: string;
     orders_count: number;
     revenue_satang: number;
+    profit_satang?: number;
     label?: string;
     from?: string;
     to?: string;
@@ -72,6 +75,7 @@ export type HeatmapCellSelection = {
   to: string;
   orders: number;
   revenue: number;
+  profit?: number;
   weekFrom?: string;
   weekTo?: string;
   weekday?: number;
@@ -148,6 +152,7 @@ type GridCell = {
   col: string;
   orders: number;
   revenue: number;
+  profit?: number;
   /** Human label for the tooltip and the "highest" KPI. */
   label: string;
   hasData: boolean;
@@ -208,6 +213,9 @@ function aggregatePeriods(
     };
     current.orders_count += period.orders_count;
     current.revenue_satang += period.revenue_satang;
+    if (typeof period.profit_satang === "number") {
+      current.profit_satang = (current.profit_satang ?? 0) + period.profit_satang;
+    }
     merged.set(key, current);
   }
   return [...merged.values()];
@@ -281,6 +289,7 @@ function buildDayGrid(
         col: col.key,
         orders: period?.orders_count ?? 0,
         revenue: period?.revenue_satang ?? 0,
+        profit: period?.profit_satang,
         label: formatShortDate(key),
         hasData: period !== undefined,
         inRange: key >= calendarFrom && key <= calendarTo,
@@ -321,6 +330,7 @@ function buildMonthGrid(periods: HeatmapPeriod[]): Grid {
         col: col.key,
         orders: period?.orders_count ?? 0,
         revenue: period?.revenue_satang ?? 0,
+        profit: period?.profit_satang,
         label: formatMonth(key),
         hasData: period !== undefined,
         inRange: true,
@@ -352,6 +362,7 @@ function buildYearGrid(periods: HeatmapPeriod[]): Grid {
         col: year,
         orders: period?.orders_count ?? 0,
         revenue: period?.revenue_satang ?? 0,
+        profit: period?.profit_satang,
         label: year,
         hasData: period !== undefined,
         inRange: true,
@@ -380,6 +391,7 @@ function buildMatrixGrid(matrix: HeatmapMatrix | undefined): Grid {
         col: col.key,
         orders: cell?.orders_count ?? 0,
         revenue: cell?.revenue_satang ?? 0,
+        profit: cell?.profit_satang,
         label: cell?.label ?? `${row.label} ${col.label}`,
         hasData: cell !== undefined,
         inRange: true,
@@ -401,22 +413,26 @@ function layoutForGrain(grain: string): HeatmapLayout {
 }
 
 function metricValue(cell: GridCell, metric: HeatmapMetric): number {
-  return metric === "revenue" ? cell.revenue : cell.orders;
+  if (metric === "revenue") return cell.revenue;
+  if (metric === "profit") return cell.profit ?? 0;
+  return cell.orders;
 }
 
 function formatMetric(metric: HeatmapMetric, value: number): string {
-  return metric === "revenue" ? formatTHB(value) : formatCount(value);
+  return metric === "revenue" || metric === "profit"
+    ? formatTHB(value)
+    : formatCount(value);
 }
 
 function formatCellCompact(metric: HeatmapMetric, value: number): string {
-  if (!(value > 0)) return "";
-  if (metric === "revenue") {
-    const baht = value / 100;
-    if (baht >= 10000) return `${(baht / 1000).toFixed(1)}k`;
-    if (baht >= 1000) return `${(baht / 1000).toFixed(1)}k`;
-    return Math.round(baht).toLocaleString("en-US");
+  if (value === 0) return "";
+  if (metric === "revenue" || metric === "profit") {
+    const absBaht = Math.abs(value) / 100;
+    const sign = value < 0 ? "-" : "";
+    if (absBaht >= 1000) return `${sign}${(absBaht / 1000).toFixed(1)}k`;
+    return `${sign}${Math.round(absBaht).toLocaleString("en-US")}`;
   }
-  return formatCount(value);
+  return value > 0 ? formatCount(value) : "";
 }
 
 function KpiCard({ label, value }: { label: string; value: string }) {
@@ -449,6 +465,7 @@ export function HeatmapCard({
   emptyMessage = "ยังไม่มีข้อมูลในช่วงนี้",
   caveat,
 }: HeatmapCardProps) {
+  const canSeeMargin = useCanSeeMargin();
   const [metric, setMetric] = useState<HeatmapMetric>(defaultMetric);
   const [innerGrain, setInnerGrain] = useState(
     grainOptions[0]?.id ?? grain ?? "day",
@@ -640,15 +657,33 @@ export function HeatmapCard({
           ? "h-8"
           : "h-4";
 
+  const hasProfitData = useMemo(
+    () =>
+      canSeeMargin &&
+      grid.cells.some((cell) => cell.hasData && typeof cell.profit === "number"),
+    [canSeeMargin, grid.cells],
+  );
+  const resolvedMetricOptions = useMemo(() => {
+    if (metricOptions !== DEFAULT_METRIC || !hasProfitData) {
+      return metricOptions;
+    }
+    return [...DEFAULT_METRIC, { id: "profit", label: "กำไร" }];
+  }, [hasProfitData, metricOptions]);
+  const activeMetric: HeatmapMetric =
+    metric === "profit" && !hasProfitData ? "orders" : metric;
+
   const stats = useMemo(() => {
     const filled = grid.cells.filter((cell) => cell.hasData);
     const total = filled.reduce(
-      (sum, cell) => sum + metricValue(cell, metric),
+      (sum, cell) => sum + metricValue(cell, activeMetric),
       0,
     );
     let peak: GridCell | null = null;
     for (const cell of filled) {
-      if (peak === null || metricValue(cell, metric) > metricValue(peak, metric)) {
+      if (
+        peak === null ||
+        metricValue(cell, activeMetric) > metricValue(peak, activeMetric)
+      ) {
         peak = cell;
       }
     }
@@ -658,16 +693,16 @@ export function HeatmapCard({
       average: filled.length > 0 ? total / filled.length : 0,
       peak,
     };
-  }, [grid, metric]);
+  }, [grid, activeMetric]);
 
   const max = useMemo(
     () =>
       grid.cells.reduce(
         (top, cell) =>
-          cell.hasData ? Math.max(top, metricValue(cell, metric)) : top,
+          cell.hasData ? Math.max(top, metricValue(cell, activeMetric)) : top,
         0,
       ),
-    [grid, metric],
+    [grid, activeMetric],
   );
 
   const { rowTotals, colTotals, grandTotal, bestRowKey, bestColKey } = useMemo(() => {
@@ -676,7 +711,7 @@ export function HeatmapCard({
     let total = 0;
     for (const cell of grid.cells) {
       if (!cell.hasData) continue;
-      const val = metricValue(cell, metric);
+      const val = metricValue(cell, activeMetric);
       rTotals.set(cell.row, (rTotals.get(cell.row) ?? 0) + val);
       cTotals.set(cell.col, (cTotals.get(cell.col) ?? 0) + val);
       total += val;
@@ -704,10 +739,14 @@ export function HeatmapCard({
       bestRowKey: bRow,
       bestColKey: bCol,
     };
-  }, [grid.cells, metric]);
+  }, [grid.cells, activeMetric]);
 
   const cellTitle = (cell: GridCell) => {
-    const base = `${cell.label} · ${formatCount(cell.orders)} ออเดอร์ · ${formatTHB(cell.revenue)}`;
+    const profitPart =
+      canSeeMargin && typeof cell.profit === "number"
+        ? ` · กำไร ${formatTHB(cell.profit)}`
+        : "";
+    const base = `${cell.label} · ${formatCount(cell.orders)} ออเดอร์ · ${formatTHB(cell.revenue)}${profitPart}`;
     const buyers = buyerIndex.get(cell.col)?.get(cell.row);
     if (!buyers || buyers.length === 0) {
       return base;
@@ -741,9 +780,17 @@ export function HeatmapCard({
             </div>
             <div id="charts-heatmap-card-div-5" data-testid="charts-heatmap-card-div-5" className="flex w-full flex-col items-stretch gap-1.5 sm:w-auto sm:items-end">
               <ChartPicker
-                options={metricOptions}
-                value={metric}
-                onChange={(id) => setMetric(id === "revenue" ? "revenue" : "orders")}
+                options={resolvedMetricOptions}
+                value={activeMetric}
+                onChange={(id) =>
+                  setMetric(
+                    id === "revenue"
+                      ? "revenue"
+                      : id === "profit" && hasProfitData
+                        ? "profit"
+                        : "orders",
+                  )
+                }
                 label={`หน่วยวัดของ${title}`}
               />
               {grainOptions.length > 0 ? (
@@ -760,16 +807,16 @@ export function HeatmapCard({
       )}
       <Body data-testid="charts-heatmap-card-CardContent-1" id="charts-heatmap-card-CardContent-1" className="space-y-3">
         <div id="charts-heatmap-card-div-6" data-testid="charts-heatmap-card-div-6" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <KpiCard label="ยอดรวม" value={formatMetric(metric, stats.total)} />
+          <KpiCard label="ยอดรวม" value={formatMetric(activeMetric, stats.total)} />
           <KpiCard
             label={`ค่าเฉลี่ยต่อ${periodNoun}ที่มีข้อมูล`}
-            value={formatMetric(metric, stats.average)}
+            value={formatMetric(activeMetric, stats.average)}
           />
           <KpiCard
             label={`${periodNoun}ที่สูงสุด`}
             value={
               stats.peak
-                ? `${formatMetric(metric, metricValue(stats.peak, metric))} · ${stats.peak.label}`
+                ? `${formatMetric(activeMetric, metricValue(stats.peak, activeMetric))} · ${stats.peak.label}`
                 : "—"
             }
           />
@@ -841,7 +888,7 @@ export function HeatmapCard({
                     </span>
                     {grid.cols.map((col, index) => {
                       const cell = cellIndex.get(`${row.key}|${col.key}`);
-                      const value = cell ? metricValue(cell, metric) : 0;
+                      const value = cell ? metricValue(cell, activeMetric) : 0;
                       const level = cell?.hasData ? heatLevel(value, max) : 0;
                       const framed = activeLayout === "day";
                       const isFirst = framed && Boolean(col.label);
@@ -852,7 +899,7 @@ export function HeatmapCard({
                         onCellClick && cell?.hasData && cell.from && cell.to,
                       );
                       const isMonthStart = hasSparseMonthLabels && Boolean(col.label) && index > 0;
-                      const showCellText = activeLayout === "matrix" && !isWideMatrix && value > 0;
+                      const showCellText = activeLayout === "matrix" && !isWideMatrix && value !== 0;
                       const cellTextColor =
                         level >= 4
                           ? "text-[#F0E3C2] dark:text-[#121211]"
@@ -893,6 +940,7 @@ export function HeatmapCard({
                                 to: cellTo,
                                 orders: cell.orders,
                                 revenue: cell.revenue,
+                                profit: canSeeMargin ? cell.profit : undefined,
                                 weekFrom: cell.weekFrom,
                                 weekTo: cell.weekTo,
                                 weekday: cell.weekday,
@@ -901,7 +949,7 @@ export function HeatmapCard({
                             className={cellClassName}
                             style={heatCellStyle(level)}
                           >
-                            {showCellText ? formatCellCompact(metric, value) : null}
+                            {showCellText ? formatCellCompact(activeMetric, value) : null}
                           </button>
                         );
                       }
@@ -916,7 +964,7 @@ export function HeatmapCard({
                           className={cellClassName}
                           style={cell?.hasData ? heatCellStyle(level) : undefined}
                         >
-                          {showCellText ? formatCellCompact(metric, value) : null}
+                          {showCellText ? formatCellCompact(activeMetric, value) : null}
                         </span>
                       );
                     })}
@@ -929,7 +977,7 @@ export function HeatmapCard({
                           isBestRow ? "font-semibold text-foreground" : "text-muted-foreground",
                         )}
                       >
-                        {rowTotal > 0 ? formatCellCompact(metric, rowTotal) : "—"}
+                        {rowTotal !== 0 ? formatCellCompact(activeMetric, rowTotal) : "—"}
                       </span>
                     )}
                   </div>
@@ -962,7 +1010,7 @@ export function HeatmapCard({
                             isBestCol ? "font-semibold text-foreground" : "text-muted-foreground",
                           )}
                         >
-                          {colTotal > 0 ? formatCellCompact(metric, colTotal) : "—"}
+                          {colTotal !== 0 ? formatCellCompact(activeMetric, colTotal) : "—"}
                         </span>
                       );
                     })}
@@ -971,7 +1019,7 @@ export function HeatmapCard({
                       data-testid="charts-heatmap-card-grand-total"
                       className="text-right text-xs font-semibold tabular-nums text-foreground"
                     >
-                      {formatCellCompact(metric, grandTotal)}
+                      {formatCellCompact(activeMetric, grandTotal)}
                     </span>
                   </div>
                 )}
@@ -986,7 +1034,7 @@ export function HeatmapCard({
           data-testid="charts-heatmap-card-div-11"
           className="flex items-center justify-center gap-2 pt-1 text-xs text-muted-foreground"
         >
-          <span id="charts-heatmap-card-span-6" className="charts-heatmap-card-span-6" data-testid="charts-heatmap-card-span-6">{formatMetric(metric, 0)}</span>
+          <span id="charts-heatmap-card-span-6" className="charts-heatmap-card-span-6" data-testid="charts-heatmap-card-span-6">{formatMetric(activeMetric, 0)}</span>
           <span id="charts-heatmap-card-span-12"
             data-testid="charts-heatmap-card-span-12"
             aria-hidden
@@ -996,9 +1044,14 @@ export function HeatmapCard({
                 "linear-gradient(90deg, hsl(var(--heat-0)), hsl(var(--heat-2)) 35%, hsl(var(--heat-4)) 70%, hsl(var(--heat-5)))",
             }}
           />
-          <span id="charts-heatmap-card-span-8" className="charts-heatmap-card-span-8" data-testid="charts-heatmap-card-span-8">{formatMetric(metric, max)}</span>
+          <span id="charts-heatmap-card-span-8" className="charts-heatmap-card-span-8" data-testid="charts-heatmap-card-span-8">{formatMetric(activeMetric, max)}</span>
           <span id="charts-heatmap-card-span-9" className="charts-heatmap-card-span-9" data-testid="charts-heatmap-card-span-9">
-            · {metric === "revenue" ? "รายได้ (บาท)" : "จำนวนออเดอร์"}
+            ·{" "}
+            {activeMetric === "revenue"
+              ? "รายได้ (บาท)"
+              : activeMetric === "profit"
+                ? "กำไร (บาท)"
+                : "จำนวนออเดอร์"}
           </span>
         </div>
 
@@ -1024,6 +1077,31 @@ export function HeatmapCard({
                 {formatTHB(hovered.cell.revenue)}
               </span>
             </div>
+            {canSeeMargin && typeof hovered.cell.profit === "number" && (
+              <div
+                id="charts-heatmap-card-tooltip-profit"
+                data-testid="charts-heatmap-card-tooltip-profit"
+                className="mt-0.5 flex items-center justify-between"
+              >
+                <span
+                  id="charts-heatmap-card-tooltip-profit-label"
+                  className="text-muted-foreground"
+                >
+                  กำไร
+                </span>
+                <span
+                  id="charts-heatmap-card-tooltip-profit-value"
+                  className={cn(
+                    "font-medium tabular-nums",
+                    hovered.cell.profit < 0
+                      ? "text-destructive"
+                      : "text-foreground",
+                  )}
+                >
+                  {formatTHB(hovered.cell.profit)}
+                </span>
+              </div>
+            )}
             {hovered.buyers.length > 0 && (
               <p data-testid="charts-heatmap-card-p-1" id="charts-heatmap-card-p-1" className="mt-1 border-t border-border/60 pt-1 text-[11px] text-muted-foreground">
                 ผู้ซื้อ:{" "}

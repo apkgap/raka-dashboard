@@ -678,6 +678,7 @@ export type ActivityDayPoint = {
   day: string;
   orders_count: number;
   revenue_satang: number;
+  profit_satang?: number;
 };
 
 export type WeekdayHourPoint = {

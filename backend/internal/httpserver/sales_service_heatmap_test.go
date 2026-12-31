@@ -466,10 +466,10 @@ func TestHeatmapCellShapes(t *testing.T) {
 	window := heatmapTestWindow(t, "2026-03-01", "2026-03-31")
 
 	want := map[string][]string{
-		heatmapGrainDay:     {"day", "weekday", "orders_count", "revenue_satang"},
-		heatmapGrainWeekday: {"weekday", "label", "orders_count", "revenue_satang", "days"},
-		heatmapGrainMonth:   {"year", "month", "label", "orders_count", "revenue_satang"},
-		heatmapGrainYear:    {"year", "orders_count", "revenue_satang"},
+		heatmapGrainDay:     {"day", "weekday", "orders_count", "revenue_satang", "profit_satang"},
+		heatmapGrainWeekday: {"weekday", "label", "orders_count", "revenue_satang", "profit_satang", "days"},
+		heatmapGrainMonth:   {"year", "month", "label", "orders_count", "revenue_satang", "profit_satang"},
+		heatmapGrainYear:    {"year", "orders_count", "revenue_satang", "profit_satang"},
 	}
 
 	for _, grain := range heatmapGrainCodes {
@@ -527,7 +527,7 @@ func TestHeatmapWeekdayCellJSON(t *testing.T) {
 	if err != nil {
 		t.Fatalf("marshal: %v", err)
 	}
-	const want = `{"weekday":6,"label":"อา.","orders_count":3,"revenue_satang":250000,"days":1}`
+	const want = `{"weekday":6,"label":"อา.","orders_count":3,"revenue_satang":250000,"profit_satang":0,"days":1}`
 	if string(encoded) != want {
 		t.Fatalf("expected %s, got %s", want, encoded)
 	}

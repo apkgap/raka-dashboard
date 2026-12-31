@@ -778,6 +778,7 @@ function salesPeriods(
         key: cell.day as string,
         orders_count: cell.orders_count,
         revenue_satang: cell.revenue_satang,
+        profit_satang: cell.profit_satang,
         customers: cell.customers,
       }));
   }
@@ -789,6 +790,7 @@ function salesPeriods(
         `${cell.year ?? ""}-${String(cell.month ?? 0).padStart(2, "0")}`,
       orders_count: cell.orders_count,
       revenue_satang: cell.revenue_satang,
+      profit_satang: cell.profit_satang,
     }));
   }
 
@@ -796,6 +798,7 @@ function salesPeriods(
     key: String(cell.year ?? ""),
     orders_count: cell.orders_count,
     revenue_satang: cell.revenue_satang,
+    profit_satang: cell.profit_satang,
   }));
 }
 
@@ -861,7 +864,7 @@ function buildMonthWeekdayMatrix(
   const monthSet = new Set<string>();
   const buckets = new Map<
     string,
-    { month: string; weekday: number; orders: number; revenue: number }
+    { month: string; weekday: number; orders: number; revenue: number; profit?: number }
   >();
 
   for (const point of days) {
@@ -876,12 +879,16 @@ function buildMonthWeekdayMatrix(
     if (existing) {
       existing.orders += point.orders_count;
       existing.revenue += point.revenue_satang;
+      if (typeof point.profit_satang === "number") {
+        existing.profit = (existing.profit ?? 0) + point.profit_satang;
+      }
     } else {
       buckets.set(key, {
         month,
         weekday,
         orders: point.orders_count,
         revenue: point.revenue_satang,
+        profit: point.profit_satang,
       });
     }
   }
@@ -905,6 +912,7 @@ function buildMonthWeekdayMatrix(
         col: String(bucket.weekday),
         orders_count: bucket.orders,
         revenue_satang: bucket.revenue,
+        profit_satang: bucket.profit,
         label: `${WEEKDAY_LABELS[bucket.weekday]} (${formatMonth(bucket.month)})`,
         from: `${bucket.month}-01`,
         to: `${bucket.month}-${String(lastDay).padStart(2, "0")}`,
@@ -921,6 +929,7 @@ function SalesTimeSection({
   heatmap: SalesHeatmapForPanels;
   activityDays?: ActivityDayPoint[];
 }) {
+  const canSeeMargin = useCanSeeMargin();
   const { grain, state, report, onGrainChange, range } = heatmap;
   const [selectedCell, setSelectedCell] = useState<HeatmapCellSelection | null>(
     null,
@@ -942,6 +951,7 @@ function SalesTimeSection({
               col: String(cell.weekday),
               orders_count: cell.orders_count,
               revenue_satang: cell.revenue_satang,
+              profit_satang: cell.profit_satang,
               label: cell.label ?? WEEKDAY_LABELS[cell.weekday ?? 0],
               from: range?.from,
               to: range?.to,
@@ -1059,7 +1069,11 @@ function SalesTimeSection({
     return (
       <HeatmapCard
         title={SALES_TIME_QUESTION.title}
-        description="จุดต่อวัน = จำนวนออเดอร์หรือรายได้ ยิ่งเข้มยิ่งมาก"
+        description={
+          canSeeMargin
+            ? "จุดต่อช่วง = จำนวนออเดอร์ รายได้ หรือกำไร ยิ่งเข้มยิ่งมาก"
+            : "จุดต่อวัน = จำนวนออเดอร์หรือรายได้ ยิ่งเข้มยิ่งมาก"
+        }
         icon={<RiCalendarLine className="h-4 w-4" />}
         layout={
           grain === "day"

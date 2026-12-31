@@ -117,13 +117,14 @@ export type SalesHeatmapCell = {
   customers?: { name: string; orders_count: number; revenue_satang: number }[];
   orders_count: number;
   revenue_satang: number;
+  profit_satang?: number;
 };
 
 export type SalesHeatmapReport = {
   grain: SalesHeatmapGrain;
   from?: string;
   to?: string;
-  total: { orders_count: number; revenue_satang: number };
+  total: { orders_count: number; revenue_satang: number; profit_satang?: number };
   cells: SalesHeatmapCell[];
 };
 

@@ -20,6 +20,7 @@ type activityDayPoint struct {
 	Day           string `json:"day"`
 	OrdersCount   int64  `json:"orders_count"`
 	RevenueSatang int64  `json:"revenue_satang"`
+	ProfitSatang  int64  `json:"profit_satang"`
 }
 
 type weekdayHourPoint struct {
@@ -44,7 +45,8 @@ func (s *salesService) ReportActivity(ctx context.Context, window dateRange) (*a
 	days, err := collectRows(ctx, s.pool, `SELECT
        (sale_day)::text,
        count(*)::bigint,
-       COALESCE(SUM(bargained_total_satang), 0)::bigint
+       COALESCE(SUM(bargained_total_satang), 0)::bigint,
+       COALESCE(SUM(profit_satang), 0)::bigint
 FROM v_order_360
 WHERE `+closedStatuses+`
   AND ($1::date IS NULL OR sale_day >= $1::date)
@@ -53,7 +55,7 @@ GROUP BY sale_day
 ORDER BY sale_day`, []any{from, to},
 		func(row pgx.Rows) (activityDayPoint, error) {
 			var item activityDayPoint
-			err := row.Scan(&item.Day, &item.OrdersCount, &item.RevenueSatang)
+			err := row.Scan(&item.Day, &item.OrdersCount, &item.RevenueSatang, &item.ProfitSatang)
 			return item, err
 		})
 	if err != nil {

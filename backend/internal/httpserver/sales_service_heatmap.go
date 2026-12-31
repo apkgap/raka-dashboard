@@ -40,6 +40,7 @@ var heatmapWeekdayLabels = [7]string{"จ.", "อ.", "พ.", "พฤ.", "ศ.", 
 type heatmapTotal struct {
 	OrdersCount   int64 `json:"orders_count"`
 	RevenueSatang int64 `json:"revenue_satang"`
+	ProfitSatang  int64 `json:"profit_satang"`
 }
 
 // heatmapCell is one square of the heatmap. Each grain carries its own key
@@ -59,6 +60,7 @@ type heatmapDayCell struct {
 	Weekday       int    `json:"weekday"`
 	OrdersCount   int64  `json:"orders_count"`
 	RevenueSatang int64  `json:"revenue_satang"`
+	ProfitSatang  int64  `json:"profit_satang"`
 	// Customers names the buyers of that day, busiest first, capped at five so a
 	// tooltip stays readable. The count is what makes the name useful.
 	Customers []heatmapBuyer `json:"customers,omitempty"`
@@ -71,7 +73,7 @@ type heatmapBuyer struct {
 }
 
 func (c heatmapDayCell) heatmapAmount() heatmapTotal {
-	return heatmapTotal{OrdersCount: c.OrdersCount, RevenueSatang: c.RevenueSatang}
+	return heatmapTotal{OrdersCount: c.OrdersCount, RevenueSatang: c.RevenueSatang, ProfitSatang: c.ProfitSatang}
 }
 
 // heatmapWeekdayCell is one column of the weekday view. Days is how many of
@@ -83,11 +85,12 @@ type heatmapWeekdayCell struct {
 	Label         string `json:"label"`
 	OrdersCount   int64  `json:"orders_count"`
 	RevenueSatang int64  `json:"revenue_satang"`
+	ProfitSatang  int64  `json:"profit_satang"`
 	Days          int    `json:"days"`
 }
 
 func (c heatmapWeekdayCell) heatmapAmount() heatmapTotal {
-	return heatmapTotal{OrdersCount: c.OrdersCount, RevenueSatang: c.RevenueSatang}
+	return heatmapTotal{OrdersCount: c.OrdersCount, RevenueSatang: c.RevenueSatang, ProfitSatang: c.ProfitSatang}
 }
 
 // heatmapMonthCell is one month that has sales.
@@ -97,10 +100,11 @@ type heatmapMonthCell struct {
 	Label         string `json:"label"`
 	OrdersCount   int64  `json:"orders_count"`
 	RevenueSatang int64  `json:"revenue_satang"`
+	ProfitSatang  int64  `json:"profit_satang"`
 }
 
 func (c heatmapMonthCell) heatmapAmount() heatmapTotal {
-	return heatmapTotal{OrdersCount: c.OrdersCount, RevenueSatang: c.RevenueSatang}
+	return heatmapTotal{OrdersCount: c.OrdersCount, RevenueSatang: c.RevenueSatang, ProfitSatang: c.ProfitSatang}
 }
 
 // heatmapYearCell is one year that has sales.
@@ -108,10 +112,11 @@ type heatmapYearCell struct {
 	Year          int   `json:"year"`
 	OrdersCount   int64 `json:"orders_count"`
 	RevenueSatang int64 `json:"revenue_satang"`
+	ProfitSatang  int64 `json:"profit_satang"`
 }
 
 func (c heatmapYearCell) heatmapAmount() heatmapTotal {
-	return heatmapTotal{OrdersCount: c.OrdersCount, RevenueSatang: c.RevenueSatang}
+	return heatmapTotal{OrdersCount: c.OrdersCount, RevenueSatang: c.RevenueSatang, ProfitSatang: c.ProfitSatang}
 }
 
 type heatmapPayload struct {
@@ -128,6 +133,7 @@ type heatmapRow struct {
 	Day           string
 	OrdersCount   int64
 	RevenueSatang int64
+	ProfitSatang  int64
 }
 
 // ---------------------------------------------------------------------------
@@ -214,6 +220,7 @@ func heatmapDayCells(rows []heatmapRow) []heatmapCell {
 			Weekday:       weekday,
 			OrdersCount:   row.OrdersCount,
 			RevenueSatang: row.RevenueSatang,
+			ProfitSatang:  row.ProfitSatang,
 		})
 	}
 	return cells
@@ -234,6 +241,7 @@ func heatmapMonthCells(rows []heatmapRow) []heatmapCell {
 			cell := cells[at].(heatmapMonthCell)
 			cell.OrdersCount += row.OrdersCount
 			cell.RevenueSatang += row.RevenueSatang
+			cell.ProfitSatang += row.ProfitSatang
 			cells[at] = cell
 			continue
 		}
@@ -244,6 +252,7 @@ func heatmapMonthCells(rows []heatmapRow) []heatmapCell {
 			Label:         label,
 			OrdersCount:   row.OrdersCount,
 			RevenueSatang: row.RevenueSatang,
+			ProfitSatang:  row.ProfitSatang,
 		})
 	}
 	return cells
@@ -262,6 +271,7 @@ func heatmapYearCells(rows []heatmapRow) []heatmapCell {
 			cell := cells[at].(heatmapYearCell)
 			cell.OrdersCount += row.OrdersCount
 			cell.RevenueSatang += row.RevenueSatang
+			cell.ProfitSatang += row.ProfitSatang
 			cells[at] = cell
 			continue
 		}
@@ -270,6 +280,7 @@ func heatmapYearCells(rows []heatmapRow) []heatmapCell {
 			Year:          year,
 			OrdersCount:   row.OrdersCount,
 			RevenueSatang: row.RevenueSatang,
+			ProfitSatang:  row.ProfitSatang,
 		})
 	}
 	return cells
@@ -294,6 +305,7 @@ func heatmapWeekdayCells(rows []heatmapRow, days [7]int) []heatmapCell {
 		}
 		buckets[weekday].OrdersCount += row.OrdersCount
 		buckets[weekday].RevenueSatang += row.RevenueSatang
+		buckets[weekday].ProfitSatang += row.ProfitSatang
 	}
 
 	cells := make([]heatmapCell, len(buckets))
@@ -346,6 +358,7 @@ func heatmapTotalOf(rows []heatmapRow) heatmapTotal {
 	for _, row := range rows {
 		total.OrdersCount += row.OrdersCount
 		total.RevenueSatang += row.RevenueSatang
+		total.ProfitSatang += row.ProfitSatang
 	}
 	return total
 }
@@ -361,10 +374,11 @@ func (p *heatmapPayload) assertTotals() error {
 		amount := cell.heatmapAmount()
 		sum.OrdersCount += amount.OrdersCount
 		sum.RevenueSatang += amount.RevenueSatang
+		sum.ProfitSatang += amount.ProfitSatang
 	}
 	if sum != p.Total {
-		return fmt.Errorf("heatmap %s: cells sum to %d orders / %d satang, total is %d / %d",
-			p.Grain, sum.OrdersCount, sum.RevenueSatang, p.Total.OrdersCount, p.Total.RevenueSatang)
+		return fmt.Errorf("heatmap %s: cells sum to %d orders / %d satang / %d profit, total is %d / %d / %d",
+			p.Grain, sum.OrdersCount, sum.RevenueSatang, sum.ProfitSatang, p.Total.OrdersCount, p.Total.RevenueSatang, p.Total.ProfitSatang)
 	}
 	if p.Grain == heatmapGrainWeekday && len(p.Cells) != 7 {
 		return fmt.Errorf("heatmap weekday: expected 7 cells, got %d", len(p.Cells))
@@ -427,7 +441,8 @@ func (s *salesService) heatmapRows(ctx context.Context, window dateRange) ([]hea
 	return collectRows(ctx, s.pool, `SELECT
        to_char(sale_day, 'YYYY-MM-DD'),
        count(*)::bigint,
-       COALESCE(SUM(bargained_total_satang), 0)::bigint
+       COALESCE(SUM(bargained_total_satang), 0)::bigint,
+       COALESCE(SUM(profit_satang), 0)::bigint
 FROM v_order_360
 WHERE `+closedStatuses+`
   AND ($1::date IS NULL OR sale_day >= $1::date)
@@ -436,7 +451,7 @@ GROUP BY 1
 ORDER BY 1`, []any{from, to},
 		func(row pgx.Rows) (heatmapRow, error) {
 			var item heatmapRow
-			err := row.Scan(&item.Day, &item.OrdersCount, &item.RevenueSatang)
+			err := row.Scan(&item.Day, &item.OrdersCount, &item.RevenueSatang, &item.ProfitSatang)
 			return item, err
 		})
 }
