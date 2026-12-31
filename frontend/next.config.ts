@@ -18,11 +18,33 @@ function nextConfig(phase: string): NextConfig {
       : []),
   ];
 
+  const backendOrigin = (
+    process.env.API_PROXY_TARGET ??
+    (process.env.NEXT_PUBLIC_API_BASE_URL?.startsWith("http")
+      ? process.env.NEXT_PUBLIC_API_BASE_URL.replace(/\/api\/v1\/?$/, "")
+      : "https://raka-dashboard.onrender.com")
+  ).replace(/\/$/, "");
+
   return {
     distDir: phase === PHASE_DEVELOPMENT_SERVER ? ".next-dev" : ".next",
     output: "standalone",
     devIndicators: false,
     poweredByHeader: false,
+    async rewrites() {
+      if (!isProd) {
+        return [];
+      }
+      return [
+        {
+          source: "/api/v1/:path*",
+          destination: `${backendOrigin}/api/v1/:path*`,
+        },
+        {
+          source: "/media/:path*",
+          destination: `${backendOrigin}/media/:path*`,
+        },
+      ];
+    },
     async headers() {
       return [
         {

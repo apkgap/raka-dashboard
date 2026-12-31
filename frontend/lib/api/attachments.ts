@@ -1,7 +1,9 @@
 import { apiFetch, ensureCsrf } from "@/lib/api/client";
 
 const API_BASE_URL = (
-  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8080/api/v1"
+  process.env.NODE_ENV === "production"
+    ? "/api/v1"
+    : process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8080/api/v1"
 ).replace(/\/$/, "");
 const API_ORIGIN = API_BASE_URL.replace(/\/api\/v1$/, "");
 

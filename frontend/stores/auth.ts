@@ -75,6 +75,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   logout: async () => {
     try {
       await authApi.logout();
+    } catch {
+      // Session/CSRF may already be missing or expired; always clear local state.
     } finally {
       set({ user: null, status: "unauthenticated", error: null });
     }
