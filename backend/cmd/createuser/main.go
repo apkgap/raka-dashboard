@@ -18,6 +18,7 @@ func main() {
 	email := flag.String("email", "", "user email")
 	password := flag.String("password", "", "user password (min 8 characters)")
 	role := flag.String("role", "owner", "role: owner, admin, manager, staff, viewer")
+	reset := flag.Bool("reset", false, "update password for an existing user instead of creating a new one")
 	flag.Parse()
 
 	address, err := mail.ParseAddress(strings.TrimSpace(*email))
@@ -56,8 +57,23 @@ func main() {
 		fail("hash password: " + err.Error())
 	}
 
+	normalizedEmail := strings.ToLower(strings.TrimSpace(*email))
+	if *reset {
+		var id int64
+		var foundEmail, foundRole string
+		err := pool.QueryRow(ctx,
+			`UPDATE users SET password_hash = $1 WHERE lower(email) = $2 RETURNING id, email, role`,
+			hash, normalizedEmail,
+		).Scan(&id, &foundEmail, &foundRole)
+		if err != nil {
+			fail("reset password: " + err.Error())
+		}
+		fmt.Printf("updated password for user %d: %s (%s)\n", id, foundEmail, foundRole)
+		return
+	}
+
 	user, err := db.New(pool).CreateUser(ctx, &db.CreateUserParams{
-		Email:        strings.ToLower(strings.TrimSpace(*email)),
+		Email:        normalizedEmail,
 		PasswordHash: hash,
 		Role:         *role,
 	})
