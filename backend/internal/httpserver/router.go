@@ -140,6 +140,9 @@ func (s *Server) routes() http.Handler {
 			r.Get("/workbook/reconciliations", s.handleWorkbookReconciliations)
 			r.Get("/data-quality", s.handleDataQuality)
 			r.Get("/exports/{module}", s.handleExport)
+			r.Get("/assistant/status", s.handleAssistantStatus)
+			r.Post("/assistant/chat", s.handleAssistantChat)
+			r.Post("/assistant/confirm", s.handleAssistantConfirm)
 			// Status only: the token itself is never exposed.
 			r.Get("/notifications/telegram", s.handleTelegramStatus)
 		})

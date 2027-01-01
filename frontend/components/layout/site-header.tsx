@@ -1,23 +1,29 @@
 "use client";
 
+import { useState } from "react";
 import { usePathname } from "next/navigation";
-import { RiMenuLine, RiSideBarLine } from "@remixicon/react";
+import { RiMenuLine, RiSideBarLine, RiSparkling2Line } from "@remixicon/react";
 
 import { useAuthStore } from "@/stores/auth";
+import { AssistantPanel } from "@/components/assistant/assistant-panel";
 import { AccountMenu } from "@/components/layout/account-menu";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { cn } from "@/lib/utils";
 import { useSidebar } from "@/components/layout/sidebar-context";
 import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 
 const titles: Record<string, string> = {
   "/": "ภาพรวม",
   "/orders": "ออเดอร์",
   "/orders/all": "ออเดอร์รวม",
   "/orders/new": "สร้างออเดอร์ (POS)",
+  "/assistant": "ผู้ช่วย AI",
+  "/account": "บัญชีและข้อมูลส่วนตัว",
   "/customers": "ลูกค้า",
   "/customers/membership": "ประเมินสมาชิกลูกค้า",
   "/products": "สินค้า",
+  "/products/new": "เพิ่มสินค้าใหม่",
   "/payments": "รับชำระ",
   "/dispositions": "แชทที่ไม่ปิดการขาย",
   "/reports": "รายงาน",
@@ -105,11 +111,43 @@ export function SiteHeader() {
       <div
         id="layout-site-header-div-1"
         data-testid="layout-site-header-div-1"
-        className="ml-auto flex shrink-0 items-center gap-1 sm:gap-4"
+        className="ml-auto flex shrink-0 items-center gap-1 sm:gap-3"
       >
+        {user && ["owner", "admin", "manager"].includes(user.role) && (
+          <HeaderAssistantDrawer />
+        )}
         <ThemeToggle />
         {user && <AccountMenu key={user.id} user={user} />}
       </div>
     </header>
+  );
+}
+
+function HeaderAssistantDrawer() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button
+        id="header-assistant-trigger"
+        type="button"
+        variant="ghost"
+        size="icon"
+        aria-label="เปิดผู้ช่วย AI"
+        onClick={() => setOpen(true)}
+        className="shrink-0 rounded-lg text-muted-foreground hover:bg-muted/70 hover:text-foreground"
+      >
+        <RiSparkling2Line id="header-assistant-icon" className="!size-[18px]" aria-hidden="true" />
+      </Button>
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetContent
+          id="header-assistant-drawer"
+          side="right"
+          className="flex w-full flex-col p-0 sm:max-w-lg"
+        >
+          <SheetTitle className="sr-only">ผู้ช่วย AI</SheetTitle>
+          <AssistantPanel compact />
+        </SheetContent>
+      </Sheet>
+    </>
   );
 }
