@@ -54,6 +54,7 @@ type ChatEntry = {
   dbId?: number;
   role: "user" | "assistant";
   text: string;
+  imagePreviewUrl?: string;
   toolCalls?: string[];
   pendingAction?: AssistantPendingAction;
   chart?: AssistantChartData;
@@ -544,10 +545,12 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
       (audio ? "ข้อความเสียง" : image ? "แนบรูปแชท/สลิปให้ AI อ่าน" : "");
     if (!label) return;
 
+    const previewForBubble = image ? attachedImage?.previewUrl : undefined;
     const userEntry: ChatEntry = {
       id: `u-${Date.now()}`,
       role: "user",
       text: label,
+      imagePreviewUrl: previewForBubble,
     };
     const nextHistory = [...entries, userEntry];
     setEntries(nextHistory);
@@ -1030,6 +1033,14 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
                         : "border bg-muted/40 text-foreground",
                     )}
                   >
+                    {entry.imagePreviewUrl && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={entry.imagePreviewUrl}
+                        alt="รูปที่ส่ง"
+                        className="mb-2 max-h-60 w-auto rounded-lg border border-white/20 object-contain"
+                      />
+                    )}
                     {entry.text}
                   </div>
                   {entry.chart && (
