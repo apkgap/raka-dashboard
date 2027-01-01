@@ -6,6 +6,7 @@ import {
   RiAddLine,
   RiArrowLeftSLine,
   RiArrowRightSLine,
+  RiCalendarEventLine,
   RiCloseLine,
   RiDeleteBinLine,
   RiEditLine,
@@ -13,10 +14,16 @@ import {
 } from "@remixicon/react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { DatePicker } from "@/components/ui/date-picker";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useAuthStore } from "@/stores/auth";
 import { cn } from "@/lib/utils";
 import {
-  getCalendar,
   changeNote,
+  createHoliday,
+  deleteHoliday,
+  getCalendar,
   type CalendarEvent as Event,
 } from "@/lib/api/calendar";
 import {
@@ -39,6 +46,7 @@ function todayKey() {
   );
 }
 const years = Array.from({ length: 101 }, (_, i) => 2000 + i);
+
 function FlagIcon({ category }: { category: Event["category"] }) {
   if (category === "china") {
     return (
@@ -48,7 +56,10 @@ function FlagIcon({ category }: { category: Event["category"] }) {
         className="h-3 w-[18px] shrink-0 rounded-[2px] shadow-xs ring-1 ring-black/10"
       >
         <rect width="24" height="16" fill="#DE2910" />
-        <polygon fill="#FFDE00" points="5,2.2 5.7,4.3 7.9,4.3 6.1,5.6 6.8,7.7 5,6.4 3.2,7.7 3.9,5.6 2.1,4.3 4.3,4.3" />
+        <polygon
+          fill="#FFDE00"
+          points="5,2.2 5.7,4.3 7.9,4.3 6.1,5.6 6.8,7.7 5,6.4 3.2,7.7 3.9,5.6 2.1,4.3 4.3,4.3"
+        />
         <circle cx="9.6" cy="2.6" r="0.65" fill="#FFDE00" />
         <circle cx="11" cy="4.4" r="0.65" fill="#FFDE00" />
         <circle cx="11" cy="6.6" r="0.65" fill="#FFDE00" />
@@ -72,14 +83,27 @@ function FlagIcon({ category }: { category: Event["category"] }) {
   return null;
 }
 
+function isHolidayCat(cat: Event["category"]): cat is "thai" | "business" | "china" {
+  return cat === "china" || cat === "thai" || cat === "business";
+}
+
 function tone(e: Event) {
   return e.status === "วันทำงาน"
     ? "bg-muted text-foreground ring-1 ring-inset ring-border"
     : colors[e.category].tone;
 }
 
+function addDaysKey(base: string, offset: number): string {
+  const [y, m, d] = base.split("-").map(Number);
+  return dateKey(y, m - 1, d + offset);
+}
+
 export default function CalendarPage() {
+  const role = useAuthStore((state) => state.user?.role);
+  const canManageHolidays = role === "owner" || role === "admin";
+
   const [today, setToday] = useState(todayKey);
+  const [viewMode, setViewMode] = useState<"month" | "week">("month");
   const [cursor, setCursor] = useState(today.slice(0, 7));
   const [year, m] = cursor.split("-").map(Number);
   const month = m - 1;
@@ -89,8 +113,10 @@ export default function CalendarPage() {
   const [failed, setFailed] = useState(false);
   const [revision, reload] = useState(0);
   const [hover, setHover] = useState("");
+
+  // Day detail centered modal
+  const [dayOpen, setDayOpen] = useState(false);
   const [selected, setSelected] = useState("");
-  const dialog = useRef<HTMLDialogElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const [noteDate, setNoteDate] = useState("");
   const [body, setBody] = useState("");
@@ -99,10 +125,33 @@ export default function CalendarPage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
+  // Add holiday / shop closure centered modal
+  const [holidayOpen, setHolidayOpen] = useState(false);
+  const [hCategory, setHCategory] = useState<"business" | "thai" | "china">("business");
+  const [hTitle, setHTitle] = useState("");
+  const [hStart, setHStart] = useState(today);
+  const [hEnd, setHEnd] = useState(today);
+  const [hStatus, setHStatus] = useState("วันปิดร้าน");
+  const [hDetail, setHDetail] = useState("");
+  const [hError, setHError] = useState("");
+  const [hBusy, setHBusy] = useState(false);
+
   useEffect(() => {
     const timer = setInterval(() => setToday(todayKey()), 60000);
     return () => clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    const onKey = (ev: KeyboardEvent) => {
+      if (ev.key === "Escape") {
+        if (holidayOpen && !hBusy) setHolidayOpen(false);
+        else if (dayOpen && !busy) setDayOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [dayOpen, busy, holidayOpen, hBusy]);
+
   useEffect(() => {
     const ac = new AbortController();
     setLoading(true);
@@ -119,12 +168,17 @@ export default function CalendarPage() {
       });
     return () => ac.abort();
   }, [year, revision]);
-  const first = cursor + "-01",
-    last = dateKey(year, month + 1, 0);
+
+  const first = cursor + "-01";
+  const last = dateKey(year, month + 1, 0);
   const list = events.filter(
     (e) => visible.includes(e.category) && e.start <= last && e.end >= first,
   );
-  const dayEvents = events.filter((e) => includesDay(e, selected));
+  const dayEvents = events.filter(
+    (e) => visible.includes(e.category) && includesDay(e, selected),
+  );
+  const next7Days = Array.from({ length: 7 }, (_, i) => addDaysKey(today, i));
+
   function move(y: number, i: number) {
     const target = dateKey(y, i, 1).slice(0, 7);
     if (target.slice(0, 4) !== cursor.slice(0, 4)) {
@@ -145,33 +199,72 @@ export default function CalendarPage() {
     setHover("");
     setSelected(day);
     setNoteDate(day);
-    dialog.current?.showModal();
-    if (focus) field.current?.focus();
+    setDayOpen(true);
+    if (focus) requestAnimationFrame(() => field.current?.focus());
   }
+
   async function save(remove?: number) {
-    if (busy || (!remove && !body.trim())) return;
-    if (remove && !window.confirm("ลบโน้ตนี้หรือไม่?")) return;
+    if (!remove && !body.trim()) return;
     setBusy(true);
     setError("");
     try {
       await changeNote(
         remove ?? edit,
-        remove ? undefined : { date: noteDate, body: body.trim(), clock },
+        remove ? undefined : { date: noteDate, clock, body: body.trim() },
       );
-      if (!remove && noteDate !== selected) {
-        move(Number(noteDate.slice(0, 4)), Number(noteDate.slice(5, 7)) - 1);
-        setSelected(noteDate);
-      }
-      if (!remove || remove === edit) reset();
-      if (!remove && !visible.includes("note"))
-        setVisible((v) => [...v, "note"]);
+      reset();
+      if (!remove) setSelected(noteDate);
+      else setNoteDate(selected);
       reload((v) => v + 1);
-    } catch {
-      setError("บันทึกการเปลี่ยนแปลงไม่สำเร็จ กรุณาลองใหม่");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "บันทึกโน้ตไม่สำเร็จ");
     } finally {
       setBusy(false);
     }
   }
+
+  async function handleSaveHoliday(e: React.FormEvent) {
+    e.preventDefault();
+    if (!hTitle.trim() || !hStart) {
+      setHError("กรุณาระบุชื่อและวันที่เริ่มต้น");
+      return;
+    }
+    setHBusy(true);
+    setHError("");
+    try {
+      await createHoliday({
+        category: hCategory,
+        title: hTitle.trim(),
+        start_date: hStart,
+        end_date: hEnd || hStart,
+        status: hStatus.trim() || "วันหยุด/ปิดร้าน",
+        detail: hDetail.trim(),
+      });
+      setHolidayOpen(false);
+      setHTitle("");
+      setHDetail("");
+      reload((v) => v + 1);
+    } catch (err) {
+      setHError(err instanceof Error ? err.message : "บันทึกวันหยุดไม่สำเร็จ");
+    } finally {
+      setHBusy(false);
+    }
+  }
+
+  async function handleDeleteHoliday(id: number) {
+    if (!window.confirm("ต้องการลบรายการวันหยุด/วันปิดร้านนี้หรือไม่?")) return;
+    setBusy(true);
+    setError("");
+    try {
+      await deleteHoliday(id);
+      reload((v) => v + 1);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "ลบวันหยุดไม่สำเร็จ");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const agenda = (e: Event) => (
     <button
       type="button"
@@ -180,10 +273,15 @@ export default function CalendarPage() {
       className="flex w-full items-start gap-2 rounded-md py-2.5 text-left text-sm hover:bg-muted"
     >
       <span className="mt-1 shrink-0">
-        {e.category === "china" || e.category === "thai" || e.category === "business" ? (
+        {isHolidayCat(e.category) ? (
           <FlagIcon category={e.category} />
         ) : (
-          <span className={cn("mt-0.5 block size-2.5 rounded-full", colors[e.category].dot)} />
+          <span
+            className={cn(
+              "mt-0.5 block size-2.5 rounded-full",
+              colors[e.category].dot,
+            )}
+          />
         )}
       </span>
       <span className="min-w-0">
@@ -191,84 +289,139 @@ export default function CalendarPage() {
         <span className="line-clamp-2 font-medium [overflow-wrap:anywhere]">
           {e.title}
         </span>
-        {(e.category === "business" || e.category === "installment") && e.status && (
-          <span className="block text-xs text-muted-foreground">
-            {e.status}
-          </span>
-        )}
+        {(e.category === "business" ||
+          e.category === "installment" ||
+          e.category === "shipment") &&
+          e.status && (
+            <span className="block text-xs text-muted-foreground">
+              {e.status}
+            </span>
+          )}
       </span>
     </button>
   );
+
   const select =
     "h-10 min-w-0 text-sm cursor-pointer rounded-lg border bg-card px-1 font-semibold focus-visible:ring-2 focus-visible:ring-ring sm:px-3 sm:text-lg";
+
   return (
     <div id="holiday-calendar" className="space-y-4">
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-xl font-semibold sm:text-2xl">ปฏิทินวันหยุด</h1>
-        <Button
-          onClick={() => open(today.startsWith(cursor) ? today : first, true)}
-          className="gap-1 bg-[#1f3123] px-3 text-[#f0e3c2] hover:bg-[#314d37] dark:bg-[#344a35]"
-        >
-          <RiAddLine className="size-4" />
-          เพิ่มโน้ต
-        </Button>
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="text-xl font-semibold sm:text-2xl">ปฏิทินวันหยุด</h1>
+          <div className="inline-flex rounded-lg border bg-muted/40 p-0.5 text-xs">
+            <button
+              type="button"
+              onClick={() => setViewMode("month")}
+              className={cn(
+                "rounded-md px-3 py-1.5 font-normal transition-colors",
+                viewMode === "month"
+                  ? "bg-primary text-primary-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              เดือน
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("week")}
+              className={cn(
+                "rounded-md px-3 py-1.5 font-normal transition-colors",
+                viewMode === "week"
+                  ? "bg-primary text-primary-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              7 วันข้างหน้า
+            </button>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {canManageHolidays && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setHStart(today);
+                setHEnd(today);
+                setHError("");
+                setHolidayOpen(true);
+              }}
+              className="gap-1 px-3"
+            >
+              <RiCalendarEventLine className="size-4" />
+              เพิ่มวันปิดร้าน / วันหยุด
+            </Button>
+          )}
+          <Button
+            onClick={() => open(today.startsWith(cursor) ? today : first, true)}
+            className="gap-1 bg-[#1f3123] px-3 text-[#f0e3c2] hover:bg-[#314d37] dark:bg-[#344a35]"
+          >
+            <RiAddLine className="size-4" />
+            เพิ่มโน้ต
+          </Button>
+        </div>
       </header>
+
       <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_16rem]">
         <Card className="min-w-0 space-y-4 p-2.5 shadow-none sm:p-4">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <Button
-              size="icon"
-              variant="ghost"
-              aria-label="เดือนก่อนหน้า"
-              disabled={cursor === "2000-01"}
-              onClick={() => move(year, month - 1)}
-              className="size-8"
-            >
-              <RiArrowLeftSLine className="size-5" />
-            </Button>
-            <select
-              aria-label="เลือกเดือน"
-              className={select}
-              value={month}
-              onChange={(e) => move(year, +e.target.value)}
-            >
-              {months.map((name, i) => (
-                <option key={name} value={i}>
-                  {name}
-                </option>
-              ))}
-            </select>
-            <select
-              aria-label="เลือกปี พ.ศ."
-              className={select}
-              value={year}
-              onChange={(e) => move(+e.target.value, month)}
-            >
-              {years.map((y) => (
-                <option key={y} value={y}>
-                  {y + 543}
-                </option>
-              ))}
-            </select>
-            <Button
-              size="icon"
-              variant="ghost"
-              aria-label="เดือนถัดไป"
-              disabled={cursor === "2100-12"}
-              onClick={() => move(year, month + 1)}
-              className="size-8"
-            >
-              <RiArrowRightSLine className="size-5" />
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => move(+today.slice(0, 4), +today.slice(5, 7) - 1)}
-              className="ml-auto px-2"
-            >
-              วันนี้
-            </Button>
-          </div>
+          {viewMode === "month" && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Button
+                size="icon"
+                variant="ghost"
+                aria-label="เดือนก่อนหน้า"
+                disabled={cursor === "2000-01"}
+                onClick={() => move(year, month - 1)}
+                className="size-8"
+              >
+                <RiArrowLeftSLine className="size-5" />
+              </Button>
+              <select
+                aria-label="เลือกเดือน"
+                className={select}
+                value={month}
+                onChange={(e) => move(year, +e.target.value)}
+              >
+                {months.map((name, i) => (
+                  <option key={name} value={i}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+              <select
+                aria-label="เลือกปี พ.ศ."
+                className={select}
+                value={year}
+                onChange={(e) => move(+e.target.value, month)}
+              >
+                {years.map((y) => (
+                  <option key={y} value={y}>
+                    {y + 543}
+                  </option>
+                ))}
+              </select>
+              <Button
+                size="icon"
+                variant="ghost"
+                aria-label="เดือนถัดไป"
+                disabled={cursor === "2100-12"}
+                onClick={() => move(year, month + 1)}
+                className="size-8"
+              >
+                <RiArrowRightSLine className="size-5" />
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => move(+today.slice(0, 4), +today.slice(5, 7) - 1)}
+                className="ml-auto px-2"
+              >
+                วันนี้
+              </Button>
+            </div>
+          )}
+
           <div className="flex flex-wrap gap-2">
             {categories.map((c) => (
               <label
@@ -285,7 +438,7 @@ export default function CalendarPage() {
                     )
                   }
                 />
-                {c === "china" || c === "thai" || c === "business" ? (
+                {isHolidayCat(c) ? (
                   <FlagIcon category={c} />
                 ) : (
                   <span className={cn("size-2.5 rounded-full", colors[c].dot)} />
@@ -294,22 +447,73 @@ export default function CalendarPage() {
               </label>
             ))}
           </div>
+
           {failed ? (
-            <div
-              role="alert"
-              className="flex items-center justify-between p-2 text-sm"
-            >
-              โหลดปฏิทินไม่สำเร็จ
-              <Button variant="outline" onClick={() => reload((v) => v + 1)}>
-                ลองใหม่
-              </Button>
+            <div className="py-12 text-center">
+              <p role="alert" className="mb-3 text-sm text-destructive">
+                โหลดข้อมูลปฏิทินไม่สำเร็จ
+              </p>
+              <Button onClick={() => reload((v) => v + 1)}>ลองใหม่</Button>
             </div>
-          ) : loading ? (
-            <div
-              className="h-80 animate-pulse rounded-xl bg-muted"
-              role="status"
-              aria-label="กำลังโหลดปฏิทิน"
-            />
+          ) : viewMode === "week" ? (
+            <div className="space-y-2.5">
+              {next7Days.map((day, idx) => {
+                const items = events.filter(
+                  (e) => visible.includes(e.category) && includesDay(e, day),
+                );
+                const heading =
+                  idx === 0
+                    ? `วันนี้ · ${label(day, true)}`
+                    : idx === 1
+                      ? `พรุ่งนี้ · ${label(day, true)}`
+                      : label(day, true);
+                return (
+                  <button
+                    key={day}
+                    type="button"
+                    onClick={() => open(day)}
+                    className={cn(
+                      "w-full rounded-xl border p-3.5 text-left transition-colors hover:bg-muted/60",
+                      idx === 0 && "border-primary/40 bg-primary/5",
+                    )}
+                  >
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <span className="text-sm font-semibold">{heading}</span>
+                      <span className="text-xs text-muted-foreground tabular-nums">
+                        {items.length} รายการ
+                      </span>
+                    </div>
+                    {items.length === 0 ? (
+                      <p className="text-xs text-muted-foreground">ไม่มีรายการ</p>
+                    ) : (
+                      <div className="space-y-1.5">
+                        {items.map((item) => (
+                          <div
+                            key={key(item)}
+                            className={cn(
+                              "flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs",
+                              tone(item),
+                            )}
+                          >
+                            {isHolidayCat(item.category) && (
+                              <FlagIcon category={item.category} />
+                            )}
+                            <span className="min-w-0 flex-1 truncate font-medium">
+                              {item.title}
+                            </span>
+                            {item.status && (
+                              <span className="shrink-0 text-[10px] opacity-80">
+                                {item.status}
+                              </span>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
           ) : (
             <div className="rounded-xl border">
               <div className="grid grid-cols-7 rounded-t-xl bg-muted">
@@ -328,8 +532,8 @@ export default function CalendarPage() {
                     className="relative grid grid-cols-7 border-t"
                   >
                     {days.map((day, i) => {
-                      const active = day.startsWith(cursor),
-                        items = list.filter((e) => includesDay(e, day));
+                      const active = day.startsWith(cursor);
+                      const items = list.filter((e) => includesDay(e, day));
                       const tip = items
                         .map(
                           (e) =>
@@ -410,13 +614,15 @@ export default function CalendarPage() {
                                     tone(item),
                                   )}
                                 >
-                                  {(item.category === "china" || item.category === "thai" || item.category === "business") && (
+                                  {isHolidayCat(item.category) && (
                                     <span className="mt-0.5 shrink-0">
                                       <FlagIcon category={item.category} />
                                     </span>
                                   )}
                                   <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                                    <span className="block font-medium">{item.title}</span>
+                                    <span className="block font-medium">
+                                      {item.title}
+                                    </span>
                                     <span className="block text-[10px] opacity-85">
                                       {period(item)}
                                       {item.status ? ` · ${item.status}` : ""}
@@ -445,7 +651,7 @@ export default function CalendarPage() {
                             gridRow: row + 1,
                           }}
                         >
-                          {(event.category === "china" || event.category === "thai" || event.category === "business") && (
+                          {isHolidayCat(event.category) && (
                             <FlagIcon category={event.category} />
                           )}
                           <span className="truncate">
@@ -460,14 +666,16 @@ export default function CalendarPage() {
               })}
             </div>
           )}
+
           <p className="text-xs leading-relaxed text-muted-foreground">
             {year === 2027
-              ? "ข้อมูลปี 2570 ยังรอวันพืชมงคลและประกาศเพิ่มเติม"
+              ? "ข้อมูลปี 2570 อ้างอิงวันหยุดราชการ เอกชนส่วนใหญ่ และวันหยุดจีน"
               : year === 2028
-                ? "ปี 2571 แสดงวันประจำปีและวันคาดการณ์ รอประกาศช่วงหยุดยาวจีน วันพืชมงคล และตารางขนส่ง"
-                : "ยังไม่มีข้อมูลวันหยุดสำหรับปีนี้ คุณยังบันทึกโน้ตได้"}
+                ? "ปี 2571 แสดงวันประจำปีและวันคาดการณ์ สามารถกดเพิ่มวันหยุดเองได้"
+                : "ยังไม่มีข้อมูลวันหยุดสำหรับปีนี้ คุณยังบันทึกโน้ตหรือเพิ่มวันปิดร้านเองได้"}
           </p>
         </Card>
+
         <aside className="grid min-w-0 items-start gap-4 sm:grid-cols-2 xl:grid-cols-1">
           <Card className="p-4 shadow-none">
             <h2 className="mb-1 font-semibold">กำหนดการเดือนนี้</h2>
@@ -482,179 +690,337 @@ export default function CalendarPage() {
           </Card>
         </aside>
       </div>
-      <dialog
-        ref={dialog}
-        aria-labelledby="day-title"
-        onCancel={(e) => {
-          if (busy) e.preventDefault();
-        }}
-        className="m-auto mb-0 max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-2xl border bg-card p-4 text-foreground shadow-xl backdrop:bg-black/45 sm:mb-auto sm:rounded-2xl sm:p-6"
-      >
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <h2 id="day-title" className="text-lg font-semibold">
-            {selected && label(selected, true)}
-          </h2>
-          <Button
-            aria-label="ปิด"
-            variant="ghost"
-            size="icon"
-            disabled={busy}
-            onClick={() => dialog.current?.close()}
-          >
-            <RiCloseLine className="size-5" />
-          </Button>
-        </div>
-        {loading && <p role="status">กำลังโหลด…</p>}
-        {failed && (
-          <Button onClick={() => reload((v) => v + 1)}>โหลดข้อมูลอีกครั้ง</Button>
-        )}
-        <div className="space-y-2">
-          {dayEvents.map((e) => (
-            <section
-              key={key(e)}
-              className="space-y-1.5 rounded-xl border border-border bg-muted/35 p-3 text-sm text-foreground"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <h3 className="flex items-center gap-2 whitespace-pre-wrap font-medium [overflow-wrap:anywhere]">
-                  {(e.category === "china" || e.category === "thai" || e.category === "business") && (
-                    <FlagIcon category={e.category} />
-                  )}
-                  <span>{e.title}</span>
-                </h3>
-                {e.category === "note" ? (
-                  <div className="flex shrink-0">
-                    <Button
-                      aria-label="แก้ไขโน้ต"
-                      variant="ghost"
-                      size="icon"
-                      disabled={busy}
-                      onClick={() => {
-                        setNoteDate(selected);
-                        setEdit(e.id);
-                        setBody(e.title);
-                        setClock(e.clock);
-                        field.current?.focus();
-                      }}
-                    >
-                      <RiEditLine className="size-4" />
-                    </Button>
-                    <Button
-                      aria-label="ลบโน้ต"
-                      variant="ghost"
-                      size="icon"
-                      disabled={busy}
-                      onClick={() => void save(e.id)}
-                    >
-                      <RiDeleteBinLine className="size-4" />
-                    </Button>
-                  </div>
-                ) : (
-                  <span className="shrink-0 rounded-full border border-border bg-background px-2 py-0.5 text-[11px] text-muted-foreground">
-                    {colors[e.category].name}
-                  </span>
-                )}
-              </div>
-              <p className="text-xs text-muted-foreground">
-                {period(e)} {e.status}
-              </p>
-              {e.detail && <p className="text-xs text-foreground/90">{e.detail}</p>}
-              {e.href && (
-                <Link
-                  href={e.href}
-                  onClick={() => dialog.current?.close()}
-                  className="inline-flex items-center gap-1 pt-0.5 text-xs font-medium text-primary underline underline-offset-4"
-                >
-                  เปิดดูออเดอร์ →
-                </Link>
-              )}
-              {e.source.startsWith("https://") && (
-                <a
-                  className="inline-flex items-center gap-1 py-1 text-xs underline"
-                  target="_blank"
-                  rel="noreferrer"
-                  href={e.source}
-                >
-                  ดูแหล่งข้อมูล
-                  <RiExternalLinkLine className="size-3" />
-                </a>
-              )}
-            </section>
-          ))}
-        </div>
-        <form
-          className="mt-4 space-y-3 border-t pt-4"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void save();
+
+      {/* Centered Day Detail Modal (click overlay to close, uses custom DatePicker) */}
+      {dayOpen && (
+        <div
+          id="calendar-day-overlay"
+          role="presentation"
+          onClick={() => {
+            if (!busy) setDayOpen(false);
           }}
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 backdrop-blur-[1px] sm:items-center sm:p-6"
         >
-          <div className="flex items-center justify-between">
-            <label htmlFor="daily-note" className="font-medium">
-              {edit ? "แก้ไขโน้ต" : "โน้ตของฉัน"}
-            </label>
-            <input
-              type="time"
-              aria-label="เวลานัดหมาย"
-              value={clock}
-              disabled={busy}
-              onChange={(e) => setClock(e.target.value)}
-              className="rounded-lg border bg-background p-2 text-sm dark:[color-scheme:dark]"
-            />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="day-title"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-t-2xl border bg-card p-5 text-foreground shadow-2xl sm:rounded-2xl sm:p-6"
+          >
+            <div className="mb-4 flex items-center justify-between gap-2 border-b pb-3">
+              <h2 id="day-title" className="text-lg font-semibold">
+                {selected && label(selected, true)}
+              </h2>
+              <Button
+                aria-label="ปิด"
+                variant="ghost"
+                size="icon"
+                disabled={busy}
+                onClick={() => setDayOpen(false)}
+              >
+                <RiCloseLine className="size-5" />
+              </Button>
+            </div>
+
+            {loading && <p role="status" className="text-sm text-muted-foreground">กำลังโหลด…</p>}
+            {failed && (
+              <Button onClick={() => reload((v) => v + 1)}>โหลดข้อมูลอีกครั้ง</Button>
+            )}
+
+            <div className="space-y-2.5">
+              {dayEvents.length === 0 && !loading && (
+                <p className="py-2 text-sm text-muted-foreground">
+                  ยังไม่มีรายการในวันนี้
+                </p>
+              )}
+              {dayEvents.map((e) => (
+                <section
+                  key={key(e)}
+                  className="space-y-1.5 rounded-xl border border-border bg-muted/35 p-3.5 text-sm text-foreground"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="flex items-center gap-2 whitespace-pre-wrap font-medium [overflow-wrap:anywhere]">
+                      {isHolidayCat(e.category) && <FlagIcon category={e.category} />}
+                      <span>{e.title}</span>
+                    </h3>
+                    <div className="flex shrink-0 items-center gap-1">
+                      {e.category === "note" ? (
+                        <>
+                          <Button
+                            aria-label="แก้ไขโน้ต"
+                            variant="ghost"
+                            size="icon"
+                            disabled={busy}
+                            onClick={() => {
+                              setNoteDate(selected);
+                              setEdit(e.id);
+                              setBody(e.title);
+                              setClock(e.clock);
+                              field.current?.focus();
+                            }}
+                          >
+                            <RiEditLine className="size-4" />
+                          </Button>
+                          <Button
+                            aria-label="ลบโน้ต"
+                            variant="ghost"
+                            size="icon"
+                            disabled={busy}
+                            onClick={() => void save(e.id)}
+                          >
+                            <RiDeleteBinLine className="size-4" />
+                          </Button>
+                        </>
+                      ) : (
+                        <>
+                          <span className="rounded-full border border-border bg-background px-2 py-0.5 text-[11px] text-muted-foreground">
+                            {colors[e.category].name}
+                          </span>
+                          {canManageHolidays && isHolidayCat(e.category) && (
+                            <Button
+                              aria-label="ลบวันหยุดนี้"
+                              variant="ghost"
+                              size="icon"
+                              disabled={busy}
+                              onClick={() => void handleDeleteHoliday(e.id)}
+                              className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                            >
+                              <RiDeleteBinLine className="size-3.5" />
+                            </Button>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    {period(e)} {e.status}
+                  </p>
+                  {e.detail && (
+                    <p className="text-xs text-foreground/90">{e.detail}</p>
+                  )}
+                  {e.href && (
+                    <Link
+                      href={e.href}
+                      onClick={() => setDayOpen(false)}
+                      className="inline-flex items-center gap-1 pt-0.5 text-xs font-medium text-primary underline underline-offset-4"
+                    >
+                      เปิดดูออเดอร์ →
+                    </Link>
+                  )}
+                  {e.source.startsWith("https://") && (
+                    <a
+                      className="inline-flex items-center gap-1 py-1 text-xs text-muted-foreground underline hover:text-foreground"
+                      target="_blank"
+                      rel="noreferrer"
+                      href={e.source}
+                    >
+                      ดูแหล่งข้อมูล
+                      <RiExternalLinkLine className="size-3" />
+                    </a>
+                  )}
+                </section>
+              ))}
+            </div>
+
+            <form
+              className="mt-5 space-y-3 border-t pt-4"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void save();
+              }}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label htmlFor="daily-note" className="text-sm font-medium">
+                  {edit ? "แก้ไขโน้ต" : "เพิ่ม / แก้โน้ตของฉัน"}
+                </label>
+                <div className="flex items-center gap-2">
+                  <div className="w-[155px]">
+                    <DatePicker
+                      id="calendar-note-date"
+                      aria-label="วันที่นัดหมาย"
+                      value={noteDate}
+                      onChange={setNoteDate}
+                      disabled={busy}
+                    />
+                  </div>
+                  <input
+                    type="time"
+                    aria-label="เวลานัดหมาย"
+                    value={clock}
+                    disabled={busy}
+                    onChange={(e) => setClock(e.target.value)}
+                    className="h-9 rounded-md border bg-background px-2 text-sm dark:[color-scheme:dark]"
+                  />
+                </div>
+              </div>
+              <textarea
+                ref={field}
+                id="daily-note"
+                maxLength={500}
+                rows={3}
+                disabled={busy}
+                value={body}
+                onChange={(e) => setBody(e.target.value)}
+                placeholder="จดนัดหมายหรืองานที่ต้องทำ…"
+                className="w-full rounded-lg border bg-background p-3 text-sm focus-visible:ring-2 focus-visible:ring-ring"
+              />
+              {error && (
+                <p role="alert" className="text-sm text-destructive">
+                  {error}
+                </p>
+              )}
+              <div className="flex gap-2">
+                {edit && (
+                  <Button
+                    type="button"
+                    disabled={busy}
+                    variant="outline"
+                    onClick={() => {
+                      reset();
+                      setNoteDate(selected);
+                    }}
+                  >
+                    ยกเลิก
+                  </Button>
+                )}
+                <Button
+                  type="submit"
+                  disabled={busy || !body.trim()}
+                  className="h-10 flex-1 bg-[#1f3123] text-[#f0e3c2] hover:bg-[#334e39] dark:bg-[#344a35]"
+                >
+                  {busy ? "กำลังบันทึก…" : edit ? "บันทึกการแก้ไข" : "บันทึกโน้ต"}
+                </Button>
+              </div>
+            </form>
           </div>
-          <label className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
-            วันที่
-            <input
-              aria-label="วันที่นัดหมาย"
-              type="date"
-              required
-              min="2000-01-01"
-              max="2100-12-31"
-              value={noteDate}
-              disabled={busy}
-              onChange={(e) => setNoteDate(e.target.value)}
-              className="min-w-0 rounded-lg border bg-background p-2 text-foreground dark:[color-scheme:dark]"
-            />
-          </label>
-          <textarea
-            ref={field}
-            id="daily-note"
-            maxLength={500}
-            rows={3}
-            disabled={busy}
-            value={body}
-            onChange={(e) => setBody(e.target.value)}
-            placeholder="จดนัดหมายหรืองานที่ต้องทำ…"
-            className="w-full rounded-lg border bg-background p-3 focus-visible:ring-2 focus-visible:ring-ring"
-          />
-          {error && (
-            <p role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
-          )}
-          <div className="flex gap-2">
-            {edit && (
+        </div>
+      )}
+
+      {/* Centered Add Holiday / Shop Closure Modal */}
+      {holidayOpen && (
+        <div
+          id="calendar-holiday-overlay"
+          role="presentation"
+          onClick={() => {
+            if (!hBusy) setHolidayOpen(false);
+          }}
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 backdrop-blur-[1px] sm:items-center sm:p-6"
+        >
+          <form
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="holiday-modal-title"
+            onClick={(e) => e.stopPropagation()}
+            onSubmit={handleSaveHoliday}
+            className="w-full max-w-lg space-y-4 rounded-t-2xl border bg-card p-5 text-foreground shadow-2xl sm:rounded-2xl sm:p-6"
+          >
+            <div className="flex items-center justify-between gap-2 border-b pb-3">
+              <h2 id="holiday-modal-title" className="text-lg font-semibold">
+                เพิ่มวันปิดร้าน / วันหยุดพิเศษ
+              </h2>
               <Button
                 type="button"
-                disabled={busy}
+                aria-label="ปิด"
+                variant="ghost"
+                size="icon"
+                disabled={hBusy}
+                onClick={() => setHolidayOpen(false)}
+              >
+                <RiCloseLine className="size-5" />
+              </Button>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="holiday-category">ประเภท</Label>
+              <select
+                id="holiday-category"
+                value={hCategory}
+                onChange={(e) => setHCategory(e.target.value as "business" | "thai" | "china")}
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              >
+                <option value="business">เอกชน / วันปิดร้าน</option>
+                <option value="thai">ราชการไทย</option>
+                <option value="china">วันหยุดจีน</option>
+              </select>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="holiday-title">ชื่อวันหยุด / วันปิดร้าน</Label>
+              <Input
+                id="holiday-title"
+                value={hTitle}
+                onChange={(e) => setHTitle(e.target.value)}
+                placeholder="เช่น ปิดร้านไปต่างจังหวัด, วันหยุดพิเศษ"
+                required
+              />
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="holiday-start">วันที่เริ่มต้น</Label>
+                <DatePicker
+                  id="holiday-start"
+                  value={hStart}
+                  onChange={(v) => {
+                    setHStart(v);
+                    if (!hEnd || hEnd < v) setHEnd(v);
+                  }}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="holiday-end">วันที่สิ้นสุด</Label>
+                <DatePicker id="holiday-end" value={hEnd} onChange={setHEnd} />
+              </div>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="holiday-status">ป้ายสถานะ</Label>
+                <Input
+                  id="holiday-status"
+                  value={hStatus}
+                  onChange={(e) => setHStatus(e.target.value)}
+                  placeholder="เช่น วันปิดร้าน"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="holiday-detail">รายละเอียด (ไม่บังคับ)</Label>
+                <Input
+                  id="holiday-detail"
+                  value={hDetail}
+                  onChange={(e) => setHDetail(e.target.value)}
+                  placeholder="หมายเหตุสั้นๆ"
+                />
+              </div>
+            </div>
+
+            {hError && (
+              <p role="alert" className="text-sm text-destructive">
+                {hError}
+              </p>
+            )}
+
+            <div className="flex justify-end gap-2 border-t pt-3">
+              <Button
+                type="button"
                 variant="outline"
-                onClick={() => {
-                  reset();
-                  setNoteDate(selected);
-                }}
+                disabled={hBusy}
+                onClick={() => setHolidayOpen(false)}
               >
                 ยกเลิก
               </Button>
-            )}
-            <Button
-              type="submit"
-              disabled={busy || !body.trim()}
-              className="h-11 flex-1 bg-[#1f3123] text-[#f0e3c2] hover:bg-[#334e39] dark:bg-[#344a35]"
-            >
-              {busy ? "กำลังบันทึก…" : edit ? "บันทึกการแก้ไข" : "บันทึกโน้ต"}
-            </Button>
-          </div>
-        </form>
-      </dialog>
+              <Button
+                type="submit"
+                disabled={hBusy || !hTitle.trim()}
+                className="bg-[#1f3123] text-[#f0e3c2] hover:bg-[#334e39] dark:bg-[#344a35]"
+              >
+                {hBusy ? "กำลังบันทึก…" : "บันทึกวันหยุด"}
+              </Button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }

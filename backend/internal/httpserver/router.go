@@ -202,6 +202,8 @@ func (s *Server) routes() http.Handler {
 			r.Patch("/settings/assistant", s.handleUpdateAssistantSettings)
 			r.Post("/settings/assistant/test", s.handleTestAssistantSettings)
 			r.Patch("/settings/warranty", s.handleUpdateWarrantyPolicy)
+			r.Post("/calendar/holidays", s.handleCalendarHolidayCreate)
+			r.Delete("/calendar/holidays/{id}", s.handleCalendarHolidayDelete)
 		})
 	})
 

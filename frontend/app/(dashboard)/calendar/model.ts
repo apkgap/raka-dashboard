@@ -21,6 +21,11 @@ export const colors = {
     tone: "bg-[#efe2fa] text-[#5e2d8a] dark:bg-[#3d294f] dark:text-[#e6d0fa]",
     dot: "bg-[#8b5cf6]",
   },
+  shipment: {
+    name: "คิวจัดส่ง",
+    tone: "bg-[#dff2ef] text-[#1a5e56] dark:bg-[#1f3f3a] dark:text-[#bfece5]",
+    dot: "bg-[#2a9d8f]",
+  },
   note: {
     name: "โน้ตของฉัน",
     tone: "bg-[#dcead6] text-[#2b5324] dark:bg-[#2b432b] dark:text-[#dfefda]",

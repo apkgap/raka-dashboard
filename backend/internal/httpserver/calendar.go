@@ -58,6 +58,18 @@ func (s *Server) handleCalendar(w http.ResponseWriter, r *http.Request) {
    AND o.due_total_satang > 0
    AND o.status NOT IN ('cancelled', 'refunded')
    AND o.installment_due_date BETWEEN make_date($1,1,1) AND make_date($1,12,31)
+ UNION ALL
+ SELECT o.id, 'shipment',
+        COALESCE(c.name, 'ลูกค้า') || ' · ' || o.order_no,
+        (o.sale_date AT TIME ZONE 'Asia/Bangkok')::date::text,
+        (o.sale_date AT TIME ZONE 'Asia/Bangkok')::date::text,
+        'รอจัดส่ง (' || COALESCE(NULLIF(o.delivery_method, ''), 'parcel') || ')',
+        'สถานะ: ' || o.status || ' · ช่องทางส่ง: ' || COALESCE(NULLIF(o.delivery_method, ''), 'parcel'),
+        '', '', '/orders/' || o.order_no
+ FROM orders o
+ LEFT JOIN customers c ON c.id = o.customer_id
+ WHERE o.status IN ('paid', 'packing')
+   AND (o.sale_date AT TIME ZONE 'Asia/Bangkok')::date BETWEEN make_date($1,1,1) AND make_date($1,12,31)
  ORDER BY 4,9,1`, year, user.ID)
 	if err != nil {
 		writeError(w, 500, "calendar_error", "โหลดปฏิทินไม่สำเร็จ")
@@ -138,6 +150,87 @@ func (s *Server) handleCalendarNote(w http.ResponseWriter, r *http.Request) {
 	}
 	if tag.RowsAffected() == 0 {
 		writeError(w, 404, "not_found", "ไม่พบโน้ตนี้")
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
+type calendarHolidayInput struct {
+	Category  string `json:"category"` // "thai" | "business" | "china"
+	Title     string `json:"title"`
+	StartDate string `json:"start_date"`
+	EndDate   string `json:"end_date"`
+	Status    string `json:"status"`
+	Detail    string `json:"detail"`
+}
+
+func (s *Server) handleCalendarHolidayCreate(w http.ResponseWriter, r *http.Request) {
+	var in calendarHolidayInput
+	if err := decodeJSON(w, r, &in); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid_json", "รูปแบบข้อมูลไม่ถูกต้อง")
+		return
+	}
+	in.Category = strings.ToLower(strings.TrimSpace(in.Category))
+	if in.Category != "thai" && in.Category != "business" && in.Category != "china" {
+		writeError(w, http.StatusBadRequest, "invalid_category", "หมวดหมู่ต้องเป็น thai, business หรือ china")
+		return
+	}
+	in.Title = strings.TrimSpace(in.Title)
+	if in.Title == "" || utf8.RuneCountInString(in.Title) > 120 {
+		writeError(w, http.StatusBadRequest, "invalid_title", "กรุณาระบุชื่อวันหยุด/วันปิดร้าน (ไม่เกิน 120 ตัวอักษร)")
+		return
+	}
+	sDate, err := time.Parse("2006-01-02", strings.TrimSpace(in.StartDate))
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "invalid_start_date", "วันที่เริ่มต้นไม่ถูกต้อง")
+		return
+	}
+	endStr := strings.TrimSpace(in.EndDate)
+	if endStr == "" {
+		endStr = sDate.Format("2006-01-02")
+	}
+	eDate, err := time.Parse("2006-01-02", endStr)
+	if err != nil || eDate.Before(sDate) {
+		writeError(w, http.StatusBadRequest, "invalid_end_date", "วันที่สิ้นสุดต้องไม่น้อยกว่าวันที่เริ่มต้น")
+		return
+	}
+	in.Status = strings.TrimSpace(in.Status)
+	if in.Status == "" {
+		in.Status = "วันหยุด/ปิดร้าน"
+	}
+	in.Detail = strings.TrimSpace(in.Detail)
+
+	var id int64
+	err = s.pool.QueryRow(r.Context(), `
+INSERT INTO calendar_holidays (category, title, start_date, end_date, status, detail, source_url)
+VALUES ($1, $2, $3::date, $4::date, $5, $6, '')
+ON CONFLICT (category, start_date, title) DO UPDATE SET
+  end_date = EXCLUDED.end_date,
+  status   = EXCLUDED.status,
+  detail   = EXCLUDED.detail
+RETURNING id`,
+		in.Category, in.Title, sDate.Format("2006-01-02"), eDate.Format("2006-01-02"), in.Status, in.Detail,
+	).Scan(&id)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "db_error", "บันทึกวันหยุดไม่สำเร็จ")
+		return
+	}
+	writeData(w, http.StatusCreated, map[string]any{"id": id})
+}
+
+func (s *Server) handleCalendarHolidayDelete(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
+	if err != nil || id <= 0 {
+		writeError(w, http.StatusBadRequest, "invalid_id", "รหัสไม่ถูกต้อง")
+		return
+	}
+	tag, err := s.pool.Exec(r.Context(), `DELETE FROM calendar_holidays WHERE id = $1`, id)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "db_error", "ลบวันหยุดไม่สำเร็จ")
+		return
+	}
+	if tag.RowsAffected() == 0 {
+		writeError(w, http.StatusNotFound, "not_found", "ไม่พบรายการวันหยุดนี้")
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
