@@ -46,7 +46,7 @@ export function PosPaymentBlock({
       <PosField
         label="วิธีชำระเงิน"
         htmlFor="pos-payment-method"
-        hint="รายการมาจากตาราง payment_methods ในระบบ"
+        hint="เลือกช่องทางที่ลูกค้าใช้ชำระเงิน"
         error={fieldErrors.payment_method_code}
       >
         <FilterSelect
@@ -76,7 +76,7 @@ export function PosPaymentBlock({
             min={0}
             step="0.01"
             inputMode="decimal"
-            className="tabular-nums"
+            className="tabular-nums focus:border-ring focus:outline focus:outline-2 focus:outline-offset-1 focus:outline-ring focus-visible:outline focus-visible:outline-ring"
             value={amountValue}
             disabled={disabled}
             aria-invalid={!!amountError}

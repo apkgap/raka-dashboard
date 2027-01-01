@@ -121,7 +121,7 @@ export function PosLineControl({
         <label htmlFor={id} className="text-sm font-medium">
           {label}
         </label>
-        <div className="flex h-10 items-stretch overflow-hidden rounded-lg border border-input bg-background tabular-nums focus-within:ring-2 focus-within:ring-ring">
+        <div className="flex h-10 items-stretch overflow-hidden rounded-lg border border-input bg-transparent tabular-nums focus-within:outline focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-ring">
           <button
             type="button"
             className="w-9 shrink-0 border-r text-lg hover:bg-muted disabled:opacity-40"

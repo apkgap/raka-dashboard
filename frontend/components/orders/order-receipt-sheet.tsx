@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { RiDownloadLine, RiLoader4Line, RiPrinterLine } from "@remixicon/react";
 
 import { getPaymentSettings } from "@/lib/api/payments";
@@ -41,8 +41,87 @@ export function OrderReceiptSheet({
 
   const docNo = receiptDocNo(order.order_no, order.sale_day);
 
+  const autoPrint = useRef(false);
   useEffect(() => {
-    if (!open) return;
+    // Only the tab that just saved this order should open the print dialog.
+    const key = "pos-receipt:" + order.order_no;
+    try {
+      const created = Number(sessionStorage.getItem(key));
+      if (!created) return;
+      sessionStorage.removeItem(key);
+      if (Date.now() - created > 120000) return;
+    } catch {
+      return;
+    }
+    autoPrint.current = true;
+    setFormat("a4");
+    onOpenChange(true);
+  }, [order.order_no, onOpenChange]);
+
+  useEffect(() => {
+    if (
+      !open ||
+      !autoPrint.current ||
+      !previewUrl ||
+      rendering ||
+      !settingsLoaded
+    )
+      return;
+    // Print the rendered receipt alone, without opening a second browser tab.
+    const frame = document.createElement("iframe");
+    frame.title = "ใบเสร็จรับเงิน";
+    frame.style.cssText =
+      "position:fixed;left:-10000px;width:794px;height:1123px;border:0";
+    document.body.appendChild(frame);
+    const target = frame.contentWindow;
+    if (!target) {
+      frame.remove();
+      autoPrint.current = false;
+      setDownloadError("เปิดหน้าพิมพ์ไม่ได้ กรุณากดพิมพ์อีกครั้ง");
+      return;
+    }
+    const doc = target.document;
+    doc.title = "ใบเสร็จรับเงิน " + docNo;
+    const style = doc.createElement("style");
+    style.textContent =
+      "@page{size:A4 portrait;margin:0}body{margin:0}img{display:block;width:100%;max-height:296.8mm;object-fit:contain}";
+    doc.head.appendChild(style);
+    const image = doc.createElement("img");
+    image.alt = doc.title;
+    doc.body.appendChild(image);
+    let cancelled = false;
+    const fail = () => {
+      if (cancelled) return;
+      autoPrint.current = false;
+      setDownloadError("เปิดหน้าพิมพ์ไม่ได้ กรุณากดพิมพ์อีกครั้ง");
+    };
+    image.onerror = fail;
+    image.onload = () => {
+      if (cancelled || !autoPrint.current) return;
+      autoPrint.current = false;
+      target.onafterprint = () => {
+        if (!cancelled) onOpenChange(false);
+      };
+      try {
+        target.focus();
+        target.print();
+      } catch {
+        fail();
+      }
+    };
+    image.src = previewUrl;
+    return () => {
+      cancelled = true;
+      frame.remove();
+    };
+  }, [open, previewUrl, rendering, settingsLoaded, docNo, onOpenChange]);
+
+  useEffect(() => {
+    if (!open) {
+      setPreviewUrl(null);
+      setSettingsLoaded(false);
+      return;
+    }
     setDownloadError(null);
     setSettingsLoaded(false);
     const controller = new AbortController();
@@ -88,7 +167,9 @@ export function OrderReceiptSheet({
         if (!cancelled) {
           setPreviewUrl(null);
           setDownloadError(
-            err instanceof Error ? err.message : "สร้างตัวอย่างใบเสร็จไม่สำเร็จ",
+            err instanceof Error
+              ? err.message
+              : "สร้างตัวอย่างใบเสร็จไม่สำเร็จ",
           );
         }
       })
@@ -99,7 +180,15 @@ export function OrderReceiptSheet({
     return () => {
       cancelled = true;
     };
-  }, [open, settingsLoaded, format, detail, shopName, deliveryChannelLabel, settings]);
+  }, [
+    open,
+    settingsLoaded,
+    format,
+    detail,
+    shopName,
+    deliveryChannelLabel,
+    settings,
+  ]);
 
   async function handleDownload() {
     setBusy(true);
@@ -169,7 +258,10 @@ export function OrderReceiptSheet({
       desktopCentered
       footer={{
         secondary: (
-          <div id="order-receipt-actions" className="flex w-full flex-wrap gap-2 sm:w-auto">
+          <div
+            id="order-receipt-actions"
+            className="flex w-full flex-wrap gap-2 sm:w-auto"
+          >
             <Button
               id="order-receipt-download-btn"
               type="button"
@@ -204,7 +296,8 @@ export function OrderReceiptSheet({
         cancelLabel: "ปิดหน้าต่าง",
       }}
     >
-      <div data-testid="orders-order-receipt-sheet-div-1"
+      <div
+        data-testid="orders-order-receipt-sheet-div-1"
         id="order-receipt-format-tabs"
         role="tablist"
         aria-label="เลือกรูปแบบใบเสร็จ"
@@ -218,7 +311,8 @@ export function OrderReceiptSheet({
         ).map((tab) => {
           const active = format === tab.id;
           return (
-            <button data-testid="orders-order-receipt-sheet-button-1"
+            <button
+              data-testid="orders-order-receipt-sheet-button-1"
               id={`order-receipt-format-${tab.id}`}
               key={tab.id}
               type="button"
@@ -238,13 +332,31 @@ export function OrderReceiptSheet({
       </div>
 
       {downloadError && (
-        <Alert data-testid="orders-order-receipt-sheet-Alert-1" className="orders-order-receipt-sheet-Alert-1" id="order-receipt-error" variant="destructive">
-          <AlertTitle data-testid="orders-order-receipt-sheet-AlertTitle-1" className="orders-order-receipt-sheet-AlertTitle-1" id="order-receipt-error-title">เกิดข้อผิดพลาด</AlertTitle>
-          <AlertDescription data-testid="orders-order-receipt-sheet-AlertDescription-1" className="orders-order-receipt-sheet-AlertDescription-1" id="order-receipt-error-desc">{downloadError}</AlertDescription>
+        <Alert
+          data-testid="orders-order-receipt-sheet-Alert-1"
+          className="orders-order-receipt-sheet-Alert-1"
+          id="order-receipt-error"
+          variant="destructive"
+        >
+          <AlertTitle
+            data-testid="orders-order-receipt-sheet-AlertTitle-1"
+            className="orders-order-receipt-sheet-AlertTitle-1"
+            id="order-receipt-error-title"
+          >
+            เกิดข้อผิดพลาด
+          </AlertTitle>
+          <AlertDescription
+            data-testid="orders-order-receipt-sheet-AlertDescription-1"
+            className="orders-order-receipt-sheet-AlertDescription-1"
+            id="order-receipt-error-desc"
+          >
+            {downloadError}
+          </AlertDescription>
         </Alert>
       )}
 
-      <div data-testid="orders-order-receipt-sheet-div-2"
+      <div
+        data-testid="orders-order-receipt-sheet-div-2"
         id="order-receipt-preview-wrap"
         className={
           format === "thermal80"
@@ -253,7 +365,8 @@ export function OrderReceiptSheet({
         }
       >
         {rendering || !previewUrl ? (
-          <Skeleton data-testid="orders-order-receipt-sheet-Skeleton-1"
+          <Skeleton
+            data-testid="orders-order-receipt-sheet-Skeleton-1"
             id="order-receipt-skeleton"
             className={
               format === "thermal80"
@@ -263,7 +376,8 @@ export function OrderReceiptSheet({
           />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
-          <img data-testid="orders-order-receipt-sheet-img-1"
+          <img
+            data-testid="orders-order-receipt-sheet-img-1"
             id="order-receipt-preview-img"
             src={previewUrl}
             alt={`ตัวอย่างใบเสร็จรับเงิน ${docNo}`}

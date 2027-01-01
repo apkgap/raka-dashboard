@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { PosPaymentBlock } from "@/components/pos/payment-block";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   RiBox3Line,
@@ -20,6 +22,7 @@ import { uploadOrderAttachment } from "@/lib/api/attachments";
 import { createOrder } from "@/lib/api/orders";
 import {
   formatBahtInput,
+  parseBahtInput,
   formatCount,
   formatTHB,
   toDateInput,
@@ -133,7 +136,13 @@ export default function NewOrderPage() {
 
   const [draftRef, setDraftRef] = useState(makeDraftRef);
   const [summaryOpen, setSummaryOpen] = useState(false);
-  const [step, setStep] = useState<1 | 2>(1);
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [methodCode, setMethodCode] = useState("");
+  const [amountInput, setAmountInput] = useState<string | null>(null);
+  const [reference, setReference] = useState("");
+  const [failedPhotos, setFailedPhotos] = useState(0);
+  const submitting = useRef(false);
+  const router = useRouter();
   const [desktop, setDesktop] = useState(false);
   useEffect(() => {
     const query = window.matchMedia("(min-width: 1280px)");
@@ -150,6 +159,23 @@ export default function NewOrderPage() {
   const [saving, setSaving] = useState(false);
   const [submitError, setSubmitError] = useState<Error | null>(null);
   const [result, setResult] = useState<CreateOrderResponse | null>(null);
+
+  useEffect(() => {
+    if (!result) return;
+    const orderNo = result.order.order.order_no;
+    const timer = window.setTimeout(
+      () => {
+        try {
+          sessionStorage.setItem("pos-receipt:" + orderNo, String(Date.now()));
+        } catch {
+          /* Receipt remains available on the order. */
+        }
+        router.replace("/orders/" + encodeURIComponent(orderNo));
+      },
+      failedPhotos ? 3200 : 1400,
+    );
+    return () => window.clearTimeout(timer);
+  }, [result, router, failedPhotos]);
 
   useEffect(() => {
     if (!allowed) {
@@ -264,6 +290,9 @@ export default function NewOrderPage() {
       line.qty < 1,
   );
 
+  const amountSatang =
+    amountInput === null ? previewTotalSatang : parseBahtInput(amountInput);
+  const amountInvalid = amountSatang === null || amountSatang < 0;
   const canOpenPayment =
     canWrite &&
     !!customer &&
@@ -319,6 +348,10 @@ export default function NewOrderPage() {
 
   function resetDraft() {
     setStep(1);
+    setMethodCode("");
+    setAmountInput(null);
+    setReference("");
+    setFailedPhotos(0);
     setCustomer(null);
     setLines([]);
     setSaleDate(toDateInput(new Date()));
@@ -366,7 +399,7 @@ export default function NewOrderPage() {
   }
 
   function openPayment() {
-    if (!canOpenPayment) {
+    if (!canOpenPayment || amountInvalid || result) {
       return;
     }
     setSubmitError(null);
@@ -377,13 +410,18 @@ export default function NewOrderPage() {
 
   function handlePaymentOpenChange(next: boolean) {
     setPaymentOpen(next);
-    if (!next && desktop && Object.keys(fieldErrors.rows).length) setStep(1);
-    if (!next && result) {
-      resetDraft();
-    }
+    if (!next && Object.keys(fieldErrors.rows).length) changeStep(1);
+    else if (
+      !next &&
+      (fieldErrors.rest.sale_date ||
+        fieldErrors.rest.delivery_channel_code ||
+        fieldErrors.rest.notes)
+    )
+      changeStep(2);
   }
 
   async function handleSubmit(payment: PaymentSubmit) {
+    if (submitting.current || result) return;
     setSubmitError(null);
 
     if (!customer) {
@@ -447,9 +485,11 @@ export default function NewOrderPage() {
           : null,
     };
 
+    submitting.current = true;
     setSaving(true);
     try {
       const response = await createOrder(input);
+      let failures = 0;
       if (photos.length > 0) {
         const orderRef =
           response.order.order.order_no || response.order.order.id;
@@ -462,12 +502,16 @@ export default function NewOrderPage() {
               "evidence",
             );
           } catch {
-            // Do not fail the already-created order if an optional photo upload fails.
+            failures++;
           }
         }
       }
+      setFailedPhotos(failures);
+      setPaymentOpen(false);
       setResult(response);
+      photos.forEach((photo) => URL.revokeObjectURL(photo.previewUrl));
     } catch (err: unknown) {
+      submitting.current = false;
       setSubmitError(
         err instanceof Error ? err : new Error("บันทึกออเดอร์ไม่สำเร็จ"),
       );
@@ -526,10 +570,19 @@ export default function NewOrderPage() {
 
   const canContinue =
     !!customer && lines.length > 0 && !linesInvalid && !saving;
-  function changeStep(next: 1 | 2) {
+  function changeStep(next: 1 | 2 | 3) {
+    setSummaryOpen(false);
     setStep(next);
     window.scrollTo({ top: 0, behavior: "instant" });
     document.getElementById("pos-step-" + next)?.focus({ preventScroll: true });
+  }
+  const nextLabel = step === 1 ? "รายละเอียดออเดอร์" : "ข้อมูลชำระเงิน";
+  const canAdvance =
+    step === 1 ? canContinue : canOpenPayment && (step !== 3 || !amountInvalid);
+  function advance() {
+    if (!canAdvance) return;
+    if (step === 3) openPayment();
+    else changeStep(step === 1 ? 2 : 3);
   }
   const checkout = (
     <>
@@ -577,53 +630,37 @@ export default function NewOrderPage() {
                 : "ตรวจสอบราคาและต้นทุนสินค้า"}
           </p>
         )}
-        {desktop && step === 1 ? (
-          <Button
-            id="pos-next"
-            className="h-12 w-full bg-[#1f3826] text-base text-[#f0e3c2] hover:bg-[#294a33]"
-            disabled={!canContinue}
-            onClick={() => changeStep(2)}
-          >
-            ถัดไป · รายละเอียดออเดอร์ <RiArrowRightLine className="size-4" />
-          </Button>
-        ) : (
-          <div className="flex gap-2">
-            {desktop && (
-              <Button
-                variant="outline"
-                className="h-12"
-                onClick={() => changeStep(1)}
-                disabled={saving}
-              >
-                <RiArrowLeftLine className="size-4" />
-                ย้อนกลับ
-              </Button>
-            )}
+        <div className="flex gap-2">
+          {step !== 1 && (
             <Button
-              data-testid="orders-new-Button-1"
-              id="orders-new-Button-1"
-              className="flex-1 h-12 bg-[#1f3826] text-[#f0e3c2] text-base hover:bg-[#294a33]"
-              onClick={openPayment}
-              disabled={!canOpenPayment}
-              title={
-                !canWrite
-                  ? "การบันทึกออเดอร์เปิดให้ owner, admin และ manager เท่านั้น"
-                  : !customer
-                    ? "เลือกลูกค้าก่อน"
-                    : lines.length === 0
-                      ? "เพิ่มสินค้าอย่างน้อย 1 รายการก่อน"
-                      : undefined
-              }
+              variant="outline"
+              className="h-12"
+              onClick={() => changeStep(step === 3 ? 2 : 1)}
+              disabled={saving}
             >
-              <RiBankCardLine
-                data-testid="orders-new-RiBankCardLine-1"
-                id="orders-new-RiBankCardLine-1"
-                className="h-4 w-4"
-              />
-              ชำระเงิน
+              <RiArrowLeftLine className="size-4" />
+              ย้อนกลับ
             </Button>
-          </div>
-        )}
+          )}
+          <Button
+            id={step === 3 ? "orders-new-Button-1" : "pos-next"}
+            className="h-12 flex-1 bg-[#1f3826] text-base text-[#f0e3c2] hover:bg-[#294a33]"
+            onClick={advance}
+            disabled={!canAdvance}
+          >
+            {step === 3 ? (
+              <>
+                <RiBankCardLine className="size-4" />
+                ชำระเงิน
+              </>
+            ) : (
+              <>
+                ถัดไป · {nextLabel}
+                <RiArrowRightLine className="size-4" />
+              </>
+            )}
+          </Button>
+        </div>
       </div>
     </>
   );
@@ -637,38 +674,43 @@ export default function NewOrderPage() {
       data-testid="orders-new-div-3"
       className="flex min-w-0 flex-col gap-3 pb-32 xl:pb-0"
     >
-      {desktop && (
-        <div className="flex items-center justify-between gap-3">
-          <nav
-            aria-label="ขั้นตอนสร้างออเดอร์"
-            className="flex items-center gap-1 rounded-xl border bg-card p-1"
-          >
-            {(["ลูกค้าและสินค้า", "รายละเอียดและหลักฐาน"] as const).map(
-              (label, i) => {
-                const number = i === 0 ? 1 : 2;
-                return (
-                  <button
-                    key={label}
-                    type="button"
-                    id={"pos-step-" + number}
-                    aria-current={step === number ? "step" : undefined}
-                    aria-controls={"pos-panel-" + number}
-                    disabled={saving || (number === 2 && !canContinue)}
-                    onClick={() => changeStep(number)}
-                    className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted focus-visible:outline-ring disabled:opacity-60 aria-[current=step]:bg-primary aria-[current=step]:text-primary-foreground"
-                  >
-                    <span className="grid size-5 place-items-center rounded-full border border-current text-xs">
-                      {number}
-                    </span>
-                    {label}
-                  </button>
-                );
-              },
-            )}
-          </nav>
-          {actions}
-        </div>
-      )}
+      <div className="flex items-center justify-between gap-3">
+        <nav
+          aria-label="ขั้นตอนสร้างออเดอร์"
+          className="flex w-full items-center gap-1 rounded-xl border bg-card p-1 xl:w-auto"
+        >
+          {(
+            ["ลูกค้าและสินค้า", "รายละเอียดและหลักฐาน", "ชำระเงิน"] as const
+          ).map((label, i) => {
+            const number = i === 0 ? 1 : i === 1 ? 2 : 3;
+            return (
+              <button
+                key={label}
+                type="button"
+                id={"pos-step-" + number}
+                aria-current={step === number ? "step" : undefined}
+                aria-controls={"pos-panel-" + number}
+                disabled={
+                  saving ||
+                  (number === 2 && !canContinue) ||
+                  (number === 3 && (step === 1 || !canOpenPayment))
+                }
+                onClick={() => changeStep(number)}
+                className="flex flex-1 items-center justify-center gap-1 rounded-lg px-1 py-2 text-xs font-medium text-muted-foreground sm:gap-2 sm:px-3 sm:text-sm xl:flex-none transition-colors hover:bg-muted focus-visible:outline-ring disabled:opacity-60 aria-[current=step]:bg-primary aria-[current=step]:text-primary-foreground"
+              >
+                <span className="grid size-5 place-items-center rounded-full border border-current text-xs">
+                  {number}
+                </span>
+                <span className="hidden sm:inline">{label}</span>
+                <span className="sm:hidden">
+                  {["รายการ", "รายละเอียด", "ชำระเงิน"][i]}
+                </span>
+              </button>
+            );
+          })}
+        </nav>
+        {desktop && actions}
+      </div>
 
       {dimensionsError && (
         <LoadError
@@ -780,11 +822,7 @@ export default function NewOrderPage() {
           data-testid="orders-new-div-5"
           className="flex min-w-0 flex-col gap-3"
         >
-          <div
-            id="pos-panel-1"
-            hidden={desktop && step !== 1}
-            className="space-y-3"
-          >
+          <div id="pos-panel-1" hidden={step !== 1} className="space-y-3">
             <Card
               data-testid="orders-new-Card-1"
               id="orders-new-Card-1"
@@ -906,22 +944,8 @@ export default function NewOrderPage() {
               </CardContent>
             </Card>
           </div>
-          <div
-            id="pos-panel-2"
-            hidden={desktop && step !== 2}
-            className="space-y-3"
-          >
-            <details
-              className="group rounded-xl border bg-card shadow-sm"
-              open={
-                desktop ||
-                !!(
-                  fieldErrors.rest.sale_date ||
-                  fieldErrors.rest.delivery_channel_code ||
-                  fieldErrors.rest.notes
-                )
-              }
-            >
+          <div id="pos-panel-2" hidden={step !== 2} className="space-y-3">
+            <details className="group rounded-xl border bg-card shadow-sm" open>
               <summary className="flex cursor-pointer list-none items-center justify-between p-4 font-semibold [&::-webkit-details-marker]:hidden">
                 รายละเอียดออเดอร์
                 <RiArrowDownSLine className="size-5 group-open:rotate-180" />
@@ -994,10 +1018,7 @@ export default function NewOrderPage() {
                 </PosField>
               </CardContent>
             </details>
-            <details
-              open={desktop}
-              className="group rounded-xl border bg-card shadow-sm"
-            >
+            <details open className="group rounded-xl border bg-card shadow-sm">
               <summary className="flex cursor-pointer list-none items-center justify-between p-4 font-semibold [&::-webkit-details-marker]:hidden">
                 รูปภาพ / หลักฐาน ({photos.length})
                 <RiArrowDownSLine className="size-5 group-open:rotate-180" />
@@ -1011,6 +1032,40 @@ export default function NewOrderPage() {
               </CardContent>
             </details>
           </div>
+          <Card id="pos-panel-3" hidden={step !== 3}>
+            <CardHeader className="p-4">
+              <CardTitle className="flex items-center gap-2">
+                <RiBankCardLine className="size-5" />
+                ข้อมูลชำระเงิน
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4 px-4 pb-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-muted/40 p-3">
+                <span className="break-words">{customer?.name}</span>
+                <strong>{formatTHB(previewTotalSatang)}</strong>
+              </div>
+              <PosPaymentBlock
+                methods={dimensions?.payment_methods ?? []}
+                methodCode={methodCode}
+                onMethodChange={setMethodCode}
+                amountValue={amountInput ?? formatBahtInput(previewTotalSatang)}
+                onAmountChange={setAmountInput}
+                reference={reference}
+                onReferenceChange={setReference}
+                totalSatang={previewTotalSatang}
+                amountSatang={amountSatang}
+                amountTouched={amountInput !== null}
+                onUseTotal={() => setAmountInput(null)}
+                fieldErrors={fieldErrors.rest}
+                disabled={saving}
+              />
+              {amountInvalid && (
+                <p role="alert" className="text-sm text-destructive">
+                  กรอกยอดรับชำระตั้งแต่ 0 บาท
+                </p>
+              )}
+            </CardContent>
+          </Card>
           {!desktop && actions}
         </div>
 
@@ -1047,11 +1102,20 @@ export default function NewOrderPage() {
                 id="orders-new-mobile-pay-button"
                 data-testid="orders-new-mobile-pay-button"
                 className="h-12 w-[46%] shrink-0 bg-[#1f3826] text-base text-[#f0e3c2] hover:bg-[#294a33]"
-                onClick={openPayment}
-                disabled={!canOpenPayment}
+                onClick={advance}
+                disabled={!canAdvance}
               >
-                <RiBankCardLine className="size-5" />
-                ชำระเงิน
+                {step === 3 ? (
+                  <>
+                    <RiBankCardLine className="size-5" />
+                    ชำระเงิน
+                  </>
+                ) : (
+                  <>
+                    ถัดไป
+                    <RiArrowRightLine className="size-4" />
+                  </>
+                )}
               </Button>
             </div>
           </div>
@@ -1086,21 +1150,42 @@ export default function NewOrderPage() {
         desktopCentered
         open={paymentOpen}
         onOpenChange={handlePaymentOpenChange}
-        totalSatang={previewTotalSatang}
+        payment={{
+          amountSatang: amountSatang ?? 0,
+          methodCode,
+          reference: reference.trim(),
+        }}
         draftRef={draftRef}
         shopName={SHOP_NAME}
         saleDate={saleDate}
         deliveryChannelLabel={deliveryChannelLabel}
-        methods={dimensions?.payment_methods ?? []}
-        initialMethodCode=""
-        initialReference=""
         saving={saving}
         submitError={submitError}
-        fieldErrors={fieldErrors.rest}
-        result={result}
         onSubmit={handleSubmit}
-        onNewOrder={resetDraft}
       />
+      <Dialog.Root open={!!result}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50" />
+          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(90vw,390px)] -translate-x-1/2 -translate-y-1/2 space-y-2 rounded-2xl border bg-card p-6 text-center shadow-lg">
+            <Dialog.Title className="text-xl font-semibold">
+              บันทึกออเดอร์สำเร็จ
+            </Dialog.Title>
+            <Dialog.Description>
+              {result?.order.order.order_no} · กำลังเปิดใบเสร็จเพื่อพิมพ์
+            </Dialog.Description>
+            {failedPhotos > 0 && (
+              <p className="text-destructive">
+                อัปโหลดไม่สำเร็จ {failedPhotos} รูป
+                กรุณาแนบอีกครั้งในหน้าออเดอร์
+              </p>
+            )}
+            {result?.summary?.below_cost && <p>มีรายการขายต่ำกว่าต้นทุน</p>}
+            {result && !result.stock_deducted && (
+              <p className="text-sm text-muted-foreground">ยังไม่ได้ตัดสต็อก</p>
+            )}
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
     </div>
   );
 }

@@ -90,7 +90,7 @@ export function PosOrderSummary({
     const invalid =
       (bahtOrZero(value) ?? -1) < 0 || (discount && discountSatang > limit);
     return (
-      <div className="pt-2 xl:pt-0">
+      <div className="pt-3 xl:pt-2.5">
         <div
           id={`pos-order-summary-div-1-${id}`}
           data-testid="pos-order-summary-div-1"
@@ -116,7 +116,7 @@ export function PosOrderSummary({
               min={0}
               step="0.01"
               inputMode="decimal"
-              className="h-9 bg-background text-right text-base tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+              className="h-9 bg-transparent shadow-none focus:border-ring focus:outline focus:outline-2 focus:outline-offset-1 focus:outline-ring focus-visible:outline focus-visible:outline-ring text-right text-base tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
               onFocus={(e) => e.target.select()}
               value={value}
               disabled={disabled}
@@ -169,7 +169,7 @@ export function PosOrderSummary({
               id={`pos-order-summary-div-5-${row.label}`}
               data-testid="pos-order-summary-div-5"
               key={row.label}
-              className="flex items-center justify-between gap-3 border-b py-2 xl:py-1 last:border-b-0"
+              className="flex items-center justify-between gap-3 border-b py-2 last:border-b-0"
             >
               <span
                 id={`pos-order-summary-span-1-${row.label}`}
@@ -220,10 +220,10 @@ export function PosOrderSummary({
           <div
             id="pos-profit"
             className={
-              "mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg border px-3 py-2.5 font-semibold " +
+              "mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg border px-3 py-2.5 font-semibold " +
               (profit !== null && profit < 0
                 ? "border-destructive/30 bg-destructive/10 text-destructive"
-                : "border-[#b99a55]/50 bg-[#343e23] text-[#f4d990] shadow-[0_2px_10px_rgba(191,148,54,0.28),inset_0_1px_4px_rgba(250,214,123,0.14)] dark:bg-[#2b351e] dark:text-[#f7dc99]")
+                : "border-[#b99a55]/50 bg-[#343e23] text-[#f4d990] drop-shadow-[0_2px_4px_rgba(191,148,54,0.28)] dark:drop-shadow-none shadow-[0_2px_10px_rgba(191,148,54,0.28),inset_0_1px_4px_rgba(250,214,123,0.14)] dark:bg-[#2b351e] dark:text-[#f7dc99]")
             }
           >
             <span>
