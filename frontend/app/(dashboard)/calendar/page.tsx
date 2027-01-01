@@ -482,12 +482,11 @@ export default function CalendarPage() {
                   {next7Days.map((day) => {
                     const isSelected = day === weekActiveDay;
                     const dayNum = Number(day.slice(-2));
-                    const weekdayShort = new Date(day).toLocaleDateString("th-TH", {
-                      weekday: "short",
-                      timeZone: "Asia/Bangkok",
-                    });
-                    const hasItems = events.some(
-                      (e) => visible.includes(e.category) && includesDay(e, day),
+                    const weekdayIdx = (new Date(`${day}T00:00:00Z`).getUTCDay() + 6) % 7;
+                    const weekdayShort = weekdays[weekdayIdx];
+                    const dayCats = categories.filter((c) =>
+                      visible.includes(c) &&
+                      events.some((e) => e.category === c && includesDay(e, day)),
                     );
                     return (
                       <button
@@ -513,17 +512,18 @@ export default function CalendarPage() {
                         >
                           {weekdayShort}
                         </span>
-                        <span
-                          className={cn(
-                            "mt-1 h-1 w-1 rounded-full",
-                            hasItems
-                              ? isSelected
-                                ? "bg-primary-foreground"
-                                : "bg-primary"
-                              : "bg-transparent",
-                          )}
-                          aria-hidden
-                        />
+                        <span className="mt-1 flex h-1.5 items-center justify-center gap-0.5" aria-hidden>
+                          {dayCats.map((c) => (
+                            <span
+                              key={c}
+                              className={cn(
+                                "h-1.5 w-1.5 rounded-full",
+                                colors[c].dot,
+                                isSelected && "ring-1 ring-primary-foreground/60",
+                              )}
+                            />
+                          ))}
+                        </span>
                       </button>
                     );
                   })}
