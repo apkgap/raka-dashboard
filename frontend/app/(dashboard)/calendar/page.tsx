@@ -853,6 +853,11 @@ export default function CalendarPage() {
                     <h3 className="flex items-center gap-2 whitespace-pre-wrap font-medium [overflow-wrap:anywhere]">
                       {isHolidayCat(e.category) && <FlagIcon category={e.category} />}
                       <span>{e.title}</span>
+                      <span
+                        className={cn("h-2 w-2 shrink-0 rounded-full", colors[e.category].dot)}
+                        title={colors[e.category].name}
+                        aria-hidden
+                      />
                     </h3>
                     <div className="flex shrink-0 items-center gap-1">
                       {e.category === "note" ? (
