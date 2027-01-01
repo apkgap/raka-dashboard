@@ -867,6 +867,7 @@ export default function NewOrderPage() {
                       desktopCentered
                       dimensions={dimensions}
                       disabled={!canWrite || saving}
+                      triggerClassName="h-11"
                       onCreated={(created) => {
                         setSubmitError(null);
                         setCustomer(customerToListItem(created));
@@ -924,6 +925,7 @@ export default function NewOrderPage() {
                     <CreateProductSheet
                       desktopCentered
                       disabled={!canWrite || saving}
+                      triggerClassName="h-11"
                       onCreated={(product) => handleAddProduct(product)}
                     />
                   }
