@@ -7,6 +7,7 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -175,6 +176,85 @@ func putObjectR2(ctx context.Context, objectKey string, contentType string, data
 		return publicURL + "/" + strings.TrimLeft(objectKey, "/"), nil
 	}
 	return "r2:" + strings.TrimLeft(objectKey, "/"), nil
+}
+
+// getObjectR2 fetches a private object from Cloudflare R2 using pure-Go AWS SigV4.
+func getObjectR2(ctx context.Context, objectKey string) ([]byte, string, error) {
+	accountID := strings.TrimSpace(os.Getenv("R2_ACCOUNT_ID"))
+	accessKey := strings.TrimSpace(os.Getenv("R2_ACCESS_KEY_ID"))
+	secretKey := strings.TrimSpace(os.Getenv("R2_SECRET_ACCESS_KEY"))
+	bucket := strings.TrimSpace(os.Getenv("R2_BUCKET"))
+
+	host := fmt.Sprintf("%s.r2.cloudflarestorage.com", accountID)
+	canonicalURI := "/" + bucket + "/" + strings.TrimLeft(objectKey, "/")
+	endpoint := "https://" + host + canonicalURI
+
+	now := time.Now().UTC()
+	amzDate := now.Format("20060102T150405Z")
+	dateStamp := now.Format("20060102")
+	emptyHash := sha256Hex(nil)
+
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
+	if err != nil {
+		return nil, "", err
+	}
+	req.Host = host
+	req.Header.Set("X-Amz-Content-Sha256", emptyHash)
+	req.Header.Set("X-Amz-Date", amzDate)
+
+	canonicalHeaders := fmt.Sprintf("host:%s\nx-amz-content-sha256:%s\nx-amz-date:%s\n",
+		host, emptyHash, amzDate)
+	signedHeaders := "host;x-amz-content-sha256;x-amz-date"
+	canonicalRequest := strings.Join([]string{
+		http.MethodGet,
+		canonicalURI,
+		"",
+		canonicalHeaders,
+		signedHeaders,
+		emptyHash,
+	}, "\n")
+
+	region := "auto"
+	service := "s3"
+	credentialScope := fmt.Sprintf("%s/%s/%s/aws4_request", dateStamp, region, service)
+	stringToSign := strings.Join([]string{
+		"AWS4-HMAC-SHA256",
+		amzDate,
+		credentialScope,
+		sha256Hex([]byte(canonicalRequest)),
+	}, "\n")
+
+	kDate := hmacSHA256([]byte("AWS4"+secretKey), dateStamp)
+	kRegion := hmacSHA256(kDate, region)
+	kService := hmacSHA256(kRegion, service)
+	kSigning := hmacSHA256(kService, "aws4_request")
+	signature := hex.EncodeToString(hmacSHA256(kSigning, stringToSign))
+
+	authHeader := fmt.Sprintf("AWS4-HMAC-SHA256 Credential=%s/%s, SignedHeaders=%s, Signature=%s",
+		accessKey, credentialScope, signedHeaders, signature)
+	req.Header.Set("Authorization", authHeader)
+
+	client := &http.Client{Timeout: 15 * time.Second}
+	resp, err := client.Do(req)
+	if err != nil {
+		return nil, "", err
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode == http.StatusNotFound {
+		return nil, "", os.ErrNotExist
+	}
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		body, _ := io.ReadAll(io.LimitReader(resp.Body, 512))
+		return nil, "", fmt.Errorf("r2 get failed (%d): %s", resp.StatusCode, strings.TrimSpace(string(body)))
+	}
+
+	data, err := io.ReadAll(io.LimitReader(resp.Body, 10*1024*1024))
+	if err != nil {
+		return nil, "", err
+	}
+	ct := resp.Header.Get("Content-Type")
+	return data, ct, nil
 }
 
 func (s *Server) handleOrderAttachmentList(w http.ResponseWriter, r *http.Request) {
@@ -391,14 +471,42 @@ func (s *Server) handleAttachmentFile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Serve from local disk first when present.
 	path := filepath.Join(attachmentDir(), name)
-	info, err := os.Stat(path)
-	if err != nil || info.IsDir() {
-		writeError(w, http.StatusNotFound, "image_not_found", "image not found")
+	if info, err := os.Stat(path); err == nil && !info.IsDir() {
+		w.Header().Set("Cache-Control", "private, max-age=3600")
+		w.Header().Set("Content-Type", imageContentType(name))
+		http.ServeFile(w, r, path)
 		return
 	}
 
-	w.Header().Set("Cache-Control", "private, max-age=3600")
-	w.Header().Set("Content-Type", imageContentType(name))
-	http.ServeFile(w, r, path)
+	// Fall back to private Cloudflare R2 when configured.
+	if r2Configured() {
+		var storedPath string
+		err := s.pool.QueryRow(r.Context(), `
+SELECT path
+FROM attachments
+WHERE path = 'r2:' || $1 OR path LIKE 'r2:%/' || $1
+LIMIT 1`, name).Scan(&storedPath)
+		if err == nil && strings.HasPrefix(storedPath, "r2:") {
+			objectKey := strings.TrimPrefix(storedPath, "r2:")
+			data, ct, getErr := getObjectR2(r.Context(), objectKey)
+			if getErr == nil {
+				if ct == "" {
+					ct = imageContentType(name)
+				}
+				w.Header().Set("Cache-Control", "private, max-age=3600")
+				w.Header().Set("Content-Type", ct)
+				w.Header().Set("X-Content-Type-Options", "nosniff")
+				w.WriteHeader(http.StatusOK)
+				_, _ = w.Write(data)
+				return
+			}
+			if !errors.Is(getErr, os.ErrNotExist) {
+				s.log.Error("fetch attachment from r2", "key", objectKey, "error", getErr)
+			}
+		}
+	}
+
+	writeError(w, http.StatusNotFound, "image_not_found", "image not found")
 }
