@@ -4,7 +4,12 @@ export type User = {
   id: number;
   email: string;
   role: Role;
+  display_name?: string;
+  phone?: string;
+  bio?: string;
   avatar_url?: string;
+  last_login_at?: string;
+  created_at?: string;
 };
 
 export type SalesPoint = {

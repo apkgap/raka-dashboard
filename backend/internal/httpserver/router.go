@@ -57,6 +57,11 @@ func (s *Server) routes() http.Handler {
 			r.Get("/auth/avatar", s.handleGetAvatar)
 			r.Post("/auth/avatar", s.handleUploadAvatar)
 			r.Delete("/auth/avatar", s.handleDeleteAvatar)
+			r.Patch("/auth/profile", s.handleUpdateProfile)
+			r.Post("/auth/password", s.handleChangePassword)
+			r.Get("/auth/sessions", s.handleListSessions)
+			r.Delete("/auth/sessions/{ref}", s.handleRevokeSession)
+			r.Post("/auth/sessions/revoke-others", s.handleRevokeOtherSessions)
 		})
 
 		r.Group(func(r chi.Router) {

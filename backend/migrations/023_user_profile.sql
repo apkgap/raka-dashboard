@@ -1,0 +1,11 @@
+-- +goose Up
+ALTER TABLE users
+  ADD COLUMN IF NOT EXISTS display_name text NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS phone text NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS bio text NOT NULL DEFAULT '';
+
+-- +goose Down
+ALTER TABLE users
+  DROP COLUMN IF EXISTS bio,
+  DROP COLUMN IF EXISTS phone,
+  DROP COLUMN IF EXISTS display_name;

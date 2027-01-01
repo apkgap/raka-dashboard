@@ -9,6 +9,7 @@ import {
   RiDeleteBinLine,
   RiLogoutBoxRLine,
   RiShieldUserLine,
+  RiUserLine,
   RiVipCrownLine,
 } from "@remixicon/react";
 
@@ -76,7 +77,8 @@ export function AccountMenu({ user }: { user: User }) {
   const input = useRef<HTMLInputElement>(null);
   const role = ROLE_LABELS[user.role] ?? user.role;
   const canViewAccount = filterNavItems(user.role).some((item) => item.href === "/settings");
-  const initial = Array.from(user.email.trim())[0]?.toUpperCase() || "R";
+  const displayLabel = user.display_name?.trim() || user.email;
+  const initial = Array.from(displayLabel.trim())[0]?.toUpperCase() || "R";
   const RoleIcon = user.role === "owner" ? RiVipCrownLine : RiShieldUserLine;
 
   useEffect(() => {
@@ -187,7 +189,7 @@ export function AccountMenu({ user }: { user: User }) {
                 data-testid="layout-site-header-span-1"
                 className="truncate text-sm font-medium leading-5"
               >
-                {user.email}
+                {displayLabel}
               </span>
               <span
                 id="layout-site-header-Badge-1"
@@ -224,7 +226,7 @@ export function AccountMenu({ user }: { user: User }) {
             className="border-b px-3 py-2 sm:hidden"
           >
             <p id="header-account-email" data-testid="header-account-email" className="break-all font-medium">
-              {user.email}
+              {displayLabel}
             </p>
             <p
               id="header-account-role"
@@ -296,6 +298,20 @@ export function AccountMenu({ user }: { user: User }) {
               ลบรูปโปรไฟล์
             </button>
           )}
+          <a
+            id="header-account-profile-link"
+            data-testid="header-account-profile-link"
+            className={actionClass}
+            href="/account"
+          >
+            <RiUserLine
+              id="header-account-profile-icon"
+              data-testid="header-account-profile-icon"
+              className="size-[18px]"
+              aria-hidden="true"
+            />
+            บัญชีและข้อมูลส่วนตัว
+          </a>
           {canViewAccount && (
             <a
               id="header-account-settings"

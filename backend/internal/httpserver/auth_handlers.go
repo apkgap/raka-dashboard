@@ -1,10 +1,12 @@
 package httpserver
 
 import (
+	"context"
 	"errors"
 	"net/http"
 	"net/mail"
 	"strings"
+	"time"
 
 	"github.com/raka-gadget/raka-dashboard/backend/internal/auth"
 	"github.com/raka-gadget/raka-dashboard/backend/internal/db"
@@ -16,10 +18,15 @@ type loginRequest struct {
 }
 
 type userResponse struct {
-	ID        int64  `json:"id"`
-	Email     string `json:"email"`
-	Role      string `json:"role"`
-	AvatarURL string `json:"avatar_url,omitempty"`
+	ID          int64      `json:"id"`
+	Email       string     `json:"email"`
+	Role        string     `json:"role"`
+	DisplayName string     `json:"display_name,omitempty"`
+	Phone       string     `json:"phone,omitempty"`
+	Bio         string     `json:"bio,omitempty"`
+	AvatarURL   string     `json:"avatar_url,omitempty"`
+	LastLoginAt *time.Time `json:"last_login_at,omitempty"`
+	CreatedAt   *time.Time `json:"created_at,omitempty"`
 }
 
 func (s *Server) handleCSRF(w http.ResponseWriter, r *http.Request) {
@@ -90,9 +97,7 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	}
 
 	s.setAuthCookies(w, session)
-	resp := toUserResponse(user)
-	resp.AvatarURL = s.lookupAvatarURL(r.Context(), user.ID)
-	writeData(w, http.StatusOK, resp)
+	writeData(w, http.StatusOK, s.buildUserResponse(r.Context(), user))
 }
 
 func (s *Server) handleMe(w http.ResponseWriter, r *http.Request) {
@@ -102,9 +107,7 @@ func (s *Server) handleMe(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	resp := toUserResponse(user)
-	resp.AvatarURL = s.lookupAvatarURL(r.Context(), user.ID)
-	writeData(w, http.StatusOK, resp)
+	writeData(w, http.StatusOK, s.buildUserResponse(r.Context(), user))
 }
 
 func (s *Server) handleLogout(w http.ResponseWriter, r *http.Request) {
@@ -118,10 +121,17 @@ func (s *Server) handleLogout(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-func toUserResponse(user *db.User) userResponse {
+func (s *Server) buildUserResponse(ctx context.Context, user *db.User) userResponse {
+	profile := s.lookupUserProfile(ctx, user.ID)
 	return userResponse{
-		ID:    user.ID,
-		Email: user.Email,
-		Role:  user.Role,
+		ID:          user.ID,
+		Email:       user.Email,
+		Role:        user.Role,
+		DisplayName: profile.DisplayName,
+		Phone:       profile.Phone,
+		Bio:         profile.Bio,
+		AvatarURL:   s.lookupAvatarURL(ctx, user.ID),
+		LastLoginAt: profile.LastLoginAt,
+		CreatedAt:   profile.CreatedAt,
 	}
 }
