@@ -104,6 +104,8 @@ export default function CalendarPage() {
 
   const [today, setToday] = useState(todayKey);
   const [viewMode, setViewMode] = useState<"month" | "week">("month");
+  const [weekStart, setWeekStart] = useState(today);
+  const [weekActiveDay, setWeekActiveDay] = useState(today);
   const [cursor, setCursor] = useState(today.slice(0, 7));
   const [year, m] = cursor.split("-").map(Number);
   const month = m - 1;
@@ -177,7 +179,22 @@ export default function CalendarPage() {
   const dayEvents = events.filter(
     (e) => visible.includes(e.category) && includesDay(e, selected),
   );
-  const next7Days = Array.from({ length: 7 }, (_, i) => addDaysKey(today, i));
+  const next7Days = Array.from({ length: 7 }, (_, i) => addDaysKey(weekStart, i));
+  const activeWeekItems = events.filter(
+    (e) => visible.includes(e.category) && includesDay(e, weekActiveDay),
+  );
+
+  function shiftWeek(daysOffset: number) {
+    const nextStart = addDaysKey(weekStart, daysOffset);
+    setWeekStart(nextStart);
+    setWeekActiveDay(nextStart);
+    const nextCursor = nextStart.slice(0, 7);
+    if (nextCursor.slice(0, 4) !== cursor.slice(0, 4)) {
+      setEvents([]);
+      setLoading(true);
+    }
+    setCursor(nextCursor);
+  }
 
   function move(y: number, i: number) {
     const target = dateKey(y, i, 1).slice(0, 7);
@@ -458,71 +475,154 @@ export default function CalendarPage() {
               <Button onClick={() => reload((v) => v + 1)}>ลองใหม่</Button>
             </div>
           ) : viewMode === "week" ? (
-            <div className="space-y-2.5">
-              {next7Days.map((day, idx) => {
-                const items = events.filter(
-                  (e) => visible.includes(e.category) && includesDay(e, day),
-                );
-                const shortDate = new Date(day).toLocaleDateString("th-TH", {
-                  weekday: "short",
-                  day: "numeric",
-                  month: "short",
-                  timeZone: "Asia/Bangkok",
-                });
-                const heading =
-                  idx === 0
-                    ? `วันนี้ · ${label(day)}`
-                    : idx === 1
-                      ? `พรุ่งนี้ · ${label(day)}`
-                      : shortDate;
-                return (
+            <div className="space-y-4">
+              {/* 7-day horizontal date strip (inspired by mobile timetable layout) */}
+              <div className="rounded-xl border border-primary/20 bg-primary/5 p-3">
+                <div className="grid grid-cols-7 gap-1.5">
+                  {next7Days.map((day) => {
+                    const isSelected = day === weekActiveDay;
+                    const dayNum = Number(day.slice(-2));
+                    const weekdayShort = new Date(day).toLocaleDateString("th-TH", {
+                      weekday: "short",
+                      timeZone: "Asia/Bangkok",
+                    });
+                    const hasItems = events.some(
+                      (e) => visible.includes(e.category) && includesDay(e, day),
+                    );
+                    return (
+                      <button
+                        key={day}
+                        type="button"
+                        onClick={() => setWeekActiveDay(day)}
+                        aria-pressed={isSelected}
+                        className={cn(
+                          "flex flex-col items-center justify-center rounded-xl py-2 transition-colors",
+                          isSelected
+                            ? "bg-primary text-primary-foreground shadow-sm"
+                            : "bg-card text-foreground hover:bg-muted",
+                        )}
+                      >
+                        <span className="text-sm font-semibold tabular-nums leading-tight">
+                          {dayNum}
+                        </span>
+                        <span
+                          className={cn(
+                            "mt-0.5 text-[10px] leading-tight",
+                            isSelected ? "text-primary-foreground/85" : "text-muted-foreground",
+                          )}
+                        >
+                          {weekdayShort}
+                        </span>
+                        <span
+                          className={cn(
+                            "mt-1 h-1 w-1 rounded-full",
+                            hasItems
+                              ? isSelected
+                                ? "bg-primary-foreground"
+                                : "bg-primary"
+                              : "bg-transparent",
+                          )}
+                          aria-hidden
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="mt-2.5 flex items-center justify-between gap-2 text-xs">
                   <button
-                    key={day}
                     type="button"
-                    onClick={() => open(day)}
-                    className={cn(
-                      "w-full rounded-xl border p-3.5 text-left transition-colors hover:bg-muted/60",
-                      idx === 0 && "border-primary/40 bg-primary/5",
-                    )}
+                    onClick={() => shiftWeek(-7)}
+                    className="inline-flex items-center gap-0.5 rounded-md px-2 py-1 font-normal text-muted-foreground hover:bg-card hover:text-foreground"
                   >
-                    <div className="mb-2 flex items-center justify-between gap-2">
-                      <span className="min-w-0 truncate text-sm font-semibold">
-                        {heading}
-                      </span>
-                      <span className="shrink-0 whitespace-nowrap text-xs text-muted-foreground tabular-nums">
-                        {items.length} รายการ
-                      </span>
-                    </div>
-                    {items.length === 0 ? (
-                      <p className="text-xs text-muted-foreground">ไม่มีรายการ</p>
-                    ) : (
-                      <div className="space-y-1.5">
-                        {items.map((item) => (
-                          <div
-                            key={key(item)}
-                            className={cn(
-                              "flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs",
-                              tone(item),
-                            )}
-                          >
-                            {isHolidayCat(item.category) && (
-                              <FlagIcon category={item.category} />
-                            )}
-                            <span className="min-w-0 flex-1 truncate font-medium">
-                              {item.title}
-                            </span>
-                            {item.status && (
-                              <span className="shrink-0 text-[10px] opacity-80">
-                                {item.status}
-                              </span>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    )}
+                    <RiArrowLeftSLine className="size-4" />
+                    สัปดาห์ก่อน
                   </button>
-                );
-              })}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setWeekStart(today);
+                      setWeekActiveDay(today);
+                      setCursor(today.slice(0, 7));
+                    }}
+                    className="rounded-md px-2 py-1 font-normal text-foreground hover:bg-card"
+                  >
+                    {label(weekActiveDay)}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => shiftWeek(7)}
+                    className="inline-flex items-center gap-0.5 rounded-md px-2 py-1 font-normal text-muted-foreground hover:bg-card hover:text-foreground"
+                  >
+                    สัปดาห์ถัดไป
+                    <RiArrowRightSLine className="size-4" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Selected day's clean left-accented schedule cards */}
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2 px-0.5">
+                  <span className="text-sm font-medium text-foreground">
+                    {weekActiveDay === today
+                      ? `วันนี้ · ${label(weekActiveDay)}`
+                      : weekActiveDay === addDaysKey(today, 1)
+                        ? `พรุ่งนี้ · ${label(weekActiveDay)}`
+                        : label(weekActiveDay)}
+                  </span>
+                  <span className="shrink-0 whitespace-nowrap text-xs text-muted-foreground tabular-nums">
+                    {activeWeekItems.length} รายการ
+                  </span>
+                </div>
+
+                {activeWeekItems.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed py-8 text-center">
+                    <p className="text-xs text-muted-foreground">ไม่มีรายการในวันนี้</p>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => open(weekActiveDay, true)}
+                      className="gap-1"
+                    >
+                      <RiAddLine className="size-3.5" />
+                      เพิ่มโน้ตวันนี้
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {activeWeekItems.map((item) => (
+                      <button
+                        key={key(item)}
+                        type="button"
+                        onClick={() => open(weekActiveDay)}
+                        className="flex w-full items-stretch overflow-hidden rounded-xl border bg-card text-left transition-colors hover:bg-muted/40"
+                      >
+                        <span
+                          className={cn("w-1.5 shrink-0", colors[item.category].dot)}
+                          aria-hidden
+                        />
+                        <div className="flex min-w-0 flex-1 items-center justify-between gap-3 px-3.5 py-3">
+                          <div className="min-w-0 flex-1 space-y-0.5">
+                            <p className="flex items-center gap-1.5 text-sm font-medium text-foreground">
+                              {isHolidayCat(item.category) && (
+                                <FlagIcon category={item.category} />
+                              )}
+                              <span className="truncate">{item.title}</span>
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                              {period(item)}
+                              {item.status ? ` · ${item.status}` : ""}
+                            </p>
+                          </div>
+                          <span className="shrink-0 rounded-full border bg-muted/40 px-2.5 py-0.5 text-[10px] text-muted-foreground">
+                            {colors[item.category].name}
+                          </span>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
           ) : (
             <div className="rounded-xl border">
