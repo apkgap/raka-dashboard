@@ -636,7 +636,7 @@ export default function AccountPage() {
               size="sm"
               disabled={sessionsBusy !== null}
               onClick={handleRevokeOthers}
-              className="shrink-0 text-destructive hover:bg-destructive/10 hover:text-destructive"
+              className="shrink-0 font-normal text-destructive hover:bg-destructive/10 hover:text-destructive"
             >
               <RiLogoutBoxRLine id="account-sessions-revoke-icon" className="mr-1.5 size-4" aria-hidden="true" />
               ออกจากอุปกรณ์อื่นทั้งหมด ({otherSessionCount})
@@ -711,7 +711,7 @@ export default function AccountPage() {
                         size="sm"
                         disabled={sessionsBusy !== null}
                         onClick={() => handleRevokeOne(session.ref)}
-                        className="self-start text-destructive hover:bg-destructive/10 hover:text-destructive sm:self-center"
+                        className="self-start font-normal text-destructive hover:bg-destructive/10 hover:text-destructive sm:self-center"
                       >
                         {sessionsBusy === session.ref ? "กำลังออก..." : "ออกจากระบบ"}
                       </Button>
