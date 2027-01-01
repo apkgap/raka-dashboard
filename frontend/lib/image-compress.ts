@@ -40,6 +40,16 @@ function canvasToWebpBlob(
           reject(new Error("ไม่สามารถแปลงรูปภาพเป็น WebP ได้"));
           return;
         }
+        // Some browsers (older Safari) silently fall back to PNG when WebP
+        // encoding is unsupported; re-encode as JPEG so compression still works.
+        if (blob.type !== "image/webp") {
+          canvas.toBlob(
+            (jpg) => (jpg ? resolve(jpg) : resolve(blob)),
+            "image/jpeg",
+            quality,
+          );
+          return;
+        }
         resolve(blob);
       },
       "image/webp",

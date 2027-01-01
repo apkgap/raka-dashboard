@@ -13,7 +13,7 @@ import (
 	"github.com/raka-gadget/raka-dashboard/backend/internal/auth"
 )
 
-const maxAvatarUploadBytes = 256 * 1024 // 256 KB hard cap (client compresses to WebP <= 80 KB)
+const maxAvatarUploadBytes = 1024 * 1024 // 1 MB hard cap (client compresses to WebP <= 80 KB)
 
 var allowedAvatarMIMEs = map[string]struct{}{
 	"image/webp": {},
@@ -75,9 +75,15 @@ func (s *Server) handleUploadAvatar(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	r.Body = http.MaxBytesReader(w, r.Body, maxAvatarUploadBytes+64*1024)
-	if err := r.ParseMultipartForm(maxAvatarUploadBytes + 64*1024); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid_file", "ไฟล์รูปมีขนาดใหญ่เกินกำหนด")
+	r.Body = http.MaxBytesReader(w, r.Body, maxAvatarUploadBytes+256*1024)
+	if err := r.ParseMultipartForm(maxAvatarUploadBytes + 256*1024); err != nil {
+		s.log.Error("parse avatar multipart form", "error", err)
+		var maxBytesErr *http.MaxBytesError
+		if errors.As(err, &maxBytesErr) {
+			writeError(w, http.StatusRequestEntityTooLarge, "file_too_large", "ไฟล์รูปมีขนาดใหญ่เกินกำหนด (สูงสุด 1 MB)")
+			return
+		}
+		writeError(w, http.StatusBadRequest, "invalid_file", "รูปแบบคำขออัปโหลดรูปไม่ถูกต้อง")
 		return
 	}
 	defer func() {
@@ -99,7 +105,7 @@ func (s *Server) handleUploadAvatar(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if len(data) == 0 || len(data) > maxAvatarUploadBytes {
-		writeError(w, http.StatusBadRequest, "invalid_file", "ไฟล์รูปต้องมีขนาดไม่เกิน 256 KB")
+		writeError(w, http.StatusBadRequest, "invalid_file", "ไฟล์รูปต้องมีขนาดไม่เกิน 1 MB")
 		return
 	}
 
