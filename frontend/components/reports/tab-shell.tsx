@@ -60,8 +60,8 @@ export function ReportsSubNav({
               "shrink-0 rounded-md px-3 py-1.5 text-sm transition-colors",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
               selected
-                ? "bg-background font-medium text-foreground shadow-sm"
-                : "text-muted-foreground hover:bg-background/60 hover:text-foreground",
+                ? "bg-primary font-semibold text-primary-foreground shadow-sm"
+                : "text-muted-foreground hover:bg-accent hover:text-foreground",
             )}
           >
             {tab.label}

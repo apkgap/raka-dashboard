@@ -327,8 +327,8 @@ export function OrderStatsPanel({
                   className={cn(
                     "rounded-sm px-2.5 py-1 transition-colors",
                     active
-                      ? "bg-background font-medium text-foreground shadow-sm"
-                      : "text-muted-foreground hover:text-foreground",
+                      ? "bg-primary font-semibold text-primary-foreground shadow-sm"
+                      : "text-muted-foreground hover:bg-accent hover:text-foreground",
                   )}
                 >
                   {tab.label}
