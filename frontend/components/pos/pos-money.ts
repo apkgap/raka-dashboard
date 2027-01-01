@@ -54,11 +54,3 @@ export function lineIsBelowCost(line: PosLine): boolean {
   }
   return unit < cost;
 }
-const posCurrency = new Intl.NumberFormat("th-TH", {
-  style: "currency",
-  currency: "THB",
-});
-
-export function formatPosAmount(satang: number): string {
-  return posCurrency.format(satang / 100);
-}

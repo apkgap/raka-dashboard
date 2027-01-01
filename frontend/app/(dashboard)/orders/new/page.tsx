@@ -18,7 +18,12 @@ import {
 import { getDimensions } from "@/lib/api/dimensions";
 import { uploadOrderAttachment } from "@/lib/api/attachments";
 import { createOrder } from "@/lib/api/orders";
-import { formatBahtInput, formatCount, toDateInput } from "@/lib/format";
+import {
+  formatBahtInput,
+  formatCount,
+  formatTHB,
+  toDateInput,
+} from "@/lib/format";
 import { useAuthStore } from "@/stores/auth";
 import type {
   CreateOrderInput,
@@ -51,7 +56,6 @@ import { PosProductPicker } from "@/components/pos/product-picker";
 import { DatePicker } from "@/components/ui/date-picker";
 import {
   bahtOrZero,
-  formatPosAmount,
   lineCostSatang,
   lineIsBelowCost,
   lineTotalSatang,
@@ -1036,9 +1040,7 @@ export default function NewOrderPage() {
                     (moneyInvalid ? "text-destructive" : "")
                   }
                 >
-                  {moneyInvalid
-                    ? "ตรวจสอบยอด"
-                    : formatPosAmount(previewTotalSatang)}
+                  {moneyInvalid ? "ตรวจสอบยอด" : formatTHB(previewTotalSatang)}
                 </span>
               </Dialog.Trigger>
               <Button

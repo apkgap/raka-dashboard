@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { RiAddLine } from "@remixicon/react";
 
 import { getProducts } from "@/lib/api/products";
-import { PickerSkeleton, usePickerSearch } from "./picker-search";
+import { PickerNotice, PickerSkeleton, usePickerSearch } from "./picker-search";
 import { formatTHB } from "@/lib/format";
 import type { ProductListItem } from "@/types/api";
 import { StockBadge } from "@/components/products/product-badges";
@@ -29,8 +29,9 @@ export function PosProductPicker({
   /** Rendered next to the search box, for the "add product" trigger. */
   action?: ReactNode;
 }) {
+  const searchBox = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
-  const { searching, loading, error, results } = usePickerSearch(
+  const { searching, loading, error, results, retry } = usePickerSearch(
     disabled ? "" : query,
     searchItems,
   );
@@ -49,6 +50,7 @@ export function PosProductPicker({
         <div
           id="pos-product-picker-div-3"
           data-testid="pos-product-picker-div-3"
+          ref={searchBox}
           className="min-w-0 flex-1"
         >
           <SearchInput
@@ -68,24 +70,16 @@ export function PosProductPicker({
       </div>
 
       {loading && <PickerSkeleton label="กำลังค้นหาสินค้า" />}
-      {error && (
-        <p
-          id="pos-product-picker-p-3"
-          data-testid="pos-product-picker-p-3"
-          className="text-xs text-destructive"
-        >
-          {error}
-        </p>
-      )}
-
-      {searching && !loading && !error && results.length === 0 && (
-        <p
-          id="pos-product-picker-p-4"
-          data-testid="pos-product-picker-p-4"
-          className="text-xs text-muted-foreground"
-        >
-          ไม่พบสินค้าที่เปิดขายและตรงกับคำค้น
-        </p>
+      {searching && !loading && !results.length && (
+        <PickerNotice
+          kind="product"
+          failed={error}
+          onAction={() => {
+            if (error) retry();
+            else setQuery("");
+            searchBox.current?.querySelector("input")?.focus();
+          }}
+        />
       )}
 
       {results.length > 0 && (

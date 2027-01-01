@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 
 import { getCustomers } from "@/lib/api/customers";
-import { PickerSkeleton, usePickerSearch } from "./picker-search";
+import { PickerNotice, PickerSkeleton, usePickerSearch } from "./picker-search";
 import { formatShortDate } from "@/lib/format";
 import type { CustomerListItem } from "@/types/api";
 
@@ -74,8 +74,9 @@ export function PosCustomerPicker({
   /** Rendered next to the search box, for the "add customer" trigger. */
   action?: ReactNode;
 }) {
+  const searchBox = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
-  const { searching, loading, error, results } = usePickerSearch(
+  const { searching, loading, error, results, retry } = usePickerSearch(
     disabled || value ? "" : query,
     searchItems,
   );
@@ -128,6 +129,7 @@ export function PosCustomerPicker({
         <div
           id="pos-customer-picker-div-8"
           data-testid="pos-customer-picker-div-8"
+          ref={searchBox}
           className="min-w-0 flex-1"
         >
           <SearchInput
@@ -147,24 +149,16 @@ export function PosCustomerPicker({
       </div>
 
       {loading && <PickerSkeleton label="กำลังค้นหาลูกค้า" />}
-      {error && (
-        <p
-          id="pos-customer-picker-p-4"
-          data-testid="pos-customer-picker-p-4"
-          className="text-xs text-destructive"
-        >
-          {error}
-        </p>
-      )}
-
-      {searching && !loading && !error && results.length === 0 && (
-        <p
-          id="pos-customer-picker-p-5"
-          data-testid="pos-customer-picker-p-5"
-          className="text-xs text-muted-foreground"
-        >
-          ไม่พบลูกค้าที่ตรงกับคำค้น
-        </p>
+      {searching && !loading && !results.length && (
+        <PickerNotice
+          kind="customer"
+          failed={error}
+          onAction={() => {
+            if (error) retry();
+            else setQuery("");
+            searchBox.current?.querySelector("input")?.focus();
+          }}
+        />
       )}
 
       {results.length > 0 && (

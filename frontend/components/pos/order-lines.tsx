@@ -36,11 +36,6 @@ export function PosOrderLines({
       data-testid="pos-order-lines-root"
       className="space-y-3"
     >
-      {!lines.length && (
-        <p className="rounded-xl border border-dashed p-5 text-center text-sm text-muted-foreground">
-          ค้นหาสินค้าด้านบนเพื่อเพิ่มในออเดอร์
-        </p>
-      )}
       {lines.map((line, index) => {
         const { product, key } = line;
         const errors = rowErrors[index] ?? {};
@@ -70,7 +65,7 @@ export function PosOrderLines({
                 type="button"
                 aria-expanded={open}
                 aria-controls={`pos-controls-${key}`}
-                className="flex min-w-0 flex-1 items-center gap-2 rounded-md text-left sm:gap-3"
+                className="flex min-w-0 flex-1 items-center gap-2 rounded-md text-left sm:gap-3 max-[420px]:grid max-[420px]:grid-cols-[auto_minmax(0,1fr)_auto] max-[420px]:gap-y-0 max-[420px]:[&>:first-child]:row-span-2 max-[420px]:[&>svg]:col-start-3 max-[420px]:[&>svg]:row-start-1 max-[420px]:[&>svg]:row-span-2"
                 onClick={() =>
                   setCollapsed((prev) => {
                     const next = new Set(prev);
@@ -95,10 +90,8 @@ export function PosOrderLines({
                       : `${line.qty} ชิ้น × ${unit === null ? "—" : formatTHB(unit)}`}
                   </span>
                 </span>
-                <strong className="shrink-0 text-sm tabular-nums sm:text-base">
-                  {total === null
-                    ? "—"
-                    : "฿" + (total / 100).toLocaleString("th-TH")}
+                <strong className="shrink-0 text-sm tabular-nums sm:text-base max-[420px]:col-start-2">
+                  {total === null ? "—" : formatTHB(total)}
                 </strong>
                 <RiArrowDownSLine
                   className={open ? "size-5 rotate-180" : "size-5"}

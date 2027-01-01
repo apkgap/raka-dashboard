@@ -7,7 +7,7 @@ import { formatCount, formatTHB } from "@/lib/format";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { bahtOrZero, formatPosAmount } from "@/components/pos/pos-money";
+import { bahtOrZero } from "@/components/pos/pos-money";
 
 export type BelowCostLine = {
   key: string;
@@ -90,7 +90,7 @@ export function PosOrderSummary({
     const invalid =
       (bahtOrZero(value) ?? -1) < 0 || (discount && discountSatang > limit);
     return (
-      <div className="pt-2">
+      <div className="pt-2 xl:pt-0">
         <div
           id={`pos-order-summary-div-1-${id}`}
           data-testid="pos-order-summary-div-1"
@@ -153,23 +153,23 @@ export function PosOrderSummary({
       data-testid="pos-order-summary-div-3"
       className="flex flex-col gap-1"
     >
-      <div className="bg-[#183523] px-5 py-4 pr-12 text-[#f0e3c2]">
+      <div className="bg-[#183523] px-5 py-4 xl:py-2.5 pr-12 text-[#f0e3c2]">
         <p className="text-sm font-medium">ยอดที่ต้องชำระ</p>
         <p className="break-words text-3xl font-bold tabular-nums text-[#fffaf0]">
-          {formatPosAmount(totalSatang)}
+          {formatTHB(totalSatang)}
         </p>
         <p className="text-xs">
           {formatCount(linesCount)} รายการ · {formatCount(qtyTotal)} ชิ้น
         </p>
       </div>
-      <div className="space-y-2 px-4 pb-3">
+      <div className="space-y-2 px-4 pb-3 xl:pb-1">
         <div className="text-sm">
           {rows.map((row) => (
             <div
               id={`pos-order-summary-div-5-${row.label}`}
               data-testid="pos-order-summary-div-5"
               key={row.label}
-              className="flex items-center justify-between gap-3 border-b py-2 last:border-b-0"
+              className="flex items-center justify-between gap-3 border-b py-2 xl:py-1 last:border-b-0"
             >
               <span
                 id={`pos-order-summary-span-1-${row.label}`}
@@ -218,18 +218,19 @@ export function PosOrderSummary({
           )}
 
           <div
+            id="pos-profit"
             className={
-              "flex items-center justify-between gap-2 rounded-lg p-3 font-semibold " +
+              "flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg border px-3 py-2.5 font-semibold " +
               (profit !== null && profit < 0
-                ? "bg-destructive/10 text-destructive"
-                : "bg-[#e8efdf] text-[#24422c] dark:bg-[#223027] dark:text-[#dce8df]")
+                ? "border-destructive/30 bg-destructive/10 text-destructive"
+                : "border-[#b99a55]/50 bg-[#343e23] text-[#f4d990] shadow-[0_2px_10px_rgba(191,148,54,0.28),inset_0_1px_4px_rgba(250,214,123,0.14)] dark:bg-[#2b351e] dark:text-[#f7dc99]")
             }
           >
             <span>
               {unknownCostLines ? "กำไรเฉพาะที่ทราบต้นทุน" : "กำไรโดยประมาณ"}
             </span>
-            <span className="text-lg tabular-nums">
-              {profit === null ? "—" : formatPosAmount(profit)}
+            <span className="ml-auto text-lg font-bold tabular-nums">
+              {profit === null ? "—" : formatTHB(profit)}
             </span>
           </div>
         </div>
