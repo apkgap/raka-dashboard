@@ -351,6 +351,17 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
     }
   }
 
+  function syncChatUrl(convId: number | null) {
+    if (compact || typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    if (convId && convId > 0) {
+      url.searchParams.set("chat", String(convId));
+    } else {
+      url.searchParams.delete("chat");
+    }
+    window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
+  }
+
   useEffect(() => {
     void getAssistantStatus()
       .then((res) => {
@@ -363,6 +374,15 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
       })
       .catch(() => setConfigured(false));
     void refreshConversations();
+
+    if (!compact && typeof window !== "undefined") {
+      const chatParam = new URLSearchParams(window.location.search).get("chat");
+      const parsedId = chatParam ? Number(chatParam) : NaN;
+      if (Number.isInteger(parsedId) && parsedId > 0) {
+        void openConversation(parsedId);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function startNewChat() {
@@ -372,6 +392,7 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
     setEntries([]);
     setError(null);
     setHistoryOpen(false);
+    syncChatUrl(null);
   }
 
   async function openConversation(id: number) {
@@ -381,6 +402,7 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
       const res = await getAssistantConversation(id);
       setInput("");
       setActiveConvId(res.conversation.id);
+      syncChatUrl(res.conversation.id);
       const loaded: ChatEntry[] = (res.messages ?? []).map((m) => ({
         id: `db-${m.id}`,
         dbId: m.id,
@@ -450,6 +472,7 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
       const res = await sendAssistantChat(apiMessages, audio, activeConvId);
       if (res.conversation_id) {
         setActiveConvId(res.conversation_id);
+        syncChatUrl(res.conversation_id);
       }
       setEntries((prev) => [
         ...prev.map((item) =>
@@ -553,16 +576,9 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
       try {
         const rec = new SpeechRec();
         const baseText = input.trim() ? `${input.trim()} ` : "";
-        let silenceTimer: ReturnType<typeof setTimeout> | null = null;
-        const clearSilenceTimer = () => {
-          if (silenceTimer) {
-            clearTimeout(silenceTimer);
-            silenceTimer = null;
-          }
-        };
         rec.lang = "th-TH";
         rec.interimResults = true;
-        rec.continuous = false;
+        rec.continuous = true;
         rec.onresult = (ev) => {
           let finalText = "";
           let interimText = "";
@@ -576,20 +592,8 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
           }
           const spoken = `${finalText}${interimText}`.trim();
           setInput(`${baseText}${spoken}`);
-          clearSilenceTimer();
-          // Auto-stop smoothly like Gemini after a brief pause in speech.
-          if (spoken) {
-            silenceTimer = setTimeout(() => {
-              try {
-                rec.stop();
-              } catch {
-                // Ignore if already stopped.
-              }
-            }, 1500);
-          }
         };
         rec.onerror = (ev) => {
-          clearSilenceTimer();
           recognitionRef.current = null;
           setRecording(false);
           if (ev.error === "not-allowed" || ev.error === "service-not-allowed") {
@@ -601,7 +605,6 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
           }
         };
         rec.onend = () => {
-          clearSilenceTimer();
           recognitionRef.current = null;
           setRecording(false);
           field.current?.focus();
