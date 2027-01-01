@@ -123,6 +123,7 @@ export const navItems: NavItem[] = [
       { title: "รับชำระเงิน", href: "/settings?tab=payment" },
       { title: "บัญชีและสิทธิ์", href: "/settings?tab=account" },
       { title: "ผู้ช่วย AI", href: "/settings?tab=assistant" },
+      { title: "Telegram", href: "/settings?tab=telegram" },
       { title: "การรับประกัน", href: "/settings?tab=warranty" },
       { title: "เงื่อนไขลูกค้า", href: "/settings?tab=conditions" },
       { title: "คุณภาพข้อมูล", href: "/settings?tab=quality" },

@@ -13,6 +13,7 @@ import { ConditionDimensionsCard } from "@/components/settings/condition-dimensi
 import { DataQualityCard } from "@/components/settings/data-quality-card";
 import { PaymentSettingsCard } from "@/components/settings/payment-settings-card";
 import { RolePermissionsCard } from "@/components/settings/role-permissions-card";
+import { TelegramSettingsCard } from "@/components/settings/telegram-settings-card";
 import { WarrantySettingsCard } from "@/components/settings/warranty-settings-card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
@@ -22,6 +23,7 @@ const SETTINGS_TABS = [
   { id: "payment", label: "รับชำระเงิน" },
   { id: "account", label: "บัญชีและสิทธิ์" },
   { id: "assistant", label: "ผู้ช่วย AI" },
+  { id: "telegram", label: "Telegram" },
   { id: "warranty", label: "การรับประกัน" },
   { id: "conditions", label: "เงื่อนไขลูกค้า" },
   { id: "quality", label: "คุณภาพข้อมูล" },
@@ -97,6 +99,9 @@ function SettingsPageInner() {
         </TabsContent>
         <TabsContent data-testid="settings-TabsContent-assistant" id="settings-TabsContent-assistant" value="assistant" className="space-y-4">
           <AssistantSettingsCard />
+        </TabsContent>
+        <TabsContent data-testid="settings-TabsContent-telegram" id="settings-TabsContent-telegram" value="telegram" className="space-y-4">
+          <TelegramSettingsCard />
         </TabsContent>
         <TabsContent data-testid="settings-TabsContent-warranty" id="settings-TabsContent-warranty" value="warranty" className="space-y-4">
           <WarrantySettingsCard />

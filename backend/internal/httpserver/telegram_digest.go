@@ -65,9 +65,10 @@ LIMIT 5`)
 
 // handleTelegramDigest lets owner/admin manually trigger the nightly summary.
 func (s *Server) handleTelegramDigest(w http.ResponseWriter, r *http.Request) {
-	if !s.telegram.Configured() {
+	notifier, _ := s.loadTelegramNotifier(r.Context())
+	if !notifier.Configured() {
 		writeError(w, http.StatusBadRequest, "telegram_not_configured",
-			"set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID to enable the bot")
+			"กรุณาตั้งค่า Bot Token และ Chat ID ที่หน้า ตั้งค่า → Telegram ก่อน")
 		return
 	}
 	msg, err := s.buildDailyDigestMessage(r.Context(), time.Now().In(s.sales.loc))
@@ -76,7 +77,7 @@ func (s *Server) handleTelegramDigest(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "db_error", "ไม่สามารถสรุปยอดประจำวันได้")
 		return
 	}
-	if err := s.telegram.Send(r.Context(), msg); err != nil {
+	if err := notifier.Send(r.Context(), msg); err != nil {
 		s.log.Error("telegram digest send", "error", err)
 		writeError(w, http.StatusBadGateway, "telegram_error", err.Error())
 		return
@@ -84,7 +85,7 @@ func (s *Server) handleTelegramDigest(w http.ResponseWriter, r *http.Request) {
 	writeData(w, http.StatusOK, map[string]any{"sent": true, "message": msg})
 }
 
-// startTelegramDigestScheduler sends one nightly summary at 21:00 Asia/Bangkok.
+// startTelegramDigestScheduler sends one nightly summary at the configured Asia/Bangkok time.
 func (s *Server) startTelegramDigestScheduler() {
 	go func() {
 		ticker := time.NewTicker(1 * time.Minute)
@@ -92,11 +93,14 @@ func (s *Server) startTelegramDigestScheduler() {
 
 		var lastSentDay string
 		for now := range ticker.C {
-			if !s.telegram.Configured() {
+			loadCtx, loadCancel := context.WithTimeout(context.Background(), 5*time.Second)
+			notifier, cfg := s.loadTelegramNotifier(loadCtx)
+			loadCancel()
+			if !cfg.Enabled || !notifier.Configured() {
 				continue
 			}
 			local := now.In(s.sales.loc)
-			if local.Hour() != 21 || local.Minute() != 0 {
+			if local.Hour() != cfg.DigestHour || local.Minute() != cfg.DigestMinute {
 				continue
 			}
 			dayKey := local.Format("2006-01-02")
@@ -112,7 +116,7 @@ func (s *Server) startTelegramDigestScheduler() {
 				cancel()
 				continue
 			}
-			if err := s.telegram.Send(ctx, msg); err != nil {
+			if err := notifier.Send(ctx, msg); err != nil {
 				s.log.Warn("nightly telegram digest send failed", "error", err)
 			} else {
 				s.log.Info("nightly telegram digest sent", "day", dayKey)

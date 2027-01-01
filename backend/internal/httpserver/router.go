@@ -187,6 +187,8 @@ func (s *Server) routes() http.Handler {
 			// Cost and profit leave the API for the owner only: hiding the
 			// column in the browser would still ship the number.
 			r.Use(s.redactMargin)
+			r.Get("/settings/telegram", s.handleGetTelegramSettings)
+			r.Patch("/settings/telegram", s.handleUpdateTelegramSettings)
 			r.Post("/notifications/telegram/test", s.handleTelegramTest)
 			r.Post("/notifications/telegram/digest", s.handleTelegramDigest)
 			r.Get("/settings/assistant", s.handleGetAssistantSettings)

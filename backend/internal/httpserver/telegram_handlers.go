@@ -39,13 +39,14 @@ func (s *Server) handleTelegramStatus(w http.ResponseWriter, r *http.Request) {
 // works. An unconfigured bot is a client error; a rejected send is a 502 that
 // carries the Bot API reason.
 func (s *Server) handleTelegramTest(w http.ResponseWriter, r *http.Request) {
-	if !s.telegram.Configured() {
+	notifier, _ := s.loadTelegramNotifier(r.Context())
+	if !notifier.Configured() {
 		writeError(w, http.StatusBadRequest, "telegram_not_configured",
-			"set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID to enable the bot")
+			"กรุณาตั้งค่า Bot Token และ Chat ID ที่หน้า ตั้งค่า → Telegram ก่อน")
 		return
 	}
 
-	if err := s.telegram.Send(r.Context(), "ทดสอบการเชื่อมต่อ RAKA"); err != nil {
+	if err := notifier.Send(r.Context(), "ทดสอบการเชื่อมต่อ RAKA"); err != nil {
 		s.log.Error("telegram test send", "error", err)
 		writeError(w, http.StatusBadGateway, "telegram_error", err.Error())
 		return
