@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   RiBox3Line,
+  RiArrowRightLine,
+  RiArrowLeftLine,
   RiUserLine,
   RiArrowUpSLine,
   RiArrowDownSLine,
@@ -127,6 +129,7 @@ export default function NewOrderPage() {
 
   const [draftRef, setDraftRef] = useState(makeDraftRef);
   const [summaryOpen, setSummaryOpen] = useState(false);
+  const [step, setStep] = useState<1 | 2>(1);
   const [desktop, setDesktop] = useState(false);
   useEffect(() => {
     const query = window.matchMedia("(min-width: 1280px)");
@@ -311,6 +314,7 @@ export default function NewOrderPage() {
   }
 
   function resetDraft() {
+    setStep(1);
     setCustomer(null);
     setLines([]);
     setSaleDate(toDateInput(new Date()));
@@ -369,6 +373,7 @@ export default function NewOrderPage() {
 
   function handlePaymentOpenChange(next: boolean) {
     setPaymentOpen(next);
+    if (!next && desktop && Object.keys(fieldErrors.rows).length) setStep(1);
     if (!next && result) {
       resetDraft();
     }
@@ -515,6 +520,13 @@ export default function NewOrderPage() {
     </div>
   );
 
+  const canContinue =
+    !!customer && lines.length > 0 && !linesInvalid && !saving;
+  function changeStep(next: 1 | 2) {
+    setStep(next);
+    window.scrollTo({ top: 0, behavior: "instant" });
+    document.getElementById("pos-step-" + next)?.focus({ preventScroll: true });
+  }
   const checkout = (
     <>
       <div className="min-h-0 overflow-y-auto overscroll-contain">
@@ -561,29 +573,53 @@ export default function NewOrderPage() {
                 : "ตรวจสอบราคาและต้นทุนสินค้า"}
           </p>
         )}
-        <Button
-          data-testid="orders-new-Button-1"
-          id="orders-new-Button-1"
-          className="w-full h-12 bg-[#1f3826] text-[#f0e3c2] text-base hover:bg-[#294a33]"
-          onClick={openPayment}
-          disabled={!canOpenPayment}
-          title={
-            !canWrite
-              ? "การบันทึกออเดอร์เปิดให้ owner, admin และ manager เท่านั้น"
-              : !customer
-                ? "เลือกลูกค้าก่อน"
-                : lines.length === 0
-                  ? "เพิ่มสินค้าอย่างน้อย 1 รายการก่อน"
-                  : undefined
-          }
-        >
-          <RiBankCardLine
-            data-testid="orders-new-RiBankCardLine-1"
-            id="orders-new-RiBankCardLine-1"
-            className="h-4 w-4"
-          />
-          ชำระเงิน
-        </Button>
+        {desktop && step === 1 ? (
+          <Button
+            id="pos-next"
+            className="h-12 w-full bg-[#1f3826] text-base text-[#f0e3c2] hover:bg-[#294a33]"
+            disabled={!canContinue}
+            onClick={() => changeStep(2)}
+          >
+            ถัดไป · รายละเอียดออเดอร์ <RiArrowRightLine className="size-4" />
+          </Button>
+        ) : (
+          <div className="flex gap-2">
+            {desktop && (
+              <Button
+                variant="outline"
+                className="h-12"
+                onClick={() => changeStep(1)}
+                disabled={saving}
+              >
+                <RiArrowLeftLine className="size-4" />
+                ย้อนกลับ
+              </Button>
+            )}
+            <Button
+              data-testid="orders-new-Button-1"
+              id="orders-new-Button-1"
+              className="flex-1 h-12 bg-[#1f3826] text-[#f0e3c2] text-base hover:bg-[#294a33]"
+              onClick={openPayment}
+              disabled={!canOpenPayment}
+              title={
+                !canWrite
+                  ? "การบันทึกออเดอร์เปิดให้ owner, admin และ manager เท่านั้น"
+                  : !customer
+                    ? "เลือกลูกค้าก่อน"
+                    : lines.length === 0
+                      ? "เพิ่มสินค้าอย่างน้อย 1 รายการก่อน"
+                      : undefined
+              }
+            >
+              <RiBankCardLine
+                data-testid="orders-new-RiBankCardLine-1"
+                id="orders-new-RiBankCardLine-1"
+                className="h-4 w-4"
+              />
+              ชำระเงิน
+            </Button>
+          </div>
+        )}
       </div>
     </>
   );
@@ -597,7 +633,38 @@ export default function NewOrderPage() {
       data-testid="orders-new-div-3"
       className="flex min-w-0 flex-col gap-3 pb-32 xl:pb-0"
     >
-      {desktop && actions}
+      {desktop && (
+        <div className="flex items-center justify-between gap-3">
+          <nav
+            aria-label="ขั้นตอนสร้างออเดอร์"
+            className="flex items-center gap-1 rounded-xl border bg-card p-1"
+          >
+            {(["ลูกค้าและสินค้า", "รายละเอียดและหลักฐาน"] as const).map(
+              (label, i) => {
+                const number = i === 0 ? 1 : 2;
+                return (
+                  <button
+                    key={label}
+                    type="button"
+                    id={"pos-step-" + number}
+                    aria-current={step === number ? "step" : undefined}
+                    aria-controls={"pos-panel-" + number}
+                    disabled={saving || (number === 2 && !canContinue)}
+                    onClick={() => changeStep(number)}
+                    className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted focus-visible:outline-ring disabled:opacity-60 aria-[current=step]:bg-primary aria-[current=step]:text-primary-foreground"
+                  >
+                    <span className="grid size-5 place-items-center rounded-full border border-current text-xs">
+                      {number}
+                    </span>
+                    {label}
+                  </button>
+                );
+              },
+            )}
+          </nav>
+          {actions}
+        </div>
+      )}
 
       {dimensionsError && (
         <LoadError
@@ -709,233 +776,242 @@ export default function NewOrderPage() {
           data-testid="orders-new-div-5"
           className="flex min-w-0 flex-col gap-3"
         >
-          <Card
-            data-testid="orders-new-Card-1"
-            id="orders-new-Card-1"
-            className="orders-new-Card-1"
+          <div
+            id="pos-panel-1"
+            hidden={desktop && step !== 1}
+            className="space-y-3"
           >
-            <CardHeader
-              data-testid="orders-new-CardHeader-1"
-              id="orders-new-CardHeader-1"
-              className="p-4 pb-3"
+            <Card
+              data-testid="orders-new-Card-1"
+              id="orders-new-Card-1"
+              className="orders-new-Card-1"
             >
-              <div
-                id="orders-new-div-6"
-                data-testid="orders-new-div-6"
-                className="flex flex-wrap items-center gap-2"
+              <CardHeader
+                data-testid="orders-new-CardHeader-1"
+                id="orders-new-CardHeader-1"
+                className="p-4 pb-3"
               >
-                <CardTitle
-                  data-testid="orders-new-CardTitle-1"
-                  id="orders-new-CardTitle-1"
-                  className="flex items-center gap-2"
+                <div
+                  id="orders-new-div-6"
+                  data-testid="orders-new-div-6"
+                  className="flex flex-wrap items-center gap-2"
                 >
-                  <RiUserLine className="size-5" />
-                  ลูกค้า
-                </CardTitle>
-                <Badge
-                  data-testid="orders-new-Badge-1"
-                  id="orders-new-Badge-1"
-                  className={customer ? "hidden" : "orders-new-Badge-1"}
-                  variant="secondary"
-                >
-                  จำเป็น
-                </Badge>
-              </div>
-            </CardHeader>
-            <CardContent
-              data-testid="orders-new-CardContent-1"
-              id="orders-new-CardContent-1"
-              className="px-4 pb-4"
-            >
-              <PosCustomerPicker
-                value={customer}
-                onChange={(next) => {
-                  setSubmitError(null);
-                  setCustomer(next);
-                }}
-                disabled={saving}
-                action={
-                  <CustomerCreateSheet
-                    desktopCentered
-                    dimensions={dimensions}
-                    disabled={!canWrite || saving}
-                    onCreated={(created) => {
-                      setSubmitError(null);
-                      setCustomer(customerToListItem(created));
-                    }}
-                  />
-                }
-              />
-            </CardContent>
-          </Card>
-          <Card
-            data-testid="orders-new-Card-3"
-            id="orders-new-Card-3"
-            className="orders-new-Card-3"
-          >
-            <CardHeader
-              data-testid="orders-new-CardHeader-3"
-              id="orders-new-CardHeader-3"
-              className="p-4 pb-3"
-            >
-              <div
-                id="orders-new-div-8"
-                data-testid="orders-new-div-8"
-                className="flex flex-wrap items-center gap-2"
-              >
-                <CardTitle
-                  data-testid="orders-new-CardTitle-3"
-                  id="orders-new-CardTitle-3"
-                  className="flex items-center gap-2"
-                >
-                  <RiBox3Line className="size-5" />
-                  รายการสินค้า
-                </CardTitle>
-                {lines.length > 0 && (
-                  <Badge
-                    data-testid="orders-new-Badge-2"
-                    id="orders-new-Badge-2"
-                    className="orders-new-Badge-2"
-                    variant="outline"
+                  <CardTitle
+                    data-testid="orders-new-CardTitle-1"
+                    id="orders-new-CardTitle-1"
+                    className="flex items-center gap-2"
                   >
-                    {formatCount(lines.length)} รายการ · {formatCount(qtyTotal)}{" "}
-                    ชิ้น
+                    <RiUserLine className="size-5" />
+                    ลูกค้า
+                  </CardTitle>
+                  <Badge
+                    data-testid="orders-new-Badge-1"
+                    id="orders-new-Badge-1"
+                    className={customer ? "hidden" : "orders-new-Badge-1"}
+                    variant="secondary"
+                  >
+                    จำเป็น
                   </Badge>
-                )}
-              </div>
-            </CardHeader>
-            <CardContent
-              data-testid="orders-new-CardContent-3"
-              id="orders-new-CardContent-3"
-              className="space-y-3 px-3 pb-3 sm:px-4 sm:pb-4"
-            >
-              <PosProductPicker
-                onAdd={handleAddProduct}
-                disabled={saving}
-                action={
-                  <CreateProductSheet
-                    desktopCentered
-                    disabled={!canWrite || saving}
-                    onCreated={(product) => handleAddProduct(product)}
-                  />
-                }
-              />
-
-              <PosOrderLines
-                lines={lines}
-                rowErrors={fieldErrors.rows}
-                onChange={handleLineChange}
-                onRemove={handleRemoveLine}
-              />
-            </CardContent>
-          </Card>
-          <details
-            className="group rounded-xl border bg-card shadow-sm"
-            key={String(
-              !!(
-                fieldErrors.rest.sale_date ||
-                fieldErrors.rest.delivery_channel_code ||
-                fieldErrors.rest.notes
-              ),
-            )}
-            open={
-              !!(
-                fieldErrors.rest.sale_date ||
-                fieldErrors.rest.delivery_channel_code ||
-                fieldErrors.rest.notes
-              )
-            }
-          >
-            <summary className="flex cursor-pointer list-none items-center justify-between p-4 font-semibold [&::-webkit-details-marker]:hidden">
-              รายละเอียดออเดอร์
-              <RiArrowDownSLine className="size-5 group-open:rotate-180" />
-            </summary>
-            <CardContent
-              data-testid="orders-new-CardContent-2"
-              id="orders-new-CardContent-2"
-              className="space-y-3"
-            >
-              <div
-                id="orders-new-div-7"
-                data-testid="orders-new-div-7"
-                className="grid gap-3 sm:grid-cols-2"
+                </div>
+              </CardHeader>
+              <CardContent
+                data-testid="orders-new-CardContent-1"
+                id="orders-new-CardContent-1"
+                className="px-4 pb-4"
               >
-                <PosField
-                  label="วันที่ขาย"
-                  htmlFor="pos-sale-date"
-                  hint="เลือกจากปฏิทิน"
-                  error={fieldErrors.rest.sale_date}
-                >
-                  <DatePicker
-                    id="pos-sale-date"
-                    data-testid="orders-new-Input-1"
-                    aria-label="วันที่ขาย"
-                    className="orders-new-Input-1 h-11 border-0 bg-muted dark:border dark:border-border dark:bg-background/90"
-                    value={saleDate}
-                    disabled={saving}
-                    onChange={setSaleDate}
-                  />
-                </PosField>
-
-                <PosField
-                  label="ช่องทางส่ง"
-                  htmlFor="pos-delivery-channel"
-                  hint="ไม่บังคับ"
-                  error={fieldErrors.rest.delivery_channel_code}
-                >
-                  <FilterSelect
-                    id="pos-delivery-channel"
-                    value={deliveryChannel}
-                    onChange={setDeliveryChannel}
-                    placeholder="ไม่ระบุช่องทาง"
-                    disabled={saving || !dimensions}
-                    options={(dimensions?.delivery_channels ?? []).map(
-                      (channel) => ({
-                        value: channel.code,
-                        label: channel.label_th,
-                      }),
-                    )}
-                    className="h-11 w-full"
-                  />
-                </PosField>
-              </div>
-
-              <PosField
-                label="หมายเหตุ"
-                htmlFor="pos-notes"
-                hint="ไม่บังคับ เช่น เงื่อนไขพิเศษที่ตกลงกับลูกค้า"
-                error={fieldErrors.rest.notes}
-              >
-                <Input
-                  data-testid="orders-new-Input-2"
-                  className="orders-new-Input-2 h-11 border-0 bg-muted dark:border dark:border-border dark:bg-background/90"
-                  id="pos-notes"
-                  value={notes}
+                <PosCustomerPicker
+                  value={customer}
+                  onChange={(next) => {
+                    setSubmitError(null);
+                    setCustomer(next);
+                  }}
                   disabled={saving}
-                  maxLength={500}
-                  onChange={(event) => setNotes(event.target.value)}
+                  action={
+                    <CustomerCreateSheet
+                      desktopCentered
+                      dimensions={dimensions}
+                      disabled={!canWrite || saving}
+                      onCreated={(created) => {
+                        setSubmitError(null);
+                        setCustomer(customerToListItem(created));
+                      }}
+                    />
+                  }
                 />
-              </PosField>
-            </CardContent>
-          </details>
-          <details className="group rounded-xl border bg-card shadow-sm">
-            <summary className="flex cursor-pointer list-none items-center justify-between p-4 font-semibold [&::-webkit-details-marker]:hidden">
-              รูปภาพ / หลักฐาน ({photos.length})
-              <RiArrowDownSLine className="size-5 group-open:rotate-180" />
-            </summary>
-            <CardContent>
-              <OrderPhotosPicker
-                photos={photos}
-                onChange={setPhotos}
-                disabled={saving}
-              />
-            </CardContent>
-          </details>
-          {!desktop && actions}{" "}
+              </CardContent>
+            </Card>
+            <Card
+              data-testid="orders-new-Card-3"
+              id="orders-new-Card-3"
+              className="orders-new-Card-3"
+            >
+              <CardHeader
+                data-testid="orders-new-CardHeader-3"
+                id="orders-new-CardHeader-3"
+                className="p-4 pb-3"
+              >
+                <div
+                  id="orders-new-div-8"
+                  data-testid="orders-new-div-8"
+                  className="flex flex-wrap items-center gap-2"
+                >
+                  <CardTitle
+                    data-testid="orders-new-CardTitle-3"
+                    id="orders-new-CardTitle-3"
+                    className="flex items-center gap-2"
+                  >
+                    <RiBox3Line className="size-5" />
+                    รายการสินค้า
+                  </CardTitle>
+                  {lines.length > 0 && (
+                    <Badge
+                      data-testid="orders-new-Badge-2"
+                      id="orders-new-Badge-2"
+                      className="orders-new-Badge-2"
+                      variant="outline"
+                    >
+                      {formatCount(lines.length)} รายการ ·{" "}
+                      {formatCount(qtyTotal)} ชิ้น
+                    </Badge>
+                  )}
+                </div>
+              </CardHeader>
+              <CardContent
+                data-testid="orders-new-CardContent-3"
+                id="orders-new-CardContent-3"
+                className="space-y-3 px-3 pb-3 sm:px-4 sm:pb-4"
+              >
+                <PosProductPicker
+                  onAdd={handleAddProduct}
+                  disabled={saving}
+                  action={
+                    <CreateProductSheet
+                      desktopCentered
+                      disabled={!canWrite || saving}
+                      onCreated={(product) => handleAddProduct(product)}
+                    />
+                  }
+                />
+
+                <PosOrderLines
+                  lines={lines}
+                  rowErrors={fieldErrors.rows}
+                  onChange={handleLineChange}
+                  onRemove={handleRemoveLine}
+                />
+              </CardContent>
+            </Card>
+          </div>
+          <div
+            id="pos-panel-2"
+            hidden={desktop && step !== 2}
+            className="space-y-3"
+          >
+            <details
+              className="group rounded-xl border bg-card shadow-sm"
+              open={
+                desktop ||
+                !!(
+                  fieldErrors.rest.sale_date ||
+                  fieldErrors.rest.delivery_channel_code ||
+                  fieldErrors.rest.notes
+                )
+              }
+            >
+              <summary className="flex cursor-pointer list-none items-center justify-between p-4 font-semibold [&::-webkit-details-marker]:hidden">
+                รายละเอียดออเดอร์
+                <RiArrowDownSLine className="size-5 group-open:rotate-180" />
+              </summary>
+              <CardContent
+                data-testid="orders-new-CardContent-2"
+                id="orders-new-CardContent-2"
+                className="space-y-3"
+              >
+                <div
+                  id="orders-new-div-7"
+                  data-testid="orders-new-div-7"
+                  className="grid gap-3 sm:grid-cols-2"
+                >
+                  <PosField
+                    label="วันที่ขาย"
+                    htmlFor="pos-sale-date"
+                    hint="เลือกจากปฏิทิน"
+                    error={fieldErrors.rest.sale_date}
+                  >
+                    <DatePicker
+                      id="pos-sale-date"
+                      data-testid="orders-new-Input-1"
+                      aria-label="วันที่ขาย"
+                      className="orders-new-Input-1 h-11 border-0 bg-muted dark:border dark:border-border dark:bg-background/90"
+                      value={saleDate}
+                      disabled={saving}
+                      onChange={setSaleDate}
+                    />
+                  </PosField>
+
+                  <PosField
+                    label="ช่องทางส่ง"
+                    htmlFor="pos-delivery-channel"
+                    hint="ไม่บังคับ"
+                    error={fieldErrors.rest.delivery_channel_code}
+                  >
+                    <FilterSelect
+                      id="pos-delivery-channel"
+                      value={deliveryChannel}
+                      onChange={setDeliveryChannel}
+                      placeholder="ไม่ระบุช่องทาง"
+                      disabled={saving || !dimensions}
+                      options={(dimensions?.delivery_channels ?? []).map(
+                        (channel) => ({
+                          value: channel.code,
+                          label: channel.label_th,
+                        }),
+                      )}
+                      className="h-11 w-full"
+                    />
+                  </PosField>
+                </div>
+
+                <PosField
+                  label="หมายเหตุ"
+                  htmlFor="pos-notes"
+                  hint="ไม่บังคับ เช่น เงื่อนไขพิเศษที่ตกลงกับลูกค้า"
+                  error={fieldErrors.rest.notes}
+                >
+                  <Input
+                    data-testid="orders-new-Input-2"
+                    className="orders-new-Input-2 h-11 border-0 bg-muted dark:border dark:border-border dark:bg-background/90"
+                    id="pos-notes"
+                    value={notes}
+                    disabled={saving}
+                    maxLength={500}
+                    onChange={(event) => setNotes(event.target.value)}
+                  />
+                </PosField>
+              </CardContent>
+            </details>
+            <details
+              open={desktop}
+              className="group rounded-xl border bg-card shadow-sm"
+            >
+              <summary className="flex cursor-pointer list-none items-center justify-between p-4 font-semibold [&::-webkit-details-marker]:hidden">
+                รูปภาพ / หลักฐาน ({photos.length})
+                <RiArrowDownSLine className="size-5 group-open:rotate-180" />
+              </summary>
+              <CardContent>
+                <OrderPhotosPicker
+                  photos={photos}
+                  onChange={setPhotos}
+                  disabled={saving}
+                />
+              </CardContent>
+            </details>
+          </div>
+          {!desktop && actions}
         </div>
 
         {desktop ? (
-          <aside className="sticky top-20 flex max-h-[calc(100dvh-6rem)] min-w-0 flex-col self-start overflow-hidden rounded-2xl border bg-card shadow-sm">
+          <aside className="sticky top-20 flex max-h-[calc(100dvh-10rem)] min-w-0 flex-col self-start overflow-hidden rounded-2xl border bg-card shadow-sm">
             {checkout}
           </aside>
         ) : null}
