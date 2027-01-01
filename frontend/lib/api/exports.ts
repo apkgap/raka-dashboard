@@ -18,6 +18,7 @@ export type ExportModule =
   | "reports-products"
   | "reports-customers"
   | "reports-channels"
+  | "custom"
   | "all";
 
 export type ExportParams = Record<string, string | number | boolean | null | undefined>;
@@ -85,45 +86,4 @@ export async function downloadExport(
   window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
 
   return filename;
-}
-
-export async function fetchExportJson(
-  module: ExportModule,
-  params?: ExportParams,
-): Promise<unknown> {
-  const qs = buildQuery("json", params);
-  const url = `${API_BASE_URL}/exports/${encodeURIComponent(module)}?${qs}`;
-
-  const response = await fetch(url, {
-    method: "GET",
-    credentials: "include",
-  });
-
-  if (!response.ok) {
-    let message = `ส่งออก ${module} ไม่สำเร็จ (${response.status})`;
-    const ct = response.headers.get("content-type") ?? "";
-    if (ct.includes("application/json")) {
-      const body = await response.json().catch(() => null);
-      if (body?.error?.message) {
-        message = body.error.message;
-      }
-    }
-    throw new Error(message);
-  }
-
-  return response.json();
-}
-
-export function triggerJsonDownload(data: unknown, filename: string): void {
-  const blob = new Blob([JSON.stringify(data, null, 2)], {
-    type: "application/json;charset=utf-8",
-  });
-  const objectUrl = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = objectUrl;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
 }

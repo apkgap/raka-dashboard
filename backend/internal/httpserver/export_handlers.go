@@ -60,6 +60,8 @@ func (s *Server) handleExport(w http.ResponseWriter, r *http.Request) {
 		wb, err = s.buildReportsChannelsExport(ctx, r, marginVisible, now)
 	case "all":
 		wb, err = s.buildAllExport(ctx, r, marginVisible, now)
+	case "custom":
+		wb, err = s.buildCustomExport(ctx, r, marginVisible, now)
 	default:
 		writeError(w, http.StatusBadRequest, "invalid_module", "unknown export module: "+module)
 		return
@@ -1087,5 +1089,105 @@ func (s *Server) buildAllExport(ctx context.Context, r *http.Request, marginVisi
 	wb.Sheets = append(wb.Sheets, paymentsWB.Sheets[1:]...)
 	wb.Sheets = append(wb.Sheets, dispoWB.Sheets[1:]...)
 	wb.Sheets = append(wb.Sheets, buildChannelsSheet(channels))
+	return wb, nil
+}
+
+func (s *Server) buildCustomExport(ctx context.Context, r *http.Request, marginVisible bool, now string) (exportWorkbook, error) {
+	window, reqErr := parseDateRange(r.URL.Query(), s.sales.loc)
+	if reqErr != nil {
+		return exportWorkbook{}, reqErr
+	}
+
+	raw := strings.TrimSpace(r.URL.Query().Get("modules"))
+	if raw == "" {
+		return exportWorkbook{}, &requestError{code: "invalid_modules", message: "กรุณาเลือกอย่างน้อย 1 ส่วนที่ต้องการส่งออก"}
+	}
+
+	seenMod := make(map[string]struct{})
+	modules := make([]string, 0, 12)
+	for _, part := range strings.Split(raw, ",") {
+		mod := strings.ToLower(strings.TrimSpace(part))
+		if mod == "" {
+			continue
+		}
+		if _, dup := seenMod[mod]; dup {
+			continue
+		}
+		seenMod[mod] = struct{}{}
+		modules = append(modules, mod)
+	}
+	if len(modules) == 0 {
+		return exportWorkbook{}, &requestError{code: "invalid_modules", message: "กรุณาเลือกอย่างน้อย 1 ส่วนที่ต้องการส่งออก"}
+	}
+
+	dataSheets := make([]exportSheet, 0, len(modules)*2)
+	includedTitles := make([]string, 0, len(modules))
+	seenSheets := map[string]struct{}{"สรุป": {}}
+
+	for _, mod := range modules {
+		var (
+			child exportWorkbook
+			err   error
+		)
+		switch mod {
+		case "orders":
+			child, err = s.buildOrdersExport(ctx, r, marginVisible, now)
+		case "customers":
+			child, err = s.buildCustomersExport(ctx, r, marginVisible, now)
+		case "membership":
+			child, err = s.buildMembershipExport(ctx, marginVisible, now)
+		case "products":
+			child, err = s.buildProductsExport(ctx, r, marginVisible, now)
+		case "payments":
+			child, err = s.buildPaymentsExport(ctx, r, marginVisible, now)
+		case "dispositions":
+			child, err = s.buildDispositionsExport(ctx, r, marginVisible, now)
+		case "reports-overview":
+			child, err = s.buildReportsOverviewExport(ctx, r, marginVisible, now)
+		case "reports-sales":
+			child, err = s.buildReportsSalesExport(ctx, r, marginVisible, now)
+		case "reports-products":
+			child, err = s.buildReportsProductsExport(ctx, r, marginVisible, now)
+		case "reports-customers":
+			child, err = s.buildReportsCustomersExport(ctx, r, marginVisible, now)
+		case "reports-channels":
+			child, err = s.buildReportsChannelsExport(ctx, r, marginVisible, now)
+		default:
+			return exportWorkbook{}, &requestError{code: "invalid_module", message: "unknown export module: " + mod}
+		}
+		if err != nil {
+			return exportWorkbook{}, err
+		}
+
+		includedTitles = append(includedTitles, child.Title)
+		start := 0
+		if len(child.Sheets) > 1 && child.Sheets[0].Name == "สรุป" {
+			start = 1
+		}
+		for _, sheet := range child.Sheets[start:] {
+			if _, exists := seenSheets[sheet.Name]; exists {
+				continue
+			}
+			seenSheets[sheet.Name] = struct{}{}
+			dataSheets = append(dataSheets, sheet)
+		}
+	}
+
+	wb := exportWorkbook{
+		Module:        "custom",
+		Title:         "ส่งออกข้อมูลแบบกำหนดเอง (Custom Export)",
+		ExportedAt:    now,
+		MarginVisible: marginVisible,
+		Filters: map[string]string{
+			"ช่วงวันที่":  formatWindowLabel(window),
+			"ส่วนที่เลือก": strings.Join(includedTitles, ", "),
+		},
+	}
+	wb.Sheets = make([]exportSheet, 0, len(dataSheets)+1)
+	wb.Sheets = append(wb.Sheets, buildSummarySheet(wb,
+		[]any{"จำนวนส่วนที่เลือก", len(modules)},
+		[]any{"จำนวนชีตข้อมูล", len(dataSheets)},
+	))
+	wb.Sheets = append(wb.Sheets, dataSheets...)
 	return wb, nil
 }

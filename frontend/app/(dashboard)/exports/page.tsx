@@ -11,8 +11,6 @@ import {
 
 import {
   downloadExport,
-  fetchExportJson,
-  triggerJsonDownload,
   type ExportFormat,
   type ExportModule,
 } from "@/lib/api/exports";
@@ -210,44 +208,13 @@ export default function ExportsPage() {
 
     try {
       const ordered = MODULES.filter((m) => selected.includes(m.id));
-      if (format === "json") {
-        const bundled: Record<string, unknown> = {};
-        for (let i = 0; i < ordered.length; i += 1) {
-          const mod = ordered[i];
-          setCustomProgress(`กำลังดึง ${mod.title} (${i + 1}/${ordered.length})...`);
-          const params = mod.usesDate
-            ? { from: range.from || undefined, to: range.to || undefined }
-            : undefined;
-          bundled[mod.id] = await fetchExportJson(mod.id, params);
-        }
-        const stamp = toDateInput(new Date());
-        const filename = `raka-custom-export-${stamp}.json`;
-        triggerJsonDownload(
-          {
-            exported_at: new Date().toISOString(),
-            filters: {
-              from: range.from || null,
-              to: range.to || null,
-              modules: ordered.map((m) => m.id),
-            },
-            modules: bundled,
-          },
-          filename,
-        );
-        setLastDownloaded(`${filename} (${ordered.length} ส่วน)`);
-      } else {
-        const files: string[] = [];
-        for (let i = 0; i < ordered.length; i += 1) {
-          const mod = ordered[i];
-          setCustomProgress(`กำลังส่งออก ${mod.title} (${i + 1}/${ordered.length})...`);
-          const params = mod.usesDate
-            ? { from: range.from || undefined, to: range.to || undefined }
-            : undefined;
-          const file = await downloadExport(mod.id, "xlsx", params);
-          files.push(file);
-        }
-        setLastDownloaded(`${files.length} ไฟล์ (${files.join(", ")})`);
-      }
+      setCustomProgress(`กำลังสร้างไฟล์รวม (${ordered.length} ส่วน)...`);
+      const filename = await downloadExport("custom", format, {
+        modules: ordered.map((m) => m.id).join(","),
+        from: range.from || undefined,
+        to: range.to || undefined,
+      });
+      setLastDownloaded(`${filename} (${ordered.length} ส่วน)`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "ส่งออกไฟล์ที่เลือกไม่สำเร็จ");
     } finally {
@@ -446,7 +413,7 @@ export default function ExportsPage() {
                 <CardDescription className="text-xs">
                   {format === "json"
                     ? "ส่งออกเป็น JSON จะรวมทุกส่วนที่เลือกไว้ในไฟล์เดียว"
-                    : "ส่งออกเป็น Excel (.xlsx) จะดาวน์โหลดแยกไฟล์ตามแต่ละส่วนที่เลือก"}
+                    : "ส่งออกเป็น Excel (.xlsx) จะรวมทุกส่วนที่เลือกไว้ในไฟล์เดียว แยกแท็บ (ชีต) ให้อัตโนมัติ"}
                 </CardDescription>
               </div>
               <div className="flex flex-wrap items-center gap-2">
