@@ -166,7 +166,7 @@ export default function LoginPage() {
             <p
               id="login-eyebrow"
               data-testid="login-eyebrow"
-              className="mb-3 flex items-center gap-3 text-[12px] font-medium tracking-[.22em] text-muted-foreground before:h-0.5 before:w-8 before:bg-ring [@media(max-height:760px)]:hidden"
+              className="mb-3 text-[12px] font-medium tracking-[.22em] text-muted-foreground [@media(max-height:760px)]:hidden"
             >
               BACK OFFICE
             </p>
