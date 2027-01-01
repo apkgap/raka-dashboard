@@ -123,7 +123,7 @@ export function CreateProductSheet({
 
   return (
     <>
-      <Button data-testid="products-product-create-sheet-Button-1" id="products-product-create-sheet-Button-1" className={`products-product-create-sheet-Button-1 h-9 shrink-0 gap-1.5 px-4 text-sm font-medium ${triggerClassName ?? ""}`}
+      <Button data-testid="products-product-create-sheet-Button-1" id="products-product-create-sheet-Button-1" className={`products-product-create-sheet-Button-1 h-9 shrink-0 gap-1.5 px-4 text-sm font-light ${triggerClassName ?? ""}`}
         size="sm"
         disabled={disabled}
         aria-haspopup="dialog"
