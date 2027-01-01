@@ -325,9 +325,9 @@ export function OrderStatsPanel({
                     setOpenDaily(true);
                   }}
                   className={cn(
-                    "rounded-sm px-2.5 py-1 transition-colors",
+                    "rounded-sm px-2.5 py-1 font-light transition-colors",
                     active
-                      ? "bg-primary font-semibold text-primary-foreground shadow-sm"
+                      ? "bg-primary text-primary-foreground shadow-sm"
                       : "text-muted-foreground hover:bg-accent hover:text-foreground",
                   )}
                 >

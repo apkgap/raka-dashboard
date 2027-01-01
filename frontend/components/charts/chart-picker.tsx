@@ -134,10 +134,10 @@ export function ChartPicker({
             }}
             onKeyDown={(event) => handleKeyDown(event, index)}
             className={cn(
-              "min-h-9 shrink-0 rounded-md border px-3 py-1.5 text-center text-xs font-medium transition-colors sm:min-h-8 sm:px-2.5 sm:py-1",
+              "min-h-9 shrink-0 rounded-md border px-3 py-1.5 text-center text-xs font-light transition-colors sm:min-h-8 sm:px-2.5 sm:py-1",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
               checked && !disabled
-                ? "border-primary bg-primary font-semibold text-primary-foreground"
+                ? "border-primary bg-primary text-primary-foreground"
                 : "border-border/80 bg-card text-foreground/80 hover:border-ring/60 hover:bg-accent hover:text-foreground",
               disabled &&
                 "cursor-not-allowed border-border/50 bg-muted/40 text-muted-foreground opacity-70 hover:border-border/50 hover:bg-muted/40 hover:text-muted-foreground",

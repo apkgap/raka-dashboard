@@ -158,7 +158,7 @@ function NavList({
                         className={cn(
                           "flex h-10 items-center rounded-md px-3 text-sm font-light transition-colors",
                           childIsActive
-                            ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground"
+                            ? "bg-sidebar-accent text-sidebar-accent-foreground"
                             : "text-sidebar-foreground/75 hover:bg-sidebar-accent/55 hover:text-sidebar-accent-foreground",
                         )}
                       >

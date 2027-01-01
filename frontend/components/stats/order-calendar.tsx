@@ -194,9 +194,9 @@ export function OrderCalendar({
                 aria-selected={metric === opt.id}
                 onClick={() => setMetric(opt.id)}
                 className={cn(
-                  "rounded-sm px-2.5 py-1 transition-colors",
+                  "rounded-sm px-2.5 py-1 font-light transition-colors",
                   metric === opt.id
-                    ? "bg-primary font-semibold text-primary-foreground shadow-sm"
+                    ? "bg-primary text-primary-foreground shadow-sm"
                     : "text-muted-foreground hover:bg-accent hover:text-foreground",
                 )}
               >
