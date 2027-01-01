@@ -59,7 +59,7 @@ export default function WarrantyPrintPage() {
       <style jsx global>{`
         @page {
           size: A4;
-          margin: 16mm 18mm;
+          margin: 10mm 13mm;
         }
         @media print {
           html,
@@ -97,17 +97,17 @@ export default function WarrantyPrintPage() {
       {/* Plain Black & White Formal A4 Document */}
       <article
         id="warranty-a4-sheet"
-        className="mx-auto w-full max-w-[210mm] bg-white px-10 py-10 text-neutral-900 shadow-sm ring-1 ring-neutral-200 print:max-w-none print:px-0 print:py-0 print:shadow-none print:ring-0"
+        className="mx-auto w-full max-w-[210mm] bg-white px-8 py-7 text-neutral-900 shadow-sm ring-1 ring-neutral-200 print:max-w-none print:px-0 print:py-0 print:shadow-none print:ring-0"
       >
-        <header className="border-b border-neutral-900 pb-4">
-          <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <header className="border-b border-neutral-900 pb-2.5">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
             <div>
-              <h1 className="text-xl font-semibold tracking-tight text-neutral-950">
+              <h1 className="text-[17px] font-semibold tracking-tight text-neutral-950">
                 {policy.doc_title}
               </h1>
-              <p className="mt-1 text-sm text-neutral-700">{policy.shop_name}</p>
+              <p className="mt-0.5 text-[11.5px] text-neutral-700">{policy.shop_name}</p>
             </div>
-            <div className="text-right text-xs leading-relaxed text-neutral-600">
+            <div className="text-right text-[10px] leading-snug text-neutral-600">
               <p>รหัสเอกสาร: {policy.doc_code}</p>
               <p>ระยะเวลารับประกัน: {policy.warranty_days} วัน</p>
               <p>ปรับปรุงล่าสุด: {formatThaiDate(policy.updated_at)}</p>
@@ -116,22 +116,22 @@ export default function WarrantyPrintPage() {
         </header>
 
         {policy.intro_text && (
-          <p className="mt-5 text-[13px] leading-[1.7] text-neutral-800">
+          <p className="mt-2.5 text-[10.5px] leading-[1.48] text-neutral-800">
             {policy.intro_text}
           </p>
         )}
 
-        <div className="mt-6 space-y-6">
+        <div className="mt-3 space-y-2.5">
           {policy.sections.map((section, idx) => {
             const num = sectionNumber(section.title, idx);
             return (
               <section key={idx} className="break-inside-avoid">
-                <h2 className="text-[15px] font-semibold text-neutral-950">
+                <h2 className="text-[11.5px] font-semibold text-neutral-950">
                   {section.title}
                 </h2>
-                <ol className="mt-2.5 space-y-2 text-[13px] leading-[1.65] text-neutral-800">
+                <ol className="mt-1 space-y-0.5 text-[10px] leading-[1.44] text-neutral-800">
                   {section.items.map((item, itemIdx) => (
-                    <li key={itemIdx} className="grid grid-cols-[2.4rem_minmax(0,1fr)] items-baseline">
+                    <li key={itemIdx} className="grid grid-cols-[2rem_minmax(0,1fr)] items-baseline">
                       <span className="tabular-nums text-neutral-700">
                         {num}.{itemIdx + 1}.
                       </span>
@@ -144,10 +144,10 @@ export default function WarrantyPrintPage() {
           })}
         </div>
 
-        <footer className="mt-8 break-inside-avoid border-t border-neutral-300 pt-4 text-[12px] leading-relaxed text-neutral-700">
+        <footer className="mt-3.5 break-inside-avoid border-t border-neutral-300 pt-2 text-[9.5px] leading-snug text-neutral-700">
           {policy.footer_note && <p>{policy.footer_note}</p>}
-          {policy.contact_text && <p className="mt-1.5">{policy.contact_text}</p>}
-          <p className="mt-3 text-[11px] text-neutral-500">
+          {policy.contact_text && <p className="mt-0.5">{policy.contact_text}</p>}
+          <p className="mt-1.5 text-[9px] text-neutral-500">
             {policy.shop_name} · {policy.doc_code} · ออกเอกสารเมื่อ {formatThaiDate(null)}
           </p>
         </footer>
