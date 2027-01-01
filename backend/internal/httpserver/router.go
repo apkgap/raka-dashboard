@@ -54,6 +54,9 @@ func (s *Server) routes() http.Handler {
 			r.Use(s.requireAuth)
 			r.Get("/auth/me", s.handleMe)
 			r.Post("/auth/logout", s.handleLogout)
+			r.Get("/auth/avatar", s.handleGetAvatar)
+			r.Post("/auth/avatar", s.handleUploadAvatar)
+			r.Delete("/auth/avatar", s.handleDeleteAvatar)
 		})
 
 		r.Group(func(r chi.Router) {

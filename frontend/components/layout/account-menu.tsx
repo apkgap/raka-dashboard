@@ -15,23 +15,51 @@ import {
 import { filterNavItems } from "@/components/layout/nav-items";
 import { ROLE_LABELS } from "@/components/settings/role-labels";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import * as authApi from "@/lib/api/auth";
+import { compressImageToWebp, formatKB } from "@/lib/image-compress";
 import { useAuthStore } from "@/stores/auth";
 import type { User } from "@/types/api";
 
 const actionClass =
   "flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-sm hover:bg-muted focus-visible:outline focus-visible:outline-ring disabled:opacity-60";
 
-// Only persist a small square thumbnail, never the source file or its metadata.
-async function thumbnail(file: File) {
+const AVATAR_MAX_BYTES = 80 * 1024; // 80 KB target after WebP compression
+
+// Center-crop to a 256×256 square, then compress and convert to WebP (<= 80 KB).
+async function buildWebpAvatar(file: File): Promise<{ blob: Blob; filename: string; bytes: number }> {
   const image = await createImageBitmap(file);
   try {
     const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = 160;
+    canvas.width = canvas.height = 256;
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Canvas unavailable");
     const side = Math.min(image.width, image.height);
-    ctx.drawImage(image, (image.width - side) / 2, (image.height - side) / 2, side, side, 0, 0, 160, 160);
-    return canvas.toDataURL("image/webp", 0.88);
+    ctx.drawImage(
+      image,
+      (image.width - side) / 2,
+      (image.height - side) / 2,
+      side,
+      side,
+      0,
+      0,
+      256,
+      256,
+    );
+    const pngBlob = await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob(
+        (b) => (b ? resolve(b) : reject(new Error("ไม่สามารถครอปรูปได้"))),
+        "image/png",
+      );
+    });
+    const baseName = file.name.replace(/\.[^.]+$/, "") || "avatar";
+    const cropped = new File([pngBlob], `${baseName}.png`, { type: "image/png" });
+    const compressed = await compressImageToWebp(cropped, AVATAR_MAX_BYTES);
+    URL.revokeObjectURL(compressed.previewUrl);
+    return {
+      blob: compressed.blob,
+      filename: compressed.filename,
+      bytes: compressed.compressedBytes,
+    };
   } finally {
     image.close();
   }
@@ -41,49 +69,66 @@ export function AccountMenu({ user }: { user: User }) {
   const router = useRouter();
   const logout = useAuthStore((state) => state.logout);
   const [open, setOpen] = useState(false);
-  const [photo, setPhoto] = useState("");
+  const [photo, setPhoto] = useState(() => authApi.resolveAvatarUrl(user.avatar_url));
+  const [note, setNote] = useState("บันทึกลงระบบ · แปลงเป็น WebP อัตโนมัติ");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
-  const storageKey = "raka-avatar:" + user.id;
   const role = ROLE_LABELS[user.role] ?? user.role;
   const canViewAccount = filterNavItems(user.role).some((item) => item.href === "/settings");
   const initial = Array.from(user.email.trim())[0]?.toUpperCase() || "R";
   const RoleIcon = user.role === "owner" ? RiVipCrownLine : RiShieldUserLine;
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(storageKey);
-      if (saved && /^data:image\/(webp|png);base64,/.test(saved)) setPhoto(saved);
-    } catch {
-      // Keep the initial when storage is disabled.
-    }
-  }, [storageKey]);
-
-  function save(value: string) {
-    try {
-      if (value) localStorage.setItem(storageKey, value);
-      else localStorage.removeItem(storageKey);
-      setPhoto(value);
-      setError("");
-    } catch {
-      setError("บันทึกรูปในเบราว์เซอร์นี้ไม่ได้ กรุณาตรวจสอบพื้นที่จัดเก็บ");
-    }
-  }
+    setPhoto(authApi.resolveAvatarUrl(user.avatar_url));
+  }, [user.avatar_url]);
 
   async function choosePhoto(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) {
-      setError("เลือกรูป JPG, PNG หรือ WebP ขนาดไม่เกิน 5 MB");
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 10 * 1024 * 1024) {
+      setError("เลือกรูป JPG, PNG หรือ WebP ขนาดไม่เกิน 10 MB");
       return;
     }
     setBusy(true);
+    setError("");
     try {
-      save(await thumbnail(file));
-    } catch {
-      setError("อ่านรูปนี้ไม่ได้ กรุณาเลือกรูปใหม่");
+      const prepared = await buildWebpAvatar(file);
+      const uploaded = await authApi.uploadAvatar(prepared.blob, prepared.filename);
+      const resolved = authApi.resolveAvatarUrl(uploaded.avatar_url);
+      setPhoto(resolved);
+      setNote(`บันทึกแล้ว · WebP ${formatKB(uploaded.size_bytes)}`);
+      useAuthStore.setState((state) => ({
+        user: state.user ? { ...state.user, avatar_url: uploaded.avatar_url } : state.user,
+      }));
+    } catch (err) {
+      setError(
+        err instanceof Error && err.message
+          ? err.message
+          : "อัปโหลดรูปไม่สำเร็จ กรุณาลองใหม่",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function removePhoto() {
+    setBusy(true);
+    setError("");
+    try {
+      await authApi.deleteAvatar();
+      setPhoto("");
+      setNote("บันทึกลงระบบ · แปลงเป็น WebP อัตโนมัติ");
+      useAuthStore.setState((state) => ({
+        user: state.user ? { ...state.user, avatar_url: undefined } : state.user,
+      }));
+    } catch (err) {
+      setError(
+        err instanceof Error && err.message
+          ? err.message
+          : "ลบรูปไม่สำเร็จ กรุณาลองใหม่",
+      );
     } finally {
       setBusy(false);
     }
@@ -221,7 +266,7 @@ export function AccountMenu({ user }: { user: User }) {
             data-testid="header-account-note"
             className="pb-2 pl-[42px] pr-2 text-xs text-muted-foreground"
           >
-            เก็บรูปไว้ในเบราว์เซอร์นี้เท่านั้น
+            {note}
           </p>
           {error && (
             <p
@@ -240,7 +285,7 @@ export function AccountMenu({ user }: { user: User }) {
               type="button"
               className={actionClass}
               disabled={busy}
-              onClick={() => save("")}
+              onClick={removePhoto}
             >
               <RiDeleteBinLine
                 id="header-account-delete-icon"

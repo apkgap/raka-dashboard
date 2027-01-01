@@ -16,9 +16,10 @@ type loginRequest struct {
 }
 
 type userResponse struct {
-	ID    int64  `json:"id"`
-	Email string `json:"email"`
-	Role  string `json:"role"`
+	ID        int64  `json:"id"`
+	Email     string `json:"email"`
+	Role      string `json:"role"`
+	AvatarURL string `json:"avatar_url,omitempty"`
 }
 
 func (s *Server) handleCSRF(w http.ResponseWriter, r *http.Request) {
@@ -89,7 +90,9 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	}
 
 	s.setAuthCookies(w, session)
-	writeData(w, http.StatusOK, toUserResponse(user))
+	resp := toUserResponse(user)
+	resp.AvatarURL = s.lookupAvatarURL(r.Context(), user.ID)
+	writeData(w, http.StatusOK, resp)
 }
 
 func (s *Server) handleMe(w http.ResponseWriter, r *http.Request) {
@@ -99,7 +102,9 @@ func (s *Server) handleMe(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	writeData(w, http.StatusOK, toUserResponse(user))
+	resp := toUserResponse(user)
+	resp.AvatarURL = s.lookupAvatarURL(r.Context(), user.ID)
+	writeData(w, http.StatusOK, resp)
 }
 
 func (s *Server) handleLogout(w http.ResponseWriter, r *http.Request) {

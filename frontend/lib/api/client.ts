@@ -1,6 +1,6 @@
 import type { ApiEnvelope, ApiErrorBody } from "@/types/api";
 
-const API_BASE_URL = (
+export const API_BASE_URL = (
   process.env.NODE_ENV === "production"
     ? "/api/v1"
     : process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8080/api/v1"
