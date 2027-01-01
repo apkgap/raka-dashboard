@@ -11,6 +11,8 @@ import {
 
 import {
   downloadExport,
+  fetchExportJson,
+  triggerJsonDownload,
   type ExportFormat,
   type ExportModule,
 } from "@/lib/api/exports";
@@ -23,6 +25,7 @@ import {
 } from "@/components/dashboard/date-range-filter";
 import { NoAccess } from "@/components/dashboard/no-access";
 import { PageHeader } from "@/components/layout/page-header";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -32,12 +35,14 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { DatePicker } from "@/components/ui/date-picker";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 
 const ALLOWED_ROLES = ["owner", "admin", "manager"];
 
 type ModuleMeta = {
   id: ExportModule;
+  group: "core" | "reports";
   title: string;
   description: string;
   sheets: string;
@@ -47,6 +52,7 @@ type ModuleMeta = {
 const MODULES: ModuleMeta[] = [
   {
     id: "orders",
+    group: "core",
     title: "ออเดอร์และรายการสินค้า",
     description: "รวมออเดอร์ทั้งหมดที่ตรงตามช่วงวันที่ + รายการสินค้าย่อยในแต่ละออเดอร์ + ยอดรายเดือน",
     sheets: "สรุป · ออเดอร์ · รายการสินค้า · รายเดือน",
@@ -54,6 +60,7 @@ const MODULES: ModuleMeta[] = [
   },
   {
     id: "customers",
+    group: "core",
     title: "รายชื่อลูกค้าและเกรด",
     description: "ฐานลูกค้าทั้งหมด พร้อมเกรดราคา เกรดคุย เกรดเร่งด่วน ยอดซื้อตลอดชีพ และสถานะยืนยันตัวตน",
     sheets: "สรุป · ลูกค้า",
@@ -61,6 +68,7 @@ const MODULES: ModuleMeta[] = [
   },
   {
     id: "membership",
+    group: "core",
     title: "ประเมินสมาชิกลูกค้า",
     description: "ระดับสมาชิก VIP/Gold/Silver/Member ความถี่การซื้อ แบรนด์ยอดนิยม และคะแนนประเมิน 0–100",
     sheets: "สรุป · ระดับสมาชิก · ความถี่การซื้อ · แบรนด์ยอดนิยม · รายชื่อและคะแนน",
@@ -68,6 +76,7 @@ const MODULES: ModuleMeta[] = [
   },
   {
     id: "products",
+    group: "core",
     title: "สินค้า ราคา ต้นทุน และสต็อก",
     description: "รายการสินค้าทั้งหมด พร้อมราคาตั้ง ต้นทุน (เฉพาะ Owner) กำไร% สต็อกคงเหลือ และยอดขาย",
     sheets: "สรุป · สินค้า",
@@ -75,6 +84,7 @@ const MODULES: ModuleMeta[] = [
   },
   {
     id: "payments",
+    group: "core",
     title: "รับชำระและคืนเงิน",
     description: "สมุดรับชำระตามช่วงวันที่ พร้อมสรุปยอดสุทธิแยกตามวิธีชำระ",
     sheets: "สรุป · รับชำระ · สรุปตามวิธีชำระ",
@@ -82,6 +92,7 @@ const MODULES: ModuleMeta[] = [
   },
   {
     id: "dispositions",
+    group: "core",
     title: "แชทที่ไม่ปิดการขาย",
     description: "รายการแชทที่คุยแล้วไม่จบยอด พร้อมประเภท สาเหตุ และยอดเงินที่เกี่ยวข้อง",
     sheets: "สรุป · แชทไม่ปิดการขาย",
@@ -89,6 +100,7 @@ const MODULES: ModuleMeta[] = [
   },
   {
     id: "reports-overview",
+    group: "reports",
     title: "รายงาน: ภาพรวม",
     description: "ตัวเลขสรุปภาพรวม ยอดรายเดือน ช่องทางส่ง เกรดลูกค้า และลูกค้าชั้นนำ",
     sheets: "สรุป · รายเดือน · ช่องทางส่ง · เกรดลูกค้า · ลูกค้าชั้นนำ",
@@ -96,6 +108,7 @@ const MODULES: ModuleMeta[] = [
   },
   {
     id: "reports-sales",
+    group: "reports",
     title: "รายงาน: ยอดขายและเวลา",
     description: "ยอดขายรายเดือนและยอดขายรายวันจาก Heatmap (พร้อมออเดอร์และรายได้)",
     sheets: "สรุป · รายเดือน · ยอดขายรายวัน",
@@ -103,6 +116,7 @@ const MODULES: ModuleMeta[] = [
   },
   {
     id: "reports-products",
+    group: "reports",
     title: "รายงาน: สินค้าและหมวดหมู่",
     description: "ยอดขายแยกตามหมวดหมู่และแบรนด์ (พร้อมต้นทุน/กำไรสำหรับ Owner)",
     sheets: "สรุป · ยอดขายตามหมวดและแบรนด์",
@@ -110,6 +124,7 @@ const MODULES: ModuleMeta[] = [
   },
   {
     id: "reports-customers",
+    group: "reports",
     title: "รายงาน: ลูกค้าและเกรด",
     description: "อันดับลูกค้าชั้นนำและสรุปจำนวนลูกค้า/รายได้ตามเกรดแต่ละมิติ",
     sheets: "สรุป · ลูกค้าชั้นนำ · เกรดลูกค้า",
@@ -117,12 +132,16 @@ const MODULES: ModuleMeta[] = [
   },
   {
     id: "reports-channels",
+    group: "reports",
     title: "รายงาน: ช่องทางและจัดส่ง",
     description: "จำนวนออเดอร์และรายได้แยกตามช่องทางการจัดส่ง",
     sheets: "สรุป · ช่องทางส่ง",
     usesDate: true,
   },
 ];
+
+const CORE_MODULES = MODULES.filter((m) => m.group === "core");
+const REPORT_MODULES = MODULES.filter((m) => m.group === "reports");
 
 export default function ExportsPage() {
   const role = useAuthStore((state) => state.user?.role);
@@ -132,7 +151,9 @@ export default function ExportsPage() {
   const [preset, setPreset] = useState<RangePreset>("all");
   const [customFrom, setCustomFrom] = useState(toDateInput(daysAgo(29)));
   const [customTo, setCustomTo] = useState(toDateInput(new Date()));
-  const [busyModule, setBusyModule] = useState<ExportModule | null>(null);
+  const [busyModule, setBusyModule] = useState<ExportModule | "custom" | null>(null);
+  const [customProgress, setCustomProgress] = useState<string | null>(null);
+  const [selected, setSelected] = useState<ExportModule[]>(["orders", "customers", "products"]);
   const [lastDownloaded, setLastDownloaded] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -144,9 +165,25 @@ export default function ExportsPage() {
     [preset, customFrom, customTo],
   );
 
+  function toggleModule(id: ExportModule) {
+    setSelected((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
+  }
+
+  function toggleGroup(ids: ExportModule[]) {
+    const allSelected = ids.every((id) => selected.includes(id));
+    if (allSelected) {
+      setSelected((prev) => prev.filter((id) => !ids.includes(id)));
+      return;
+    }
+    setSelected((prev) => Array.from(new Set([...prev, ...ids])));
+  }
+
   async function handleExport(module: ExportModule) {
     setBusyModule(module);
     setError(null);
+    setCustomProgress(null);
     try {
       const meta = MODULES.find((m) => m.id === module);
       const params =
@@ -159,6 +196,63 @@ export default function ExportsPage() {
       setError(err instanceof Error ? err.message : "ส่งออกไฟล์ไม่สำเร็จ");
     } finally {
       setBusyModule(null);
+    }
+  }
+
+  async function handleCustomExport() {
+    if (selected.length === 0) {
+      setError("กรุณาเลือกอย่างน้อย 1 ส่วนที่ต้องการส่งออก");
+      return;
+    }
+    setBusyModule("custom");
+    setError(null);
+    setCustomProgress(null);
+
+    try {
+      const ordered = MODULES.filter((m) => selected.includes(m.id));
+      if (format === "json") {
+        const bundled: Record<string, unknown> = {};
+        for (let i = 0; i < ordered.length; i += 1) {
+          const mod = ordered[i];
+          setCustomProgress(`กำลังดึง ${mod.title} (${i + 1}/${ordered.length})...`);
+          const params = mod.usesDate
+            ? { from: range.from || undefined, to: range.to || undefined }
+            : undefined;
+          bundled[mod.id] = await fetchExportJson(mod.id, params);
+        }
+        const stamp = toDateInput(new Date());
+        const filename = `raka-custom-export-${stamp}.json`;
+        triggerJsonDownload(
+          {
+            exported_at: new Date().toISOString(),
+            filters: {
+              from: range.from || null,
+              to: range.to || null,
+              modules: ordered.map((m) => m.id),
+            },
+            modules: bundled,
+          },
+          filename,
+        );
+        setLastDownloaded(`${filename} (${ordered.length} ส่วน)`);
+      } else {
+        const files: string[] = [];
+        for (let i = 0; i < ordered.length; i += 1) {
+          const mod = ordered[i];
+          setCustomProgress(`กำลังส่งออก ${mod.title} (${i + 1}/${ordered.length})...`);
+          const params = mod.usesDate
+            ? { from: range.from || undefined, to: range.to || undefined }
+            : undefined;
+          const file = await downloadExport(mod.id, "xlsx", params);
+          files.push(file);
+        }
+        setLastDownloaded(`${files.length} ไฟล์ (${files.join(", ")})`);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "ส่งออกไฟล์ที่เลือกไม่สำเร็จ");
+    } finally {
+      setBusyModule(null);
+      setCustomProgress(null);
     }
   }
 
@@ -303,10 +397,16 @@ export default function ExportsPage() {
             </Button>
           </div>
 
+          {customProgress ? (
+            <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <RiLoader4Line className="h-4 w-4 animate-spin shrink-0" aria-hidden />
+              {customProgress}
+            </p>
+          ) : null}
           {lastDownloaded ? (
             <p className="flex items-center gap-1.5 text-xs text-[#284231] dark:text-[#8FB098]">
               <RiCheckLine className="h-4 w-4 shrink-0" aria-hidden />
-              ดาวน์โหลดสำเร็จ: <span className="font-mono">{lastDownloaded}</span>
+              ดาวน์โหลดสำเร็จ: <span className="font-mono break-all">{lastDownloaded}</span>
             </p>
           ) : null}
           {error ? (
@@ -315,41 +415,181 @@ export default function ExportsPage() {
         </CardContent>
       </Card>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {MODULES.map((mod) => {
-          const isBusy = busyModule === mod.id;
-          return (
-            <Card key={mod.id} className="flex h-full flex-col justify-between">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-semibold">{mod.title}</CardTitle>
-                <CardDescription className="text-xs leading-relaxed">
-                  {mod.description}
+      <Tabs defaultValue="custom" className="space-y-4">
+        <TabsList id="exports-tabs-list" className="inline-flex h-auto w-full flex-wrap justify-start gap-1 sm:w-auto">
+          <TabsTrigger
+            id="exports-tab-custom"
+            value="custom"
+            className="flex-1 text-xs data-[state=active]:bg-primary data-[state=active]:text-primary-foreground sm:flex-none sm:text-sm"
+          >
+            เลือกส่งออกเอง (Checkbox)
+          </TabsTrigger>
+          <TabsTrigger
+            id="exports-tab-summary"
+            value="summary"
+            className="flex-1 text-xs data-[state=active]:bg-primary data-[state=active]:text-primary-foreground sm:flex-none sm:text-sm"
+          >
+            สรุปตามหมวด (แบบเดิม)
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="custom" className="space-y-4">
+          <Card id="exports-custom-card">
+            <CardHeader className="flex flex-col gap-3 pb-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="space-y-1">
+                <CardTitle className="flex flex-wrap items-center gap-2 text-base">
+                  เลือกส่วนที่ต้องการส่งออก
+                  <Badge variant="secondary" className="tabular-nums">
+                    เลือกแล้ว {selected.length}/{MODULES.length}
+                  </Badge>
+                </CardTitle>
+                <CardDescription className="text-xs">
+                  {format === "json"
+                    ? "ส่งออกเป็น JSON จะรวมทุกส่วนที่เลือกไว้ในไฟล์เดียว"
+                    : "ส่งออกเป็น Excel (.xlsx) จะดาวน์โหลดแยกไฟล์ตามแต่ละส่วนที่เลือก"}
                 </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-3 pt-2">
-                <p className="rounded-md bg-muted/50 px-2.5 py-1.5 text-[11px] text-muted-foreground">
-                  ชีต: {mod.sheets}
-                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
-                  disabled={busyModule !== null}
-                  onClick={() => handleExport(mod.id)}
-                  className="h-9 w-full gap-1.5"
+                  onClick={() => setSelected(MODULES.map((m) => m.id))}
                 >
-                  {isBusy ? (
+                  เลือกทั้งหมด
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setSelected([])}
+                >
+                  ล้างทั้งหมด
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-5">
+              {[
+                { key: "core", label: "ข้อมูลหลัก", items: CORE_MODULES },
+                { key: "reports", label: "รายงานสรุป", items: REPORT_MODULES },
+              ].map((group) => {
+                const groupIds = group.items.map((m) => m.id);
+                const allChecked = groupIds.every((id) => selected.includes(id));
+                return (
+                  <div key={group.key} className="space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-sm font-semibold text-foreground">{group.label}</h3>
+                      <button
+                        type="button"
+                        onClick={() => toggleGroup(groupIds)}
+                        className="text-xs font-medium text-primary hover:underline"
+                      >
+                        {allChecked ? "ยกเลิกกลุ่มนี้" : "เลือกทั้งกลุ่ม"}
+                      </button>
+                    </div>
+                    <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                      {group.items.map((mod) => {
+                        const checked = selected.includes(mod.id);
+                        return (
+                          <label
+                            key={mod.id}
+                            htmlFor={`export-check-${mod.id}`}
+                            className={cn(
+                              "flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors",
+                              checked
+                                ? "border-primary bg-primary/5"
+                                : "border-border bg-card hover:bg-muted/40",
+                            )}
+                          >
+                            <input
+                              id={`export-check-${mod.id}`}
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => toggleModule(mod.id)}
+                              className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
+                            />
+                            <div className="min-w-0 space-y-1">
+                              <p className="text-sm font-medium leading-snug text-foreground">
+                                {mod.title}
+                              </p>
+                              <p className="text-[11px] leading-relaxed text-muted-foreground">
+                                {mod.sheets}
+                              </p>
+                            </div>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+
+              <div className="flex flex-col gap-2 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-xs text-muted-foreground">
+                  ช่วงวันที่:{" "}
+                  <span className="font-medium text-foreground">
+                    {range.from || range.to
+                      ? `${range.from || "เริ่มต้น"} ถึง ${range.to || "ปัจจุบัน"}`
+                      : "ตลอดกาล"}
+                  </span>
+                </p>
+                <Button
+                  id="exports-custom-submit"
+                  type="button"
+                  disabled={busyModule !== null || selected.length === 0}
+                  onClick={() => void handleCustomExport()}
+                  className="h-10 gap-2 px-5"
+                >
+                  {busyModule === "custom" ? (
                     <RiLoader4Line className="h-4 w-4 animate-spin" aria-hidden />
                   ) : (
                     <RiDownload2Line className="h-4 w-4" aria-hidden />
                   )}
-                  ส่งออก {format === "xlsx" ? "Excel (.xlsx)" : "JSON (.json)"}
+                  ส่งออกที่เลือก ({selected.length} ส่วน · {format.toUpperCase()})
                 </Button>
-              </CardContent>
-            </Card>
-          );
-        })}
-      </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="summary" className="space-y-4">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {MODULES.map((mod) => {
+              const isBusy = busyModule === mod.id;
+              return (
+                <Card key={mod.id} className="flex h-full flex-col justify-between">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-sm font-semibold">{mod.title}</CardTitle>
+                    <CardDescription className="text-xs leading-relaxed">
+                      {mod.description}
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-3 pt-2">
+                    <p className="rounded-md bg-muted/50 px-2.5 py-1.5 text-[11px] text-muted-foreground">
+                      ชีต: {mod.sheets}
+                    </p>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={busyModule !== null}
+                      onClick={() => handleExport(mod.id)}
+                      className="h-9 w-full gap-1.5"
+                    >
+                      {isBusy ? (
+                        <RiLoader4Line className="h-4 w-4 animate-spin" aria-hidden />
+                      ) : (
+                        <RiDownload2Line className="h-4 w-4" aria-hidden />
+                      )}
+                      ส่งออก {format === "xlsx" ? "Excel (.xlsx)" : "JSON (.json)"}
+                    </Button>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
