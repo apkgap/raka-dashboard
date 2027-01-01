@@ -40,10 +40,12 @@ export function CreateProductSheet({
   onCreated,
   disabled,
   desktopCentered,
+  triggerClassName,
 }: {
   onCreated: (product: Product) => void;
   disabled?: boolean;
   desktopCentered?: boolean;
+  triggerClassName?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<Draft>(emptyDraft);
@@ -121,8 +123,8 @@ export function CreateProductSheet({
 
   return (
     <>
-      <Button data-testid="products-product-create-sheet-Button-1" id="products-product-create-sheet-Button-1" className="products-product-create-sheet-Button-1 h-11 shrink-0 gap-1.5 px-5 text-sm font-medium"
-        size="default"
+      <Button data-testid="products-product-create-sheet-Button-1" id="products-product-create-sheet-Button-1" className={`products-product-create-sheet-Button-1 h-9 shrink-0 gap-1.5 px-4 text-sm font-medium ${triggerClassName ?? ""}`}
+        size="sm"
         disabled={disabled}
         aria-haspopup="dialog"
         aria-expanded={open}

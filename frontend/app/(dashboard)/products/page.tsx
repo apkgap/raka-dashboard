@@ -26,7 +26,6 @@ import {
   productStatusLabels,
 } from "@/components/products/product-badges";
 import { CreateProductSheet } from "@/components/products/product-create-sheet";
-import { SkuLabelScanner } from "@/components/products/sku-label-scanner";
 import { ProductThumb } from "@/components/products/product-thumb";
 import {
   CompactFilterBar,
@@ -329,35 +328,31 @@ export default function ProductsPage() {
         title="สินค้า"
         description="ค้นหา กรองตามหมวดหมู่และสต็อก และติดตามต้นทุนกับยอดขายของแต่ละสินค้า"
         actions={
-          <>
+          <div
+            id="products-header-actions"
+            className="grid w-full grid-cols-2 gap-2 lg:flex lg:w-auto lg:items-center lg:gap-2"
+          >
             <CreateProductSheet
               disabled={!canWrite}
+              triggerClassName="col-span-2 w-full justify-center lg:col-auto lg:w-auto"
               onCreated={() => setReloadKey((value) => value + 1)}
             />
-            <SkuLabelScanner
-              mode="use-code"
-              triggerLabel="สแกนฉลาก SKU"
-              triggerVariant="outline"
-              triggerSize="sm"
-              onUseCode={(scanned) => {
-                setQuery(scanned);
-                setApplied((cur) => ({ ...cur, query: scanned }));
-                resetPage();
-              }}
-            />
-            <ExportMenu
-              module="products"
-              params={{
-                query: applied.query || undefined,
-                status: applied.status || undefined,
-                category: applied.category || undefined,
-                brand: applied.brand || undefined,
-                stock: applied.stock || undefined,
-              }}
-            />
+            <div id="products-header-export" className="w-full lg:w-auto [&>button]:h-9 [&>button]:w-full lg:[&>button]:w-auto">
+              <ExportMenu
+                module="products"
+                params={{
+                  query: applied.query || undefined,
+                  status: applied.status || undefined,
+                  category: applied.category || undefined,
+                  brand: applied.brand || undefined,
+                  stock: applied.stock || undefined,
+                }}
+              />
+            </div>
             <Button
               variant="outline"
               size="sm"
+              className="h-9 w-full justify-center lg:w-auto"
               onClick={() => setReloadKey((value) => value + 1)}
               disabled={loading}
             >
@@ -366,7 +361,7 @@ export default function ProductsPage() {
               />
               รีเฟรช
             </Button>
-          </>
+          </div>
         }
       />
 
