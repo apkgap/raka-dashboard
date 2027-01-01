@@ -670,7 +670,7 @@ func (s *salesService) Customer(ctx context.Context, id int64) (*customerDetailP
 	}
 
 	rawOrders, err := collectRows(ctx, s.pool,
-		orderSummarySelect+` WHERE customer_id = $1 ORDER BY sale_date DESC, id DESC LIMIT 100`, []any{id},
+		orderSummarySelect+` WHERE v.customer_id = $1 ORDER BY v.sale_date DESC, v.id DESC LIMIT 100`, []any{id},
 		s.scanOrderSummary)
 	if err != nil {
 		return nil, fmt.Errorf("customer %d orders: %w", id, err)
