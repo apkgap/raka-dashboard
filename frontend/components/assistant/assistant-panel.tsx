@@ -553,17 +553,43 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
       try {
         const rec = new SpeechRec();
         const baseText = input.trim() ? `${input.trim()} ` : "";
+        let silenceTimer: ReturnType<typeof setTimeout> | null = null;
+        const clearSilenceTimer = () => {
+          if (silenceTimer) {
+            clearTimeout(silenceTimer);
+            silenceTimer = null;
+          }
+        };
         rec.lang = "th-TH";
         rec.interimResults = true;
-        rec.continuous = true;
+        rec.continuous = false;
         rec.onresult = (ev) => {
-          let spoken = "";
+          let finalText = "";
+          let interimText = "";
           for (let i = 0; i < ev.results.length; i += 1) {
-            spoken += ev.results[i][0]?.transcript ?? "";
+            const chunk = ev.results[i][0]?.transcript ?? "";
+            if (ev.results[i].isFinal) {
+              finalText += chunk;
+            } else {
+              interimText += chunk;
+            }
           }
-          setInput(`${baseText}${spoken.trim()}`);
+          const spoken = `${finalText}${interimText}`.trim();
+          setInput(`${baseText}${spoken}`);
+          clearSilenceTimer();
+          // Auto-stop smoothly like Gemini after a brief pause in speech.
+          if (spoken) {
+            silenceTimer = setTimeout(() => {
+              try {
+                rec.stop();
+              } catch {
+                // Ignore if already stopped.
+              }
+            }, 1500);
+          }
         };
         rec.onerror = (ev) => {
+          clearSilenceTimer();
           recognitionRef.current = null;
           setRecording(false);
           if (ev.error === "not-allowed" || ev.error === "service-not-allowed") {
@@ -575,6 +601,7 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
           }
         };
         rec.onend = () => {
+          clearSilenceTimer();
           recognitionRef.current = null;
           setRecording(false);
           field.current?.focus();
