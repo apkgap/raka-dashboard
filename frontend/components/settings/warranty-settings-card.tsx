@@ -6,22 +6,15 @@ import {
   RiAddLine,
   RiCheckLine,
   RiDeleteBinLine,
+  RiEditLine,
+  RiEyeLine,
   RiFilePdfLine,
   RiLoader4Line,
   RiSaveLine,
-  RiShieldCheckLine,
 } from "@remixicon/react";
 
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   getWarrantyPolicy,
   updateWarrantyPolicy,
@@ -30,9 +23,25 @@ import {
 } from "@/lib/api/warranty";
 import { formatDateTime } from "@/lib/format";
 
+function formatThaiDate(value?: string | null): string {
+  const date = value ? new Date(value) : new Date();
+  if (Number.isNaN(date.getTime())) return "-";
+  return date.toLocaleDateString("th-TH", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+}
+
+function sectionNumber(title: string, fallbackIndex: number): string {
+  const match = title.match(/^\s*(\d+)/);
+  return match ? match[1] : String(fallbackIndex + 1);
+}
+
 export function WarrantySettingsCard() {
   const [policy, setPolicy] = useState<WarrantyPolicy | null>(null);
   const [loading, setLoading] = useState(true);
+  const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
@@ -106,6 +115,7 @@ export function WarrantySettingsCard() {
         contact_text: policy.contact_text,
       });
       setPolicy(saved);
+      setEditing(false);
       setMsg({ type: "ok", text: "บันทึกเงื่อนไขการรับประกันเรียบร้อยแล้ว" });
     } catch (err) {
       setMsg({
@@ -119,192 +129,266 @@ export function WarrantySettingsCard() {
 
   if (loading || !policy) {
     return (
-      <Card>
-        <CardContent className="flex items-center gap-2 p-6 text-sm text-muted-foreground">
-          {loading ? (
-            <>
-              <RiLoader4Line className="h-4 w-4 animate-spin" aria-hidden />
-              กำลังโหลดเงื่อนไขการรับประกัน...
-            </>
-          ) : (
-            <span>{msg?.text ?? "ไม่พบข้อมูลเงื่อนไขการรับประกัน"}</span>
-          )}
-        </CardContent>
-      </Card>
+      <div className="flex items-center gap-2 rounded-lg border bg-white p-6 text-sm text-neutral-600">
+        {loading ? (
+          <>
+            <RiLoader4Line className="h-4 w-4 animate-spin" aria-hidden />
+            กำลังโหลดเงื่อนไขการรับประกัน...
+          </>
+        ) : (
+          <span>{msg?.text ?? "ไม่พบข้อมูลเงื่อนไขการรับประกัน"}</span>
+        )}
+      </div>
     );
   }
 
   return (
-    <Card id="settings-warranty-card" data-testid="settings-warranty-card">
-      <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="space-y-1">
-          <CardTitle className="flex items-center gap-2 text-base">
-            <RiShieldCheckLine className="h-4 w-4 text-primary" aria-hidden />
-            เงื่อนไขการรับประกันสินค้า
-          </CardTitle>
-          <CardDescription>
-            แก้ไขรายละเอียดเงื่อนไขการรับประกันได้ทุกหมวด แล้วกดส่งออกเป็นเอกสาร PDF ทางการขนาด A4 สำหรับส่งให้ลูกค้า
-          </CardDescription>
+    <div id="settings-warranty-card" data-testid="settings-warranty-card" className="space-y-4">
+      {/* Compact toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="text-xs text-muted-foreground">
+          {policy.updated_at && <>อัปเดตล่าสุด: {formatDateTime(policy.updated_at)}</>}
         </div>
-        <Button asChild variant="outline" size="sm" className="shrink-0 gap-1.5">
-          <Link href="/settings/warranty/print" target="_blank">
-            <RiFilePdfLine className="h-4 w-4" aria-hidden />
-            ดูตัวอย่าง / ส่งออก PDF
-          </Link>
-        </Button>
-      </CardHeader>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setEditing((v) => !v);
+              setMsg(null);
+            }}
+            className="gap-1.5"
+          >
+            {editing ? (
+              <>
+                <RiEyeLine className="h-4 w-4" aria-hidden />
+                ดูตัวอย่างเอกสาร
+              </>
+            ) : (
+              <>
+                <RiEditLine className="h-4 w-4" aria-hidden />
+                แก้ไขเนื้อหา
+              </>
+            )}
+          </Button>
+          <Button asChild variant="outline" size="sm" className="gap-1.5">
+            <Link href="/settings/warranty/print" target="_blank">
+              <RiFilePdfLine className="h-4 w-4" aria-hidden />
+              ส่งออก PDF
+            </Link>
+          </Button>
+        </div>
+      </div>
 
-      <CardContent>
-        <form onSubmit={handleSave} className="space-y-5">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="warranty-shop-name">ชื่อร้าน</Label>
-              <Input
-                id="warranty-shop-name"
-                value={policy.shop_name}
-                onChange={(e) => updateField("shop_name", e.target.value)}
-              />
+      {msg && (
+        <p
+          role="status"
+          className={
+            msg.type === "ok"
+              ? "flex items-center gap-1.5 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-700 dark:text-emerald-400"
+              : "rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+          }
+        >
+          {msg.type === "ok" && <RiCheckLine className="h-4 w-4 shrink-0" />}
+          <span>{msg.text}</span>
+        </p>
+      )}
+
+      {/* White Plain B&W Paper Sheet (mirrors /settings/warranty/print exactly) */}
+      <div className="rounded-lg border border-neutral-200 bg-neutral-100/80 p-3 sm:p-6 dark:border-border dark:bg-muted/30">
+        {!editing ? (
+          <article className="mx-auto w-full max-w-[210mm] bg-white px-6 py-8 text-neutral-900 shadow-sm ring-1 ring-neutral-200 sm:px-10 sm:py-10">
+            <header className="border-b border-neutral-900 pb-4">
+              <div className="flex flex-wrap items-baseline justify-between gap-3">
+                <div>
+                  <h2 className="text-xl font-semibold tracking-tight text-neutral-950">
+                    {policy.doc_title}
+                  </h2>
+                  <p className="mt-1 text-sm text-neutral-700">{policy.shop_name}</p>
+                </div>
+                <div className="text-left text-xs leading-relaxed text-neutral-600 sm:text-right">
+                  <p>รหัสเอกสาร: {policy.doc_code}</p>
+                  <p>ระยะเวลารับประกัน: {policy.warranty_days} วัน</p>
+                  <p>ปรับปรุงล่าสุด: {formatThaiDate(policy.updated_at)}</p>
+                </div>
+              </div>
+            </header>
+
+            {policy.intro_text && (
+              <p className="mt-5 text-[13px] leading-[1.7] text-neutral-800">
+                {policy.intro_text}
+              </p>
+            )}
+
+            <div className="mt-6 space-y-6">
+              {policy.sections.map((section, idx) => {
+                const num = sectionNumber(section.title, idx);
+                return (
+                  <section key={idx}>
+                    <h3 className="text-[15px] font-semibold text-neutral-950">
+                      {section.title}
+                    </h3>
+                    <ol className="mt-2.5 space-y-2 text-[13px] leading-[1.65] text-neutral-800">
+                      {section.items.map((item, itemIdx) => (
+                        <li
+                          key={itemIdx}
+                          className="grid grid-cols-[2.4rem_minmax(0,1fr)] items-baseline"
+                        >
+                          <span className="tabular-nums text-neutral-700">
+                            {num}.{itemIdx + 1}.
+                          </span>
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  </section>
+                );
+              })}
             </div>
-            <div className="space-y-1.5 lg:col-span-2">
-              <Label htmlFor="warranty-doc-title">ชื่อเอกสาร</Label>
-              <Input
-                id="warranty-doc-title"
-                value={policy.doc_title}
-                onChange={(e) => updateField("doc_title", e.target.value)}
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="warranty-days">จำนวนวัน</Label>
+
+            <footer className="mt-8 border-t border-neutral-300 pt-4 text-[12px] leading-relaxed text-neutral-700">
+              {policy.footer_note && <p>{policy.footer_note}</p>}
+              {policy.contact_text && <p className="mt-1.5">{policy.contact_text}</p>}
+              <p className="mt-3 text-[11px] text-neutral-500">
+                {policy.shop_name} · {policy.doc_code} · ออกเอกสารเมื่อ {formatThaiDate(null)}
+              </p>
+            </footer>
+          </article>
+        ) : (
+          <form
+            onSubmit={handleSave}
+            className="mx-auto w-full max-w-[210mm] space-y-5 bg-white px-6 py-8 text-neutral-900 shadow-sm ring-1 ring-neutral-200 sm:px-10 sm:py-10"
+          >
+            <header className="grid gap-3 border-b border-neutral-900 pb-4 sm:grid-cols-[minmax(0,1fr)_220px]">
+              <div className="space-y-2">
                 <Input
-                  id="warranty-days"
-                  type="number"
-                  min={1}
-                  max={3650}
-                  value={policy.warranty_days}
-                  onChange={(e) => updateField("warranty_days", Number(e.target.value))}
+                  aria-label="ชื่อเอกสาร"
+                  value={policy.doc_title}
+                  onChange={(e) => updateField("doc_title", e.target.value)}
+                  className="border-neutral-300 bg-white text-lg font-semibold text-neutral-950"
+                />
+                <Input
+                  aria-label="ชื่อร้าน"
+                  value={policy.shop_name}
+                  onChange={(e) => updateField("shop_name", e.target.value)}
+                  className="border-neutral-300 bg-white text-sm text-neutral-700"
                 />
               </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="warranty-doc-code">รหัสเอกสาร</Label>
+              <div className="space-y-2 text-xs">
                 <Input
-                  id="warranty-doc-code"
+                  aria-label="รหัสเอกสาร"
                   value={policy.doc_code}
                   onChange={(e) => updateField("doc_code", e.target.value)}
-                  className="font-mono"
+                  placeholder="รหัสเอกสาร"
+                  className="border-neutral-300 bg-white font-mono text-xs text-neutral-800"
                 />
+                <div className="flex items-center gap-2">
+                  <span className="shrink-0 text-neutral-600">จำนวนวัน</span>
+                  <Input
+                    aria-label="จำนวนวันรับประกัน"
+                    type="number"
+                    min={1}
+                    max={3650}
+                    value={policy.warranty_days}
+                    onChange={(e) => updateField("warranty_days", Number(e.target.value))}
+                    className="border-neutral-300 bg-white text-xs text-neutral-900"
+                  />
+                </div>
               </div>
-            </div>
-          </div>
+            </header>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="warranty-intro">คำนำ / ข้อความเปิดเอกสาร</Label>
             <textarea
-              id="warranty-intro"
+              aria-label="คำนำ"
               value={policy.intro_text}
               onChange={(e) => updateField("intro_text", e.target.value)}
               rows={2}
-              className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              placeholder="คำนำเอกสาร"
+              className="flex w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-[13px] leading-[1.6] text-neutral-800 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-neutral-500"
             />
-          </div>
 
-          <div className="space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <Label className="text-sm font-medium">หมวดหมู่เงื่อนไข (1 บรรทัด = 1 ข้อ)</Label>
-              <Button type="button" variant="outline" size="sm" onClick={addSection} className="gap-1">
+            <div className="space-y-5">
+              {policy.sections.map((section, idx) => (
+                <div key={idx} className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <Input
+                      value={section.title}
+                      onChange={(e) => updateSectionTitle(idx, e.target.value)}
+                      placeholder="หัวข้อหมวดหมู่"
+                      className="border-neutral-300 bg-white text-[14px] font-semibold text-neutral-950"
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label="ลบหมวดนี้"
+                      onClick={() => removeSection(idx)}
+                      className="h-9 w-9 shrink-0 text-neutral-500 hover:bg-neutral-100 hover:text-destructive"
+                    >
+                      <RiDeleteBinLine className="h-4 w-4" />
+                    </Button>
+                  </div>
+                  <textarea
+                    value={section.items.join("\n")}
+                    onChange={(e) => updateSectionItemsText(idx, e.target.value)}
+                    rows={Math.max(3, section.items.length)}
+                    placeholder="1 บรรทัด = 1 ข้อ"
+                    className="flex w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-[13px] leading-[1.6] text-neutral-800 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-neutral-500"
+                  />
+                </div>
+              ))}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={addSection}
+                className="gap-1 border-neutral-300 bg-white text-neutral-800 hover:bg-neutral-50"
+              >
                 <RiAddLine className="h-4 w-4" aria-hidden />
                 เพิ่มหมวด
               </Button>
             </div>
 
-            {policy.sections.map((section, idx) => (
-              <div key={idx} className="space-y-2 rounded-lg border bg-muted/20 p-3.5">
-                <div className="flex items-center gap-2">
-                  <Input
-                    value={section.title}
-                    onChange={(e) => updateSectionTitle(idx, e.target.value)}
-                    placeholder="หัวข้อหมวดหมู่"
-                    className="font-medium"
-                  />
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label="ลบหมวดนี้"
-                    onClick={() => removeSection(idx)}
-                    className="h-9 w-9 shrink-0 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                  >
-                    <RiDeleteBinLine className="h-4 w-4" />
-                  </Button>
-                </div>
-                <textarea
-                  value={section.items.join("\n")}
-                  onChange={(e) => updateSectionItemsText(idx, e.target.value)}
-                  rows={Math.max(3, section.items.length)}
-                  placeholder="พิมพ์ข้อย่อยบรรทัดละ 1 ข้อ"
-                  className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm leading-relaxed focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                />
-              </div>
-            ))}
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="warranty-footer-note">ข้อความสงวนสิทธิ์ท้ายเอกสาร</Label>
+            <footer className="space-y-2 border-t border-neutral-300 pt-4">
               <textarea
-                id="warranty-footer-note"
+                aria-label="หมายเหตุท้ายเอกสาร"
                 value={policy.footer_note}
                 onChange={(e) => updateField("footer_note", e.target.value)}
                 rows={2}
-                className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                placeholder="หมายเหตุสงวนสิทธิ์ท้ายเอกสาร"
+                className="flex w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-[12px] text-neutral-700 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-neutral-500"
               />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="warranty-contact">ช่องทางติดต่อเคลมสินค้า</Label>
               <textarea
-                id="warranty-contact"
+                aria-label="ช่องทางติดต่อ"
                 value={policy.contact_text}
                 onChange={(e) => updateField("contact_text", e.target.value)}
                 rows={2}
-                className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                placeholder="ช่องทางติดต่อเคลมสินค้า"
+                className="flex w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-[12px] text-neutral-700 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-neutral-500"
               />
+            </footer>
+
+            <div className="flex flex-wrap items-center justify-end gap-2 border-t border-neutral-200 pt-4">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setEditing(false)}
+                className="border-neutral-300 bg-white text-neutral-800 hover:bg-neutral-50"
+              >
+                ยกเลิก
+              </Button>
+              <Button
+                type="submit"
+                disabled={saving}
+                className="bg-neutral-900 text-white hover:bg-neutral-800"
+              >
+                <RiSaveLine className="mr-1.5 h-4 w-4" aria-hidden />
+                {saving ? "กำลังบันทึก..." : "บันทึกเอกสาร"}
+              </Button>
             </div>
-          </div>
-
-          {policy.updated_at && (
-            <p className="text-xs text-muted-foreground">
-              อัปเดตล่าสุด: {formatDateTime(policy.updated_at)}
-            </p>
-          )}
-
-          {msg && (
-            <p
-              role="status"
-              className={
-                msg.type === "ok"
-                  ? "flex items-center gap-1.5 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-700 dark:text-emerald-400"
-                  : "rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive"
-              }
-            >
-              {msg.type === "ok" && <RiCheckLine className="h-4 w-4 shrink-0" />}
-              <span>{msg.text}</span>
-            </p>
-          )}
-
-          <div className="flex flex-wrap items-center justify-end gap-2 border-t pt-4">
-            <Button asChild type="button" variant="outline">
-              <Link href="/settings/warranty/print" target="_blank">
-                <RiFilePdfLine className="mr-1.5 h-4 w-4" aria-hidden />
-                ส่งออก PDF (A4)
-              </Link>
-            </Button>
-            <Button type="submit" disabled={saving}>
-              <RiSaveLine className="mr-1.5 h-4 w-4" aria-hidden />
-              {saving ? "กำลังบันทึก..." : "บันทึกเงื่อนไข"}
-            </Button>
-          </div>
-        </form>
-      </CardContent>
-    </Card>
+          </form>
+        )}
+      </div>
+    </div>
   );
 }
