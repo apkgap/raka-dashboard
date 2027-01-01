@@ -164,7 +164,7 @@ export function TelegramSettingsCard() {
         <div className="flex flex-wrap items-center gap-2">
           <CardTitle className="flex items-center gap-2 text-base">
             <RiTelegramLine className="h-4 w-4 text-primary" aria-hidden />
-            แจ้งเตือนและสรุปยอดผ่าน Telegram
+            สรุปยอดประจำวัน
           </CardTitle>
           {settings?.configured ? (
             <Badge variant="success">พร้อมใช้งาน</Badge>
@@ -178,7 +178,7 @@ export function TelegramSettingsCard() {
           )}
         </div>
         <CardDescription>
-          ใส่ Bot Token และ Chat ID เพื่อรับสรุปยอดขาย กำไร ออเดอร์รอจัดส่ง และสินค้าสต็อกใกล้หมดทุกคืนอัตโนมัติ (เฉพาะ owner และ admin)
+          ระบุ Bot Token และ Chat ID เพื่อรับยอดขาย กำไร ออเดอร์รอส่ง และสินค้าใกล้หมดตามเวลาที่เลือก
         </CardDescription>
       </CardHeader>
 

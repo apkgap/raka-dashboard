@@ -33,7 +33,7 @@ export function AccountCard() {
           <Badge data-testid="settings-account-card-Badge-1" id="settings-account-card-Badge-1" className="settings-account-card-Badge-1" variant="outline">อ่านอย่างเดียว</Badge>
         </div>
         <CardDescription data-testid="settings-account-card-CardDescription-1" id="settings-account-card-CardDescription-1" className="settings-account-card-CardDescription-1">
-          ข้อมูลจาก session ปัจจุบัน (GET /api/v1/auth/me)
+          ข้อมูลของบัญชีที่กำลังเข้าสู่ระบบ
         </CardDescription>
       </CardHeader>
       <CardContent data-testid="settings-account-card-CardContent-1" id="settings-account-card-CardContent-1" className="space-y-4">
@@ -59,8 +59,7 @@ export function AccountCard() {
 
         <div id="settings-account-card-div-5" data-testid="settings-account-card-div-5" className="space-y-2 text-sm text-muted-foreground">
           <p id="settings-account-card-p-5" className="settings-account-card-p-5" data-testid="settings-account-card-p-5">
-            บทบาทของบัญชีนี้เป็นตัวตัดสินสิทธิ์ทั้งแอป ตั้งแต่เมนู หน้าจอ
-            ไปจนถึง endpoint ฝั่ง API
+            บทบาทกำหนดเมนูที่มองเห็นและรายการที่แก้ไขได้
           </p>
           <div id="settings-account-card-div-7" className="settings-account-card-div-7" data-testid="settings-account-card-div-7">
             <p id="settings-account-card-p-6" className="settings-account-card-p-6" data-testid="settings-account-card-p-6">
@@ -72,13 +71,13 @@ export function AccountCard() {
           </div>
         </div>
 
+        <details className="space-y-3"><summary className="cursor-pointer text-sm font-medium">วิธีเพิ่มผู้ใช้สำหรับผู้ดูแลระบบ</summary>
         <Alert data-testid="settings-account-card-Alert-1" id="settings-account-card-Alert-1" className="settings-account-card-Alert-1">
           <RiInformationLine data-testid="settings-account-card-RiInformationLine-1" id="settings-account-card-RiInformationLine-1" className="h-4 w-4" />
           <AlertTitle data-testid="settings-account-card-AlertTitle-1" id="settings-account-card-AlertTitle-1" className="settings-account-card-AlertTitle-1">ยังไม่มีหน้าจัดการผู้ใช้</AlertTitle>
           <AlertDescription data-testid="settings-account-card-AlertDescription-1" id="settings-account-card-AlertDescription-1" className="space-y-2">
             <p id="settings-account-card-p-7" className="settings-account-card-p-7" data-testid="settings-account-card-p-7">
-              Go API ยังไม่มี endpoint สำหรับสร้างผู้ใช้ เปลี่ยน role
-              หรือรีเซ็ตรหัสผ่าน หน้านี้จึงไม่แสดงฟอร์มที่กดแล้วไม่เกิดอะไรขึ้น
+              ติดต่อผู้ดูแลระบบเพื่อสร้างบัญชี เปลี่ยนบทบาท หรือรีเซ็ตรหัสผ่าน
             </p>
             <p id="settings-account-card-p-8" className="settings-account-card-p-8" data-testid="settings-account-card-p-8">
               เพิ่มผู้ใช้ได้ด้วยคำสั่งบนเครื่องที่รัน backend (รันจากโฟลเดอร์{" "}
@@ -93,6 +92,7 @@ export function AccountCard() {
             </p>
           </AlertDescription>
         </Alert>
+        </details>
       </CardContent>
     </Card>
   );
