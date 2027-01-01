@@ -463,12 +463,18 @@ export default function CalendarPage() {
                 const items = events.filter(
                   (e) => visible.includes(e.category) && includesDay(e, day),
                 );
+                const shortDate = new Date(day).toLocaleDateString("th-TH", {
+                  weekday: "short",
+                  day: "numeric",
+                  month: "short",
+                  timeZone: "Asia/Bangkok",
+                });
                 const heading =
                   idx === 0
-                    ? `วันนี้ · ${label(day, true)}`
+                    ? `วันนี้ · ${label(day)}`
                     : idx === 1
-                      ? `พรุ่งนี้ · ${label(day, true)}`
-                      : label(day, true);
+                      ? `พรุ่งนี้ · ${label(day)}`
+                      : shortDate;
                 return (
                   <button
                     key={day}
@@ -480,8 +486,10 @@ export default function CalendarPage() {
                     )}
                   >
                     <div className="mb-2 flex items-center justify-between gap-2">
-                      <span className="text-sm font-semibold">{heading}</span>
-                      <span className="text-xs text-muted-foreground tabular-nums">
+                      <span className="min-w-0 truncate text-sm font-semibold">
+                        {heading}
+                      </span>
+                      <span className="shrink-0 whitespace-nowrap text-xs text-muted-foreground tabular-nums">
                         {items.length} รายการ
                       </span>
                     </div>
