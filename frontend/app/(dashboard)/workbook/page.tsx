@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import { RiErrorWarningLine, RiArchiveLine, RiArrowRightLine, RiRefreshLine } from "@remixicon/react";
+import {NoAccess} from "@/components/dashboard/no-access";
+import {LoadError} from "@/components/dashboard/load-error";
+import { RiArchiveLine, RiRefreshLine } from "@remixicon/react";
 
 import { getWorkbookSheet, getWorkbookSheets } from "@/lib/api/workbook";
-import { ApiError } from "@/lib/api/client";
+
 import { formatCount } from "@/lib/format";
 import { useAuthStore } from "@/stores/auth";
 import type {
@@ -37,68 +38,6 @@ const DEFAULT_LIMIT = 25;
 
 function toError(error: unknown, fallback: string): Error {
   return error instanceof Error ? error : new Error(fallback);
-}
-
-function isNotReady(error: Error | null): boolean {
-  return (
-    error instanceof ApiError &&
-    (error.status === 404 || error.status === 501)
-  );
-}
-
-function LoadError({
-  error,
-  onRetry,
-}: {
-  error: Error;
-  onRetry: () => void;
-}) {
-  const notReady = isNotReady(error);
-
-  return (
-    <Alert data-testid="workbook-Alert-1" id="workbook-Alert-1" className="workbook-Alert-1" variant={notReady ? "warning" : "destructive"}>
-      <RiErrorWarningLine data-testid="workbook-RiErrorWarningLine-1" id="workbook-RiErrorWarningLine-1" className="h-4 w-4" />
-      <AlertTitle data-testid="workbook-AlertTitle-1" id="workbook-AlertTitle-1" className="workbook-AlertTitle-1">
-        {notReady ? "Endpoint ยังไม่พร้อม" : "โหลดข้อมูลไม่สำเร็จ"}
-      </AlertTitle>
-      <AlertDescription data-testid="workbook-AlertDescription-1" id="workbook-AlertDescription-1" className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <span id="workbook-span-1" className="workbook-span-1" data-testid="workbook-span-1">
-          {notReady
-            ? "หน้า UI พร้อมแล้ว แต่ Go API ยังไม่เปิด /api/v1/workbook/sheets"
-            : error.message}
-        </span>
-        <Button data-testid="workbook-Button-1" id="workbook-Button-1"
-          variant="outline"
-          size="sm"
-          className="w-fit"
-          onClick={onRetry}
-        >
-          ลองใหม่
-        </Button>
-      </AlertDescription>
-    </Alert>
-  );
-}
-
-function NoAccess() {
-  return (
-    <Card data-testid="workbook-Card-1" id="workbook-Card-1" className="workbook-Card-1">
-      <CardHeader data-testid="workbook-CardHeader-1" id="workbook-CardHeader-1" className="workbook-CardHeader-1">
-        <CardTitle data-testid="workbook-CardTitle-1" id="workbook-CardTitle-1" className="workbook-CardTitle-1">ไม่มีสิทธิ์ดูข้อมูลย้อนหลัง</CardTitle>
-        <CardDescription data-testid="workbook-CardDescription-1" id="workbook-CardDescription-1" className="workbook-CardDescription-1">
-          ข้อมูลย้อนหลังเปิดให้ owner, admin, manager และ viewer เท่านั้น
-        </CardDescription>
-      </CardHeader>
-      <CardContent data-testid="workbook-CardContent-1" id="workbook-CardContent-1" className="workbook-CardContent-1">
-        <Button data-testid="workbook-Button-2" id="workbook-Button-2" className="workbook-Button-2" asChild>
-          <Link data-testid="workbook-Link-1" id="workbook-Link-1" className="workbook-Link-1" href="/orders/new">
-            ไปที่สร้างออเดอร์ (POS)
-            <RiArrowRightLine data-testid="workbook-RiArrowRightLine-1" id="workbook-RiArrowRightLine-1" className="h-4 w-4" />
-          </Link>
-        </Button>
-      </CardContent>
-    </Card>
-  );
 }
 
 export default function WorkbookPage() {
@@ -236,7 +175,7 @@ export default function WorkbookPage() {
           title="ข้อมูลย้อนหลัง"
           description="คลังข้อมูลย้อนหลังจากสมุดงานเดิมสำหรับ owner, admin, manager และ viewer"
         />
-        <NoAccess />
+        <NoAccess title="ไม่มีสิทธิ์ดูข้อมูลย้อนหลัง" description="ข้อมูลย้อนหลังเปิดให้ owner, admin และ manager เท่านั้น" />
       </div>
     );
   }

@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import { RiErrorWarningLine, RiArrowRightLine, RiRefreshLine } from "@remixicon/react";
+import {NoAccess} from "@/components/dashboard/no-access";
+import {LoadError} from "@/components/dashboard/load-error";
+import { RiErrorWarningLine, RiRefreshLine } from "@remixicon/react";
 
 import { getOverview } from "@/lib/api/dashboard";
 import { getReportSummary } from "@/lib/api/reports";
-import { ApiError } from "@/lib/api/client";
+
 import { isRangeInvalid, resolveRange } from "@/lib/date-range";
 import { daysAgo, formatDate, toDateInput } from "@/lib/format";
 import { useAuthStore } from "@/stores/auth";
@@ -35,27 +36,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-
-function NoAccess() {
-  return (
-    <Card data-testid="home-Card-1" id="home-Card-1" className="home-Card-1">
-      <CardHeader data-testid="home-CardHeader-1" id="home-CardHeader-1" className="home-CardHeader-1">
-        <CardTitle data-testid="home-CardTitle-1" id="home-CardTitle-1" className="home-CardTitle-1">ไม่มีสิทธิ์ดูภาพรวม</CardTitle>
-        <CardDescription data-testid="home-CardDescription-1" id="home-CardDescription-1" className="home-CardDescription-1">
-          บัญชี staff ใช้สร้างออเดอร์ได้ แต่ไม่สามารถดูรายงานยอดขายได้
-        </CardDescription>
-      </CardHeader>
-      <CardContent data-testid="home-CardContent-1" id="home-CardContent-1" className="home-CardContent-1">
-        <Button data-testid="home-Button-1" id="home-Button-1" className="home-Button-1" asChild>
-          <Link data-testid="home-Link-1" id="home-Link-1" className="home-Link-1" href="/orders/new">
-            ไปที่สร้างออเดอร์ (POS)
-            <RiArrowRightLine data-testid="home-RiArrowRightLine-1" id="home-RiArrowRightLine-1" className="h-4 w-4" />
-          </Link>
-        </Button>
-      </CardContent>
-    </Card>
-  );
-}
 
 export default function OverviewPage() {
   const user = useAuthStore((state) => state.user);
@@ -133,13 +113,11 @@ export default function OverviewPage() {
           title="ภาพรวม"
           description="รายงานยอดขายสำหรับ owner, admin, manager และ viewer"
         />
-        <NoAccess />
+        <NoAccess title="ไม่มีสิทธิ์ดูภาพรวม" description="บัญชี staff สามารถสร้างออเดอร์ได้ แต่ดูรายงานยอดขายไม่ได้" />
       </div>
     );
   }
 
-  const notReady =
-    error instanceof ApiError && (error.status === 404 || error.status === 501);
   const isAllPreset = preset === "all";
   const currentOverview =
     !error &&
@@ -198,17 +176,7 @@ export default function OverviewPage() {
       )}
 
       {range && error && (
-        <Alert data-testid="home-Alert-2" id="home-Alert-2" className="home-Alert-2" variant={notReady ? "warning" : "destructive"}>
-          <RiErrorWarningLine data-testid="home-RiErrorWarningLine-2" id="home-RiErrorWarningLine-2" className="h-4 w-4" />
-          <AlertTitle data-testid="home-AlertTitle-2" id="home-AlertTitle-2" className="home-AlertTitle-2">
-            {notReady ? "Endpoint ยังไม่พร้อม" : "โหลดข้อมูลไม่สำเร็จ"}
-          </AlertTitle>
-          <AlertDescription data-testid="home-AlertDescription-2" id="home-AlertDescription-2" className="home-AlertDescription-2">
-            {notReady
-              ? "UI ภาพรวมพร้อมใช้งานแล้ว แต่ Go API ยังไม่เปิด /api/v1/reports/overview"
-              : error.message}
-          </AlertDescription>
-        </Alert>
+        <LoadError error={error} onRetry={()=>setReloadKey(value=>value+1)}/>
       )}
 
       {range && loading && !currentOverview && <OverviewSkeleton />}

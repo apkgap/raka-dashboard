@@ -3,6 +3,7 @@
 import { useEffect, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 
+import { ErrorPage } from "@/components/layout/error-page";
 import { useAuthStore } from "@/stores/auth";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { SidebarProvider } from "@/components/layout/sidebar-context";
@@ -32,6 +33,7 @@ function LoadingScreen() {
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const status = useAuthStore((state) => state.status);
+  const bootstrapCode=useAuthStore(state=>state.bootstrapCode);
   const bootstrap = useAuthStore((state) => state.bootstrap);
 
   useEffect(() => {
@@ -43,6 +45,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       router.replace("/login");
     }
   }, [router, status]);
+
+  if (status === "unavailable") return <ErrorPage code={bootstrapCode??"network"} retry={()=>void bootstrap()} />;
 
   if (status === "idle" || status === "loading") {
     return <LoadingScreen />;

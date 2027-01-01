@@ -2,15 +2,17 @@
 
 import { create } from "zustand";
 
+import {errorCode} from "@/lib/error-pages";
 import * as authApi from "@/lib/api/auth";
 import { ApiError, ensureCsrf } from "@/lib/api/client";
 import type { User } from "@/types/api";
 
-type AuthStatus = "idle" | "loading" | "authenticated" | "unauthenticated";
+type AuthStatus = "unavailable" | "idle" | "loading" | "authenticated" | "unauthenticated";
 
 type AuthState = {
   user: User | null;
   status: AuthStatus;
+  bootstrapCode?:string;
   error: string | null;
   bootstrap: () => Promise<void>;
   login: (email: string, password: string) => Promise<void>;
@@ -43,7 +45,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
       set({
         user: null,
-        status: "unauthenticated",
+        status: "unavailable",
+        bootstrapCode:errorCode(error),
         error:
           error instanceof Error
             ? error.message

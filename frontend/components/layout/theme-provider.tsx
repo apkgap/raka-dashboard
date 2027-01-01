@@ -37,7 +37,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [resolved, setResolved] = useState<"light" | "dark">("light");
 
   useEffect(() => {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
+    let stored: string | null = null;
+    try { stored = window.localStorage.getItem(STORAGE_KEY); } catch { /* Storage may be unavailable. */ }
     const initial: ThemeMode =
       stored === "light" || stored === "dark" || stored === "system" ? stored : "system";
     setModeState(initial);
@@ -59,13 +60,13 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       mode,
       resolved,
       setMode: (next) => {
-        window.localStorage.setItem(STORAGE_KEY, next);
+        try { window.localStorage.setItem(STORAGE_KEY, next); } catch { /* Keep the theme in memory. */ }
         setModeState(next);
         setResolved(apply(next));
       },
       toggle: () => {
         const next = resolved === "dark" ? "light" : "dark";
-        window.localStorage.setItem(STORAGE_KEY, next);
+        try { window.localStorage.setItem(STORAGE_KEY, next); } catch { /* Keep the theme in memory. */ }
         setModeState(next);
         setResolved(apply(next));
       },
