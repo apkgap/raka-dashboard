@@ -425,7 +425,7 @@ export default function CalendarPage() {
           <div
             role="group"
             aria-label="ตัวกรองปฏิทิน"
-            className="flex flex-wrap gap-2"
+            className="grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap sm:gap-2"
           >
             {categories.map((c) => (
               <button
@@ -438,7 +438,7 @@ export default function CalendarPage() {
                   )
                 }
                 className={cn(
-                  "min-h-9 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card aria-pressed:text-white sm:px-4 dark:hover:brightness-110 dark:aria-pressed:text-[#171815]",
+                  "min-h-10 rounded-full border px-1 py-1.5 text-sm font-medium max-[359px]:text-xs sm:min-h-9 transition-colors hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card aria-pressed:text-white sm:px-4 dark:hover:brightness-110 dark:aria-pressed:text-[#171815]",
                   colors[c].pill,
                 )}
               >
