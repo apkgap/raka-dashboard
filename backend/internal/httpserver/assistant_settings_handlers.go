@@ -13,6 +13,9 @@ import (
 
 type assistantRuntimeConfig struct {
 	Enabled           bool
+	Provider          string
+	BaseURL           string
+	BotID             string
 	Model             string
 	APIKey            string
 	KeySource         string // "database" | "env" | "none"
@@ -23,21 +26,32 @@ type assistantRuntimeConfig struct {
 func (s *Server) loadAssistantConfig(ctx context.Context) assistantRuntimeConfig {
 	cfg := assistantRuntimeConfig{
 		Enabled:   true,
+		Provider:  providerGemini,
 		Model:     defaultGeminiModel,
 		KeySource: "none",
 	}
 
-	var dbModel, dbKey, dbExtra string
+	var dbProvider, dbBaseURL, dbBotID, dbModel, dbKey, dbExtra string
 	var dbEnabled bool
 	var updatedAt *time.Time
 	err := s.pool.QueryRow(ctx, `
-SELECT enabled, COALESCE(model, ''), COALESCE(api_key, ''), COALESCE(system_prompt_extra, ''), updated_at
+SELECT enabled, COALESCE(provider, 'gemini'), COALESCE(base_url, ''), COALESCE(bot_id, ''),
+       COALESCE(model, ''), COALESCE(api_key, ''), COALESCE(system_prompt_extra, ''), updated_at
 FROM assistant_settings
-WHERE id = 1`).Scan(&dbEnabled, &dbModel, &dbKey, &dbExtra, &updatedAt)
+WHERE id = 1`).Scan(&dbEnabled, &dbProvider, &dbBaseURL, &dbBotID, &dbModel, &dbKey, &dbExtra, &updatedAt)
 	if err == nil {
 		cfg.Enabled = dbEnabled
+		if p := strings.ToLower(strings.TrimSpace(dbProvider)); p != "" {
+			if _, valid := allowedAssistantProviders[p]; valid {
+				cfg.Provider = p
+			}
+		}
+		cfg.BaseURL = strings.TrimSpace(dbBaseURL)
+		cfg.BotID = strings.TrimSpace(dbBotID)
 		if strings.TrimSpace(dbModel) != "" {
 			cfg.Model = strings.TrimSpace(dbModel)
+		} else {
+			cfg.Model = defaultModelForProvider(cfg.Provider)
 		}
 		cfg.SystemPromptExtra = dbExtra
 		cfg.UpdatedAt = updatedAt
@@ -49,17 +63,29 @@ WHERE id = 1`).Scan(&dbEnabled, &dbModel, &dbKey, &dbExtra, &updatedAt)
 
 	// Fallback to environment variables when not stored in DB.
 	if cfg.APIKey == "" {
-		if envKey := strings.TrimSpace(os.Getenv("GEMINI_API_KEY")); envKey != "" {
+		var envName string
+		switch cfg.Provider {
+		case providerOpenRouter:
+			envName = "OPENROUTER_API_KEY"
+		case providerDeepSeek:
+			envName = "DEEPSEEK_API_KEY"
+		case providerCoze:
+			envName = "COZE_API_KEY"
+		case providerOpenAICompat:
+			envName = "OPENAI_API_KEY"
+		default:
+			envName = "GEMINI_API_KEY"
+		}
+		if envKey := strings.TrimSpace(os.Getenv(envName)); envKey != "" {
 			cfg.APIKey = envKey
 			cfg.KeySource = "env"
 		}
 	}
+	if cfg.BaseURL == "" {
+		cfg.BaseURL = defaultBaseURLForProvider(cfg.Provider)
+	}
 	if cfg.Model == "" {
-		if envModel := strings.TrimSpace(os.Getenv("GEMINI_MODEL")); envModel != "" {
-			cfg.Model = envModel
-		} else {
-			cfg.Model = defaultGeminiModel
-		}
+		cfg.Model = defaultModelForProvider(cfg.Provider)
 	}
 	return cfg
 }
@@ -79,6 +105,9 @@ func (s *Server) handleGetAssistantSettings(w http.ResponseWriter, r *http.Reque
 	cfg := s.loadAssistantConfig(r.Context())
 	writeData(w, http.StatusOK, map[string]any{
 		"enabled":             cfg.Enabled,
+		"provider":            cfg.Provider,
+		"base_url":            cfg.BaseURL,
+		"bot_id":              cfg.BotID,
 		"model":               cfg.Model,
 		"has_api_key":         cfg.APIKey != "",
 		"api_key_masked":      maskAPIKey(cfg.APIKey),
@@ -90,16 +119,13 @@ func (s *Server) handleGetAssistantSettings(w http.ResponseWriter, r *http.Reque
 
 type updateAssistantSettingsRequest struct {
 	Enabled           *bool   `json:"enabled"`
+	Provider          *string `json:"provider"`
+	BaseURL           *string `json:"base_url"`
+	BotID             *string `json:"bot_id"`
 	Model             *string `json:"model"`
 	APIKey            *string `json:"api_key"`
 	ClearAPIKey       *bool   `json:"clear_api_key"`
 	SystemPromptExtra *string `json:"system_prompt_extra"`
-}
-
-var allowedGeminiModels = map[string]struct{}{
-	"gemini-2.5-flash": {},
-	"gemini-2.5-pro":   {},
-	"gemini-2.0-flash": {},
 }
 
 func (s *Server) handleUpdateAssistantSettings(w http.ResponseWriter, r *http.Request) {
@@ -120,14 +146,33 @@ func (s *Server) handleUpdateAssistantSettings(w http.ResponseWriter, r *http.Re
 	if req.Enabled != nil {
 		enabled = *req.Enabled
 	}
+	provider := cur.Provider
+	if req.Provider != nil {
+		trimmed := strings.ToLower(strings.TrimSpace(*req.Provider))
+		if _, valid := allowedAssistantProviders[trimmed]; !valid {
+			writeError(w, http.StatusBadRequest, "invalid_provider", "Provider ที่เลือกไม่ถูกต้อง")
+			return
+		}
+		provider = trimmed
+	}
+	baseURL := cur.BaseURL
+	if req.BaseURL != nil {
+		baseURL = strings.TrimSpace(*req.BaseURL)
+	}
+	botID := cur.BotID
+	if req.BotID != nil {
+		botID = strings.TrimSpace(*req.BotID)
+	}
 	model := cur.Model
 	if req.Model != nil {
 		trimmed := strings.TrimSpace(*req.Model)
-		if _, valid := allowedGeminiModels[trimmed]; !valid {
-			writeError(w, http.StatusBadRequest, "invalid_model", "โมเดลที่เลือกไม่ถูกต้อง")
-			return
+		if trimmed != "" {
+			if utf8.RuneCountInString(trimmed) > 120 {
+				writeError(w, http.StatusBadRequest, "invalid_model", "ชื่อโมเดลต้องไม่เกิน 120 ตัวอักษร")
+				return
+			}
+			model = trimmed
 		}
-		model = trimmed
 	}
 	extra := cur.SystemPromptExtra
 	if req.SystemPromptExtra != nil {
@@ -153,15 +198,18 @@ func (s *Server) handleUpdateAssistantSettings(w http.ResponseWriter, r *http.Re
 	}
 
 	_, err := s.pool.Exec(r.Context(), `
-INSERT INTO assistant_settings (id, enabled, model, api_key, system_prompt_extra, updated_by, updated_at)
-VALUES (1, $1, $2, $3, $4, $5, now())
+INSERT INTO assistant_settings (id, enabled, provider, base_url, bot_id, model, api_key, system_prompt_extra, updated_by, updated_at)
+VALUES (1, $1, $2, $3, $4, $5, $6, $7, $8, now())
 ON CONFLICT (id) DO UPDATE
 SET enabled = EXCLUDED.enabled,
+    provider = EXCLUDED.provider,
+    base_url = EXCLUDED.base_url,
+    bot_id = EXCLUDED.bot_id,
     model = EXCLUDED.model,
     api_key = EXCLUDED.api_key,
     system_prompt_extra = EXCLUDED.system_prompt_extra,
     updated_by = EXCLUDED.updated_by,
-    updated_at = now()`, enabled, model, nextDBKey, extra, user.ID)
+    updated_at = now()`, enabled, provider, baseURL, botID, model, nextDBKey, extra, user.ID)
 	if err != nil {
 		s.log.Error("save assistant settings", "error", err)
 		writeError(w, http.StatusInternalServerError, "internal_error", "ไม่สามารถบันทึกการตั้งค่าผู้ช่วย AI ได้")
@@ -172,33 +220,58 @@ SET enabled = EXCLUDED.enabled,
 }
 
 func (s *Server) handleTestAssistantSettings(w http.ResponseWriter, r *http.Request) {
+	user, _ := auth.UserFromContext(r.Context())
 	cfg := s.loadAssistantConfig(r.Context())
 	if cfg.APIKey == "" {
-		writeError(w, http.StatusBadRequest, "assistant_not_configured", "ยังไม่ได้ตั้งค่า GEMINI_API_KEY")
+		writeError(w, http.StatusBadRequest, "assistant_not_configured", "ยังไม่ได้ตั้งค่า API Key สำหรับ "+cfg.Provider)
 		return
 	}
 
-	contents := []map[string]any{
-		{
-			"role":  "user",
-			"parts": []map[string]any{{"text": "ตอบสั้นๆ ว่าพร้อมทำงาน"}},
-		},
+	var (
+		reply string
+		err   error
+	)
+	switch cfg.Provider {
+	case providerOpenRouter, providerDeepSeek, providerOpenAICompat:
+		msgs := []map[string]any{
+			{"role": "system", "content": "ตอบภาษาไทยสั้นมากไม่เกิน 1 ประโยค"},
+			{"role": "user", "content": "ตอบสั้นๆ ว่าพร้อมทำงาน"},
+		}
+		var resp *openAIChatResponse
+		resp, err = callOpenAICompatAPI(r.Context(), cfg, msgs, false)
+		if err == nil && len(resp.Choices) > 0 {
+			if t, ok := resp.Choices[0].Message.Content.(string); ok {
+				reply = strings.TrimSpace(t)
+			}
+		}
+	case providerCoze:
+		var uid int64 = 1
+		if user != nil {
+			uid = user.ID
+		}
+		reply, err = callCozeChat(r.Context(), cfg, uid, []assistantMessage{{Role: "user", Text: "ตอบสั้นๆ ว่าพร้อมทำงาน"}})
+	default:
+		contents := []map[string]any{
+			{"role": "user", "parts": []map[string]any{{"text": "ตอบสั้นๆ ว่าพร้อมทำงาน"}}},
+		}
+		var resp *geminiResponse
+		resp, err = callGeminiAPI(r.Context(), cfg.APIKey, cfg.Model, "ตอบภาษาไทยสั้นมากไม่เกิน 1 ประโยค", contents, nil)
+		if err == nil && len(resp.Candidates) > 0 && len(resp.Candidates[0].Content.Parts) > 0 {
+			reply = strings.TrimSpace(resp.Candidates[0].Content.Parts[0].Text)
+		}
 	}
-	resp, err := callGeminiAPI(r.Context(), cfg.APIKey, cfg.Model, "ตอบภาษาไทยสั้นมากไม่เกิน 1 ประโยค", contents, nil)
+
 	if err != nil {
 		writeError(w, http.StatusBadGateway, "assistant_test_failed", err.Error())
 		return
 	}
-
-	reply := "เชื่อมต่อสำเร็จ"
-	if len(resp.Candidates) > 0 && len(resp.Candidates[0].Content.Parts) > 0 {
-		if t := strings.TrimSpace(resp.Candidates[0].Content.Parts[0].Text); t != "" {
-			reply = t
-		}
+	if reply == "" {
+		reply = "เชื่อมต่อสำเร็จ"
 	}
 	writeData(w, http.StatusOK, map[string]any{
-		"ok":    true,
-		"model": cfg.Model,
-		"reply": reply,
+		"ok":       true,
+		"provider": cfg.Provider,
+		"model":    cfg.Model,
+		"reply":    reply,
 	})
 }

@@ -256,7 +256,7 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
     void getAssistantStatus()
       .then((res) => {
         setConfigured(res.configured);
-        setModelName(res.model);
+        setModelName(res.provider && res.provider !== "gemini" ? `${res.provider} · ${res.model}` : res.model);
       })
       .catch(() => setConfigured(false));
   }, []);
@@ -397,7 +397,7 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
         </div>
         {configured === false ? (
           <Badge variant="outline" className="border-amber-600/40 bg-amber-500/10 text-[10px] text-amber-800 dark:text-amber-300">
-            ยังไม่ได้ตั้ง GEMINI_API_KEY
+            ยังไม่ได้ตั้งค่า AI
           </Badge>
         ) : configured === true ? (
           <Badge variant="success" className="text-[10px]">
@@ -409,8 +409,11 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
         {configured === false && (
           <div className="rounded-lg border border-amber-600/35 bg-amber-500/10 p-3 text-xs leading-relaxed text-amber-900 dark:text-amber-200">
-            ยังไม่ได้ตั้งค่า <code className="font-mono">GEMINI_API_KEY</code> บนเซิร์ฟเวอร์ backend (Render / local env) —
-            เมื่อเพิ่ม key จาก Google AI Studio แล้วรีสตาร์ต backend ระบบแชทและไมโครโฟนจะใช้งานได้ทันทีครับ
+            ยังไม่ได้ตั้งค่าผู้ช่วย AI — สามารถตั้งค่า API Key (Gemini / OpenRouter / DeepSeek / Coze Cloud) ได้ที่{" "}
+            <Link href="/settings?tab=assistant" className="font-medium underline underline-offset-2">
+              ตั้งค่า → ผู้ช่วย AI
+            </Link>{" "}
+            ครับ
           </div>
         )}
 

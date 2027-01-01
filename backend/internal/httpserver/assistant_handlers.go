@@ -68,6 +68,7 @@ func (s *Server) handleAssistantStatus(w http.ResponseWriter, r *http.Request) {
 	writeData(w, http.StatusOK, map[string]any{
 		"configured": cfg.APIKey != "" && cfg.Enabled,
 		"enabled":    cfg.Enabled,
+		"provider":   cfg.Provider,
 		"model":      cfg.Model,
 	})
 }
@@ -266,6 +267,42 @@ func (s *Server) handleAssistantChat(w http.ResponseWriter, r *http.Request) {
 	if strings.TrimSpace(cfg.SystemPromptExtra) != "" {
 		systemText += "\n\nคำสั่งเพิ่มเติมจากเจ้าของร้าน:\n" + strings.TrimSpace(cfg.SystemPromptExtra)
 	}
+
+	// Route non-Gemini providers through unified adapters.
+	if cfg.Provider == providerOpenRouter || cfg.Provider == providerDeepSeek || cfg.Provider == providerOpenAICompat {
+		if req.Audio != nil && req.Audio.DataBase64 != "" {
+			writeError(w, http.StatusBadRequest, "audio_not_supported",
+				"การสั่งด้วยไมค์เสียงรองรับเฉพาะ Gemini — กรุณาพิมพ์ข้อความหรือสลับ Provider เป็น Gemini")
+			return
+		}
+		out, err := s.runOpenAICompatAgent(r.Context(), cfg, systemText, req.Messages, marginVisible)
+		if err != nil {
+			s.log.Error("openai compat agent call", "provider", cfg.Provider, "error", err)
+			writeError(w, http.StatusBadGateway, "assistant_error", err.Error())
+			return
+		}
+		writeData(w, http.StatusOK, out)
+		return
+	}
+	if cfg.Provider == providerCoze {
+		if req.Audio != nil && req.Audio.DataBase64 != "" {
+			writeError(w, http.StatusBadRequest, "audio_not_supported",
+				"การสั่งด้วยไมค์เสียงรองรับเฉพาะ Gemini — กรุณาพิมพ์ข้อความหรือสลับ Provider เป็น Gemini")
+			return
+		}
+		reply, err := callCozeChat(r.Context(), cfg, user.ID, req.Messages)
+		if err != nil {
+			s.log.Error("coze chat call", "error", err)
+			writeError(w, http.StatusBadGateway, "assistant_error", err.Error())
+			return
+		}
+		writeData(w, http.StatusOK, assistantChatResponse{
+			Reply: reply,
+			Model: cfg.Model,
+		})
+		return
+	}
+
 	tools := []map[string]any{{"functionDeclarations": assistantToolDeclarations()}}
 
 	var (

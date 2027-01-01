@@ -17,8 +17,17 @@ export type AssistantPendingAction = {
   payload: Record<string, unknown>;
 };
 
+export type AssistantProvider =
+  | "gemini"
+  | "openrouter"
+  | "deepseek"
+  | "openai_compat"
+  | "coze";
+
 export type AssistantStatusResponse = {
   configured: boolean;
+  enabled?: boolean;
+  provider?: AssistantProvider;
   model: string;
 };
 
@@ -63,6 +72,9 @@ export async function confirmAssistantAction(
 
 export type AssistantSettingsResponse = {
   enabled: boolean;
+  provider: AssistantProvider;
+  base_url: string;
+  bot_id: string;
   model: string;
   has_api_key: boolean;
   api_key_masked: string;
@@ -73,6 +85,9 @@ export type AssistantSettingsResponse = {
 
 export type UpdateAssistantSettingsInput = {
   enabled?: boolean;
+  provider?: AssistantProvider;
+  base_url?: string;
+  bot_id?: string;
   model?: string;
   api_key?: string;
   clear_api_key?: boolean;
@@ -81,6 +96,7 @@ export type UpdateAssistantSettingsInput = {
 
 export type TestAssistantSettingsResponse = {
   ok: boolean;
+  provider?: AssistantProvider;
   model: string;
   reply: string;
 };
