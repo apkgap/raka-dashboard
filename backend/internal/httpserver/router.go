@@ -149,6 +149,7 @@ func (s *Server) routes() http.Handler {
 			r.Patch("/assistant/messages/{id}", s.handlePatchAssistantMessage)
 			// Status only: the token itself is never exposed.
 			r.Get("/notifications/telegram", s.handleTelegramStatus)
+			r.Get("/warranty-policy", s.handleGetWarrantyPolicy)
 		})
 
 		r.Group(func(r chi.Router) {
@@ -190,6 +191,7 @@ func (s *Server) routes() http.Handler {
 			r.Get("/settings/assistant", s.handleGetAssistantSettings)
 			r.Patch("/settings/assistant", s.handleUpdateAssistantSettings)
 			r.Post("/settings/assistant/test", s.handleTestAssistantSettings)
+			r.Patch("/settings/warranty", s.handleUpdateWarrantyPolicy)
 		})
 	})
 
