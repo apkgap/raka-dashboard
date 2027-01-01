@@ -1,6 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState, type ChangeEvent, type ClipboardEvent, type FormEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type ClipboardEvent,
+  type FormEvent,
+} from "react";
+import { useAuthStore } from "@/stores/auth";
+import { resolveAvatarUrl } from "@/lib/api/auth";
 import Image from "next/image";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import Link from "next/link";
@@ -22,7 +31,6 @@ import {
   RiLoader4Line,
   RiMicLine,
   RiSendPlane2Line,
-  RiSparkling2Line,
   RiStopCircleLine,
 } from "@remixicon/react";
 
@@ -320,6 +328,49 @@ function DraftCard({
         )}
       </CardContent>
     </Card>
+  );
+}
+
+function AitaAvatar({ className }: { className?: string }) {
+  return (
+    <Image
+      src="/aita.webp"
+      alt=""
+      width={160}
+      height={160}
+      unoptimized
+      className={cn(
+        "size-8 shrink-0 rounded-full object-cover ring-1 ring-foreground/10 sm:size-9",
+        className,
+      )}
+    />
+  );
+}
+
+function MyAvatar() {
+  const user = useAuthStore((state) => state.user);
+  const photo = resolveAvatarUrl(user?.avatar_url);
+  const [failed, setFailed] = useState("");
+  const initial = Array.from(
+    user?.display_name?.trim() || user?.email || "R",
+  )[0].toUpperCase();
+  return (
+    <span
+      aria-hidden="true"
+      className="grid size-8 shrink-0 place-items-center overflow-hidden rounded-full bg-[#1f3123] text-sm font-semibold text-[#f0e3c2] ring-1 ring-foreground/10 sm:size-9"
+    >
+      {photo && failed !== photo ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={photo}
+          alt=""
+          onError={() => setFailed(photo)}
+          className="size-full object-cover"
+        />
+      ) : (
+        initial
+      )}
+    </span>
   );
 }
 
@@ -917,24 +968,35 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
           >
             <RiHistoryLine className="size-4" />
           </Button>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2 text-sm font-semibold">
-              <RiSparkling2Line className="size-4 shrink-0 text-primary" />
-              <span className="truncate">
-                {conversations.find((c) => c.id === activeConvId)?.title ||
-                  "RAKA Assistant"}
-              </span>
-            </div>
-            {modelName && (
-              <p className="truncate text-xs text-muted-foreground">
-                {modelName}
-              </p>
+          <div className="relative shrink-0">
+            <AitaAvatar className="size-10 sm:size-11" />
+            {configured && (
+              <span className="absolute bottom-0 right-0 size-3 rounded-full border-2 border-card bg-[#5e956a]" />
             )}
           </div>
-          {configured && (
-            <span className="hidden items-center gap-2 text-xs text-muted-foreground sm:flex">
-              <span className="size-2 rounded-full bg-[#699271]" />
-              พร้อมใช้งาน
+          <div className="min-w-0 flex-1">
+            <div className="flex items-baseline gap-2">
+              <span className="text-base font-semibold">ไอต้า</span>
+              <span className="truncate text-xs text-muted-foreground">
+                ผู้ช่วย AI
+              </span>
+            </div>
+            <p
+              className="truncate text-xs text-muted-foreground"
+              title={modelName}
+            >
+              {busy
+                ? "กำลังพิมพ์…"
+                : configured === null
+                  ? "กำลังเชื่อมต่อ…"
+                  : configured
+                    ? "พร้อมใช้งาน"
+                    : "ยังไม่พร้อมใช้งาน"}
+            </p>
+          </div>
+          {activeConvId && (
+            <span className="hidden max-w-[45%] truncate text-sm text-muted-foreground sm:block">
+              {conversations.find((c) => c.id === activeConvId)?.title}
             </span>
           )}
           <Button
@@ -976,17 +1038,9 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
             </div>
           ) : !entries.length ? (
             <div className="mx-auto flex min-h-full max-w-xl flex-col items-center justify-center px-3 py-5 text-center sm:px-6 [@media(max-height:700px)]:py-2">
-              <div className="relative mb-4 size-14 shrink-0 overflow-hidden rounded-2xl shadow-sm sm:size-16 [@media(max-height:700px)]:hidden">
-                <Image
-                  src="/raka-rooster-mark.jpg"
-                  alt=""
-                  fill
-                  sizes="64px"
-                  className="scale-[1.42] object-cover"
-                />
-              </div>
+              <AitaAvatar className="mb-4 size-16 sm:size-20 [@media(max-height:700px)]:hidden" />
               <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
-                วันนี้ให้ช่วยอะไรดีครับ?
+                ให้ไอต้าช่วยอะไรดีครับ?
               </h1>
               <p className="mt-1 text-sm text-muted-foreground">
                 เลือกงานด้านล่าง หรือพิมพ์คำถามได้เลย
@@ -1018,30 +1072,42 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
           ) : (
             <div className="mx-auto max-w-3xl space-y-5 p-4 [overflow-wrap:anywhere] sm:p-6">
               {entries.map((entry) => (
-                <div
-                  key={entry.id}
-                  className={cn(
-                    "flex flex-col",
-                    entry.role === "user" ? "items-end" : "items-start",
-                  )}
-                >
+                <div key={entry.id} className="space-y-2">
                   <div
                     className={cn(
-                      "max-w-[90%] whitespace-pre-wrap rounded-xl px-3.5 py-2.5 text-sm leading-relaxed sm:max-w-[82%]",
-                      entry.role === "user"
-                        ? "bg-primary text-primary-foreground"
-                        : "border bg-muted/40 text-foreground",
+                      "flex items-start gap-2 sm:gap-3",
+                      entry.role === "user" && "flex-row-reverse",
                     )}
                   >
-                    {entry.imagePreviewUrl && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={entry.imagePreviewUrl}
-                        alt="รูปที่ส่ง"
-                        className="mb-2 max-h-60 w-auto rounded-lg border border-white/20 object-contain"
-                      />
-                    )}
-                    {entry.text}
+                    {entry.role === "user" ? <MyAvatar /> : <AitaAvatar />}
+                    <div
+                      className={cn(
+                        "flex min-w-0 max-w-[calc(100%-2.5rem)] flex-col gap-1 sm:max-w-[80%]",
+                        entry.role === "user" ? "items-end" : "items-start",
+                      )}
+                    >
+                      <span className="px-1 text-xs font-medium text-muted-foreground">
+                        {entry.role === "user" ? "คุณ" : "ไอต้า"}
+                      </span>
+                      <div
+                        className={cn(
+                          "max-w-full whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed",
+                          entry.role === "user"
+                            ? "rounded-tr-sm bg-[#1f3827] text-[#fff8e8] dark:bg-[#304b38]"
+                            : "rounded-tl-sm border bg-muted/50 text-foreground",
+                        )}
+                      >
+                        {entry.imagePreviewUrl && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={entry.imagePreviewUrl}
+                            alt="รูปที่ส่ง"
+                            className="mb-2 max-h-60 w-auto rounded-lg border border-white/20 object-contain"
+                          />
+                        )}
+                        {entry.text}
+                      </div>
+                    </div>
                   </div>
                   {entry.chart && (
                     <div className="w-full max-w-[98%] sm:max-w-[90%]">
@@ -1067,8 +1133,20 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
 
               {busy && (
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <RiLoader4Line className="h-4 w-4 animate-spin" aria-hidden />
-                  กำลังค้นหาข้อมูลและวิเคราะห์คำสั่ง...
+                  <AitaAvatar />
+                  <span
+                    role="status"
+                    className="flex items-center gap-1 rounded-2xl rounded-tl-sm border bg-muted/50 px-4 py-3"
+                  >
+                    <span className="sr-only">ไอต้ากำลังพิมพ์</span>
+                    {[0, 1, 2].map((i) => (
+                      <span
+                        key={i}
+                        className="size-1.5 rounded-full bg-muted-foreground motion-safe:animate-bounce"
+                        style={{ animationDelay: i * 120 + "ms" }}
+                      />
+                    ))}
+                  </span>
                 </div>
               )}
             </div>
@@ -1135,7 +1213,13 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
               type="button"
               variant={recording ? "destructive" : "ghost"}
               size="icon"
-              disabled={!recording && (busy || loadingConv || confirmBusyId !== null || deletingConvId !== null)}
+              disabled={
+                !recording &&
+                (busy ||
+                  loadingConv ||
+                  confirmBusyId !== null ||
+                  deletingConvId !== null)
+              }
               onClick={() => void toggleRecording()}
               aria-label={recording ? "หยุดรับเสียง" : "พูดสั่งงานด้วยไมโครโฟน"}
               className="h-10 w-10 shrink-0"
@@ -1164,14 +1248,18 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
               }}
               rows={1}
               aria-label="ข้อความถึงผู้ช่วย"
-              placeholder="พิมพ์ วางแชท/รูปสลิป (Ctrl+V) หรือกดไมค์…"
+              placeholder="คุยกับไอต้า…"
               className="max-h-32 min-h-10 min-w-0 flex-1 resize-none bg-transparent px-1 py-2 text-base leading-6 outline-none sm:text-sm sm:leading-6"
             />
             <Button
               id="assistant-send-btn"
               type="submit"
               size="icon"
-              disabled={locked || configured !== true || (!input.trim() && !attachedImage)}
+              disabled={
+                locked ||
+                configured !== true ||
+                (!input.trim() && !attachedImage)
+              }
               aria-label="ส่งข้อความ"
               className="h-10 w-10 shrink-0"
             >
@@ -1183,7 +1271,9 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
             role="status"
           >
             <RiShieldCheckLine className="size-4 shrink-0" />
-            {recording ? "กำลังฟังเสียงภาษาไทย... พูดเสร็จแล้วกดหยุด" : "คุณต้องยืนยันก่อนบันทึกทุกครั้ง"}
+            {recording
+              ? "กำลังฟังเสียงภาษาไทย... พูดเสร็จแล้วกดหยุด"
+              : "คุณต้องยืนยันก่อนบันทึกทุกครั้ง"}
           </p>
         </form>
       </div>
