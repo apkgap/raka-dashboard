@@ -2,37 +2,31 @@ import type { CalendarEvent as Event } from "@/lib/api/calendar";
 
 export const colors = {
   china: {
-    pill: "border-[#ae4053] text-[#ae4053] aria-pressed:bg-[#ae4053] dark:border-[#ffacb4] dark:text-[#ffacb4] dark:aria-pressed:bg-[#ffacb4]",
     name: "จีน",
     tone: "bg-[#fae0e2] text-[#922d41] dark:bg-[#562c32] dark:text-[#ffd5d8]",
     dot: "bg-[#bf5162]",
   },
   thai: {
-    pill: "border-[#32699d] text-[#32699d] aria-pressed:bg-[#32699d] dark:border-[#9fcbf5] dark:text-[#9fcbf5] dark:aria-pressed:bg-[#9fcbf5]",
     name: "ราชการไทย",
     tone: "bg-[#dce9f9] text-[#204e7a] dark:bg-[#263d56] dark:text-[#c4e0fc]",
     dot: "bg-[#5185b9]",
   },
   business: {
-    pill: "border-[#92611a] text-[#92611a] aria-pressed:bg-[#92611a] dark:border-[#eac17b] dark:text-[#eac17b] dark:aria-pressed:bg-[#eac17b]",
     name: "เอกชน",
     tone: "bg-[#f5e8c7] text-[#70460b] dark:bg-[#49391c] dark:text-[#ffe4a9]",
     dot: "bg-[#bd892e]",
   },
   installment: {
-    pill: "border-[#7446b5] text-[#7446b5] aria-pressed:bg-[#7446b5] dark:border-[#c8a7fa] dark:text-[#c8a7fa] dark:aria-pressed:bg-[#c8a7fa]",
     name: "ผ่อนชำระ",
     tone: "bg-[#efe2fa] text-[#5e2d8a] dark:bg-[#3d294f] dark:text-[#e6d0fa]",
     dot: "bg-[#8b5cf6]",
   },
   shipment: {
-    pill: "border-[#16766f] text-[#16766f] aria-pressed:bg-[#16766f] dark:border-[#79d3c6] dark:text-[#79d3c6] dark:aria-pressed:bg-[#79d3c6]",
     name: "คิวจัดส่ง",
     tone: "bg-[#dff2ef] text-[#1a5e56] dark:bg-[#1f3f3a] dark:text-[#bfece5]",
     dot: "bg-[#2a9d8f]",
   },
   note: {
-    pill: "border-[#487347] text-[#487347] aria-pressed:bg-[#487347] dark:border-[#a3ce95] dark:text-[#a3ce95] dark:aria-pressed:bg-[#a3ce95]",
     name: "โน้ตของฉัน",
     tone: "bg-[#dcead6] text-[#2b5324] dark:bg-[#2b432b] dark:text-[#dfefda]",
     dot: "bg-[#639262]",

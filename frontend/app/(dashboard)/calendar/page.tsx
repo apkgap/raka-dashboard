@@ -438,8 +438,11 @@ export default function CalendarPage() {
                   )
                 }
                 className={cn(
-                  "min-h-10 rounded-full border px-1 py-1.5 text-sm font-medium max-[359px]:text-xs sm:min-h-9 transition-colors hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card aria-pressed:text-white sm:px-4 dark:hover:brightness-110 dark:aria-pressed:text-[#171815]",
-                  colors[c].pill,
+                  "min-h-10 rounded-full border px-1 py-1.5 text-sm font-medium max-[359px]:text-xs sm:min-h-9 transition-colors hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card sm:px-4 dark:hover:brightness-110",
+                  colors[c].tone,
+                  visible.includes(c)
+                    ? "border-transparent"
+                    : "border-current bg-transparent dark:bg-transparent",
                 )}
               >
                 {colors[c].name}
