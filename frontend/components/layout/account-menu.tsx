@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   RiArrowDownSLine,
@@ -298,11 +299,12 @@ export function AccountMenu({ user }: { user: User }) {
               ลบรูปโปรไฟล์
             </button>
           )}
-          <a
+          <Link
             id="header-account-profile-link"
             data-testid="header-account-profile-link"
             className={actionClass}
             href="/account"
+            onClick={() => setOpen(false)}
           >
             <RiUserLine
               id="header-account-profile-icon"
@@ -311,13 +313,14 @@ export function AccountMenu({ user }: { user: User }) {
               aria-hidden="true"
             />
             บัญชีและข้อมูลส่วนตัว
-          </a>
+          </Link>
           {canViewAccount && (
-            <a
+            <Link
               id="header-account-settings"
               data-testid="header-account-settings"
               className={actionClass}
               href="/settings?tab=account"
+              onClick={() => setOpen(false)}
             >
               <RiShieldUserLine
                 id="header-account-settings-icon"
@@ -326,7 +329,7 @@ export function AccountMenu({ user }: { user: User }) {
                 aria-hidden="true"
               />
               บัญชีและสิทธิ์
-            </a>
+            </Link>
           )}
           <div id="header-account-footer" data-testid="header-account-footer" className="mt-1 border-t pt-1">
             <button
