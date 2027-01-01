@@ -24,6 +24,7 @@ const titles: Record<string, string> = {
   "/customers": "ลูกค้า",
   "/customers/membership": "ประเมินสมาชิกลูกค้า",
   "/products": "สินค้า",
+  "/calendar": "ปฏิทินวันหยุด",
   "/products/new": "เพิ่มสินค้าใหม่",
   "/payments": "รับชำระ",
   "/dispositions": "แชทที่ไม่ปิดการขาย",

@@ -1,4 +1,4 @@
-import { RiBarChart2Line, RiDownload2Line, RiHistoryLine, RiDashboardLine, RiChatOffLine, RiInboxLine, RiAddCircleLine, RiQrCodeLine, RiSettings3Line, RiShieldCheckLine, RiShoppingCartLine, RiSparkling2Line, RiGroupLine, RiWalletLine, RiWrenchLine } from "@remixicon/react";
+import { RiCalendar2Line, RiBarChart2Line, RiDownload2Line, RiHistoryLine, RiDashboardLine, RiChatOffLine, RiInboxLine, RiAddCircleLine, RiQrCodeLine, RiSettings3Line, RiShieldCheckLine, RiShoppingCartLine, RiSparkling2Line, RiGroupLine, RiWalletLine, RiWrenchLine } from "@remixicon/react";
 import type { RemixiconComponentType } from "@remixicon/react";
 
 import type { Role } from "@/types/api";
@@ -70,6 +70,12 @@ export const navItems: NavItem[] = [
       { title: "รายการสินค้า", href: "/products" },
       { title: "เพิ่มสินค้า", href: "/products/new" },
     ],
+  },
+  {
+    title: "ปฏิทินวันหยุด",
+    href: "/calendar",
+    icon: RiCalendar2Line,
+    roles: ["owner", "admin", "manager", "viewer"],
   },
   {
     title: "รับชำระ",
