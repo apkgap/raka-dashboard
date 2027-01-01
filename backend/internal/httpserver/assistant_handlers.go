@@ -51,6 +51,7 @@ type assistantChatResponse struct {
 	Model              string                  `json:"model"`
 	ToolCallsUsed      []string                `json:"tool_calls_used,omitempty"`
 	PendingAction      *assistantPendingAction `json:"pending_action,omitempty"`
+	Chart              *assistantChartData     `json:"chart,omitempty"`
 }
 
 type assistantConfirmRequest struct {
@@ -79,7 +80,7 @@ func (s *Server) handleAssistantStatus(w http.ResponseWriter, r *http.Request) {
 }
 
 func assistantToolDeclarations() []map[string]any {
-	return []map[string]any{
+	base := []map[string]any{
 		{
 			"name":        "search_customers",
 			"description": "Search existing customers by name, chat name, phone, or Facebook URL.",
@@ -175,6 +176,7 @@ func assistantToolDeclarations() []map[string]any {
 			},
 		},
 	}
+	return append(base, assistantReadToolDeclarations()...)
 }
 
 func assistantSystemPrompt(today string, marginVisible bool) string {
@@ -195,7 +197,9 @@ func assistantSystemPrompt(today string, marginVisible bool) string {
    - price_grade: A ไม่ต่อเลย, B ต่อนิดเดียว, C ต่อพอดี, D ต่อเก่ง, E ต่อหนักมาก, F ปั่นไม่ซื้อ
    - talk_grade: A โอนไวคุยดี, B ปกติ, C ถามเยอะ/ต่อหนัก, D จุกจิก/เลื่อน, E เท/บิด, F Toxic
    - urgency_grade: A รอได้, B รอพัสดุปกติ, C ถามรอบส่งบ้าง, D ค่อนข้างใจร้อน, E ใจร้อนตามถี่, F รอไม่ได้เลย
-6. ถ้าข้อมูลสำคัญบางอย่างไม่ชัดเจน (เช่น วันที่สั่ง หรือจ่ายครบหรือยัง) ให้ระบุในคำตอบให้ผู้ใช้ตรวจสอบบนการ์ด Draft ก่อนกดยืนยัน`, today, marginRule)
+6. ถ้าข้อมูลสำคัญบางอย่างไม่ชัดเจน (เช่น วันที่สั่ง หรือจ่ายครบหรือยัง) ให้ระบุในคำตอบให้ผู้ใช้ตรวจสอบบนการ์ด Draft ก่อนกดยืนยัน
+7. เมื่อผู้ใช้ขอดูกราฟยอดขาย กำไร ช่องทาง หรือสินค้าขายดี ให้เรียก tool get_sales_chart เพื่อแสดงกราฟจริงในแชทได้ทันที
+8. ข้อมูลที่ห้ามเข้าถึงหรือเปิดเผยโดยเด็ดขาด: users, sessions, password_hash, ชื่อบัญชีผู้ใช้, settings, assistant_settings, API keys, tokens, audit_log (เข้าถึงได้เฉพาะข้อมูลธุรกิจ read-only ผ่าน tools เท่านั้น)`, today, marginRule)
 }
 
 func (s *Server) handleAssistantChat(w http.ResponseWriter, r *http.Request) {
@@ -327,6 +331,7 @@ func (s *Server) handleAssistantChat(w http.ResponseWriter, r *http.Request) {
 	var (
 		usedTools     []string
 		pendingAction *assistantPendingAction
+		chartData     *assistantChartData
 		finalReply    string
 	)
 
@@ -367,9 +372,12 @@ func (s *Server) handleAssistantChat(w http.ResponseWriter, r *http.Request) {
 		responseParts := make([]map[string]any, 0, len(fnCalls))
 		for _, fc := range fnCalls {
 			usedTools = append(usedTools, fc.Name)
-			toolResult, draft := s.executeAssistantTool(r.Context(), fc.Name, fc.Args, marginVisible)
+			toolResult, draft, chart := s.executeAssistantTool(r.Context(), fc.Name, fc.Args, marginVisible)
 			if draft != nil {
 				pendingAction = draft
+			}
+			if chart != nil {
+				chartData = chart
 			}
 			responseParts = append(responseParts, map[string]any{
 				"functionResponse": map[string]any{
@@ -389,17 +397,25 @@ func (s *Server) handleAssistantChat(w http.ResponseWriter, r *http.Request) {
 		finalReply = "ผมเตรียมการ์ดสรุปรายการไว้ให้ตรวจสอบด้านล่างแล้วครับ กดยืนยันเพื่อบันทึกลงระบบได้เลย"
 	}
 
+	if finalReply == "" && chartData != nil {
+		finalReply = "ดึงข้อมูลกราฟ " + chartData.Title + " มาแสดงให้ด้านล่างแล้วครับ"
+	}
+
 	out := assistantChatResponse{
 		Reply:         finalReply,
 		Model:         model,
 		ToolCallsUsed: usedTools,
 		PendingAction: pendingAction,
+		Chart:         chartData,
 	}
 	out.ConversationID, out.UserMessageID, out.AssistantMessageID = s.saveAssistantTurn(r.Context(), user.ID, req.ConversationID, lastUserText, out, cfg.Provider, model)
 	writeData(w, http.StatusOK, out)
 }
 
-func (s *Server) executeAssistantTool(ctx context.Context, name string, args map[string]any, marginVisible bool) (map[string]any, *assistantPendingAction) {
+func (s *Server) executeAssistantTool(ctx context.Context, name string, args map[string]any, marginVisible bool) (map[string]any, *assistantPendingAction, *assistantChartData) {
+	if res, chart, handled := s.executeReadTool(ctx, name, args, marginVisible); handled {
+		return res, nil, chart
+	}
 	switch name {
 	case "search_customers":
 		query := strings.TrimSpace(fmt.Sprint(args["query"]))
@@ -416,7 +432,7 @@ WHERE c.deleted_at IS NULL
 ORDER BY c.name
 LIMIT 8`, query)
 		if err != nil {
-			return map[string]any{"error": err.Error()}, nil
+			return map[string]any{"error": err.Error()}, nil, nil
 		}
 		defer rows.Close()
 		items := make([]map[string]any, 0, 8)
@@ -430,13 +446,13 @@ LIMIT 8`, query)
 				})
 			}
 		}
-		return map[string]any{"customers": items}, nil
+		return map[string]any{"customers": items}, nil, nil
 
 	case "search_products":
 		query := strings.TrimSpace(fmt.Sprint(args["query"]))
 		items, err := s.products.LookupByCode(ctx, query, 8)
 		if err != nil {
-			return map[string]any{"error": err.Error()}, nil
+			return map[string]any{"error": err.Error()}, nil, nil
 		}
 		out := make([]map[string]any, 0, len(items))
 		for _, p := range items {
@@ -453,7 +469,7 @@ LIMIT 8`, query)
 			}
 			out = append(out, entry)
 		}
-		return map[string]any{"products": out}, nil
+		return map[string]any{"products": out}, nil, nil
 
 	case "get_report_summary":
 		fromStr := stringArg(args, "from")
@@ -476,7 +492,7 @@ WHERE `+closedStatuses+`
   AND ($1::date IS NULL OR sale_day >= $1::date)
   AND ($2::date IS NULL OR sale_day <= $2::date)`, from, to).Scan(&ordersCount, &revSatang, &costSatang, &profitSatang)
 		if err != nil {
-			return map[string]any{"error": err.Error()}, nil
+			return map[string]any{"error": err.Error()}, nil, nil
 		}
 		res := map[string]any{
 			"from":         fromStr,
@@ -488,7 +504,7 @@ WHERE `+closedStatuses+`
 			res["cost_baht"] = float64(costSatang) / 100.0
 			res["profit_baht"] = float64(profitSatang) / 100.0
 		}
-		return res, nil
+		return res, nil, nil
 
 	case "draft_create_order":
 		payload := copyMap(args)
@@ -522,7 +538,7 @@ WHERE `+closedStatuses+`
 			Summary: fmt.Sprintf("%s · %s × %d · %.0f บาท", stringArg(payload, "customer_name"), stringArg(payload, "product_name"), qty, unitPrice*float64(qty)+shipPaid),
 			Payload: payload,
 		}
-		return map[string]any{"status": "draft_created", "note": "Draft preview sent to user. Ask user to click ยืนยันบันทึก to save."}, draft
+		return map[string]any{"status": "draft_created", "note": "Draft preview sent to user. Ask user to click ยืนยันบันทึก to save."}, draft, nil
 
 	case "draft_create_product":
 		payload := copyMap(args)
@@ -535,7 +551,7 @@ WHERE `+closedStatuses+`
 			Summary: fmt.Sprintf("%s · %.0f บาท", stringArg(payload, "name"), floatArg(payload, "price_baht", 0)),
 			Payload: payload,
 		}
-		return map[string]any{"status": "draft_created", "note": "Draft preview sent to user. Ask user to click ยืนยันบันทึก to save."}, draft
+		return map[string]any{"status": "draft_created", "note": "Draft preview sent to user. Ask user to click ยืนยันบันทึก to save."}, draft, nil
 
 	case "draft_update_order":
 		payload := copyMap(args)
@@ -545,9 +561,9 @@ WHERE `+closedStatuses+`
 			Summary: fmt.Sprintf("แก้ไขออเดอร์ ID #%d %s", intArg(payload, "order_id", 0), stringArg(payload, "order_no")),
 			Payload: payload,
 		}
-		return map[string]any{"status": "draft_created", "note": "Draft preview sent to user. Ask user to click ยืนยันบันทึก to save."}, draft
+		return map[string]any{"status": "draft_created", "note": "Draft preview sent to user. Ask user to click ยืนยันบันทึก to save."}, draft, nil
 	}
-	return map[string]any{"error": "unknown tool: " + name}, nil
+	return map[string]any{"error": "unknown tool: " + name}, nil, nil
 }
 
 func (s *Server) handleAssistantConfirm(w http.ResponseWriter, r *http.Request) {

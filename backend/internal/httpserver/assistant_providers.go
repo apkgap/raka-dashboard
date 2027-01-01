@@ -208,6 +208,7 @@ func (s *Server) runOpenAICompatAgent(ctx context.Context, cfg assistantRuntimeC
 	var (
 		usedTools     []string
 		pendingAction *assistantPendingAction
+		chartData     *assistantChartData
 		finalReply    string
 	)
 
@@ -246,9 +247,12 @@ func (s *Server) runOpenAICompatAgent(ctx context.Context, cfg assistantRuntimeC
 			if args == nil {
 				args = map[string]any{}
 			}
-			toolResult, draft := s.executeAssistantTool(ctx, tc.Function.Name, args, marginVisible)
+			toolResult, draft, chart := s.executeAssistantTool(ctx, tc.Function.Name, args, marginVisible)
 			if draft != nil {
 				pendingAction = draft
+			}
+			if chart != nil {
+				chartData = chart
 			}
 			resultJSON, _ := json.Marshal(toolResult)
 			messages = append(messages, map[string]any{
@@ -263,11 +267,16 @@ func (s *Server) runOpenAICompatAgent(ctx context.Context, cfg assistantRuntimeC
 		finalReply = "ผมเตรียมการ์ดสรุปรายการไว้ให้ตรวจสอบด้านล่างแล้วครับ กดยืนยันเพื่อบันทึกลงระบบได้เลย"
 	}
 
+	if finalReply == "" && chartData != nil {
+		finalReply = "ดึงข้อมูลกราฟ " + chartData.Title + " มาแสดงให้ด้านล่างแล้วครับ"
+	}
+
 	return assistantChatResponse{
 		Reply:         finalReply,
 		Model:         cfg.Model,
 		ToolCallsUsed: usedTools,
 		PendingAction: pendingAction,
+		Chart:         chartData,
 	}, nil
 }
 

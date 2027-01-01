@@ -19,6 +19,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useCanSeeMargin } from "@/hooks/use-can-see-margin";
+import { AssistantChart } from "@/components/assistant/assistant-chart";
 import {
   confirmAssistantAction,
   deleteAssistantConversation,
@@ -28,6 +29,7 @@ import {
   sendAssistantChat,
   updateAssistantMessageActionState,
   type AssistantAudioInput,
+  type AssistantChartData,
   type AssistantConversationSummary,
   type AssistantMessage,
   type AssistantPendingAction,
@@ -42,6 +44,7 @@ type ChatEntry = {
   text: string;
   toolCalls?: string[];
   pendingAction?: AssistantPendingAction;
+  chart?: AssistantChartData;
   actionState?: "pending" | "confirmed" | "cancelled";
   confirmedHref?: string;
   confirmedSummary?: string;
@@ -54,9 +57,10 @@ const WELCOME_ENTRY: ChatEntry = {
 };
 
 const QUICK_PROMPTS = [
+  "ขอดูกราฟยอดขายและกำไรรายเดือน",
   "สรุปยอดขายและกำไรเดือนนี้ให้หน่อย",
+  "ขอดูแชทที่ไม่ปิดการขายล่าสุด",
   "มีออเดอร์ ATK N9 V2 สีดำ 1 ตัว ขาย 1,550 ต้นทุน 1,028 จ่ายครบแล้ว ส่ง Lalamove ลูกค้าชื่อ...",
-  "เพิ่มสินค้าใหม่ชื่อ IPI Flash 75 Pro ราคา 2,150 บาท SKU IPI-FLASH75PRO",
 ];
 
 function formatMoney(value: unknown): string {
@@ -306,6 +310,7 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
         text: m.text,
         toolCalls: m.tool_calls_used,
         pendingAction: m.pending_action,
+        chart: m.chart,
         actionState: m.action_state,
         confirmedHref: m.confirmed_href,
         confirmedSummary: m.confirmed_summary,
@@ -376,6 +381,7 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
           text: res.reply,
           toolCalls: res.tool_calls_used,
           pendingAction: res.pending_action,
+          chart: res.chart,
           actionState: res.pending_action ? "pending" : undefined,
         },
       ]);
@@ -648,6 +654,11 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
             >
               {entry.text}
             </div>
+            {entry.chart && (
+              <div className="w-full max-w-[98%] sm:max-w-[90%]">
+                <AssistantChart chart={entry.chart} />
+              </div>
+            )}
             {entry.pendingAction && (
               <div className="w-full max-w-[95%] sm:max-w-[85%]">
                 <DraftCard

@@ -31,6 +31,21 @@ export type AssistantStatusResponse = {
   model: string;
 };
 
+export type AssistantChartSeries = {
+  name: string;
+  kind?: "revenue" | "profit" | "orders";
+  values: number[];
+};
+
+export type AssistantChartData = {
+  type: "bar" | "line" | "pie";
+  title: string;
+  subtitle?: string;
+  unit?: string;
+  labels: string[];
+  series: AssistantChartSeries[];
+};
+
 export type AssistantChatResponse = {
   conversation_id?: number;
   user_message_id?: number;
@@ -39,6 +54,7 @@ export type AssistantChatResponse = {
   model: string;
   tool_calls_used?: string[];
   pending_action?: AssistantPendingAction;
+  chart?: AssistantChartData;
 };
 
 export type AssistantConversationSummary = {
@@ -57,6 +73,7 @@ export type AssistantHistoryMessage = {
   text: string;
   tool_calls_used?: string[];
   pending_action?: AssistantPendingAction;
+  chart?: AssistantChartData;
   action_state?: "pending" | "confirmed" | "cancelled";
   confirmed_href?: string;
   confirmed_summary?: string;

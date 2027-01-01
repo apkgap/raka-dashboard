@@ -30,6 +30,7 @@ type assistantHistoryMessage struct {
 	Text             string                  `json:"text"`
 	ToolCallsUsed    []string                `json:"tool_calls_used,omitempty"`
 	PendingAction    *assistantPendingAction `json:"pending_action,omitempty"`
+	Chart            *assistantChartData     `json:"chart,omitempty"`
 	ActionState      string                  `json:"action_state,omitempty"`
 	ConfirmedHref    string                  `json:"confirmed_href,omitempty"`
 	ConfirmedSummary string                  `json:"confirmed_summary,omitempty"`
@@ -96,11 +97,16 @@ RETURNING id`, resolvedConvID, userText).Scan(&userMsgID); err != nil {
 		actionState = "pending"
 	}
 
+	var chartJSON []byte
+	if reply.Chart != nil {
+		chartJSON, _ = json.Marshal(reply.Chart)
+	}
+
 	var assistantMsgID int64
 	if err := s.pool.QueryRow(ctx, `
-INSERT INTO assistant_messages (conversation_id, role, content, tool_calls, pending_action, action_state)
-VALUES ($1, 'assistant', $2, $3, $4, $5)
-RETURNING id`, resolvedConvID, reply.Reply, nullableBytes(toolCallsJSON), nullableBytes(pendingJSON), actionState).Scan(&assistantMsgID); err != nil {
+INSERT INTO assistant_messages (conversation_id, role, content, tool_calls, pending_action, chart, action_state)
+VALUES ($1, 'assistant', $2, $3, $4, $5, $6)
+RETURNING id`, resolvedConvID, reply.Reply, nullableBytes(toolCallsJSON), nullableBytes(pendingJSON), nullableBytes(chartJSON), actionState).Scan(&assistantMsgID); err != nil {
 		s.log.Error("assistant save assistant message", "error", err)
 	}
 
@@ -171,7 +177,7 @@ WHERE id = $1 AND user_id = $2`, convID, user.ID).Scan(&conv.ID, &conv.Title, &c
 	}
 
 	rows, err := s.pool.Query(r.Context(), `
-SELECT id, role, content, tool_calls, pending_action,
+SELECT id, role, content, tool_calls, pending_action, chart,
        COALESCE(action_state, ''), COALESCE(confirmed_href, ''), COALESCE(confirmed_summary, ''),
        created_at
 FROM assistant_messages
@@ -187,8 +193,8 @@ ORDER BY id ASC`, convID)
 	msgs := make([]assistantHistoryMessage, 0, 16)
 	for rows.Next() {
 		var m assistantHistoryMessage
-		var toolCallsRaw, pendingRaw []byte
-		if err := rows.Scan(&m.ID, &m.Role, &m.Text, &toolCallsRaw, &pendingRaw,
+		var toolCallsRaw, pendingRaw, chartRaw []byte
+		if err := rows.Scan(&m.ID, &m.Role, &m.Text, &toolCallsRaw, &pendingRaw, &chartRaw,
 			&m.ActionState, &m.ConfirmedHref, &m.ConfirmedSummary, &m.CreatedAt); err != nil {
 			continue
 		}
@@ -199,6 +205,12 @@ ORDER BY id ASC`, convID)
 			var pa assistantPendingAction
 			if json.Unmarshal(pendingRaw, &pa) == nil {
 				m.PendingAction = &pa
+			}
+		}
+		if len(chartRaw) > 0 {
+			var ch assistantChartData
+			if json.Unmarshal(chartRaw, &ch) == nil {
+				m.Chart = &ch
 			}
 		}
 		msgs = append(msgs, m)
