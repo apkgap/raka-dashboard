@@ -263,6 +263,7 @@ type customerListItem struct {
 	LastPurchaseOn        *string `json:"last_purchase_on"`
 	Flag                  string  `json:"flag"`
 	DispositionsCount     int64   `json:"dispositions_count"`
+	CreatedByAI           bool    `json:"created_by_ai"`
 }
 
 type customerProfile struct {
@@ -308,6 +309,7 @@ type customerProfile struct {
 	LastPurchaseOn        *string `json:"last_purchase_on"`
 	DispositionsCount     int64   `json:"dispositions_count"`
 	ChatThreadsCount      int64   `json:"chat_threads_count"`
+	CreatedByAI           bool    `json:"created_by_ai"`
 	CreatedAt             *string `json:"created_at"`
 	UpdatedAt             *string `json:"updated_at"`
 	// Meta holds one entry per answered custom field, in registry order. The
@@ -493,7 +495,7 @@ const customerProfileSelect = `SELECT v.id, c.slug, v.name, v.phone, v.email::te
        v.preferred_payment_code, v.preferred_payment_label,
        v.orders_count, v.qty_total, v.revenue_satang, v.paid_satang, v.cost_satang, v.profit_satang,
        v.average_order_satang, to_char(v.last_purchase_on, 'YYYY-MM-DD'),
-       v.dispositions_count, v.chat_threads_count, v.created_at, v.updated_at
+       v.dispositions_count, v.chat_threads_count, c.created_by_ai, v.created_at, v.updated_at
 FROM v_customer_360 v
 JOIN customers c ON c.id = v.id`
 
@@ -516,7 +518,7 @@ func (s *salesService) scanCustomerProfile(row pgx.Row) (*customerProfile, error
 		&profile.PreferredPaymentCode, &profile.PreferredPaymentLabel,
 		&profile.OrdersCount, &profile.QtyTotal, &profile.RevenueSatang, &profile.PaidSatang,
 		&profile.CostSatang, &profile.ProfitSatang, &profile.AverageOrderSatang, &profile.LastPurchaseOn,
-		&profile.DispositionsCount, &profile.ChatThreadsCount, &createdAt, &updatedAt,
+		&profile.DispositionsCount, &profile.ChatThreadsCount, &profile.CreatedByAI, &createdAt, &updatedAt,
 	)
 	if err != nil {
 		return nil, err
@@ -591,6 +593,9 @@ func (s *salesService) customerListWhere(params customerListParams) (string, []a
 	if params.channel != "" {
 		add(`v.preferred_channel_code = $%d`, params.channel)
 	}
+	if params.createdByAI != nil {
+		add(`c.created_by_ai = $%d`, *params.createdByAI)
+	}
 
 	if len(clauses) == 0 {
 		return "", args
@@ -602,7 +607,7 @@ func (s *salesService) Customers(ctx context.Context, params customerListParams)
 	where, args := s.customerListWhere(params)
 
 	var total int64
-	if err := s.pool.QueryRow(ctx, `SELECT count(*) FROM v_customer_360 v`+where, args...).Scan(&total); err != nil {
+	if err := s.pool.QueryRow(ctx, `SELECT count(*) FROM v_customer_360 v JOIN customers c ON c.id = v.id`+where, args...).Scan(&total); err != nil {
 		return nil, fmt.Errorf("count customers: %w", err)
 	}
 
@@ -629,7 +634,7 @@ func (s *salesService) Customers(ctx context.Context, params customerListParams)
        v.urgency_grade_code, v.urgency_grade_label, c.overall_grade, c.overall_score::float8, c.overall_note,
        v.customer_type_label, v.preferred_channel_label,
        v.orders_count, v.revenue_satang, to_char(v.last_purchase_on, 'YYYY-MM-DD'),
-       v.flag, v.dispositions_count
+       v.flag, v.dispositions_count, c.created_by_ai
 FROM v_customer_360 v
 JOIN customers c ON c.id = v.id` + where + " ORDER BY " + orderBy +
 		fmt.Sprintf(" LIMIT $%d OFFSET $%d", len(args)+1, len(args)+2)
@@ -643,7 +648,7 @@ JOIN customers c ON c.id = v.id` + where + " ORDER BY " + orderBy +
 			&item.UrgencyGradeCode, &item.UrgencyGradeLabel, &item.OverallGrade, &item.OverallScore, &item.OverallNote,
 			&item.CustomerTypeLabel, &item.PreferredChannelLabel,
 			&item.OrdersCount, &item.RevenueSatang, &item.LastPurchaseOn,
-			&item.Flag, &item.DispositionsCount)
+			&item.Flag, &item.DispositionsCount, &item.CreatedByAI)
 		return item, err
 	})
 	if err != nil {

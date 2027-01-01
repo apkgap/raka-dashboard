@@ -574,8 +574,13 @@ export default function CustomersPage() {
               >
                 <div id={`customers-card-main-${customer.id}`} data-testid="customers-card-main" className="min-w-0 flex-1 space-y-1.5">
                   <div id={`customers-card-top-${customer.id}`} data-testid="customers-card-top" className="flex items-center justify-between gap-2">
-                    <span id={`customers-card-name-${customer.id}`} data-testid="customers-card-name" className="truncate text-sm font-medium text-foreground">
-                      {customer.name}
+                    <span id={`customers-card-name-${customer.id}`} data-testid="customers-card-name" className="flex min-w-0 items-center gap-1.5 truncate text-sm font-medium text-foreground">
+                      <span className="truncate">{customer.name}</span>
+                      {customer.created_by_ai && (
+                        <span className="inline-flex shrink-0 items-center rounded-md border border-primary/35 bg-primary/10 px-1.5 py-0 text-[10px] font-normal text-primary">
+                          AI
+                        </span>
+                      )}
                     </span>
                     <span id={`customers-card-orders-${customer.id}`} data-testid="customers-card-orders" className="shrink-0 whitespace-nowrap text-xs font-medium tabular-nums text-muted-foreground">
                       {formatCount(customer.orders_count)} ออเดอร์
@@ -664,6 +669,11 @@ export default function CustomersPage() {
               <div id="customers-sheet-body" data-testid="customers-sheet-body" className="space-y-4">
                 <div id="customers-sheet-badges" data-testid="customers-sheet-badges" className="flex flex-wrap items-center gap-2">
                   <CustomerFlagBadge flag={selectedCustomer.flag} showUnverified />
+                  {selectedCustomer.created_by_ai && (
+                    <span className="inline-flex items-center rounded-md border border-primary/35 bg-primary/10 px-1.5 py-0.5 text-[11px] font-normal text-primary">
+                      AI
+                    </span>
+                  )}
                   <OverallGradeBadge
                     id="customers-sheet-overall-grade"
                     grade={selectedCustomer.overall_grade}
@@ -793,6 +803,11 @@ export default function CustomersPage() {
                         {customer.name}
                       </Link>
                       <CustomerFlagBadge flag={customer.flag} showUnverified />
+                      {customer.created_by_ai && (
+                        <span className="inline-flex items-center rounded-md border border-primary/35 bg-primary/10 px-1.5 py-0 text-[10px] font-normal text-primary">
+                          AI
+                        </span>
+                      )}
                     </div>
                     <p id={`customers-p-1-${customer.id}`} data-testid="customers-p-1" className="text-xs text-muted-foreground">
                       {customer.phone ?? customer.gender_label ?? "-"}

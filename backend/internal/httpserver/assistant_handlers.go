@@ -650,12 +650,12 @@ func (s *Server) handleAssistantConfirm(w http.ResponseWriter, r *http.Request) 
 			slug = fmt.Sprintf("%s-%d", slug, time.Now().Unix()%100000)
 			err = tx.QueryRow(ctx, `
 INSERT INTO customers (name, slug, social_name, social_url, sales_channel, flag,
-                       price_grade_id, talk_grade_id, urgency_grade_id, traits_source, traits_updated_at)
+                       price_grade_id, talk_grade_id, urgency_grade_id, traits_source, traits_updated_at, created_by_ai)
 VALUES ($1, $2, $1, NULLIF($3, ''), 'facebook', '',
         (SELECT id FROM price_grades WHERE code = NULLIF($4, '')),
         (SELECT id FROM talk_grades WHERE code = NULLIF($5, '')),
         (SELECT id FROM urgency_grades WHERE code = NULLIF($6, '')),
-        'manual', now())
+        'manual', now(), true)
 RETURNING id`, customerName, slug, socialURL, priceGrade, talkGrade, urgencyGrade).Scan(&customerID)
 			if err != nil {
 				s.log.Error("assistant create customer", "error", err)
@@ -682,7 +682,7 @@ INSERT INTO orders (
   items_subtotal_satang, bargained_total_satang,
   shipping_paid_satang, shipping_actual_satang,
   cost_total_satang, cost_source, fees_satang, paid_total_satang,
-  chat_name, notes, source, created_by, is_personal,
+  chat_name, notes, source, created_by, is_personal, created_by_ai,
   price_grade_id, talk_grade_id, urgency_grade_id
 ) VALUES (
   $1, $2, $3, $4, $5,
@@ -690,7 +690,7 @@ INSERT INTO orders (
   $7, $7,
   $8, $9,
   $10, 'manual', 0, $11,
-  $12, NULLIF($13, ''), 'manual', $14, $15,
+  $12, NULLIF($13, ''), 'manual', $14, $15, true,
   (SELECT id FROM price_grades WHERE code = NULLIF($16, '')),
   (SELECT id FROM talk_grades WHERE code = NULLIF($17, '')),
   (SELECT id FROM urgency_grades WHERE code = NULLIF($18, ''))

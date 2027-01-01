@@ -41,6 +41,7 @@ type orderSummary struct {
 	Status                string  `json:"status"`
 	PaymentStatus         string  `json:"payment_status"`
 	IsPersonal            bool    `json:"is_personal"`
+	CreatedByAI           bool    `json:"created_by_ai"`
 }
 
 type orderDetail struct {
@@ -109,7 +110,7 @@ const orderSummarySelect = `SELECT v.id, v.order_no, to_char(v.sale_day, 'YYYY-M
        v.delivery_channel_label, v.preferred_channel_code, v.preferred_channel_label,
        v.payment_method_label, v.source_label,
        v.qty_total, v.bargained_total_satang, v.paid_total_satang, v.cost_total_satang, v.profit_satang,
-       v.status, v.payment_status, o.is_personal
+       v.status, v.payment_status, o.is_personal, o.created_by_ai
 FROM v_order_360 v
 JOIN orders o ON o.id = v.id
 JOIN customers c ON c.id = v.customer_id`
@@ -122,7 +123,7 @@ func (s *salesService) scanOrderSummary(row pgx.Rows) (orderSummary, error) {
 		&item.DeliveryChannelLabel, &item.PreferredChannelCode, &item.PreferredChannelLabel,
 		&item.PaymentMethodLabel, &item.SourceLabel,
 		&item.QtyTotal, &item.RevenueSatang, &item.PaidSatang, &item.CostSatang, &item.ProfitSatang,
-		&item.Status, &item.PaymentStatus, &item.IsPersonal)
+		&item.Status, &item.PaymentStatus, &item.IsPersonal, &item.CreatedByAI)
 	return item, err
 }
 
@@ -139,37 +140,40 @@ func (s *salesService) orderListWhere(params orderListParams) (string, []any) {
 		args = append(args, params.query)
 		placeholder := len(args)
 		clauses = append(clauses, fmt.Sprintf(
-			`(order_no ILIKE '%%' || $%d || '%%' OR COALESCE(chat_name, '') ILIKE '%%' || $%d || '%%'`+
-				` OR customer_name ILIKE '%%' || $%d || '%%')`,
+			`(v.order_no ILIKE '%%' || $%d || '%%' OR COALESCE(v.chat_name, '') ILIKE '%%' || $%d || '%%'`+
+				` OR v.customer_name ILIKE '%%' || $%d || '%%')`,
 			placeholder, placeholder, placeholder))
 	}
 
 	if params.window.from != nil {
-		add(`sale_day >= $%d::date`, params.window.from.Format("2006-01-02"))
+		add(`v.sale_day >= $%d::date`, params.window.from.Format("2006-01-02"))
 	}
 	if params.window.to != nil {
-		add(`sale_day <= $%d::date`, params.window.to.Format("2006-01-02"))
+		add(`v.sale_day <= $%d::date`, params.window.to.Format("2006-01-02"))
 	}
 	if params.priceGrade != "" {
-		add(`price_grade_code = $%d`, params.priceGrade)
+		add(`v.price_grade_code = $%d`, params.priceGrade)
 	}
 	if params.talkGrade != "" {
-		add(`talk_grade_code = $%d`, params.talkGrade)
+		add(`v.talk_grade_code = $%d`, params.talkGrade)
 	}
 	if params.urgencyGrade != "" {
-		add(`urgency_grade_code = $%d`, params.urgencyGrade)
+		add(`v.urgency_grade_code = $%d`, params.urgencyGrade)
 	}
 	if params.channel != "" {
 		// The channel reports and the matrix group by the channel the customer
 		// asked for; filtering by the shipped channel here made the list and the
 		// chart disagree on 23 orders.
-		add(`preferred_channel_code = $%d`, params.channel)
+		add(`v.preferred_channel_code = $%d`, params.channel)
 	}
 	if params.source != "" {
-		add(`source_code = $%d`, params.source)
+		add(`v.source_code = $%d`, params.source)
 	}
 	if params.status != "" {
-		add(`status = $%d`, params.status)
+		add(`v.status = $%d`, params.status)
+	}
+	if params.createdByAI != nil {
+		add(`o.created_by_ai = $%d`, *params.createdByAI)
 	}
 
 	if len(clauses) == 0 {
@@ -182,7 +186,7 @@ func (s *salesService) Orders(ctx context.Context, params orderListParams) (*pag
 	where, args := s.orderListWhere(params)
 
 	var total int64
-	if err := s.pool.QueryRow(ctx, `SELECT count(*) FROM v_order_360`+where, args...).Scan(&total); err != nil {
+	if err := s.pool.QueryRow(ctx, `SELECT count(*) FROM v_order_360 v JOIN orders o ON o.id = v.id`+where, args...).Scan(&total); err != nil {
 		return nil, fmt.Errorf("count orders: %w", err)
 	}
 
@@ -251,7 +255,7 @@ func (s *salesService) Order(ctx context.Context, id int64) (*orderDetailPayload
        dc.code, v.delivery_channel_label, v.preferred_channel_code, v.preferred_channel_label,
        pm.code, v.payment_method_label, v.source_label,
        v.qty_total, v.bargained_total_satang, v.paid_total_satang, v.cost_total_satang, v.profit_satang,
-       v.status, v.payment_status, o.is_personal, o.shipping_address,
+       v.status, v.payment_status, o.is_personal, o.created_by_ai, o.shipping_address,
        o.is_installment, o.installment_interval_value, o.installment_interval_unit, o.installment_count, to_char(o.installment_due_date, 'YYYY-MM-DD'),
        v.tracking_no, v.settlement_note, v.notes, v.external_ref,
        v.items_subtotal_satang, v.shipping_paid_satang, v.shipping_actual_satang, v.fees_satang,
@@ -270,7 +274,7 @@ WHERE v.id = $1`, id).Scan(
 		&detail.DeliveryChannelCode, &detail.DeliveryChannelLabel, &detail.PreferredChannelCode, &detail.PreferredChannelLabel,
 		&detail.PaymentMethodCode, &detail.PaymentMethodLabel, &detail.SourceLabel,
 		&detail.QtyTotal, &detail.RevenueSatang, &detail.PaidSatang, &detail.CostSatang, &detail.ProfitSatang,
-		&detail.Status, &detail.PaymentStatus, &detail.IsPersonal, &detail.ShippingAddress,
+		&detail.Status, &detail.PaymentStatus, &detail.IsPersonal, &detail.CreatedByAI, &detail.ShippingAddress,
 		&detail.IsInstallment, &detail.InstallmentIntervalValue, &detail.InstallmentIntervalUnit, &detail.InstallmentCount, &detail.InstallmentDueDate,
 		&detail.TrackingNo, &detail.SettlementNote, &detail.Notes,
 		&detail.ExternalRef, &detail.ItemsSubtotalSatang, &detail.ShippingPaidSatang,

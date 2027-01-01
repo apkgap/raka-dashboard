@@ -167,6 +167,7 @@ type customerListParams struct {
 	urgencyGrade string
 	customerType string
 	channel      string
+	createdByAI  *bool
 	sort         string
 	dir          string
 	page         int
@@ -196,6 +197,10 @@ func parseCustomerListParams(r *http.Request) (customerListParams, *requestError
 	if params.channel, err = codeParameter(values, "channel", deliveryChannelCodes); err != nil {
 		return params, err
 	}
+	if raw := strings.ToLower(strings.TrimSpace(values.Get("created_by_ai"))); raw == "true" || raw == "false" {
+		b := raw == "true"
+		params.createdByAI = &b
+	}
 	if sort := strings.TrimSpace(values.Get("sort")); sort != "" {
 		if !containsCode(customerSortOrders, sort) {
 			return params, invalidCode("sort", customerSortOrders)
@@ -221,6 +226,7 @@ type orderListParams struct {
 	channel      string
 	source       string
 	status       string
+	createdByAI  *bool
 	sort         string
 	dir          string
 	page         int
@@ -247,11 +253,19 @@ func parseOrderListParams(r *http.Request, loc *time.Location) (orderListParams,
 	if params.channel, err = codeParameter(values, "channel", deliveryChannelCodes); err != nil {
 		return params, err
 	}
+	if raw := strings.ToLower(strings.TrimSpace(values.Get("created_by_ai"))); raw == "true" || raw == "false" {
+		b := raw == "true"
+		params.createdByAI = &b
+	}
 	if params.source, err = codeParameter(values, "source", salesSourceCodes); err != nil {
 		return params, err
 	}
 	if params.status, err = codeParameter(values, "status", orderStatusCodes); err != nil {
 		return params, err
+	}
+	if raw := strings.ToLower(strings.TrimSpace(values.Get("created_by_ai"))); raw == "true" || raw == "false" {
+		b := raw == "true"
+		params.createdByAI = &b
 	}
 	if sort := strings.TrimSpace(values.Get("sort")); sort != "" {
 		if !containsCode(orderSortOrders, sort) {

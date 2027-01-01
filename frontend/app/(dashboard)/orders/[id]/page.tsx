@@ -239,6 +239,24 @@ export default function OrderDetailPage() {
         }
         actions={
           <>
+            {order?.created_by_ai && (
+              <Badge
+                id="orders-id-ai-badge"
+                variant="outline"
+                className="border-primary/35 bg-primary/10 px-2 py-0.5 text-xs font-normal text-primary"
+              >
+                AI
+              </Badge>
+            )}
+            {order?.is_personal && (
+              <Badge
+                id="orders-id-personal-badge"
+                variant="outline"
+                className="border-amber-600/40 bg-amber-500/10 px-2 py-0.5 text-xs font-normal text-amber-800 dark:text-amber-300"
+              >
+                ส่วนตัว
+              </Badge>
+            )}
             {order?.overall_grade && (
               <OverallGradeBadge
                 id="orders-id-header-overall-grade"

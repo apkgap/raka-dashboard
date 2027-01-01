@@ -728,6 +728,11 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
                           ส่วนตัว
                         </Badge>
                       )}
+                      {order.created_by_ai && (
+                        <Badge id={`orders-card-ai-${order.id}`} variant="outline" className="shrink-0 border-primary/35 bg-primary/10 px-1.5 py-0 text-[10px] font-normal text-primary">
+                          AI
+                        </Badge>
+                      )}
                     </span>
                     <span id={`orders-card-rev-${order.id}`} data-testid="orders-card-rev" className="shrink-0 whitespace-nowrap text-xs font-semibold tabular-nums text-foreground">
                       {formatTHB(order.revenue_satang)}
@@ -907,6 +912,11 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
                       {order.is_personal && (
                         <Badge id={`orders-row-personal-${order.id}`} variant="outline" className="ml-1.5 border-amber-600/40 bg-amber-500/10 px-1.5 py-0 text-[10px] font-normal text-amber-800 dark:text-amber-300">
                           ส่วนตัว
+                        </Badge>
+                      )}
+                      {order.created_by_ai && (
+                        <Badge id={`orders-row-ai-${order.id}`} variant="outline" className="ml-1.5 border-primary/35 bg-primary/10 px-1.5 py-0 text-[10px] font-normal text-primary">
+                          AI
                         </Badge>
                       )}
                     </TableCell>

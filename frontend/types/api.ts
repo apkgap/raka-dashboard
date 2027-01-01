@@ -195,6 +195,7 @@ export type CustomerListItem = {
   last_purchase_on: string | null;
   flag: string;
   dispositions_count: number;
+  created_by_ai?: boolean;
 };
 
 export type CustomerListResponse = {
@@ -248,6 +249,7 @@ export type Customer = {
   last_purchase_on: string | null;
   dispositions_count: number;
   chat_threads_count: number;
+  created_by_ai?: boolean;
   created_at: string;
   updated_at: string;
 };
@@ -393,6 +395,7 @@ export type OrderSummary = {
   status: OrderStatus;
   payment_status: PaymentStatus;
   is_personal?: boolean;
+  created_by_ai?: boolean;
 };
 
 export type OrderListResponse = {

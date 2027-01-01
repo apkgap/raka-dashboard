@@ -135,7 +135,7 @@ func (s *Server) toolGetOrderDetail(ctx context.Context, args map[string]any, ma
 	var (
 		id, totalSatang, shipPaid, shipActual, fees, costTotal, paidTotal, dueTotal, profitSatang int64
 		no, saleDay, status, payStatus, delivery, customerName, notes, og                         string
-		isPersonal                                                                                bool
+		isPersonal, createdByAI                                                                   bool
 	)
 	err := s.pool.QueryRow(ctx, `
 SELECT o.id, o.order_no, to_char(o.sale_date AT TIME ZONE 'Asia/Bangkok', 'YYYY-MM-DD'),
@@ -143,7 +143,7 @@ SELECT o.id, o.order_no, to_char(o.sale_date AT TIME ZONE 'Asia/Bangkok', 'YYYY-
        COALESCE(c.name, ''), COALESCE(c.overall_grade, ''),
        o.bargained_total_satang, o.shipping_paid_satang, o.shipping_actual_satang,
        o.fees_satang, o.cost_total_satang, o.paid_total_satang, o.due_total_satang, o.profit_satang,
-       o.is_personal, COALESCE(o.notes, '')
+       o.is_personal, o.created_by_ai, COALESCE(o.notes, '')
 FROM orders o
 LEFT JOIN customers c ON c.id = o.customer_id
 WHERE ($1 <> '' AND o.order_no ILIKE $1) OR ($2 > 0 AND o.id = $2)
@@ -152,7 +152,7 @@ LIMIT 1`, orderNo, orderID).Scan(
 		&customerName, &og,
 		&totalSatang, &shipPaid, &shipActual,
 		&fees, &costTotal, &paidTotal, &dueTotal, &profitSatang,
-		&isPersonal, &notes,
+		&isPersonal, &createdByAI, &notes,
 	)
 	if err != nil {
 		return map[string]any{"error": "ไม่พบออเดอร์ที่ระบุ"}
@@ -202,6 +202,7 @@ ORDER BY id ASC`, id)
 		"paid_baht":          float64(paidTotal) / 100.0,
 		"due_baht":           float64(dueTotal) / 100.0,
 		"is_personal":        isPersonal,
+		"created_by_ai":      createdByAI,
 		"notes":              notes,
 		"items":              items,
 	}
@@ -240,7 +241,7 @@ func (s *Server) toolSearchOrders(ctx context.Context, args map[string]any, marg
 SELECT o.id, o.order_no, to_char(o.sale_date AT TIME ZONE 'Asia/Bangkok', 'YYYY-MM-DD'),
        o.status, o.payment_status, COALESCE(c.name, ''),
        o.bargained_total_satang, o.cost_total_satang, o.profit_satang,
-       o.is_personal,
+       o.is_personal, o.created_by_ai,
        COALESCE((SELECT string_agg(oi.name_snapshot, ', ') FROM order_items oi WHERE oi.order_id = o.id), '')
 FROM orders o
 LEFT JOIN customers c ON c.id = o.customer_id
@@ -263,8 +264,8 @@ LIMIT $6`, query, from, to, status, isPersonalFilter, limit)
 	for rows.Next() {
 		var id, rev, cost, profit int64
 		var no, saleDay, st, pst, cust, itemNames string
-		var personal bool
-		if rows.Scan(&id, &no, &saleDay, &st, &pst, &cust, &rev, &cost, &profit, &personal, &itemNames) == nil {
+		var personal, createdByAI bool
+		if rows.Scan(&id, &no, &saleDay, &st, &pst, &cust, &rev, &cost, &profit, &personal, &createdByAI, &itemNames) == nil {
 			entry := map[string]any{
 				"id":             id,
 				"order_no":       no,
@@ -275,6 +276,7 @@ LIMIT $6`, query, from, to, status, isPersonalFilter, limit)
 				"items":          itemNames,
 				"total_baht":     float64(rev) / 100.0,
 				"is_personal":    personal,
+				"created_by_ai":  createdByAI,
 			}
 			if marginVisible {
 				entry["cost_baht"] = float64(cost) / 100.0
@@ -442,11 +444,12 @@ func (s *Server) toolGetCustomerDetail(ctx context.Context, args map[string]any,
 		id, totalSpent, totalProfit, ordersCount int64
 		cName, social, phone, pg, tg, ug, og     string
 		overallScore                             *float64
+		createdByAI                              bool
 	)
 	err := s.pool.QueryRow(ctx, `
 SELECT c.id, c.name, COALESCE(c.social_url, ''), COALESCE(c.phone, ''),
        COALESCE(pg.code, ''), COALESCE(tg.code, ''), COALESCE(ug.code, ''),
-       COALESCE(c.overall_grade, ''), c.overall_score,
+       COALESCE(c.overall_grade, ''), c.overall_score, c.created_by_ai,
        COALESCE((SELECT count(*)::bigint FROM orders o WHERE o.customer_id = c.id AND o.status IN ('paid','packing','shipped','delivered')), 0),
        COALESCE((SELECT SUM(o.bargained_total_satang)::bigint FROM orders o WHERE o.customer_id = c.id AND o.status IN ('paid','packing','shipped','delivered')), 0),
        COALESCE((SELECT SUM(o.profit_satang)::bigint FROM orders o WHERE o.customer_id = c.id AND o.status IN ('paid','packing','shipped','delivered')), 0)
@@ -457,7 +460,7 @@ LEFT JOIN urgency_grades ug ON ug.id = c.urgency_grade_id
 WHERE c.deleted_at IS NULL
   AND (($1 > 0 AND c.id = $1) OR ($2 <> '' AND c.name ILIKE '%' || $2 || '%'))
 ORDER BY c.id DESC
-LIMIT 1`, cid, name).Scan(&id, &cName, &social, &phone, &pg, &tg, &ug, &og, &overallScore, &ordersCount, &totalSpent, &totalProfit)
+LIMIT 1`, cid, name).Scan(&id, &cName, &social, &phone, &pg, &tg, &ug, &og, &overallScore, &createdByAI, &ordersCount, &totalSpent, &totalProfit)
 	if err != nil {
 		return map[string]any{"error": "ไม่พบลูกค้าที่ระบุ"}
 	}
@@ -504,6 +507,7 @@ LIMIT 10`, id)
 		"overall_score":    overallScore,
 		"orders_count":     ordersCount,
 		"total_spent_baht": float64(totalSpent) / 100.0,
+		"created_by_ai":    createdByAI,
 		"recent_orders":    recent,
 	}
 	if marginVisible {
