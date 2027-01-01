@@ -422,29 +422,28 @@ export default function CalendarPage() {
             </div>
           )}
 
-          <div className="flex flex-wrap gap-2">
+          <div
+            role="group"
+            aria-label="ตัวกรองปฏิทิน"
+            className="flex flex-wrap gap-2"
+          >
             {categories.map((c) => (
-              <label
+              <button
                 key={c}
-                className="flex cursor-pointer items-center gap-1.5 rounded-lg border px-2 py-2 text-xs sm:text-sm"
-              >
-                <input
-                  type="checkbox"
-                  className="size-3.5 accent-[#375438]"
-                  checked={visible.includes(c)}
-                  onChange={() =>
-                    setVisible((v) =>
-                      v.includes(c) ? v.filter((a) => a !== c) : [...v, c],
-                    )
-                  }
-                />
-                {isHolidayCat(c) ? (
-                  <FlagIcon category={c} />
-                ) : (
-                  <span className={cn("size-2.5 rounded-full", colors[c].dot)} />
+                type="button"
+                aria-pressed={visible.includes(c)}
+                onClick={() =>
+                  setVisible((v) =>
+                    v.includes(c) ? v.filter((a) => a !== c) : [...v, c],
+                  )
+                }
+                className={cn(
+                  "min-h-9 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card aria-pressed:text-white sm:px-4 dark:hover:brightness-110 dark:aria-pressed:text-[#171815]",
+                  colors[c].pill,
                 )}
+              >
                 {colors[c].name}
-              </label>
+              </button>
             ))}
           </div>
 
@@ -699,7 +698,7 @@ export default function CalendarPage() {
           onClick={() => {
             if (!busy) setDayOpen(false);
           }}
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 backdrop-blur-[1px] sm:items-center sm:p-6"
+          className="fixed inset-0 z-50 !m-0 flex items-end justify-center bg-black/50 p-0 backdrop-blur-[1px] sm:items-center sm:p-6"
         >
           <div
             role="dialog"
@@ -905,7 +904,7 @@ export default function CalendarPage() {
           onClick={() => {
             if (!hBusy) setHolidayOpen(false);
           }}
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 backdrop-blur-[1px] sm:items-center sm:p-6"
+          className="fixed inset-0 z-50 !m-0 flex items-end justify-center bg-black/50 p-0 backdrop-blur-[1px] sm:items-center sm:p-6"
         >
           <form
             role="dialog"
