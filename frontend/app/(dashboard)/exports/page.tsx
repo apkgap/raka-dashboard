@@ -559,6 +559,7 @@ export default function ExportsPage() {
                   type="button"
                   variant="outline"
                   size="sm"
+                  className="font-normal"
                   onClick={() => setSelected(CUSTOM_SHEETS.map((s) => s.id))}
                 >
                   เลือกทั้งหมด
@@ -567,6 +568,7 @@ export default function ExportsPage() {
                   type="button"
                   variant="ghost"
                   size="sm"
+                  className="font-normal"
                   onClick={() => setSelected([])}
                 >
                   ล้างทั้งหมด
@@ -590,7 +592,7 @@ export default function ExportsPage() {
                       <button
                         type="button"
                         onClick={() => toggleGroup(groupIds)}
-                        className="text-xs text-primary hover:underline"
+                        className="text-xs font-normal text-primary hover:underline"
                       >
                         {allChecked ? "ยกเลิกหมวดนี้" : "เลือกทั้งหมวด"}
                       </button>
