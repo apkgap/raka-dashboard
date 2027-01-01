@@ -313,6 +313,15 @@ export default function CustomerDetailPage() {
               />
             )}
             {customer?.flag && <CustomerFlagBadge flag={customer.flag} />}
+            {customer?.created_by_ai && (
+              <span
+                id="customers-id-ai-badge"
+                data-testid="customers-id-ai-badge"
+                className="inline-flex items-center rounded-md border border-primary/35 bg-primary/10 px-2 py-0.5 text-xs font-normal text-primary"
+              >
+                AI
+              </span>
+            )}
             {(customer?.relationship_code === "middle_admin" ||
               customer?.customer_type_code === "middle_admin") && (
               <span
