@@ -14,7 +14,10 @@ export default function AssistantPage() {
   if (!allowed) {
     return (
       <div id="assistant-denied" className="space-y-4">
-        <PageHeader title="ผู้ช่วย AI" description="วางแชทหรือพูดสั่งงานเพื่อสรุปเป็นออเดอร์/สินค้า" />
+        <PageHeader
+          title="ผู้ช่วย AI"
+          description="วางแชทหรือพูดสั่งงานเพื่อสรุปเป็นออเดอร์/สินค้า"
+        />
         <NoAccess
           title="ไม่มีสิทธิ์ใช้งานผู้ช่วย AI"
           description="หน้านี้เปิดให้เฉพาะ owner, admin และ manager เท่านั้น"
@@ -24,11 +27,7 @@ export default function AssistantPage() {
   }
 
   return (
-    <div id="assistant-page" className="space-y-4">
-      <PageHeader
-        title="ผู้ช่วย AI (Agentic Chat)"
-        description="วางข้อความแชทลูกค้า กดไมค์พูด หรือถามยอดขาย — ทุกคำสั่งบันทึกจะขึ้นการ์ดสรุปให้คุณกดยืนยันก่อนเสมอ"
-      />
+    <div id="assistant-page">
       <AssistantPanel />
     </div>
   );

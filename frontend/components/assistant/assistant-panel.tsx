@@ -1,11 +1,20 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import Image from "next/image";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
 import Link from "next/link";
 import {
   RiAddLine,
   RiCheckLine,
   RiCloseLine,
+  RiSearchLine,
+  RiBarChartBoxLine,
+  RiShoppingBag3Line,
+  RiLineChartLine,
+  RiChat3Line,
+  RiArrowRightUpLine,
+  RiShieldCheckLine,
   RiDeleteBinLine,
   RiHistoryLine,
   RiLoader4Line,
@@ -50,17 +59,31 @@ type ChatEntry = {
   confirmedSummary?: string;
 };
 
-const WELCOME_ENTRY: ChatEntry = {
-  id: "welcome",
-  role: "assistant",
-  text: "สวัสดีครับ! วางข้อความแชทลูกค้า พิมพ์สั่งงาน หรือกดปุ่มไมค์พูดได้เลยครับ — ผมจะค้นหาสินค้า/ลูกค้าจริงในระบบแล้วสรุปเป็น **การ์ด Draft** ให้คุณกดยืนยันก่อนบันทึกทุกครั้ง",
-};
-
-const QUICK_PROMPTS = [
-  "ขอดูกราฟยอดขายและกำไรรายเดือน",
-  "สรุปยอดขายและกำไรเดือนนี้ให้หน่อย",
-  "ขอดูแชทที่ไม่ปิดการขายล่าสุด",
-  "มีออเดอร์ ATK N9 V2 สีดำ 1 ตัว ขาย 1,550 ต้นทุน 1,028 จ่ายครบแล้ว ส่ง Lalamove ลูกค้าชื่อ...",
+const shortcuts = [
+  {
+    icon: RiShoppingBag3Line,
+    title: "ร่างออเดอร์",
+    hint: "จากแชทลูกค้า",
+    prompt: "ช่วยร่างออเดอร์จากแชทนี้\n",
+  },
+  {
+    icon: RiBarChartBoxLine,
+    title: "สรุปยอดขาย",
+    hint: "ยอดรวมเดือนนี้",
+    prompt: "สรุปยอดขายเดือนนี้ให้หน่อย",
+  },
+  {
+    icon: RiLineChartLine,
+    title: "ดูแนวโน้ม",
+    hint: "กราฟยอดขายรายเดือน",
+    prompt: "ขอดูกราฟยอดขายรายเดือน",
+  },
+  {
+    icon: RiChat3Line,
+    title: "ติดตามลูกค้า",
+    hint: "แชทที่ยังไม่ปิดการขาย",
+    prompt: "ขอดูแชทที่ยังไม่ปิดการขายล่าสุด",
+  },
 ];
 
 function formatMoney(value: unknown): string {
@@ -103,7 +126,9 @@ function DraftCard({
       <CardContent className="space-y-3 p-3.5 text-xs">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-sm font-semibold text-foreground">{action.title}</span>
+            <span className="text-sm font-semibold text-foreground">
+              {action.title}
+            </span>
             {isPersonal && (
               <Badge
                 variant="outline"
@@ -128,22 +153,29 @@ function DraftCard({
         {action.type === "create_order" && (
           <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 rounded-md border bg-card/80 p-2.5">
             <span className="text-muted-foreground">ลูกค้า</span>
-            <span className="text-right font-medium">{String(p.customer_name ?? "-")}</span>
+            <span className="text-right font-medium">
+              {String(p.customer_name ?? "-")}
+            </span>
             <span className="text-muted-foreground">สินค้า</span>
             <span className="text-right font-medium">
               {String(p.product_name ?? "-")} × {String(p.qty ?? 1)}
             </span>
             <span className="text-muted-foreground">ราคาขาย</span>
-            <span className="text-right tabular-nums">{formatMoney(p.unit_price_baht)}</span>
+            <span className="text-right tabular-nums">
+              {formatMoney(p.unit_price_baht)}
+            </span>
             {canSeeMargin && p.unit_cost_baht !== undefined && (
               <>
                 <span className="text-muted-foreground">ต้นทุน</span>
-                <span className="text-right tabular-nums">{formatMoney(p.unit_cost_baht)}</span>
+                <span className="text-right tabular-nums">
+                  {formatMoney(p.unit_cost_baht)}
+                </span>
               </>
             )}
             <span className="text-muted-foreground">ค่าส่งจริง / ลูกค้าจ่าย</span>
             <span className="text-right tabular-nums">
-              {formatMoney(p.shipping_actual_baht)} / {formatMoney(p.shipping_paid_baht)}
+              {formatMoney(p.shipping_actual_baht)} /{" "}
+              {formatMoney(p.shipping_paid_baht)}
             </span>
             <span className="text-muted-foreground">ยอดสุทธิ / ชำระแล้ว</span>
             <span className="text-right font-semibold tabular-nums">
@@ -157,17 +189,20 @@ function DraftCard({
                 </span>
               </>
             )}
-            {(p.price_grade || p.talk_grade || p.urgency_grade) ? (
+            {p.price_grade || p.talk_grade || p.urgency_grade ? (
               <>
                 <span className="text-muted-foreground">เกรดลูกค้า</span>
                 <span className="text-right font-mono">
-                  ราคา {String(p.price_grade ?? "-")} · คุย {String(p.talk_grade ?? "-")} · ใจร้อน{" "}
+                  ราคา {String(p.price_grade ?? "-")} · คุย{" "}
+                  {String(p.talk_grade ?? "-")} · ใจร้อน{" "}
                   {String(p.urgency_grade ?? "-")}
                 </span>
               </>
             ) : null}
             <span className="text-muted-foreground">วันที่ขาย</span>
-            <span className="text-right tabular-nums">{String(p.sale_date ?? "-")}</span>
+            <span className="text-right tabular-nums">
+              {String(p.sale_date ?? "-")}
+            </span>
             {p.notes ? (
               <>
                 <span className="text-muted-foreground">หมายเหตุ</span>
@@ -180,7 +215,9 @@ function DraftCard({
         {action.type === "create_product" && (
           <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 rounded-md border bg-card/80 p-2.5">
             <span className="text-muted-foreground">ชื่อสินค้า</span>
-            <span className="text-right font-medium">{String(p.name ?? "-")}</span>
+            <span className="text-right font-medium">
+              {String(p.name ?? "-")}
+            </span>
             {p.sku ? (
               <>
                 <span className="text-muted-foreground">SKU</span>
@@ -188,11 +225,15 @@ function DraftCard({
               </>
             ) : null}
             <span className="text-muted-foreground">ราคาขาย</span>
-            <span className="text-right tabular-nums">{formatMoney(p.price_baht)}</span>
+            <span className="text-right tabular-nums">
+              {formatMoney(p.price_baht)}
+            </span>
             {canSeeMargin && p.cost_baht !== undefined && (
               <>
                 <span className="text-muted-foreground">ต้นทุน</span>
-                <span className="text-right tabular-nums">{formatMoney(p.cost_baht)}</span>
+                <span className="text-right tabular-nums">
+                  {formatMoney(p.cost_baht)}
+                </span>
               </>
             )}
           </div>
@@ -221,7 +262,13 @@ function DraftCard({
 
         {state === "pending" && (
           <div className="flex flex-wrap justify-end gap-2">
-            <Button type="button" variant="outline" size="sm" disabled={busy} onClick={onCancel}>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={busy}
+              onClick={onCancel}
+            >
               <RiCloseLine className="mr-1 h-3.5 w-3.5" />
               ยกเลิก
             </Button>
@@ -240,7 +287,10 @@ function DraftCard({
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-emerald-800 dark:text-emerald-300">
             <span>{confirmedSummary}</span>
             {confirmedHref && (
-              <Link href={confirmedHref} className="font-medium underline underline-offset-4">
+              <Link
+                href={confirmedHref}
+                className="font-medium underline underline-offset-4"
+              >
                 เปิดดูรายการ →
               </Link>
             )}
@@ -254,9 +304,11 @@ function DraftCard({
 export function AssistantPanel({ compact = false }: { compact?: boolean }) {
   const canSeeMargin = useCanSeeMargin();
   const [configured, setConfigured] = useState<boolean | null>(null);
-  const [modelName, setModelName] = useState("gemini-2.5-flash");
-  const [entries, setEntries] = useState<ChatEntry[]>([WELCOME_ENTRY]);
-  const [conversations, setConversations] = useState<AssistantConversationSummary[]>([]);
+  const [modelName, setModelName] = useState("");
+  const [entries, setEntries] = useState<ChatEntry[]>([]);
+  const [conversations, setConversations] = useState<
+    AssistantConversationSummary[]
+  >([]);
   const [activeConvId, setActiveConvId] = useState<number | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [loadingConv, setLoadingConv] = useState(false);
@@ -269,7 +321,25 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
 
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
-  const endRef = useRef<HTMLDivElement>(null);
+  const logRef = useRef<HTMLDivElement>(null);
+  const field = useRef<HTMLTextAreaElement>(null);
+  const [query, setQuery] = useState("");
+  const locked =
+    busy ||
+    loadingConv ||
+    recording ||
+    confirmBusyId !== null ||
+    deletingConvId !== null;
+  const history = conversations.filter((c) =>
+    (c.title || "แชทไม่มีชื่อ").toLowerCase().includes(query.trim().toLowerCase()),
+  );
+  useEffect(() => {
+    const el = field.current;
+    if (el) {
+      el.style.height = "auto";
+      el.style.height = el.scrollHeight + "px";
+    }
+  }, [input]);
 
   async function refreshConversations() {
     try {
@@ -284,15 +354,21 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
     void getAssistantStatus()
       .then((res) => {
         setConfigured(res.configured);
-        setModelName(res.provider && res.provider !== "gemini" ? `${res.provider} · ${res.model}` : res.model);
+        setModelName(
+          res.provider && res.provider !== "gemini"
+            ? `${res.provider} · ${res.model}`
+            : res.model,
+        );
       })
       .catch(() => setConfigured(false));
     void refreshConversations();
   }, []);
 
   function startNewChat() {
+    setInput("");
+    setQuery("");
     setActiveConvId(null);
-    setEntries([WELCOME_ENTRY]);
+    setEntries([]);
     setError(null);
     setHistoryOpen(false);
   }
@@ -302,6 +378,7 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
     setError(null);
     try {
       const res = await getAssistantConversation(id);
+      setInput("");
       setActiveConvId(res.conversation.id);
       const loaded: ChatEntry[] = (res.messages ?? []).map((m) => ({
         id: `db-${m.id}`,
@@ -315,7 +392,7 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
         confirmedHref: m.confirmed_href,
         confirmedSummary: m.confirmed_summary,
       }));
-      setEntries(loaded.length > 0 ? loaded : [WELCOME_ENTRY]);
+      setEntries(loaded);
       setHistoryOpen(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : "โหลดประวัติแชทไม่สำเร็จ");
@@ -325,6 +402,7 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
   }
 
   async function handleDeleteConversation(id: number) {
+    if (!window.confirm("ลบแชทนี้จากประวัติ? เมื่อลบแล้วจะเรียกคืนไม่ได้")) return;
     setDeletingConvId(id);
     setError(null);
     try {
@@ -341,10 +419,14 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
   }
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth" });
+    const log = logRef.current;
+    if (log) log.scrollTop = log.scrollHeight;
   }, [entries, busy]);
 
-  async function sendToAssistant(userText: string, audio?: AssistantAudioInput) {
+  async function sendToAssistant(
+    userText: string,
+    audio?: AssistantAudioInput,
+  ) {
     const label = userText.trim() || (audio ? "🎤 ข้อความเสียง" : "");
     if (!label) return;
 
@@ -361,7 +443,7 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
 
     try {
       const apiMessages: AssistantMessage[] = nextHistory
-        .filter((e) => e.id !== "welcome" && !(audio && e.id === userEntry.id))
+        .filter((e) => !(audio && e.id === userEntry.id))
         .map((e) => ({ role: e.role, text: e.text }));
 
       const res = await sendAssistantChat(apiMessages, audio, activeConvId);
@@ -375,7 +457,9 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
             : item,
         ),
         {
-          id: res.assistant_message_id ? `db-${res.assistant_message_id}` : `a-${Date.now()}`,
+          id: res.assistant_message_id
+            ? `db-${res.assistant_message_id}`
+            : `a-${Date.now()}`,
           dbId: res.assistant_message_id,
           role: "assistant",
           text: res.reply,
@@ -395,7 +479,7 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    if (busy || !input.trim()) return;
+    if (locked || configured !== true || !input.trim()) return;
     void sendToAssistant(input);
   }
 
@@ -408,7 +492,9 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
     setError(null);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const mimeType = MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "audio/mp4";
+      const mimeType = MediaRecorder.isTypeSupported("audio/webm")
+        ? "audio/webm"
+        : "audio/mp4";
       const recorder = new MediaRecorder(stream, { mimeType });
       chunksRef.current = [];
       recorder.ondataavailable = (ev) => {
@@ -422,7 +508,10 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
           const dataUrl = String(reader.result ?? "");
           const base64 = dataUrl.includes(",") ? dataUrl.split(",")[1] : "";
           if (base64) {
-            void sendToAssistant("", { mime_type: mimeType, data_base64: base64 });
+            void sendToAssistant("", {
+              mime_type: mimeType,
+              data_base64: base64,
+            });
           }
         };
         reader.readAsDataURL(blob);
@@ -468,38 +557,52 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
       ),
     );
     if (target?.dbId) {
-      void updateAssistantMessageActionState(target.dbId, "cancelled").catch(() => {});
+      void updateAssistantMessageActionState(target.dbId, "cancelled").catch(
+        () => {},
+      );
     }
   }
 
   const historyList = (
     <div className="flex h-full flex-col">
-      <div className="flex items-center justify-between gap-2 border-b px-3 py-2.5">
-        <span className="text-xs font-medium text-foreground">ประวัติแชท</span>
+      <div className="space-y-4 p-4">
         <Button
-          type="button"
-          variant="outline"
-          size="sm"
+          disabled={locked}
           onClick={startNewChat}
-          className="h-7 gap-1 px-2 text-[11px]"
+          className="w-full gap-2 bg-[#1F3123] text-[#F0E3C2] hover:bg-[#2c4733] dark:bg-[#30452d]"
         >
-          <RiAddLine className="h-3.5 w-3.5" />
+          <RiAddLine className="size-4" />
           แชทใหม่
         </Button>
+        <label className="flex items-center gap-2 rounded-lg border bg-card px-3 text-muted-foreground focus-within:ring-1 focus-within:ring-ring">
+          <RiSearchLine className="size-4" />
+          <input
+            type="search"
+            aria-label="ค้นหาชื่อแชท"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="ค้นหาชื่อแชท"
+            className="h-10 min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none"
+          />
+        </label>
+        <h2 className="text-xs font-medium text-muted-foreground">
+          ประวัติแชท · {history.length}
+        </h2>
       </div>
-      <div className="min-h-0 flex-1 space-y-1 overflow-y-auto p-2">
-        {conversations.length === 0 ? (
-          <p className="px-2 py-4 text-center text-xs text-muted-foreground">
-            ยังไม่มีประวัติแชทที่บันทึกไว้
-          </p>
+      <div className="min-h-0 flex-1 space-y-1 overflow-y-auto px-2 pb-3">
+        {!history.length ? (
+          <div className="px-3 py-8 text-center text-sm text-muted-foreground">
+            <RiChat3Line className="mx-auto mb-2 size-6 opacity-60" />
+            {query ? "ไม่พบชื่อแชทที่ตรงกัน" : "ยังไม่มีประวัติแชท"}
+          </div>
         ) : (
-          conversations.map((conv) => {
+          history.map((conv) => {
             const active = conv.id === activeConvId;
             return (
               <div
                 key={conv.id}
                 className={cn(
-                  "group flex items-start justify-between gap-1 rounded-md px-2 py-1.5 text-left transition-colors",
+                  "group flex items-start justify-between gap-1 rounded-lg px-3 py-2.5 text-left transition-colors",
                   active
                     ? "bg-primary/10 text-primary"
                     : "hover:bg-accent/70 text-foreground",
@@ -507,20 +610,24 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
               >
                 <button
                   type="button"
+                  disabled={locked}
                   onClick={() => void openConversation(conv.id)}
                   className="min-w-0 flex-1 text-left"
                 >
-                  <p className="truncate text-xs font-normal">{conv.title || "แชทไม่มีชื่อ"}</p>
-                  <p className="mt-0.5 text-[10px] text-muted-foreground tabular-nums">
-                    {formatDateTime(conv.updated_at)} · {conv.message_count} ข้อความ
+                  <p className="truncate text-sm font-medium">
+                    {conv.title || "แชทไม่มีชื่อ"}
+                  </p>
+                  <p className="mt-1 text-[11px] text-muted-foreground tabular-nums">
+                    {formatDateTime(conv.updated_at)} · {conv.message_count}{" "}
+                    ข้อความ
                   </p>
                 </button>
                 <button
                   type="button"
                   aria-label="ลบแชทนี้"
-                  disabled={deletingConvId === conv.id}
+                  disabled={locked}
                   onClick={() => void handleDeleteConversation(conv.id)}
-                  className="mt-0.5 shrink-0 rounded p-1 text-muted-foreground opacity-70 hover:bg-destructive/10 hover:text-destructive hover:opacity-100"
+                  className="mt-0.5 shrink-0 rounded p-2 text-muted-foreground opacity-70 hover:bg-destructive/10 hover:text-destructive hover:opacity-100"
                 >
                   {deletingConvId === conv.id ? (
                     <RiLoader4Line className="h-3.5 w-3.5 animate-spin" />
@@ -541,213 +648,251 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
       id="assistant-panel"
       className={cn(
         "relative flex overflow-hidden rounded-xl border bg-card",
-        compact ? "h-full rounded-none border-0" : "h-[calc(100dvh-11rem)] min-h-[480px]",
+        compact
+          ? "h-full rounded-none border-0"
+          : "h-[calc(100dvh-5.5rem)] md:h-[calc(100dvh-6.5rem)] lg:h-[calc(100dvh-7rem)]",
       )}
     >
       {!compact && (
-        <aside className="hidden w-64 shrink-0 border-r bg-muted/20 md:block">
+        <aside className="hidden w-60 shrink-0 border-r bg-muted/40 lg:block xl:w-64">
           {historyList}
         </aside>
       )}
-
-      {historyOpen && (
-        <div
-          id="assistant-history-overlay"
-          className="absolute inset-0 z-20 flex bg-background/80 backdrop-blur-[1px]"
-        >
-          <div className="h-full w-72 max-w-[85%] border-r bg-card shadow-lg">
-            <div className="flex items-center justify-end border-b px-2 py-1.5">
-              <button
-                type="button"
-                aria-label="ปิดประวัติแชท"
-                onClick={() => setHistoryOpen(false)}
-                className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
-              >
-                <RiCloseLine className="h-4 w-4" />
-              </button>
-            </div>
-            <div className="h-[calc(100%-37px)]">{historyList}</div>
-          </div>
-          <button
-            type="button"
-            aria-label="ปิดประวัติแชท"
-            onClick={() => setHistoryOpen(false)}
-            className="flex-1"
-          />
-        </div>
-      )}
-
+      <Sheet open={historyOpen} onOpenChange={setHistoryOpen}>
+        <SheetContent side="left" className="w-80 max-w-[90vw] p-0 pt-10">
+          {historyList}
+        </SheetContent>
+      </Sheet>
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b bg-muted/30 px-4 py-2.5 text-xs">
-          <div className="flex items-center gap-2">
-            <Button
-              id="assistant-history-toggle"
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setHistoryOpen((v) => !v)}
-              className={cn("h-7 gap-1 px-2 text-[11px]", !compact && "md:hidden")}
-            >
-              <RiHistoryLine className="h-3.5 w-3.5" />
-              ประวัติ ({conversations.length})
-            </Button>
-            <RiSparkling2Line className="h-4 w-4 text-primary" aria-hidden />
-            <span className="font-medium text-foreground">ผู้ช่วยร้าน (Agentic AI)</span>
-            <Badge variant="outline" className="hidden font-mono text-[10px] sm:inline-flex">
-              {modelName}
-            </Badge>
-          </div>
-          <div className="flex items-center gap-1.5">
-            {compact && (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={startNewChat}
-                className="h-7 gap-1 px-2 text-[11px]"
-              >
-                <RiAddLine className="h-3.5 w-3.5" />
-                ใหม่
-              </Button>
-            )}
-            {configured === false ? (
-              <Badge variant="outline" className="border-amber-600/40 bg-amber-500/10 text-[10px] text-amber-800 dark:text-amber-300">
-                ยังไม่ได้ตั้งค่า AI
-              </Badge>
-            ) : configured === true ? (
-              <Badge variant="success" className="text-[10px]">
-                พร้อมใช้งาน
-              </Badge>
-            ) : null}
-          </div>
-        </div>
-
-        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
-          {loadingConv && (
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <RiLoader4Line className="h-4 w-4 animate-spin" aria-hidden />
-              กำลังโหลดประวัติแชท...
-            </div>
-          )}
-        {configured === false && (
-          <div className="rounded-lg border border-amber-600/35 bg-amber-500/10 p-3 text-xs leading-relaxed text-amber-900 dark:text-amber-200">
-            ยังไม่ได้ตั้งค่าผู้ช่วย AI — สามารถตั้งค่า API Key (Gemini / OpenRouter / DeepSeek / Coze Cloud) ได้ที่{" "}
-            <Link href="/settings?tab=assistant" className="font-medium underline underline-offset-2">
-              ตั้งค่า → ผู้ช่วย AI
-            </Link>{" "}
-            ครับ
-          </div>
-        )}
-
-        {entries.map((entry) => (
-          <div
-            key={entry.id}
-            className={cn("flex flex-col", entry.role === "user" ? "items-end" : "items-start")}
+        <div className="flex items-center gap-3 border-b px-3 py-3 sm:px-5">
+          <Button
+            variant="outline"
+            size="icon"
+            className={cn("size-9 shrink-0", !compact && "lg:hidden")}
+            aria-label="ประวัติแชท"
+            onClick={() => setHistoryOpen(true)}
           >
-            <div
-              className={cn(
-                "max-w-[90%] whitespace-pre-wrap rounded-xl px-3.5 py-2.5 text-sm leading-relaxed sm:max-w-[82%]",
-                entry.role === "user"
-                  ? "bg-primary text-primary-foreground"
-                  : "border bg-muted/40 text-foreground",
-              )}
-            >
-              {entry.text}
+            <RiHistoryLine className="size-4" />
+          </Button>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2 text-sm font-semibold">
+              <RiSparkling2Line className="size-4 shrink-0 text-primary" />
+              <span className="truncate">
+                {conversations.find((c) => c.id === activeConvId)?.title ||
+                  "RAKA Assistant"}
+              </span>
             </div>
-            {entry.chart && (
-              <div className="w-full max-w-[98%] sm:max-w-[90%]">
-                <AssistantChart chart={entry.chart} />
-              </div>
+            {modelName && (
+              <p className="truncate text-xs text-muted-foreground">
+                {modelName}
+              </p>
             )}
-            {entry.pendingAction && (
-              <div className="w-full max-w-[95%] sm:max-w-[85%]">
-                <DraftCard
-                  action={entry.pendingAction}
-                  state={entry.actionState ?? "pending"}
-                  canSeeMargin={canSeeMargin}
-                  busy={confirmBusyId === entry.id}
-                  confirmedHref={entry.confirmedHref}
-                  confirmedSummary={entry.confirmedSummary}
-                  onConfirm={() => void handleConfirm(entry)}
-                  onCancel={() => handleCancel(entry.id)}
+          </div>
+          {configured && (
+            <span className="hidden items-center gap-2 text-xs text-muted-foreground sm:flex">
+              <span className="size-2 rounded-full bg-[#699271]" />
+              พร้อมใช้งาน
+            </span>
+          )}
+          <Button
+            disabled={locked}
+            size="icon"
+            variant="outline"
+            className={cn("size-9 shrink-0", !compact && "lg:hidden")}
+            aria-label="แชทใหม่"
+            onClick={startNewChat}
+          >
+            <RiAddLine className="size-5" />
+          </Button>
+        </div>
+        {configured === false && (
+          <p className="border-b bg-muted px-4 py-3 text-center text-sm">
+            ผู้ช่วยยังไม่พร้อมใช้งาน{" "}
+            <Link
+              className="font-medium underline underline-offset-4"
+              href="/settings?tab=assistant"
+            >
+              ตรวจสอบการตั้งค่า
+            </Link>
+          </p>
+        )}
+        <div
+          ref={logRef}
+          role="log"
+          aria-label="ข้อความ"
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+        >
+          {loadingConv ? (
+            <div
+              className="mx-auto max-w-2xl animate-pulse space-y-4 p-5"
+              role="status"
+              aria-label="กำลังโหลดแชท"
+            >
+              <div className="ml-auto h-12 w-2/3 rounded-xl bg-muted" />
+              <div className="h-24 w-4/5 rounded-xl bg-muted" />
+            </div>
+          ) : !entries.length ? (
+            <div className="mx-auto flex min-h-full max-w-xl flex-col items-center justify-center px-3 py-5 text-center sm:px-6 [@media(max-height:700px)]:py-2">
+              <div className="relative mb-4 size-14 shrink-0 overflow-hidden rounded-2xl shadow-sm sm:size-16 [@media(max-height:700px)]:hidden">
+                <Image
+                  src="/raka-rooster-mark.jpg"
+                  alt=""
+                  fill
+                  sizes="64px"
+                  className="scale-[1.42] object-cover"
                 />
               </div>
-            )}
-          </div>
-        ))}
-
-        {busy && (
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <RiLoader4Line className="h-4 w-4 animate-spin" aria-hidden />
-            กำลังค้นหาข้อมูลและวิเคราะห์คำสั่ง...
-          </div>
-        )}
-        <div ref={endRef} />
-      </div>
-
-      {entries.length <= 1 && !compact && (
-        <div className="flex flex-wrap gap-1.5 border-t bg-muted/20 px-4 py-2">
-          {QUICK_PROMPTS.map((q) => (
-            <button
-              key={q}
-              type="button"
-              onClick={() => setInput(q)}
-              className="rounded-md border bg-background px-2.5 py-1 text-left text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground"
-            >
-              {q}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {error && (
-        <p role="alert" className="border-t bg-destructive/10 px-4 py-2 text-xs text-destructive">
-          {error}
-        </p>
-      )}
-
-      <form onSubmit={handleSubmit} className="flex items-end gap-2 border-t bg-card p-3">
-        <Button
-          id="assistant-mic-btn"
-          type="button"
-          variant={recording ? "destructive" : "outline"}
-          size="icon"
-          disabled={busy}
-          onClick={() => void toggleRecording()}
-          aria-label={recording ? "หยุดอัดเสียง" : "พูดสั่งงานด้วยไมโครโฟน"}
-          className="h-10 w-10 shrink-0"
-        >
-          {recording ? (
-            <RiStopCircleLine className="h-5 w-5 animate-pulse" />
+              <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
+                วันนี้ให้ช่วยอะไรดีครับ?
+              </h1>
+              <p className="mt-1 text-sm text-muted-foreground">
+                เลือกงานด้านล่าง หรือพิมพ์คำถามได้เลย
+              </p>
+              <div className="mt-6 grid w-full grid-cols-2 gap-2 text-left sm:gap-3 [@media(max-height:700px)]:mt-3">
+                {shortcuts.map(({ icon: Icon, title, hint, prompt }) => (
+                  <button
+                    key={title}
+                    type="button"
+                    disabled={locked}
+                    onClick={() => {
+                      setInput(prompt);
+                      field.current?.focus();
+                    }}
+                    className="group relative flex flex-col gap-2 rounded-xl border bg-background/40 p-3 text-left transition-colors hover:border-primary/40 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring sm:p-4"
+                  >
+                    <Icon className="size-5 text-primary" />
+                    <RiArrowRightUpLine className="absolute right-3 top-3 size-4 text-muted-foreground/60 group-hover:text-primary" />
+                    <span className="text-sm font-medium">
+                      {title}
+                      <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
+                        {hint}
+                      </span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
           ) : (
-            <RiMicLine className="h-5 w-5" />
+            <div className="mx-auto max-w-3xl space-y-5 p-4 [overflow-wrap:anywhere] sm:p-6">
+              {entries.map((entry) => (
+                <div
+                  key={entry.id}
+                  className={cn(
+                    "flex flex-col",
+                    entry.role === "user" ? "items-end" : "items-start",
+                  )}
+                >
+                  <div
+                    className={cn(
+                      "max-w-[90%] whitespace-pre-wrap rounded-xl px-3.5 py-2.5 text-sm leading-relaxed sm:max-w-[82%]",
+                      entry.role === "user"
+                        ? "bg-primary text-primary-foreground"
+                        : "border bg-muted/40 text-foreground",
+                    )}
+                  >
+                    {entry.text}
+                  </div>
+                  {entry.chart && (
+                    <div className="w-full max-w-[98%] sm:max-w-[90%]">
+                      <AssistantChart chart={entry.chart} />
+                    </div>
+                  )}
+                  {entry.pendingAction && (
+                    <div className="w-full max-w-[95%] sm:max-w-[85%]">
+                      <DraftCard
+                        action={entry.pendingAction}
+                        state={entry.actionState ?? "pending"}
+                        canSeeMargin={canSeeMargin}
+                        busy={confirmBusyId === entry.id}
+                        confirmedHref={entry.confirmedHref}
+                        confirmedSummary={entry.confirmedSummary}
+                        onConfirm={() => void handleConfirm(entry)}
+                        onCancel={() => handleCancel(entry.id)}
+                      />
+                    </div>
+                  )}
+                </div>
+              ))}
+
+              {busy && (
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <RiLoader4Line className="h-4 w-4 animate-spin" aria-hidden />
+                  กำลังค้นหาข้อมูลและวิเคราะห์คำสั่ง...
+                </div>
+              )}
+            </div>
           )}
-        </Button>
-        <textarea
-          id="assistant-input"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
-              e.preventDefault();
-              if (!busy && input.trim()) void sendToAssistant(input);
-            }
-          }}
-          rows={1}
-          placeholder="วางแชทลูกค้า หรือพิมพ์คำสั่ง... (Enter ส่ง)"
-          className="max-h-32 min-h-[40px] flex-1 resize-none rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-        />
-        <Button
-          id="assistant-send-btn"
-          type="submit"
-          size="icon"
-          disabled={busy || !input.trim()}
-          aria-label="ส่งข้อความ"
-          className="h-10 w-10 shrink-0"
+        </div>
+
+        {error && (
+          <p
+            role="alert"
+            className="border-t bg-destructive/10 px-4 py-2 text-xs text-destructive"
+          >
+            {error}
+          </p>
+        )}
+
+        <form
+          onSubmit={handleSubmit}
+          className="mx-auto flex w-full max-w-3xl flex-col gap-2 px-3 pb-3 pt-2 sm:px-6 sm:pb-4"
         >
-          <RiSendPlane2Line className="h-4 w-4" />
-        </Button>
-      </form>
+          <div className="flex items-end gap-1 rounded-2xl border bg-background/60 p-2 shadow-sm focus-within:border-primary/40 focus-within:ring-2 focus-within:ring-primary/10">
+            <Button
+              id="assistant-mic-btn"
+              type="button"
+              variant={recording ? "destructive" : "ghost"}
+              size="icon"
+              disabled={!recording && (locked || configured !== true)}
+              onClick={() => void toggleRecording()}
+              aria-label={recording ? "หยุดอัดเสียง" : "พูดสั่งงานด้วยไมโครโฟน"}
+              className="h-10 w-10 shrink-0"
+            >
+              {recording ? (
+                <RiStopCircleLine className="h-5 w-5 animate-pulse" />
+              ) : (
+                <RiMicLine className="h-5 w-5" />
+              )}
+            </Button>
+            <textarea
+              id="assistant-input"
+              ref={field}
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (
+                  e.key === "Enter" &&
+                  !e.shiftKey &&
+                  !e.nativeEvent.isComposing
+                ) {
+                  e.preventDefault();
+                  e.currentTarget.form?.requestSubmit();
+                }
+              }}
+              rows={1}
+              aria-label="ข้อความถึงผู้ช่วย"
+              placeholder="พิมพ์หรือวางแชทลูกค้า…"
+              className="max-h-32 min-h-10 min-w-0 flex-1 resize-none bg-transparent px-1 py-2 text-base leading-6 outline-none sm:text-sm sm:leading-6"
+            />
+            <Button
+              id="assistant-send-btn"
+              type="submit"
+              size="icon"
+              disabled={locked || configured !== true || !input.trim()}
+              aria-label="ส่งข้อความ"
+              className="h-10 w-10 shrink-0"
+            >
+              <RiSendPlane2Line className="h-4 w-4" />
+            </Button>
+          </div>
+          <p
+            className="flex items-center justify-center gap-1.5 text-center text-xs text-muted-foreground"
+            role="status"
+          >
+            <RiShieldCheckLine className="size-4 shrink-0" />
+            {recording ? "กำลังอัดเสียง กดหยุดเพื่อส่ง" : "คุณต้องยืนยันก่อนบันทึกทุกครั้ง"}
+          </p>
+        </form>
       </div>
     </div>
   );
