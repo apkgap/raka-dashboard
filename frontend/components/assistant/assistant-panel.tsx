@@ -3,8 +3,11 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import {
+  RiAddLine,
   RiCheckLine,
   RiCloseLine,
+  RiDeleteBinLine,
+  RiHistoryLine,
   RiLoader4Line,
   RiMicLine,
   RiSendPlane2Line,
@@ -18,16 +21,23 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useCanSeeMargin } from "@/hooks/use-can-see-margin";
 import {
   confirmAssistantAction,
+  deleteAssistantConversation,
+  getAssistantConversation,
   getAssistantStatus,
+  listAssistantConversations,
   sendAssistantChat,
+  updateAssistantMessageActionState,
   type AssistantAudioInput,
+  type AssistantConversationSummary,
   type AssistantMessage,
   type AssistantPendingAction,
 } from "@/lib/api/assistant";
+import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 type ChatEntry = {
   id: string;
+  dbId?: number;
   role: "user" | "assistant";
   text: string;
   toolCalls?: string[];
@@ -35,6 +45,12 @@ type ChatEntry = {
   actionState?: "pending" | "confirmed" | "cancelled";
   confirmedHref?: string;
   confirmedSummary?: string;
+};
+
+const WELCOME_ENTRY: ChatEntry = {
+  id: "welcome",
+  role: "assistant",
+  text: "สวัสดีครับ! วางข้อความแชทลูกค้า พิมพ์สั่งงาน หรือกดปุ่มไมค์พูดได้เลยครับ — ผมจะค้นหาสินค้า/ลูกค้าจริงในระบบแล้วสรุปเป็น **การ์ด Draft** ให้คุณกดยืนยันก่อนบันทึกทุกครั้ง",
 };
 
 const QUICK_PROMPTS = [
@@ -235,13 +251,12 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
   const canSeeMargin = useCanSeeMargin();
   const [configured, setConfigured] = useState<boolean | null>(null);
   const [modelName, setModelName] = useState("gemini-2.5-flash");
-  const [entries, setEntries] = useState<ChatEntry[]>([
-    {
-      id: "welcome",
-      role: "assistant",
-      text: "สวัสดีครับ! วางข้อความแชทลูกค้า พิมพ์สั่งงาน หรือกดปุ่มไมค์พูดได้เลยครับ — ผมจะค้นหาสินค้า/ลูกค้าจริงในระบบแล้วสรุปเป็น **การ์ด Draft** ให้คุณกดยืนยันก่อนบันทึกทุกครั้ง",
-    },
-  ]);
+  const [entries, setEntries] = useState<ChatEntry[]>([WELCOME_ENTRY]);
+  const [conversations, setConversations] = useState<AssistantConversationSummary[]>([]);
+  const [activeConvId, setActiveConvId] = useState<number | null>(null);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [loadingConv, setLoadingConv] = useState(false);
+  const [deletingConvId, setDeletingConvId] = useState<number | null>(null);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [confirmBusyId, setConfirmBusyId] = useState<string | null>(null);
@@ -252,6 +267,15 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
   const chunksRef = useRef<Blob[]>([]);
   const endRef = useRef<HTMLDivElement>(null);
 
+  async function refreshConversations() {
+    try {
+      const res = await listAssistantConversations();
+      setConversations(res.conversations ?? []);
+    } catch {
+      // Ignore silent history fetch error; chat still works.
+    }
+  }
+
   useEffect(() => {
     void getAssistantStatus()
       .then((res) => {
@@ -259,7 +283,57 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
         setModelName(res.provider && res.provider !== "gemini" ? `${res.provider} · ${res.model}` : res.model);
       })
       .catch(() => setConfigured(false));
+    void refreshConversations();
   }, []);
+
+  function startNewChat() {
+    setActiveConvId(null);
+    setEntries([WELCOME_ENTRY]);
+    setError(null);
+    setHistoryOpen(false);
+  }
+
+  async function openConversation(id: number) {
+    setLoadingConv(true);
+    setError(null);
+    try {
+      const res = await getAssistantConversation(id);
+      setActiveConvId(res.conversation.id);
+      const loaded: ChatEntry[] = (res.messages ?? []).map((m) => ({
+        id: `db-${m.id}`,
+        dbId: m.id,
+        role: m.role,
+        text: m.text,
+        toolCalls: m.tool_calls_used,
+        pendingAction: m.pending_action,
+        actionState: m.action_state,
+        confirmedHref: m.confirmed_href,
+        confirmedSummary: m.confirmed_summary,
+      }));
+      setEntries(loaded.length > 0 ? loaded : [WELCOME_ENTRY]);
+      setHistoryOpen(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "โหลดประวัติแชทไม่สำเร็จ");
+    } finally {
+      setLoadingConv(false);
+    }
+  }
+
+  async function handleDeleteConversation(id: number) {
+    setDeletingConvId(id);
+    setError(null);
+    try {
+      await deleteAssistantConversation(id);
+      setConversations((prev) => prev.filter((c) => c.id !== id));
+      if (activeConvId === id) {
+        startNewChat();
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "ลบประวัติแชทไม่สำเร็จ");
+    } finally {
+      setDeletingConvId(null);
+    }
+  }
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -285,11 +359,19 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
         .filter((e) => e.id !== "welcome" && !(audio && e.id === userEntry.id))
         .map((e) => ({ role: e.role, text: e.text }));
 
-      const res = await sendAssistantChat(apiMessages, audio);
+      const res = await sendAssistantChat(apiMessages, audio, activeConvId);
+      if (res.conversation_id) {
+        setActiveConvId(res.conversation_id);
+      }
       setEntries((prev) => [
-        ...prev,
+        ...prev.map((item) =>
+          item.id === userEntry.id && res.user_message_id
+            ? { ...item, dbId: res.user_message_id }
+            : item,
+        ),
         {
-          id: `a-${Date.now()}`,
+          id: res.assistant_message_id ? `db-${res.assistant_message_id}` : `a-${Date.now()}`,
+          dbId: res.assistant_message_id,
           role: "assistant",
           text: res.reply,
           toolCalls: res.tool_calls_used,
@@ -297,6 +379,7 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
           actionState: res.pending_action ? "pending" : undefined,
         },
       ]);
+      void refreshConversations();
     } catch (err) {
       setError(err instanceof Error ? err.message : "ส่งข้อความไม่สำเร็จ");
     } finally {
@@ -351,7 +434,7 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
     setConfirmBusyId(entry.id);
     setError(null);
     try {
-      const res = await confirmAssistantAction(entry.pendingAction);
+      const res = await confirmAssistantAction(entry.pendingAction, entry.dbId);
       setEntries((prev) =>
         prev.map((item) =>
           item.id === entry.id
@@ -372,41 +455,174 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
   }
 
   function handleCancel(entryId: string) {
+    const target = entries.find((item) => item.id === entryId);
     setEntries((prev) =>
       prev.map((item) =>
         item.id === entryId ? { ...item, actionState: "cancelled" } : item,
       ),
     );
+    if (target?.dbId) {
+      void updateAssistantMessageActionState(target.dbId, "cancelled").catch(() => {});
+    }
   }
+
+  const historyList = (
+    <div className="flex h-full flex-col">
+      <div className="flex items-center justify-between gap-2 border-b px-3 py-2.5">
+        <span className="text-xs font-medium text-foreground">ประวัติแชท</span>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={startNewChat}
+          className="h-7 gap-1 px-2 text-[11px]"
+        >
+          <RiAddLine className="h-3.5 w-3.5" />
+          แชทใหม่
+        </Button>
+      </div>
+      <div className="min-h-0 flex-1 space-y-1 overflow-y-auto p-2">
+        {conversations.length === 0 ? (
+          <p className="px-2 py-4 text-center text-xs text-muted-foreground">
+            ยังไม่มีประวัติแชทที่บันทึกไว้
+          </p>
+        ) : (
+          conversations.map((conv) => {
+            const active = conv.id === activeConvId;
+            return (
+              <div
+                key={conv.id}
+                className={cn(
+                  "group flex items-start justify-between gap-1 rounded-md px-2 py-1.5 text-left transition-colors",
+                  active
+                    ? "bg-primary/10 text-primary"
+                    : "hover:bg-accent/70 text-foreground",
+                )}
+              >
+                <button
+                  type="button"
+                  onClick={() => void openConversation(conv.id)}
+                  className="min-w-0 flex-1 text-left"
+                >
+                  <p className="truncate text-xs font-normal">{conv.title || "แชทไม่มีชื่อ"}</p>
+                  <p className="mt-0.5 text-[10px] text-muted-foreground tabular-nums">
+                    {formatDateTime(conv.updated_at)} · {conv.message_count} ข้อความ
+                  </p>
+                </button>
+                <button
+                  type="button"
+                  aria-label="ลบแชทนี้"
+                  disabled={deletingConvId === conv.id}
+                  onClick={() => void handleDeleteConversation(conv.id)}
+                  className="mt-0.5 shrink-0 rounded p-1 text-muted-foreground opacity-70 hover:bg-destructive/10 hover:text-destructive hover:opacity-100"
+                >
+                  {deletingConvId === conv.id ? (
+                    <RiLoader4Line className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <RiDeleteBinLine className="h-3.5 w-3.5" />
+                  )}
+                </button>
+              </div>
+            );
+          })
+        )}
+      </div>
+    </div>
+  );
 
   return (
     <div
       id="assistant-panel"
       className={cn(
-        "flex flex-col overflow-hidden rounded-xl border bg-card",
+        "relative flex overflow-hidden rounded-xl border bg-card",
         compact ? "h-full rounded-none border-0" : "h-[calc(100dvh-11rem)] min-h-[480px]",
       )}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b bg-muted/30 px-4 py-2.5 text-xs">
-        <div className="flex items-center gap-2">
-          <RiSparkling2Line className="h-4 w-4 text-primary" aria-hidden />
-          <span className="font-medium text-foreground">ผู้ช่วยร้าน (Agentic AI)</span>
-          <Badge variant="outline" className="font-mono text-[10px]">
-            {modelName}
-          </Badge>
-        </div>
-        {configured === false ? (
-          <Badge variant="outline" className="border-amber-600/40 bg-amber-500/10 text-[10px] text-amber-800 dark:text-amber-300">
-            ยังไม่ได้ตั้งค่า AI
-          </Badge>
-        ) : configured === true ? (
-          <Badge variant="success" className="text-[10px]">
-            พร้อมใช้งาน
-          </Badge>
-        ) : null}
-      </div>
+      {!compact && (
+        <aside className="hidden w-64 shrink-0 border-r bg-muted/20 md:block">
+          {historyList}
+        </aside>
+      )}
 
-      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
+      {historyOpen && (
+        <div
+          id="assistant-history-overlay"
+          className="absolute inset-0 z-20 flex bg-background/80 backdrop-blur-[1px]"
+        >
+          <div className="h-full w-72 max-w-[85%] border-r bg-card shadow-lg">
+            <div className="flex items-center justify-end border-b px-2 py-1.5">
+              <button
+                type="button"
+                aria-label="ปิดประวัติแชท"
+                onClick={() => setHistoryOpen(false)}
+                className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
+              >
+                <RiCloseLine className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="h-[calc(100%-37px)]">{historyList}</div>
+          </div>
+          <button
+            type="button"
+            aria-label="ปิดประวัติแชท"
+            onClick={() => setHistoryOpen(false)}
+            className="flex-1"
+          />
+        </div>
+      )}
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b bg-muted/30 px-4 py-2.5 text-xs">
+          <div className="flex items-center gap-2">
+            <Button
+              id="assistant-history-toggle"
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setHistoryOpen((v) => !v)}
+              className={cn("h-7 gap-1 px-2 text-[11px]", !compact && "md:hidden")}
+            >
+              <RiHistoryLine className="h-3.5 w-3.5" />
+              ประวัติ ({conversations.length})
+            </Button>
+            <RiSparkling2Line className="h-4 w-4 text-primary" aria-hidden />
+            <span className="font-medium text-foreground">ผู้ช่วยร้าน (Agentic AI)</span>
+            <Badge variant="outline" className="hidden font-mono text-[10px] sm:inline-flex">
+              {modelName}
+            </Badge>
+          </div>
+          <div className="flex items-center gap-1.5">
+            {compact && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={startNewChat}
+                className="h-7 gap-1 px-2 text-[11px]"
+              >
+                <RiAddLine className="h-3.5 w-3.5" />
+                ใหม่
+              </Button>
+            )}
+            {configured === false ? (
+              <Badge variant="outline" className="border-amber-600/40 bg-amber-500/10 text-[10px] text-amber-800 dark:text-amber-300">
+                ยังไม่ได้ตั้งค่า AI
+              </Badge>
+            ) : configured === true ? (
+              <Badge variant="success" className="text-[10px]">
+                พร้อมใช้งาน
+              </Badge>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
+          {loadingConv && (
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <RiLoader4Line className="h-4 w-4 animate-spin" aria-hidden />
+              กำลังโหลดประวัติแชท...
+            </div>
+          )}
         {configured === false && (
           <div className="rounded-lg border border-amber-600/35 bg-amber-500/10 p-3 text-xs leading-relaxed text-amber-900 dark:text-amber-200">
             ยังไม่ได้ตั้งค่าผู้ช่วย AI — สามารถตั้งค่า API Key (Gemini / OpenRouter / DeepSeek / Coze Cloud) ได้ที่{" "}
@@ -521,6 +737,7 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
           <RiSendPlane2Line className="h-4 w-4" />
         </Button>
       </form>
+      </div>
     </div>
   );
 }

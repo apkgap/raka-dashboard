@@ -31,8 +31,9 @@ type assistantAudioInput struct {
 }
 
 type assistantChatRequest struct {
-	Messages []assistantMessage   `json:"messages"`
-	Audio    *assistantAudioInput `json:"audio,omitempty"`
+	ConversationID int64                `json:"conversation_id,omitempty"`
+	Messages       []assistantMessage   `json:"messages"`
+	Audio          *assistantAudioInput `json:"audio,omitempty"`
 }
 
 type assistantPendingAction struct {
@@ -43,15 +44,19 @@ type assistantPendingAction struct {
 }
 
 type assistantChatResponse struct {
-	Reply         string                  `json:"reply"`
-	Model         string                  `json:"model"`
-	ToolCallsUsed []string                `json:"tool_calls_used,omitempty"`
-	PendingAction *assistantPendingAction `json:"pending_action,omitempty"`
+	ConversationID     int64                   `json:"conversation_id,omitempty"`
+	UserMessageID      int64                   `json:"user_message_id,omitempty"`
+	AssistantMessageID int64                   `json:"assistant_message_id,omitempty"`
+	Reply              string                  `json:"reply"`
+	Model              string                  `json:"model"`
+	ToolCallsUsed      []string                `json:"tool_calls_used,omitempty"`
+	PendingAction      *assistantPendingAction `json:"pending_action,omitempty"`
 }
 
 type assistantConfirmRequest struct {
-	Type    string         `json:"type"`
-	Payload map[string]any `json:"payload"`
+	MessageID int64          `json:"message_id,omitempty"`
+	Type      string         `json:"type"`
+	Payload   map[string]any `json:"payload"`
 }
 
 func geminiConfig() (apiKey, model string) {
@@ -269,6 +274,17 @@ func (s *Server) handleAssistantChat(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Route non-Gemini providers through unified adapters.
+	lastUserText := ""
+	for i := len(req.Messages) - 1; i >= 0; i-- {
+		if req.Messages[i].Role == "user" && strings.TrimSpace(req.Messages[i].Text) != "" {
+			lastUserText = strings.TrimSpace(req.Messages[i].Text)
+			break
+		}
+	}
+	if lastUserText == "" && req.Audio != nil && req.Audio.DataBase64 != "" {
+		lastUserText = "🎤 ข้อความเสียง"
+	}
+
 	if cfg.Provider == providerOpenRouter || cfg.Provider == providerDeepSeek || cfg.Provider == providerOpenAICompat {
 		if req.Audio != nil && req.Audio.DataBase64 != "" {
 			writeError(w, http.StatusBadRequest, "audio_not_supported",
@@ -281,6 +297,7 @@ func (s *Server) handleAssistantChat(w http.ResponseWriter, r *http.Request) {
 			writeError(w, http.StatusBadGateway, "assistant_error", err.Error())
 			return
 		}
+		out.ConversationID, out.UserMessageID, out.AssistantMessageID = s.saveAssistantTurn(r.Context(), user.ID, req.ConversationID, lastUserText, out, cfg.Provider, cfg.Model)
 		writeData(w, http.StatusOK, out)
 		return
 	}
@@ -296,10 +313,12 @@ func (s *Server) handleAssistantChat(w http.ResponseWriter, r *http.Request) {
 			writeError(w, http.StatusBadGateway, "assistant_error", err.Error())
 			return
 		}
-		writeData(w, http.StatusOK, assistantChatResponse{
+		out := assistantChatResponse{
 			Reply: reply,
 			Model: cfg.Model,
-		})
+		}
+		out.ConversationID, out.UserMessageID, out.AssistantMessageID = s.saveAssistantTurn(r.Context(), user.ID, req.ConversationID, lastUserText, out, cfg.Provider, cfg.Model)
+		writeData(w, http.StatusOK, out)
 		return
 	}
 
@@ -370,12 +389,14 @@ func (s *Server) handleAssistantChat(w http.ResponseWriter, r *http.Request) {
 		finalReply = "ผมเตรียมการ์ดสรุปรายการไว้ให้ตรวจสอบด้านล่างแล้วครับ กดยืนยันเพื่อบันทึกลงระบบได้เลย"
 	}
 
-	writeData(w, http.StatusOK, assistantChatResponse{
+	out := assistantChatResponse{
 		Reply:         finalReply,
 		Model:         model,
 		ToolCallsUsed: usedTools,
 		PendingAction: pendingAction,
-	})
+	}
+	out.ConversationID, out.UserMessageID, out.AssistantMessageID = s.saveAssistantTurn(r.Context(), user.ID, req.ConversationID, lastUserText, out, cfg.Provider, model)
+	writeData(w, http.StatusOK, out)
 }
 
 func (s *Server) executeAssistantTool(ctx context.Context, name string, args map[string]any, marginVisible bool) (map[string]any, *assistantPendingAction) {
@@ -703,11 +724,14 @@ VALUES ($1, 'in', $2, 'transfer', $3, 'บันทึกผ่านผู้�
 			return
 		}
 
+		summary := fmt.Sprintf("บันทึกออเดอร์ %s เรียบร้อยแล้ว", orderNo)
+		href := "/orders/" + orderNo
+		s.markAssistantMessageConfirmed(ctx, user.ID, req.MessageID, href, summary)
 		writeData(w, http.StatusCreated, map[string]any{
 			"ok":      true,
-			"summary": fmt.Sprintf("บันทึกออเดอร์ %s เรียบร้อยแล้ว", orderNo),
+			"summary": summary,
 			"ref_id":  orderNo,
-			"href":    "/orders/" + orderNo,
+			"href":    href,
 		})
 
 	case "create_product":
@@ -748,11 +772,14 @@ VALUES ($1, 'in', $2, 'transfer', $3, 'บันทึกผ่านผู้�
 			s.productFailure(w, "assistant create product", err)
 			return
 		}
+		summary := fmt.Sprintf("เพิ่มสินค้า %s เรียบร้อยแล้ว", record.Name)
+		href := fmt.Sprintf("/products/%d", record.ID)
+		s.markAssistantMessageConfirmed(ctx, user.ID, req.MessageID, href, summary)
 		writeData(w, http.StatusCreated, map[string]any{
 			"ok":      true,
-			"summary": fmt.Sprintf("เพิ่มสินค้า %s เรียบร้อยแล้ว", record.Name),
+			"summary": summary,
 			"ref_id":  fmt.Sprintf("%d", record.ID),
-			"href":    fmt.Sprintf("/products/%d", record.ID),
+			"href":    href,
 		})
 
 	case "update_order":
@@ -777,9 +804,11 @@ VALUES ($1, 'in', $2, 'transfer', $3, 'บันทึกผ่านผู้�
 		if orderNo != "" {
 			href = "/orders/" + orderNo
 		}
+		summary := fmt.Sprintf("อัปเดตออเดอร์ #%d เรียบร้อยแล้ว", orderID)
+		s.markAssistantMessageConfirmed(ctx, user.ID, req.MessageID, href, summary)
 		writeData(w, http.StatusOK, map[string]any{
 			"ok":      true,
-			"summary": fmt.Sprintf("อัปเดตออเดอร์ #%d เรียบร้อยแล้ว", orderID),
+			"summary": summary,
 			"ref_id":  fmt.Sprintf("%d", orderID),
 			"href":    href,
 		})

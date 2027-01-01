@@ -143,6 +143,10 @@ func (s *Server) routes() http.Handler {
 			r.Get("/assistant/status", s.handleAssistantStatus)
 			r.Post("/assistant/chat", s.handleAssistantChat)
 			r.Post("/assistant/confirm", s.handleAssistantConfirm)
+			r.Get("/assistant/conversations", s.handleListAssistantConversations)
+			r.Get("/assistant/conversations/{id}", s.handleGetAssistantConversation)
+			r.Delete("/assistant/conversations/{id}", s.handleDeleteAssistantConversation)
+			r.Patch("/assistant/messages/{id}", s.handlePatchAssistantMessage)
 			// Status only: the token itself is never exposed.
 			r.Get("/notifications/telegram", s.handleTelegramStatus)
 		})

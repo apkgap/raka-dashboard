@@ -32,10 +32,35 @@ export type AssistantStatusResponse = {
 };
 
 export type AssistantChatResponse = {
+  conversation_id?: number;
+  user_message_id?: number;
+  assistant_message_id?: number;
   reply: string;
   model: string;
   tool_calls_used?: string[];
   pending_action?: AssistantPendingAction;
+};
+
+export type AssistantConversationSummary = {
+  id: number;
+  title: string;
+  provider: string;
+  model: string;
+  message_count: number;
+  created_at: string;
+  updated_at: string;
+};
+
+export type AssistantHistoryMessage = {
+  id: number;
+  role: "user" | "assistant";
+  text: string;
+  tool_calls_used?: string[];
+  pending_action?: AssistantPendingAction;
+  action_state?: "pending" | "confirmed" | "cancelled";
+  confirmed_href?: string;
+  confirmed_summary?: string;
+  created_at: string;
 };
 
 export type AssistantConfirmResponse = {
@@ -52,21 +77,67 @@ export async function getAssistantStatus(): Promise<AssistantStatusResponse> {
 export async function sendAssistantChat(
   messages: AssistantMessage[],
   audio?: AssistantAudioInput,
+  conversationId?: number | null,
 ): Promise<AssistantChatResponse> {
   await ensureCsrf();
   return apiFetch<AssistantChatResponse>("/assistant/chat", {
     method: "POST",
-    body: JSON.stringify({ messages, audio }),
+    body: JSON.stringify({
+      conversation_id: conversationId || undefined,
+      messages,
+      audio,
+    }),
   });
 }
 
 export async function confirmAssistantAction(
   action: Pick<AssistantPendingAction, "type" | "payload">,
+  messageId?: number | null,
 ): Promise<AssistantConfirmResponse> {
   await ensureCsrf();
   return apiFetch<AssistantConfirmResponse>("/assistant/confirm", {
     method: "POST",
-    body: JSON.stringify({ type: action.type, payload: action.payload }),
+    body: JSON.stringify({
+      message_id: messageId || undefined,
+      type: action.type,
+      payload: action.payload,
+    }),
+  });
+}
+
+export async function listAssistantConversations(): Promise<{
+  conversations: AssistantConversationSummary[];
+}> {
+  return apiFetch<{ conversations: AssistantConversationSummary[] }>(
+    "/assistant/conversations",
+  );
+}
+
+export async function getAssistantConversation(id: number): Promise<{
+  conversation: AssistantConversationSummary;
+  messages: AssistantHistoryMessage[];
+}> {
+  return apiFetch<{
+    conversation: AssistantConversationSummary;
+    messages: AssistantHistoryMessage[];
+  }>(`/assistant/conversations/${id}`);
+}
+
+export async function deleteAssistantConversation(id: number): Promise<{ ok: boolean }> {
+  await ensureCsrf();
+  return apiFetch<{ ok: boolean }>(`/assistant/conversations/${id}`, {
+    method: "DELETE",
+  });
+}
+
+export async function updateAssistantMessageActionState(
+  messageId: number,
+  actionState: "cancelled" | "pending",
+): Promise<{ ok: boolean }> {
+  await ensureCsrf();
+  return apiFetch<{ ok: boolean }>(`/assistant/messages/${messageId}`, {
+    method: "PATCH",
+    body: JSON.stringify({ action_state: actionState }),
   });
 }
 
