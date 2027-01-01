@@ -91,6 +91,9 @@ export function OrderEditSheet({
   const [shippingAddress, setShippingAddress] = useState<string>(
     detail.order.shipping_address ?? "",
   );
+  const [isPersonal, setIsPersonal] = useState<boolean>(
+    Boolean(detail.order.is_personal),
+  );
   const [isInstallment, setIsInstallment] = useState<boolean>(
     Boolean(detail.order.is_installment),
   );
@@ -137,6 +140,7 @@ export function OrderEditSheet({
     setDeliveryChannelCode(detail.order.delivery_channel_code ?? "");
     setPaymentMethodCode(detail.order.payment_method_code ?? "");
     setShippingAddress(detail.order.shipping_address ?? "");
+    setIsPersonal(Boolean(detail.order.is_personal));
     setIsInstallment(Boolean(detail.order.is_installment));
     setInstallmentValue(String(detail.order.installment_interval_value ?? 1));
     setInstallmentUnit(detail.order.installment_interval_unit ?? "week");
@@ -218,6 +222,7 @@ export function OrderEditSheet({
         delivery_channel_code: deliveryChannelCode,
         payment_method_code: paymentMethodCode,
         shipping_address: shippingAddress,
+        is_personal: isPersonal,
         is_installment: isInstallment,
         installment_interval_value: isInstallment ? intervalVal : null,
         installment_interval_unit: isInstallment ? installmentUnit : null,
@@ -789,6 +794,19 @@ export function OrderEditSheet({
                 className="tabular-nums"
               />
             </div>
+          </div>
+
+          <div id="orders-edit-sheet-personal-wrap" className="rounded-md border border-border/80 bg-background/60 p-3">
+            <label id="orders-edit-sheet-personal-lbl" className="flex cursor-pointer items-center gap-2 text-sm font-medium">
+              <input
+                id="order-is-personal"
+                type="checkbox"
+                checked={isPersonal}
+                onChange={(e) => setIsPersonal(e.target.checked)}
+                className="h-4 w-4 rounded border-border accent-primary"
+              />
+              <span id="orders-edit-sheet-personal-txt">ไม่เกี่ยวกับบัญชีร้าน (บัญชีส่วนตัว)</span>
+            </label>
           </div>
 
           <div id="orders-edit-sheet-installment-wrap" data-testid="orders-edit-sheet-installment-wrap" className="space-y-3 rounded-md border border-border/80 bg-background/60 p-3">

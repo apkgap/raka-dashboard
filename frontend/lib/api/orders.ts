@@ -80,6 +80,7 @@ export type UpdateOrderInput = {
   delivery_channel_code?: string;
   payment_method_code?: string;
   shipping_address?: string;
+  is_personal?: boolean;
   is_installment?: boolean;
   installment_interval_value?: number | null;
   installment_interval_unit?: "day" | "week" | "month" | null;

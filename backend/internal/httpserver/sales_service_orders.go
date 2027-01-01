@@ -40,6 +40,7 @@ type orderSummary struct {
 	ProfitSatang          int64   `json:"profit_satang"`
 	Status                string  `json:"status"`
 	PaymentStatus         string  `json:"payment_status"`
+	IsPersonal            bool    `json:"is_personal"`
 }
 
 type orderDetail struct {
@@ -108,8 +109,9 @@ const orderSummarySelect = `SELECT v.id, v.order_no, to_char(v.sale_day, 'YYYY-M
        v.delivery_channel_label, v.preferred_channel_code, v.preferred_channel_label,
        v.payment_method_label, v.source_label,
        v.qty_total, v.bargained_total_satang, v.paid_total_satang, v.cost_total_satang, v.profit_satang,
-       v.status, v.payment_status
+       v.status, v.payment_status, o.is_personal
 FROM v_order_360 v
+JOIN orders o ON o.id = v.id
 JOIN customers c ON c.id = v.customer_id`
 
 func (s *salesService) scanOrderSummary(row pgx.Rows) (orderSummary, error) {
@@ -120,7 +122,7 @@ func (s *salesService) scanOrderSummary(row pgx.Rows) (orderSummary, error) {
 		&item.DeliveryChannelLabel, &item.PreferredChannelCode, &item.PreferredChannelLabel,
 		&item.PaymentMethodLabel, &item.SourceLabel,
 		&item.QtyTotal, &item.RevenueSatang, &item.PaidSatang, &item.CostSatang, &item.ProfitSatang,
-		&item.Status, &item.PaymentStatus)
+		&item.Status, &item.PaymentStatus, &item.IsPersonal)
 	return item, err
 }
 
@@ -249,7 +251,7 @@ func (s *salesService) Order(ctx context.Context, id int64) (*orderDetailPayload
        dc.code, v.delivery_channel_label, v.preferred_channel_code, v.preferred_channel_label,
        pm.code, v.payment_method_label, v.source_label,
        v.qty_total, v.bargained_total_satang, v.paid_total_satang, v.cost_total_satang, v.profit_satang,
-       v.status, v.payment_status, o.shipping_address,
+       v.status, v.payment_status, o.is_personal, o.shipping_address,
        o.is_installment, o.installment_interval_value, o.installment_interval_unit, o.installment_count, to_char(o.installment_due_date, 'YYYY-MM-DD'),
        v.tracking_no, v.settlement_note, v.notes, v.external_ref,
        v.items_subtotal_satang, v.shipping_paid_satang, v.shipping_actual_satang, v.fees_satang,
@@ -268,7 +270,7 @@ WHERE v.id = $1`, id).Scan(
 		&detail.DeliveryChannelCode, &detail.DeliveryChannelLabel, &detail.PreferredChannelCode, &detail.PreferredChannelLabel,
 		&detail.PaymentMethodCode, &detail.PaymentMethodLabel, &detail.SourceLabel,
 		&detail.QtyTotal, &detail.RevenueSatang, &detail.PaidSatang, &detail.CostSatang, &detail.ProfitSatang,
-		&detail.Status, &detail.PaymentStatus, &detail.ShippingAddress,
+		&detail.Status, &detail.PaymentStatus, &detail.IsPersonal, &detail.ShippingAddress,
 		&detail.IsInstallment, &detail.InstallmentIntervalValue, &detail.InstallmentIntervalUnit, &detail.InstallmentCount, &detail.InstallmentDueDate,
 		&detail.TrackingNo, &detail.SettlementNote, &detail.Notes,
 		&detail.ExternalRef, &detail.ItemsSubtotalSatang, &detail.ShippingPaidSatang,

@@ -41,6 +41,7 @@ import {
   AlertDescription,
   AlertTitle,
 } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EntitySheet } from "@/components/ui/entity-sheet";
 import {
@@ -720,8 +721,13 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
               >
                 <div id={`orders-card-main-${order.id}`} data-testid="orders-card-main" className="min-w-0 flex-1 space-y-1">
                   <div id={`orders-card-top-${order.id}`} data-testid="orders-card-top" className="flex items-center justify-between gap-2">
-                    <span id={`orders-card-no-${order.id}`} data-testid="orders-card-no" className="truncate text-sm font-medium text-foreground">
-                      {order.order_no}
+                    <span id={`orders-card-no-${order.id}`} data-testid="orders-card-no" className="flex min-w-0 items-center gap-1.5 truncate text-sm font-medium text-foreground">
+                      <span id={`orders-card-no-text-${order.id}`} className="truncate">{order.order_no}</span>
+                      {order.is_personal && (
+                        <Badge id={`orders-card-personal-${order.id}`} variant="outline" className="shrink-0 border-amber-600/40 bg-amber-500/10 px-1.5 py-0 text-[10px] font-normal text-amber-800 dark:text-amber-300">
+                          ส่วนตัว
+                        </Badge>
+                      )}
                     </span>
                     <span id={`orders-card-rev-${order.id}`} data-testid="orders-card-rev" className="shrink-0 whitespace-nowrap text-xs font-semibold tabular-nums text-foreground">
                       {formatTHB(order.revenue_satang)}
@@ -898,6 +904,11 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
                       >
                         {order.order_no}
                       </Link>
+                      {order.is_personal && (
+                        <Badge id={`orders-row-personal-${order.id}`} variant="outline" className="ml-1.5 border-amber-600/40 bg-amber-500/10 px-1.5 py-0 text-[10px] font-normal text-amber-800 dark:text-amber-300">
+                          ส่วนตัว
+                        </Badge>
+                      )}
                     </TableCell>
                     <TableCell data-testid="orders-orders-screen-TableCell-4" id={`orders-orders-screen-TableCell-4-${order.id}`} className="hidden whitespace-nowrap text-muted-foreground md:table-cell">
                       {formatShortDate(order.sale_day)}

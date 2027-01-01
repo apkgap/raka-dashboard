@@ -392,6 +392,7 @@ export type OrderSummary = {
   profit_satang: number;
   status: OrderStatus;
   payment_status: PaymentStatus;
+  is_personal?: boolean;
 };
 
 export type OrderListResponse = {
