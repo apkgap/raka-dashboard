@@ -195,6 +195,47 @@ LIMIT 15`, todayKey)
 			}
 		}
 	}
+	// 4) Calendar holidays (today and tomorrow) when calendar_holidays table exists.
+	hRows, err := s.pool.Query(ctx, `
+SELECT id, category, title, status,
+       to_char(start_date, 'YYYY-MM-DD'), to_char(end_date, 'YYYY-MM-DD'),
+       (start_date <= $1::date AND end_date >= $1::date) AS is_today
+FROM calendar_holidays
+WHERE end_date >= $1::date
+  AND start_date <= ($1::date + interval '1 day')
+  AND status <> 'วันทำงาน'
+ORDER BY start_date ASC, id ASC
+LIMIT 15`, todayKey)
+	if err == nil {
+		defer hRows.Close()
+		for hRows.Next() {
+			var hid int64
+			var cat, title, status, sDate, eDate string
+			var isToday bool
+			if hRows.Scan(&hid, &cat, &title, &status, &sDate, &eDate, &isToday) == nil {
+				prefix := "พรุ่งนี้"
+				if isToday {
+					prefix = "วันนี้"
+				}
+				catLabel := "วันหยุด"
+				if cat == "china" {
+					catLabel = "วันหยุดจีน"
+				} else if cat == "thai" {
+					catLabel = "วันหยุดราชการไทย"
+				} else if cat == "business" {
+					catLabel = "วันหยุดเอกชน"
+				}
+				_ = s.createNotification(ctx, notificationInput{
+					Type:      "calendar",
+					Severity:  "info",
+					Title:     fmt.Sprintf("%s: %s (%s)", prefix, title, catLabel),
+					Body:      fmt.Sprintf("%s – %s · %s", sDate, eDate, status),
+					Href:      "/calendar",
+					DedupeKey: fmt.Sprintf("calendar:holiday:%d:%s", hid, todayKey),
+				})
+			}
+		}
+	}
 }
 
 func (s *Server) handleListNotifications(w http.ResponseWriter, r *http.Request) {

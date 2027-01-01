@@ -21,6 +21,7 @@ type calendarItem struct {
 	Detail   string `json:"detail"`
 	Source   string `json:"source"`
 	Clock    string `json:"clock"`
+	Href     string `json:"href,omitempty"`
 }
 
 func (s *Server) handleCalendar(w http.ResponseWriter, r *http.Request) {
@@ -36,11 +37,27 @@ func (s *Server) handleCalendar(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Cache-Control", "private, no-store")
 	rows, err := s.pool.Query(r.Context(), `
- SELECT id, category, title,to_char(start_date,'YYYY-MM-DD'),to_char(end_date,'YYYY-MM-DD'),status,detail,source_url,'' FROM calendar_holidays
+ SELECT id, category, title, to_char(start_date,'YYYY-MM-DD'), to_char(end_date,'YYYY-MM-DD'), status, detail, source_url, '', ''
+ FROM calendar_holidays
  WHERE end_date>=make_date($1,1,1) AND start_date<=make_date($1,12,31)
  UNION ALL
- SELECT id,'note',body,to_char(note_date,'YYYY-MM-DD'),to_char(note_date,'YYYY-MM-DD'),'','','',coalesce(to_char(note_time,'HH24:MI'),'')
+ SELECT id, 'note', body, to_char(note_date,'YYYY-MM-DD'), to_char(note_date,'YYYY-MM-DD'), '', '', '', coalesce(to_char(note_time,'HH24:MI'),''), ''
  FROM calendar_notes WHERE user_id=$2 AND note_date BETWEEN make_date($1,1,1) AND make_date($1,12,31)
+ UNION ALL
+ SELECT o.id, 'installment',
+        COALESCE(c.name, 'ลูกค้า') || ' · ' || o.order_no,
+        to_char(o.installment_due_date,'YYYY-MM-DD'),
+        to_char(o.installment_due_date,'YYYY-MM-DD'),
+        'ครบกำหนดผ่อนชำระ',
+        'ยอดค้างชำระ ' || trim(to_char(o.due_total_satang / 100.0, 'FM999,999,990.00')) || ' บาท',
+        '', '', '/orders/' || o.order_no
+ FROM orders o
+ LEFT JOIN customers c ON c.id = o.customer_id
+ WHERE o.is_installment = true
+   AND o.installment_due_date IS NOT NULL
+   AND o.due_total_satang > 0
+   AND o.status NOT IN ('cancelled', 'refunded')
+   AND o.installment_due_date BETWEEN make_date($1,1,1) AND make_date($1,12,31)
  ORDER BY 4,9,1`, year, user.ID)
 	if err != nil {
 		writeError(w, 500, "calendar_error", "โหลดปฏิทินไม่สำเร็จ")
@@ -50,7 +67,7 @@ func (s *Server) handleCalendar(w http.ResponseWriter, r *http.Request) {
 	events := []calendarItem{}
 	for rows.Next() {
 		var e calendarItem
-		if err := rows.Scan(&e.ID, &e.Category, &e.Title, &e.Start, &e.End, &e.Status, &e.Detail, &e.Source, &e.Clock); err != nil {
+		if err := rows.Scan(&e.ID, &e.Category, &e.Title, &e.Start, &e.End, &e.Status, &e.Detail, &e.Source, &e.Clock, &e.Href); err != nil {
 			writeError(w, 500, "calendar_error", "อ่านข้อมูลไม่สำเร็จ")
 			return
 		}

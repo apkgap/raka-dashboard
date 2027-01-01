@@ -2,7 +2,7 @@ import { apiFetch, ensureCsrf } from "./client";
 
 export type CalendarEvent = {
   id: number;
-  category: "china" | "thai" | "business" | "note";
+  category: "china" | "thai" | "business" | "note" | "installment";
   title: string;
   start: string;
   end: string;
@@ -10,6 +10,7 @@ export type CalendarEvent = {
   source: string;
   status: string;
   clock: string;
+  href?: string;
 };
 export function getCalendar(year: number, signal: AbortSignal) {
   return apiFetch<CalendarEvent[]>("/calendar?year=" + year, {

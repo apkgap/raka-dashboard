@@ -60,7 +60,7 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (user) {
-      router.replace("/");
+      router.replace("/calendar");
     }
   }, [router, user]);
 
@@ -79,7 +79,7 @@ export default function LoginPage() {
       } catch {
         // ignore storage errors
       }
-      router.replace("/");
+      router.replace("/calendar");
     } catch {
       // error is stored in the auth store
     } finally {

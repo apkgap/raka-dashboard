@@ -12,9 +12,14 @@ export const colors = {
     dot: "bg-[#5185b9]",
   },
   business: {
-    name: "เอกชน / ขนส่ง",
+    name: "เอกชน",
     tone: "bg-[#f5e8c7] text-[#70460b] dark:bg-[#49391c] dark:text-[#ffe4a9]",
     dot: "bg-[#bd892e]",
+  },
+  installment: {
+    name: "ผ่อนชำระ",
+    tone: "bg-[#efe2fa] text-[#5e2d8a] dark:bg-[#3d294f] dark:text-[#e6d0fa]",
+    dot: "bg-[#8b5cf6]",
   },
   note: {
     name: "โน้ตของฉัน",

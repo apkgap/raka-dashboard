@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import {
   RiAddLine,
   RiArrowLeftSLine,
@@ -9,7 +10,6 @@ import {
   RiDeleteBinLine,
   RiEditLine,
   RiExternalLinkLine,
-  RiTruckLine,
 } from "@remixicon/react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -39,6 +39,39 @@ function todayKey() {
   );
 }
 const years = Array.from({ length: 101 }, (_, i) => 2000 + i);
+function FlagIcon({ category }: { category: Event["category"] }) {
+  if (category === "china") {
+    return (
+      <svg
+        viewBox="0 0 24 16"
+        aria-label="จีน"
+        className="h-3 w-[18px] shrink-0 rounded-[2px] shadow-xs ring-1 ring-black/10"
+      >
+        <rect width="24" height="16" fill="#DE2910" />
+        <polygon fill="#FFDE00" points="5,2.2 5.7,4.3 7.9,4.3 6.1,5.6 6.8,7.7 5,6.4 3.2,7.7 3.9,5.6 2.1,4.3 4.3,4.3" />
+        <circle cx="9.6" cy="2.6" r="0.65" fill="#FFDE00" />
+        <circle cx="11" cy="4.4" r="0.65" fill="#FFDE00" />
+        <circle cx="11" cy="6.6" r="0.65" fill="#FFDE00" />
+        <circle cx="9.5" cy="8.4" r="0.65" fill="#FFDE00" />
+      </svg>
+    );
+  }
+  if (category === "thai" || category === "business") {
+    return (
+      <svg
+        viewBox="0 0 24 16"
+        aria-label="ไทย"
+        className="h-3 w-[18px] shrink-0 rounded-[2px] shadow-xs ring-1 ring-black/10"
+      >
+        <rect width="24" height="16" fill="#A51931" />
+        <rect y="2.67" width="24" height="10.66" fill="#F4F5F8" />
+        <rect y="5.33" width="24" height="5.34" fill="#2D2A4A" />
+      </svg>
+    );
+  }
+  return null;
+}
+
 function tone(e: Event) {
   return e.status === "วันทำงาน"
     ? "bg-muted text-foreground ring-1 ring-inset ring-border"
@@ -90,9 +123,6 @@ export default function CalendarPage() {
     last = dateKey(year, month + 1, 0);
   const list = events.filter(
     (e) => visible.includes(e.category) && e.start <= last && e.end >= first,
-  );
-  const logistics = list.filter(
-    (e) => e.category === "business" && /^(CVT|TCAT)/.test(e.title),
   );
   const dayEvents = events.filter((e) => includesDay(e, selected));
   function move(y: number, i: number) {
@@ -149,18 +179,19 @@ export default function CalendarPage() {
       onClick={() => open(e.start < first ? first : e.start)}
       className="flex w-full items-start gap-2 rounded-md py-2.5 text-left text-sm hover:bg-muted"
     >
-      <span
-        className={cn(
-          "mt-1.5 size-2.5 shrink-0 rounded-full",
-          colors[e.category].dot,
+      <span className="mt-1 shrink-0">
+        {e.category === "china" || e.category === "thai" || e.category === "business" ? (
+          <FlagIcon category={e.category} />
+        ) : (
+          <span className={cn("mt-0.5 block size-2.5 rounded-full", colors[e.category].dot)} />
         )}
-      />
+      </span>
       <span className="min-w-0">
         <span className="block text-xs text-muted-foreground">{period(e)}</span>
         <span className="line-clamp-2 font-medium [overflow-wrap:anywhere]">
           {e.title}
         </span>
-        {e.category === "business" && (
+        {(e.category === "business" || e.category === "installment") && e.status && (
           <span className="block text-xs text-muted-foreground">
             {e.status}
           </span>
@@ -254,7 +285,11 @@ export default function CalendarPage() {
                     )
                   }
                 />
-                <span className={cn("size-2.5 rounded-full", colors[c].dot)} />
+                {c === "china" || c === "thai" || c === "business" ? (
+                  <FlagIcon category={c} />
+                ) : (
+                  <span className={cn("size-2.5 rounded-full", colors[c].dot)} />
+                )}
                 {colors[c].name}
               </label>
             ))}
@@ -355,11 +390,11 @@ export default function CalendarPage() {
                                 />
                               ))}
                           </span>
-                          {tip && hover === day && (
+                          {items.length > 0 && hover === day && (
                             <span
                               role="tooltip"
                               className={cn(
-                                "pointer-events-none absolute bottom-full z-20 mb-1 hidden w-56 max-h-44 overflow-hidden [overflow-wrap:anywhere] whitespace-pre-line rounded-lg bg-[#1f3123] p-3 text-left text-xs leading-relaxed text-[#fff6dc] shadow-lg sm:block",
+                                "pointer-events-none absolute bottom-full z-20 mb-1 hidden w-64 space-y-1.5 rounded-lg border bg-popover p-2.5 text-left text-xs text-popover-foreground shadow-lg sm:block",
                                 i < 2
                                   ? "left-0"
                                   : i > 4
@@ -367,7 +402,28 @@ export default function CalendarPage() {
                                     : "left-1/2 -translate-x-1/2",
                               )}
                             >
-                              {tip}
+                              {items.map((item) => (
+                                <span
+                                  key={key(item)}
+                                  className={cn(
+                                    "flex items-start gap-2 rounded-md px-2 py-1.5 leading-snug",
+                                    tone(item),
+                                  )}
+                                >
+                                  {(item.category === "china" || item.category === "thai" || item.category === "business") && (
+                                    <span className="mt-0.5 shrink-0">
+                                      <FlagIcon category={item.category} />
+                                    </span>
+                                  )}
+                                  <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                                    <span className="block font-medium">{item.title}</span>
+                                    <span className="block text-[10px] opacity-85">
+                                      {period(item)}
+                                      {item.status ? ` · ${item.status}` : ""}
+                                    </span>
+                                  </span>
+                                </span>
+                              ))}
                             </span>
                           )}
                         </button>
@@ -381,7 +437,7 @@ export default function CalendarPage() {
                         <div
                           key={key(event)}
                           className={cn(
-                            "mx-0.5 truncate rounded px-1.5 text-xs leading-[22px]",
+                            "mx-0.5 flex items-center gap-1 truncate rounded px-1.5 text-xs leading-[22px]",
                             tone(event),
                           )}
                           style={{
@@ -389,7 +445,13 @@ export default function CalendarPage() {
                             gridRow: row + 1,
                           }}
                         >
-                          {event.clock} {event.title}
+                          {(event.category === "china" || event.category === "thai" || event.category === "business") && (
+                            <FlagIcon category={event.category} />
+                          )}
+                          <span className="truncate">
+                            {event.clock ? `${event.clock} ` : ""}
+                            {event.title}
+                          </span>
                         </div>
                       ))}
                     </div>
@@ -407,40 +469,16 @@ export default function CalendarPage() {
           </p>
         </Card>
         <aside className="grid min-w-0 items-start gap-4 sm:grid-cols-2 xl:grid-cols-1">
-          {visible.includes("business") && (
-            <Card className="border-[#bf923b]/30 bg-[#faf3e2] p-4 text-[#59451e] shadow-none dark:bg-[#312918] dark:text-[#f5dfaa]">
-              <h2 className="flex items-center gap-2 font-semibold">
-                <RiTruckLine className="size-5" />
-                สถานะขนส่ง
-              </h2>
-              {!loading &&
-                !failed &&
-                (logistics.length ? (
-                  <div className="max-h-56 divide-y overflow-y-auto">
-                    {logistics.map(agenda)}
-                  </div>
-                ) : (
-                  <p className="mt-2 text-sm">ยังไม่มีประกาศขนส่งในเดือนนี้</p>
-                ))}
-              <p className="mt-2 text-xs leading-relaxed">
-                ตรวจสอบตามบริษัทและโกดัง วันหยุดราชการหรือธนาคารไม่ได้หมายความว่าขนส่งปิด
-              </p>
-            </Card>
-          )}
           <Card className="p-4 shadow-none">
             <h2 className="mb-1 font-semibold">กำหนดการเดือนนี้</h2>
             <div className="max-h-96 divide-y overflow-y-auto">
-              {!loading &&
-                !failed &&
-                list.filter((e) => !logistics.includes(e)).map(agenda)}
+              {!loading && !failed && list.map(agenda)}
             </div>
-            {!loading &&
-              !failed &&
-              !list.some((e) => !logistics.includes(e)) && (
-                <p className="py-4 text-sm text-muted-foreground">
-                  ไม่มีรายการอื่นตามตัวกรอง
-                </p>
-              )}
+            {!loading && !failed && !list.length && (
+              <p className="py-4 text-sm text-muted-foreground">
+                ไม่มีรายการตามตัวกรอง
+              </p>
+            )}
           </Card>
         </aside>
       </div>
@@ -474,11 +512,14 @@ export default function CalendarPage() {
           {dayEvents.map((e) => (
             <section
               key={key(e)}
-              className={cn("space-y-1 rounded-xl p-3 text-sm", tone(e))}
+              className="space-y-1.5 rounded-xl border border-border bg-muted/35 p-3 text-sm text-foreground"
             >
               <div className="flex items-start justify-between gap-2">
-                <h3 className="whitespace-pre-wrap font-semibold [overflow-wrap:anywhere]">
-                  {e.title}
+                <h3 className="flex items-center gap-2 whitespace-pre-wrap font-medium [overflow-wrap:anywhere]">
+                  {(e.category === "china" || e.category === "thai" || e.category === "business") && (
+                    <FlagIcon category={e.category} />
+                  )}
+                  <span>{e.title}</span>
                 </h3>
                 {e.category === "note" ? (
                   <div className="flex shrink-0">
@@ -508,15 +549,24 @@ export default function CalendarPage() {
                     </Button>
                   </div>
                 ) : (
-                  <span className="shrink-0 rounded-full border border-current/20 px-2 py-1 text-xs">
+                  <span className="shrink-0 rounded-full border border-border bg-background px-2 py-0.5 text-[11px] text-muted-foreground">
                     {colors[e.category].name}
                   </span>
                 )}
               </div>
-              <p className="text-xs">
+              <p className="text-xs text-muted-foreground">
                 {period(e)} {e.status}
               </p>
-              {e.detail && <p>{e.detail}</p>}
+              {e.detail && <p className="text-xs text-foreground/90">{e.detail}</p>}
+              {e.href && (
+                <Link
+                  href={e.href}
+                  onClick={() => dialog.current?.close()}
+                  className="inline-flex items-center gap-1 pt-0.5 text-xs font-medium text-primary underline underline-offset-4"
+                >
+                  เปิดดูออเดอร์ →
+                </Link>
+              )}
               {e.source.startsWith("https://") && (
                 <a
                   className="inline-flex items-center gap-1 py-1 text-xs underline"
