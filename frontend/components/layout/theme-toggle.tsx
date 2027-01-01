@@ -10,7 +10,7 @@ export function ThemeToggle() {
   const label = resolved === "dark" ? "สลับเป็นโหมดสว่าง" : "สลับเป็นโหมดมืด";
 
   return (
-    <Button data-testid="layout-theme-toggle-Button-1" id="layout-theme-toggle-Button-1" className="layout-theme-toggle-Button-1"
+    <Button data-testid="layout-theme-toggle-Button-1" id="layout-theme-toggle-Button-1" className="layout-theme-toggle-Button-1 size-10 rounded-full text-muted-foreground focus-visible:outline focus-visible:outline-ring [&_svg]:size-[19px]"
       variant="ghost"
       size="icon"
       onClick={toggle}
