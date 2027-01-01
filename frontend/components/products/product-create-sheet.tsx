@@ -8,6 +8,7 @@ import { parseBahtInput } from "@/lib/format";
 import type { Product, ProductCreateInput } from "@/types/api";
 import { productErrorMessage, productFieldErrors } from "@/components/products/product-errors";
 import { ProductField } from "@/components/products/product-field";
+import { SkuLabelScanner } from "@/components/products/sku-label-scanner";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -174,13 +175,22 @@ export function CreateProductSheet({
               hint="ไม่บังคับ แต่ถ้ากรอกต้องไม่ซ้ำกับสินค้าอื่น"
               error={fields.sku}
             >
-              <Input data-testid="products-product-create-sheet-Input-2" className="products-product-create-sheet-Input-2"
-                id="create-product-sku"
-                value={draft.sku}
-                onChange={(event) => change("sku", event.target.value)}
-                placeholder="เช่น ATK-A9-AIR"
-                aria-invalid={!!fields.sku}
-              />
+              <div id="create-product-sku-row" className="flex items-center gap-2">
+                <Input data-testid="products-product-create-sheet-Input-2" className="products-product-create-sheet-Input-2 flex-1 font-mono"
+                  id="create-product-sku"
+                  value={draft.sku}
+                  onChange={(event) => change("sku", event.target.value)}
+                  placeholder="เช่น ATK-A9-AIR"
+                  aria-invalid={!!fields.sku}
+                />
+                <SkuLabelScanner
+                  mode="use-code"
+                  triggerLabel="สแกน"
+                  triggerSize="default"
+                  triggerClassName="h-9 shrink-0 gap-1.5"
+                  onUseCode={(code) => change("sku", code)}
+                />
+              </div>
             </ProductField>
             <ProductField
               label="แบรนด์"

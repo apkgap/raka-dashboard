@@ -26,6 +26,7 @@ import {
   productStatusLabels,
 } from "@/components/products/product-badges";
 import { CreateProductSheet } from "@/components/products/product-create-sheet";
+import { SkuLabelScanner } from "@/components/products/sku-label-scanner";
 import { ProductThumb } from "@/components/products/product-thumb";
 import {
   CompactFilterBar,
@@ -332,6 +333,17 @@ export default function ProductsPage() {
             <CreateProductSheet
               disabled={!canWrite}
               onCreated={() => setReloadKey((value) => value + 1)}
+            />
+            <SkuLabelScanner
+              mode="use-code"
+              triggerLabel="สแกนฉลาก SKU"
+              triggerVariant="outline"
+              triggerSize="sm"
+              onUseCode={(scanned) => {
+                setQuery(scanned);
+                setApplied((cur) => ({ ...cur, query: scanned }));
+                resetPage();
+              }}
             />
             <ExportMenu
               module="products"

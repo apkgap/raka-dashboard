@@ -2,6 +2,7 @@ import type {
   ProductCreateInput,
   ProductDetailResponse,
   ProductFacets,
+  ProductListItem,
   ProductListResponse,
   ProductResponse,
   ProductSort,
@@ -72,6 +73,25 @@ export async function updateProduct(
     body: JSON.stringify(patch),
     signal,
   });
+}
+
+export type ProductLookupMatch = ProductListItem & {
+  match_type: "exact_sku" | "sku" | "name";
+};
+
+export type ProductLookupResponse = {
+  code: string;
+  items: ProductLookupMatch[];
+};
+
+export async function lookupProductsByCode(
+  code: string,
+  signal?: AbortSignal,
+): Promise<ProductLookupResponse> {
+  return apiFetch<ProductLookupResponse>(
+    `/products/lookup?${toQuery({ code })}`,
+    { signal },
+  );
 }
 
 export async function adjustProductStock(

@@ -81,6 +81,7 @@ func (s *Server) routes() http.Handler {
 			r.Get("/dimensions", s.handleDimensions)
 			r.Get("/products", s.handleProductList)
 			r.Get("/products/facets", s.handleProductFacets)
+			r.Get("/products/lookup", s.handleProductLookup)
 			r.Get("/products/{id}", s.handleProductDetail)
 		})
 

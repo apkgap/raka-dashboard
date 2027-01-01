@@ -12,6 +12,7 @@ import {
   productFieldErrors,
 } from "@/components/products/product-errors";
 import { ProductField } from "@/components/products/product-field";
+import { SkuLabelScanner } from "@/components/products/sku-label-scanner";
 import { FilterSelect } from "@/components/dashboard/filter-select";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -213,13 +214,25 @@ export function ProductEditForm({
             hint="เว้นว่างเพื่อลบ SKU ออก"
             error={fields.sku}
           >
-            <Input data-testid="products-product-edit-form-Input-2" className="products-product-edit-form-Input-2"
-              id="edit-product-sku"
-              value={draft.sku}
-              onChange={(event) => change("sku", event.target.value)}
-              disabled={!canEdit || saving}
-              aria-invalid={!!fields.sku}
-            />
+            <div id="edit-product-sku-row" className="flex items-center gap-2">
+              <Input data-testid="products-product-edit-form-Input-2" className="products-product-edit-form-Input-2 flex-1 font-mono"
+                id="edit-product-sku"
+                value={draft.sku}
+                onChange={(event) => change("sku", event.target.value)}
+                disabled={!canEdit || saving}
+                aria-invalid={!!fields.sku}
+              />
+              {canEdit && (
+                <SkuLabelScanner
+                  mode="use-code"
+                  triggerLabel="สแกน"
+                  triggerSize="default"
+                  triggerClassName="h-9 shrink-0 gap-1.5"
+                  disabled={saving}
+                  onUseCode={(code) => change("sku", code)}
+                />
+              )}
+            </div>
           </ProductField>
 
           <ProductField
