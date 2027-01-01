@@ -89,8 +89,8 @@ export function AccountMenu({ user }: { user: User }) {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 10 * 1024 * 1024) {
-      setError("เลือกรูป JPG, PNG หรือ WebP ขนาดไม่เกิน 10 MB");
+    if (!file.type.startsWith("image/") || file.size > 50 * 1024 * 1024) {
+      setError("เลือกรูปภาพขนาดไม่เกิน 50 MB (ระบบจะบีบเป็น WebP ≤ 80 KB ให้เอง)");
       return;
     }
     setBusy(true);
@@ -242,7 +242,7 @@ export function AccountMenu({ user }: { user: User }) {
             ref={input}
             type="file"
             className="hidden"
-            accept="image/jpeg,image/png,image/webp"
+            accept="image/*"
             aria-label="เลือกรูปโปรไฟล์"
             onChange={choosePhoto}
           />
