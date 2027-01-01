@@ -1092,84 +1092,155 @@ func (s *Server) buildAllExport(ctx context.Context, r *http.Request, marginVisi
 	return wb, nil
 }
 
+type customSheetSpec struct {
+	sourceMod string
+	sheetName string
+}
+
+var customSheetSpecs = map[string]customSheetSpec{
+	"orders_list":          {sourceMod: "orders", sheetName: "ออเดอร์"},
+	"order_items":          {sourceMod: "orders", sheetName: "รายการสินค้า"},
+	"payments_list":        {sourceMod: "payments", sheetName: "รับชำระ"},
+	"payments_summary":     {sourceMod: "payments", sheetName: "สรุปตามวิธีชำระ"},
+	"dispositions_list":    {sourceMod: "dispositions", sheetName: "แชทไม่ปิดการขาย"},
+	"customers_list":       {sourceMod: "customers", sheetName: "ลูกค้า"},
+	"membership_tiers":     {sourceMod: "membership", sheetName: "ระดับสมาชิก"},
+	"membership_frequency": {sourceMod: "membership", sheetName: "ความถี่การซื้อ"},
+	"membership_brands":    {sourceMod: "membership", sheetName: "แบรนด์ยอดนิยม"},
+	"membership_scores":    {sourceMod: "membership", sheetName: "รายชื่อและคะแนน"},
+	"products_list":        {sourceMod: "products", sheetName: "สินค้า"},
+	"report_monthly":       {sourceMod: "reports-sales", sheetName: "รายเดือน"},
+	"report_daily":         {sourceMod: "reports-sales", sheetName: "ยอดขายรายวัน"},
+	"report_categories":    {sourceMod: "reports-products", sheetName: "ยอดขายตามหมวดและแบรนด์"},
+	"report_channels":      {sourceMod: "reports-channels", sheetName: "ช่องทางส่ง"},
+	"report_grades":        {sourceMod: "reports-customers", sheetName: "เกรดลูกค้า"},
+	"report_top_customers": {sourceMod: "reports-customers", sheetName: "ลูกค้าชั้นนำ"},
+}
+
+func (s *Server) buildExportModuleByName(ctx context.Context, r *http.Request, mod string, marginVisible bool, now string) (exportWorkbook, error) {
+	switch mod {
+	case "orders":
+		return s.buildOrdersExport(ctx, r, marginVisible, now)
+	case "customers":
+		return s.buildCustomersExport(ctx, r, marginVisible, now)
+	case "membership":
+		return s.buildMembershipExport(ctx, marginVisible, now)
+	case "products":
+		return s.buildProductsExport(ctx, r, marginVisible, now)
+	case "payments":
+		return s.buildPaymentsExport(ctx, r, marginVisible, now)
+	case "dispositions":
+		return s.buildDispositionsExport(ctx, r, marginVisible, now)
+	case "reports-overview":
+		return s.buildReportsOverviewExport(ctx, r, marginVisible, now)
+	case "reports-sales":
+		return s.buildReportsSalesExport(ctx, r, marginVisible, now)
+	case "reports-products":
+		return s.buildReportsProductsExport(ctx, r, marginVisible, now)
+	case "reports-customers":
+		return s.buildReportsCustomersExport(ctx, r, marginVisible, now)
+	case "reports-channels":
+		return s.buildReportsChannelsExport(ctx, r, marginVisible, now)
+	default:
+		return exportWorkbook{}, &requestError{code: "invalid_module", message: "unknown export module: " + mod}
+	}
+}
+
 func (s *Server) buildCustomExport(ctx context.Context, r *http.Request, marginVisible bool, now string) (exportWorkbook, error) {
 	window, reqErr := parseDateRange(r.URL.Query(), s.sales.loc)
 	if reqErr != nil {
 		return exportWorkbook{}, reqErr
 	}
 
-	raw := strings.TrimSpace(r.URL.Query().Get("modules"))
-	if raw == "" {
-		return exportWorkbook{}, &requestError{code: "invalid_modules", message: "กรุณาเลือกอย่างน้อย 1 ส่วนที่ต้องการส่งออก"}
-	}
+	rawSheets := strings.TrimSpace(r.URL.Query().Get("sheets"))
+	rawModules := strings.TrimSpace(r.URL.Query().Get("modules"))
 
-	seenMod := make(map[string]struct{})
-	modules := make([]string, 0, 12)
-	for _, part := range strings.Split(raw, ",") {
-		mod := strings.ToLower(strings.TrimSpace(part))
-		if mod == "" {
-			continue
+	cache := make(map[string]exportWorkbook)
+	loadMod := func(mod string) (exportWorkbook, error) {
+		if wb, ok := cache[mod]; ok {
+			return wb, nil
 		}
-		if _, dup := seenMod[mod]; dup {
-			continue
-		}
-		seenMod[mod] = struct{}{}
-		modules = append(modules, mod)
-	}
-	if len(modules) == 0 {
-		return exportWorkbook{}, &requestError{code: "invalid_modules", message: "กรุณาเลือกอย่างน้อย 1 ส่วนที่ต้องการส่งออก"}
-	}
-
-	dataSheets := make([]exportSheet, 0, len(modules)*2)
-	includedTitles := make([]string, 0, len(modules))
-	seenSheets := map[string]struct{}{"สรุป": {}}
-
-	for _, mod := range modules {
-		var (
-			child exportWorkbook
-			err   error
-		)
-		switch mod {
-		case "orders":
-			child, err = s.buildOrdersExport(ctx, r, marginVisible, now)
-		case "customers":
-			child, err = s.buildCustomersExport(ctx, r, marginVisible, now)
-		case "membership":
-			child, err = s.buildMembershipExport(ctx, marginVisible, now)
-		case "products":
-			child, err = s.buildProductsExport(ctx, r, marginVisible, now)
-		case "payments":
-			child, err = s.buildPaymentsExport(ctx, r, marginVisible, now)
-		case "dispositions":
-			child, err = s.buildDispositionsExport(ctx, r, marginVisible, now)
-		case "reports-overview":
-			child, err = s.buildReportsOverviewExport(ctx, r, marginVisible, now)
-		case "reports-sales":
-			child, err = s.buildReportsSalesExport(ctx, r, marginVisible, now)
-		case "reports-products":
-			child, err = s.buildReportsProductsExport(ctx, r, marginVisible, now)
-		case "reports-customers":
-			child, err = s.buildReportsCustomersExport(ctx, r, marginVisible, now)
-		case "reports-channels":
-			child, err = s.buildReportsChannelsExport(ctx, r, marginVisible, now)
-		default:
-			return exportWorkbook{}, &requestError{code: "invalid_module", message: "unknown export module: " + mod}
-		}
+		wb, err := s.buildExportModuleByName(ctx, r, mod, marginVisible, now)
 		if err != nil {
 			return exportWorkbook{}, err
 		}
+		cache[mod] = wb
+		return wb, nil
+	}
 
-		includedTitles = append(includedTitles, child.Title)
-		start := 0
-		if len(child.Sheets) > 1 && child.Sheets[0].Name == "สรุป" {
-			start = 1
-		}
-		for _, sheet := range child.Sheets[start:] {
-			if _, exists := seenSheets[sheet.Name]; exists {
+	dataSheets := make([]exportSheet, 0, 18)
+	includedLabels := make([]string, 0, 18)
+	seenSheets := map[string]struct{}{"สรุป": {}}
+
+	if rawSheets != "" {
+		seenKeys := make(map[string]struct{})
+		for _, part := range strings.Split(rawSheets, ",") {
+			key := strings.ToLower(strings.TrimSpace(part))
+			if key == "" {
 				continue
 			}
-			seenSheets[sheet.Name] = struct{}{}
-			dataSheets = append(dataSheets, sheet)
+			if _, dup := seenKeys[key]; dup {
+				continue
+			}
+			seenKeys[key] = struct{}{}
+
+			spec, ok := customSheetSpecs[key]
+			if !ok {
+				return exportWorkbook{}, &requestError{code: "invalid_sheet", message: "unknown export sheet: " + key}
+			}
+			child, err := loadMod(spec.sourceMod)
+			if err != nil {
+				return exportWorkbook{}, err
+			}
+			for _, sheet := range child.Sheets {
+				if sheet.Name != spec.sheetName {
+					continue
+				}
+				if _, exists := seenSheets[sheet.Name]; exists {
+					continue
+				}
+				seenSheets[sheet.Name] = struct{}{}
+				dataSheets = append(dataSheets, sheet)
+				includedLabels = append(includedLabels, sheet.Name)
+				break
+			}
+		}
+		if len(dataSheets) == 0 {
+			return exportWorkbook{}, &requestError{code: "invalid_sheets", message: "กรุณาเลือกอย่างน้อย 1 รายการที่ต้องการส่งออก"}
+		}
+	} else {
+		if rawModules == "" {
+			return exportWorkbook{}, &requestError{code: "invalid_modules", message: "กรุณาเลือกอย่างน้อย 1 ส่วนที่ต้องการส่งออก"}
+		}
+		seenMod := make(map[string]struct{})
+		for _, part := range strings.Split(rawModules, ",") {
+			mod := strings.ToLower(strings.TrimSpace(part))
+			if mod == "" {
+				continue
+			}
+			if _, dup := seenMod[mod]; dup {
+				continue
+			}
+			seenMod[mod] = struct{}{}
+			child, err := loadMod(mod)
+			if err != nil {
+				return exportWorkbook{}, err
+			}
+			includedLabels = append(includedLabels, child.Title)
+			start := 0
+			if len(child.Sheets) > 1 && child.Sheets[0].Name == "สรุป" {
+				start = 1
+			}
+			for _, sheet := range child.Sheets[start:] {
+				if _, exists := seenSheets[sheet.Name]; exists {
+					continue
+				}
+				seenSheets[sheet.Name] = struct{}{}
+				dataSheets = append(dataSheets, sheet)
+			}
+		}
+		if len(dataSheets) == 0 {
+			return exportWorkbook{}, &requestError{code: "invalid_modules", message: "กรุณาเลือกอย่างน้อย 1 ส่วนที่ต้องการส่งออก"}
 		}
 	}
 
@@ -1180,13 +1251,12 @@ func (s *Server) buildCustomExport(ctx context.Context, r *http.Request, marginV
 		MarginVisible: marginVisible,
 		Filters: map[string]string{
 			"ช่วงวันที่":  formatWindowLabel(window),
-			"ส่วนที่เลือก": strings.Join(includedTitles, ", "),
+			"ชีตที่เลือก": strings.Join(includedLabels, ", "),
 		},
 	}
 	wb.Sheets = make([]exportSheet, 0, len(dataSheets)+1)
 	wb.Sheets = append(wb.Sheets, buildSummarySheet(wb,
-		[]any{"จำนวนส่วนที่เลือก", len(modules)},
-		[]any{"จำนวนชีตข้อมูล", len(dataSheets)},
+		[]any{"จำนวนชีตที่เลือก", len(dataSheets)},
 	))
 	wb.Sheets = append(wb.Sheets, dataSheets...)
 	return wb, nil

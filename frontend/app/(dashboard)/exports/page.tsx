@@ -138,8 +138,146 @@ const MODULES: ModuleMeta[] = [
   },
 ];
 
-const CORE_MODULES = MODULES.filter((m) => m.group === "core");
-const REPORT_MODULES = MODULES.filter((m) => m.group === "reports");
+type CustomSheetOption = {
+  id: string;
+  group: "orders" | "customers" | "products" | "reports";
+  title: string;
+  description: string;
+  usesDate: boolean;
+};
+
+const CUSTOM_SHEET_GROUPS: { id: CustomSheetOption["group"]; label: string }[] = [
+  { id: "orders", label: "ออเดอร์และรับชำระ" },
+  { id: "customers", label: "ลูกค้าและสมาชิก" },
+  { id: "products", label: "สินค้า" },
+  { id: "reports", label: "รายงานและยอดสรุป" },
+];
+
+const CUSTOM_SHEETS: CustomSheetOption[] = [
+  // ออเดอร์และรับชำระ
+  {
+    id: "orders_list",
+    group: "orders",
+    title: "ออเดอร์",
+    description: "เลขออเดอร์, วันที่ขาย, ลูกค้า, เกรด, ช่องทางส่ง, ยอดขาย, ชำระแล้ว, ต้นทุน/กำไร (Owner) และสถานะ",
+    usesDate: true,
+  },
+  {
+    id: "order_items",
+    group: "orders",
+    title: "รายการสินค้าในออเดอร์",
+    description: "รายการสินค้าย่อยทุกบรรทัดในแต่ละออเดอร์ พร้อมจำนวน ราคาขาย และต้นทุน ณ วันขาย",
+    usesDate: true,
+  },
+  {
+    id: "payments_list",
+    group: "orders",
+    title: "รับชำระและคืนเงิน",
+    description: "สมุดบันทึกรับชำระและคืนเงินแต่ละรายการตามช่วงวันที่",
+    usesDate: true,
+  },
+  {
+    id: "payments_summary",
+    group: "orders",
+    title: "สรุปตามวิธีชำระ",
+    description: "ยอดรับชำระสุทธิและจำนวนรายการแยกตามวิธีชำระเงิน",
+    usesDate: true,
+  },
+  {
+    id: "dispositions_list",
+    group: "orders",
+    title: "แชทที่ไม่ปิดการขาย",
+    description: "รายการแชทที่คุยแล้วไม่จบยอด พร้อมประเภท สาเหตุ และยอดเงินที่เกี่ยวข้อง",
+    usesDate: true,
+  },
+  // ลูกค้าและสมาชิก
+  {
+    id: "customers_list",
+    group: "customers",
+    title: "รายชื่อลูกค้า",
+    description: "ข้อมูลลูกค้าทั้งหมด พร้อมเกรดราคา/คุย/เร่งด่วน ยอดซื้อตลอดชีพ และสถานะยืนยันตัวตน",
+    usesDate: false,
+  },
+  {
+    id: "membership_tiers",
+    group: "customers",
+    title: "ระดับสมาชิก",
+    description: "สรุปจำนวนลูกค้าและรายได้แยกตามระดับ VIP / Gold / Silver / Member",
+    usesDate: false,
+  },
+  {
+    id: "membership_frequency",
+    group: "customers",
+    title: "ความถี่การซื้อ",
+    description: "จำนวนลูกค้าแยกตามจำนวนครั้งที่กลับมาซื้อซ้ำ",
+    usesDate: false,
+  },
+  {
+    id: "membership_brands",
+    group: "customers",
+    title: "แบรนด์ยอดนิยม",
+    description: "สรุปแบรนด์ที่ลูกค้าซื้อบ่อยที่สุดและยอดขายรวม",
+    usesDate: false,
+  },
+  {
+    id: "membership_scores",
+    group: "customers",
+    title: "รายชื่อและคะแนนสมาชิก",
+    description: "คะแนนประเมินสมาชิกรายคน (0–100) พร้อมระดับสมาชิกและยอดสะสม",
+    usesDate: false,
+  },
+  // สินค้า
+  {
+    id: "products_list",
+    group: "products",
+    title: "รายการสินค้า",
+    description: "ข้อมูลสินค้า SKU แบรนด์ หมวดหมู่ ราคาตั้ง ต้นทุน/กำไร% (Owner) สต็อกคงเหลือ และยอดขาย",
+    usesDate: false,
+  },
+  // รายงานและยอดสรุป
+  {
+    id: "report_monthly",
+    group: "reports",
+    title: "สรุปรายเดือน",
+    description: "จำนวนออเดอร์ ยอดขาย ต้นทุน และกำไรสุทธิรายเดือน",
+    usesDate: true,
+  },
+  {
+    id: "report_daily",
+    group: "reports",
+    title: "ยอดขายรายวัน",
+    description: "จำนวนออเดอร์และยอดขายรายวันจาก Heatmap",
+    usesDate: true,
+  },
+  {
+    id: "report_categories",
+    group: "reports",
+    title: "ยอดขายตามหมวดและแบรนด์",
+    description: "สรุปจำนวนชิ้น รายได้ ต้นทุน และกำไรแยกตามหมวดหมู่และแบรนด์",
+    usesDate: true,
+  },
+  {
+    id: "report_channels",
+    group: "reports",
+    title: "ช่องทางส่ง",
+    description: "จำนวนออเดอร์และรายได้แยกตามช่องทางการจัดส่ง",
+    usesDate: true,
+  },
+  {
+    id: "report_grades",
+    group: "reports",
+    title: "เกรดลูกค้า",
+    description: "สรุปจำนวนลูกค้าและรายได้ตามเกรดแต่ละมิติ",
+    usesDate: true,
+  },
+  {
+    id: "report_top_customers",
+    group: "reports",
+    title: "ลูกค้าชั้นนำ",
+    description: "อันดับลูกค้าที่มียอดซื้อสูงสุดในช่วงวันที่ที่เลือก",
+    usesDate: true,
+  },
+];
 
 export default function ExportsPage() {
   const role = useAuthStore((state) => state.user?.role);
@@ -151,7 +289,7 @@ export default function ExportsPage() {
   const [customTo, setCustomTo] = useState(toDateInput(new Date()));
   const [busyModule, setBusyModule] = useState<ExportModule | "custom" | null>(null);
   const [customProgress, setCustomProgress] = useState<string | null>(null);
-  const [selected, setSelected] = useState<ExportModule[]>(["orders", "customers", "products"]);
+  const [selected, setSelected] = useState<string[]>(["orders_list", "order_items", "customers_list", "products_list"]);
   const [lastDownloaded, setLastDownloaded] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -163,13 +301,13 @@ export default function ExportsPage() {
     [preset, customFrom, customTo],
   );
 
-  function toggleModule(id: ExportModule) {
+  function toggleModule(id: string) {
     setSelected((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
     );
   }
 
-  function toggleGroup(ids: ExportModule[]) {
+  function toggleGroup(ids: string[]) {
     const allSelected = ids.every((id) => selected.includes(id));
     if (allSelected) {
       setSelected((prev) => prev.filter((id) => !ids.includes(id)));
@@ -207,14 +345,14 @@ export default function ExportsPage() {
     setCustomProgress(null);
 
     try {
-      const ordered = MODULES.filter((m) => selected.includes(m.id));
-      setCustomProgress(`กำลังสร้างไฟล์รวม (${ordered.length} ส่วน)...`);
+      const ordered = CUSTOM_SHEETS.filter((s) => selected.includes(s.id));
+      setCustomProgress(`กำลังสร้างไฟล์รวม (${ordered.length} ชีต)...`);
       const filename = await downloadExport("custom", format, {
-        modules: ordered.map((m) => m.id).join(","),
+        sheets: ordered.map((s) => s.id).join(","),
         from: range.from || undefined,
         to: range.to || undefined,
       });
-      setLastDownloaded(`${filename} (${ordered.length} ส่วน)`);
+      setLastDownloaded(`${filename} (${ordered.length} ชีต)`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "ส่งออกไฟล์ที่เลือกไม่สำเร็จ");
     } finally {
@@ -405,15 +543,15 @@ export default function ExportsPage() {
             <CardHeader className="flex flex-col gap-3 pb-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="space-y-1">
                 <CardTitle className="flex flex-wrap items-center gap-2 text-base">
-                  เลือกส่วนที่ต้องการส่งออก
+                  เลือกรายการที่ต้องการส่งออก (1 ชีต = 1 ช่อง)
                   <Badge variant="secondary" className="tabular-nums">
-                    เลือกแล้ว {selected.length}/{MODULES.length}
+                    เลือกแล้ว {selected.length}/{CUSTOM_SHEETS.length}
                   </Badge>
                 </CardTitle>
                 <CardDescription className="text-xs">
                   {format === "json"
-                    ? "ส่งออกเป็น JSON จะรวมทุกส่วนที่เลือกไว้ในไฟล์เดียว"
-                    : "ส่งออกเป็น Excel (.xlsx) จะรวมทุกส่วนที่เลือกไว้ในไฟล์เดียว แยกแท็บ (ชีต) ให้อัตโนมัติ"}
+                    ? "ส่งออกเป็น JSON จะรวมเฉพาะรายการที่ติ๊กไว้ในไฟล์เดียว"
+                    : "ส่งออกเป็น Excel (.xlsx) จะรวมเฉพาะชีตที่ติ๊กไว้ในไฟล์เดียว พร้อมหน้าสรุปรวม"}
                 </CardDescription>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -421,7 +559,7 @@ export default function ExportsPage() {
                   type="button"
                   variant="outline"
                   size="sm"
-                  onClick={() => setSelected(MODULES.map((m) => m.id))}
+                  onClick={() => setSelected(CUSTOM_SHEETS.map((s) => s.id))}
                 >
                   เลือกทั้งหมด
                 </Button>
@@ -436,31 +574,34 @@ export default function ExportsPage() {
               </div>
             </CardHeader>
             <CardContent className="space-y-5">
-              {[
-                { key: "core", label: "ข้อมูลหลัก", items: CORE_MODULES },
-                { key: "reports", label: "รายงานสรุป", items: REPORT_MODULES },
-              ].map((group) => {
-                const groupIds = group.items.map((m) => m.id);
+              {CUSTOM_SHEET_GROUPS.map((group) => {
+                const items = CUSTOM_SHEETS.filter((s) => s.group === group.id);
+                const groupIds = items.map((s) => s.id);
                 const allChecked = groupIds.every((id) => selected.includes(id));
                 return (
-                  <div key={group.key} className="space-y-2.5">
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-sm font-semibold text-foreground">{group.label}</h3>
+                  <div key={group.id} className="space-y-2.5">
+                    <div className="flex items-center justify-between border-b pb-1.5">
+                      <h3 className="text-sm font-semibold text-foreground">
+                        {group.label}{" "}
+                        <span className="text-xs font-normal text-muted-foreground">
+                          ({groupIds.filter((id) => selected.includes(id)).length}/{items.length})
+                        </span>
+                      </h3>
                       <button
                         type="button"
                         onClick={() => toggleGroup(groupIds)}
-                        className="text-xs font-medium text-primary hover:underline"
+                        className="text-xs text-primary hover:underline"
                       >
-                        {allChecked ? "ยกเลิกกลุ่มนี้" : "เลือกทั้งกลุ่ม"}
+                        {allChecked ? "ยกเลิกหมวดนี้" : "เลือกทั้งหมวด"}
                       </button>
                     </div>
                     <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-                      {group.items.map((mod) => {
-                        const checked = selected.includes(mod.id);
+                      {items.map((sheet) => {
+                        const checked = selected.includes(sheet.id);
                         return (
                           <label
-                            key={mod.id}
-                            htmlFor={`export-check-${mod.id}`}
+                            key={sheet.id}
+                            htmlFor={`export-check-${sheet.id}`}
                             className={cn(
                               "flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors",
                               checked
@@ -469,18 +610,18 @@ export default function ExportsPage() {
                             )}
                           >
                             <input
-                              id={`export-check-${mod.id}`}
+                              id={`export-check-${sheet.id}`}
                               type="checkbox"
                               checked={checked}
-                              onChange={() => toggleModule(mod.id)}
+                              onChange={() => toggleModule(sheet.id)}
                               className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
                             />
                             <div className="min-w-0 space-y-1">
                               <p className="text-sm font-medium leading-snug text-foreground">
-                                {mod.title}
+                                {sheet.title}
                               </p>
                               <p className="text-[11px] leading-relaxed text-muted-foreground">
-                                {mod.sheets}
+                                {sheet.description}
                               </p>
                             </div>
                           </label>
