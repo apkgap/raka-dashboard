@@ -529,6 +529,27 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
     };
     const SpeechRec = w.SpeechRecognition ?? w.webkitSpeechRecognition;
     if (SpeechRec) {
+      // Request mic permission via getUserMedia first so browsers reliably show
+      // the native "Allow Microphone" popup instead of failing with not-allowed.
+      if (navigator.mediaDevices?.getUserMedia) {
+        try {
+          const permStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          permStream.getTracks().forEach((t) => t.stop());
+        } catch (err) {
+          const name = err instanceof Error ? err.name : "";
+          if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+            setError(
+              "เบราว์เซอร์บล็อกไมโครโฟนอยู่ (กดอนุญาตผ่านโค้ดแทนไม่ได้ตามระบบความปลอดภัย) — กดไอคอนตั้งค่าข้างช่อง URL แล้วเปลี่ยน Microphone เป็น Allow แล้วลองกดไมค์อีกครั้งครับ",
+            );
+          } else if (name === "NotFoundError" || name === "DevicesNotFoundError") {
+            setError("ไม่พบไมโครโฟนบนอุปกรณ์นี้ กรุณาตรวจสอบการเชื่อมต่อไมค์");
+          } else {
+            setError("ไม่สามารถเปิดไมโครโฟนได้ กรุณาตรวจสอบสิทธิ์ไมค์ในเบราว์เซอร์");
+          }
+          return;
+        }
+      }
+
       try {
         const rec = new SpeechRec();
         const baseText = input.trim() ? `${input.trim()} ` : "";
