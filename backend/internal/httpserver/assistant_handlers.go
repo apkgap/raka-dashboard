@@ -348,10 +348,17 @@ func (s *Server) handleAssistantChat(w http.ResponseWriter, r *http.Request) {
 			break
 		}
 		parts := gemResp.Candidates[0].Content.Parts
-		contents = append(contents, map[string]any{
-			"role":  "model",
-			"parts": parts,
-		})
+		if len(gemResp.Candidates[0].RawParts) > 0 {
+			contents = append(contents, map[string]any{
+				"role":  "model",
+				"parts": gemResp.Candidates[0].RawParts,
+			})
+		} else {
+			contents = append(contents, map[string]any{
+				"role":  "model",
+				"parts": parts,
+			})
+		}
 
 		var fnCalls []geminiFunctionCall
 		var texts []string
@@ -359,7 +366,7 @@ func (s *Server) handleAssistantChat(w http.ResponseWriter, r *http.Request) {
 			if p.FunctionCall != nil {
 				fnCalls = append(fnCalls, *p.FunctionCall)
 			}
-			if strings.TrimSpace(p.Text) != "" {
+			if !p.Thought && strings.TrimSpace(p.Text) != "" {
 				texts = append(texts, strings.TrimSpace(p.Text))
 			}
 		}
@@ -842,8 +849,10 @@ type geminiFunctionCall struct {
 }
 
 type geminiPart struct {
-	Text         string              `json:"text,omitempty"`
-	FunctionCall *geminiFunctionCall `json:"functionCall,omitempty"`
+	Text             string              `json:"text,omitempty"`
+	Thought          bool                `json:"thought,omitempty"`
+	ThoughtSignature string              `json:"thoughtSignature,omitempty"`
+	FunctionCall     *geminiFunctionCall `json:"functionCall,omitempty"`
 }
 
 type geminiResponse struct {
@@ -851,6 +860,7 @@ type geminiResponse struct {
 		Content struct {
 			Parts []geminiPart `json:"parts"`
 		} `json:"content"`
+		RawParts []json.RawMessage `json:"-"`
 	} `json:"candidates"`
 	Error *struct {
 		Message string `json:"message"`
@@ -894,6 +904,20 @@ func callGeminiAPI(ctx context.Context, apiKey, model, systemPrompt string, cont
 	var parsed geminiResponse
 	if err := json.Unmarshal(raw, &parsed); err != nil {
 		return nil, fmt.Errorf("gemini decode error: %w", err)
+	}
+	var rawEnvelope struct {
+		Candidates []struct {
+			Content struct {
+				Parts []json.RawMessage `json:"parts"`
+			} `json:"content"`
+		} `json:"candidates"`
+	}
+	if json.Unmarshal(raw, &rawEnvelope) == nil {
+		for i := range parsed.Candidates {
+			if i < len(rawEnvelope.Candidates) {
+				parsed.Candidates[i].RawParts = rawEnvelope.Candidates[i].Content.Parts
+			}
+		}
 	}
 	if parsed.Error != nil && parsed.Error.Message != "" {
 		return nil, fmt.Errorf("Gemini API: %s", parsed.Error.Message)
