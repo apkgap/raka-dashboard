@@ -320,6 +320,7 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
   const [error, setError] = useState<string | null>(null);
 
   const recorderRef = useRef<MediaRecorder | null>(null);
+  const recognitionRef = useRef<{ stop: () => void } | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const logRef = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
@@ -485,31 +486,117 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
 
   async function toggleRecording() {
     if (recording) {
-      recorderRef.current?.stop();
+      if (recognitionRef.current) {
+        recognitionRef.current.stop();
+        recognitionRef.current = null;
+      }
+      if (recorderRef.current && recorderRef.current.state !== "inactive") {
+        recorderRef.current.stop();
+      }
       setRecording(false);
       return;
     }
     setError(null);
+
+    if (typeof window === "undefined") return;
+    if (!window.isSecureContext) {
+      setError("เบราว์เซอร์บล็อกไมโครโฟนบน HTTP — กรุณาเปิดผ่าน HTTPS หรือ http://localhost:3100");
+      return;
+    }
+
+    // Prefer live browser Speech-to-Text (th-TH) so voice works across ALL providers.
+    const w = window as unknown as {
+      SpeechRecognition?: new () => {
+        lang: string;
+        interimResults: boolean;
+        continuous: boolean;
+        onresult: ((ev: { results: ArrayLike<{ 0: { transcript: string }; isFinal: boolean }> }) => void) | null;
+        onerror: ((ev: { error: string }) => void) | null;
+        onend: (() => void) | null;
+        start: () => void;
+        stop: () => void;
+      };
+      webkitSpeechRecognition?: new () => {
+        lang: string;
+        interimResults: boolean;
+        continuous: boolean;
+        onresult: ((ev: { results: ArrayLike<{ 0: { transcript: string }; isFinal: boolean }> }) => void) | null;
+        onerror: ((ev: { error: string }) => void) | null;
+        onend: (() => void) | null;
+        start: () => void;
+        stop: () => void;
+      };
+    };
+    const SpeechRec = w.SpeechRecognition ?? w.webkitSpeechRecognition;
+    if (SpeechRec) {
+      try {
+        const rec = new SpeechRec();
+        const baseText = input.trim() ? `${input.trim()} ` : "";
+        rec.lang = "th-TH";
+        rec.interimResults = true;
+        rec.continuous = true;
+        rec.onresult = (ev) => {
+          let spoken = "";
+          for (let i = 0; i < ev.results.length; i += 1) {
+            spoken += ev.results[i][0]?.transcript ?? "";
+          }
+          setInput(`${baseText}${spoken.trim()}`);
+        };
+        rec.onerror = (ev) => {
+          recognitionRef.current = null;
+          setRecording(false);
+          if (ev.error === "not-allowed" || ev.error === "service-not-allowed") {
+            setError("ยังไม่ได้อนุญาตสิทธิ์ไมโครโฟน — กดไอคอนรูปแม่กุญแจ/ตั้งค่าข้างช่อง URL แล้วเลือก Allow Microphone");
+          } else if (ev.error === "audio-capture") {
+            setError("ไม่พบไมโครโฟนบนอุปกรณ์นี้ กรุณาตรวจสอบการเชื่อมต่อไมค์");
+          } else if (ev.error !== "aborted" && ev.error !== "no-speech") {
+            setError(`ไม่สามารถรับเสียงได้ (${ev.error})`);
+          }
+        };
+        rec.onend = () => {
+          recognitionRef.current = null;
+          setRecording(false);
+          field.current?.focus();
+        };
+        recognitionRef.current = rec;
+        rec.start();
+        setRecording(true);
+        return;
+      } catch {
+        recognitionRef.current = null;
+      }
+    }
+
+    // Fallback to MediaRecorder direct audio (Gemini).
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+      setError("เบราว์เซอร์นี้ไม่รองรับการอัดเสียง กรุณาใช้ Chrome, Edge หรือ Safari เวอร์ชันล่าสุด");
+      return;
+    }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const mimeType = MediaRecorder.isTypeSupported("audio/webm")
         ? "audio/webm"
-        : "audio/mp4";
-      const recorder = new MediaRecorder(stream, { mimeType });
+        : MediaRecorder.isTypeSupported("audio/mp4")
+          ? "audio/mp4"
+          : "";
+      const recorder = mimeType
+        ? new MediaRecorder(stream, { mimeType })
+        : new MediaRecorder(stream);
+      const finalMime = recorder.mimeType || mimeType || "audio/webm";
       chunksRef.current = [];
       recorder.ondataavailable = (ev) => {
         if (ev.data.size > 0) chunksRef.current.push(ev.data);
       };
       recorder.onstop = async () => {
         stream.getTracks().forEach((t) => t.stop());
-        const blob = new Blob(chunksRef.current, { type: mimeType });
+        const blob = new Blob(chunksRef.current, { type: finalMime });
         const reader = new FileReader();
         reader.onloadend = () => {
           const dataUrl = String(reader.result ?? "");
           const base64 = dataUrl.includes(",") ? dataUrl.split(",")[1] : "";
           if (base64) {
             void sendToAssistant("", {
-              mime_type: mimeType,
+              mime_type: finalMime,
               data_base64: base64,
             });
           }
@@ -519,8 +606,15 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
       recorderRef.current = recorder;
       recorder.start();
       setRecording(true);
-    } catch {
-      setError("ไม่สามารถเปิดไมโครโฟนได้ กรุณาอนุญาตสิทธิ์ไมค์ในเบราว์เซอร์");
+    } catch (err) {
+      const name = err instanceof Error ? err.name : "";
+      if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+        setError("ยังไม่ได้อนุญาตสิทธิ์ไมโครโฟน — กดตั้งค่าข้างช่อง URL แล้วเลือก Allow Microphone");
+      } else if (name === "NotFoundError" || name === "DevicesNotFoundError") {
+        setError("ไม่พบไมโครโฟนบนอุปกรณ์นี้ กรุณาตรวจสอบการเชื่อมต่อไมค์");
+      } else {
+        setError("ไม่สามารถเปิดไมโครโฟนได้ กรุณาตรวจสอบสิทธิ์ไมค์ในเบราว์เซอร์");
+      }
     }
   }
 
@@ -843,9 +937,9 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
               type="button"
               variant={recording ? "destructive" : "ghost"}
               size="icon"
-              disabled={!recording && (locked || configured !== true)}
+              disabled={!recording && (busy || loadingConv || confirmBusyId !== null || deletingConvId !== null)}
               onClick={() => void toggleRecording()}
-              aria-label={recording ? "หยุดอัดเสียง" : "พูดสั่งงานด้วยไมโครโฟน"}
+              aria-label={recording ? "หยุดรับเสียง" : "พูดสั่งงานด้วยไมโครโฟน"}
               className="h-10 w-10 shrink-0"
             >
               {recording ? (
@@ -890,7 +984,7 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
             role="status"
           >
             <RiShieldCheckLine className="size-4 shrink-0" />
-            {recording ? "กำลังอัดเสียง กดหยุดเพื่อส่ง" : "คุณต้องยืนยันก่อนบันทึกทุกครั้ง"}
+            {recording ? "กำลังฟังเสียงภาษาไทย... พูดเสร็จแล้วกดหยุด" : "คุณต้องยืนยันก่อนบันทึกทุกครั้ง"}
           </p>
         </form>
       </div>
