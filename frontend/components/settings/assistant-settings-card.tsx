@@ -454,7 +454,7 @@ export function AssistantSettingsCard() {
                       className="flex w-full items-center justify-between gap-1 rounded-lg border border-transparent px-3 py-2.5 text-left outline-offset-2 hover:bg-muted focus-visible:outline-ring aria-pressed:border-primary/25 aria-pressed:bg-primary aria-pressed:text-primary-foreground"
                     >
                       <span>
-                        <span className="block text-sm font-semibold">
+                        <span className="block text-sm font-normal">
                           {item.label}
                         </span>
                         <span
