@@ -29,7 +29,7 @@ export function PosProductPicker({
   const [error, setError] = useState<string | null>(null);
 
   const debouncedQuery = useDebouncedValue(query);
-  const searching = debouncedQuery.trim() !== "";
+  const searching = query.trim() !== "" && debouncedQuery.trim() !== "";
 
   useEffect(() => {
     if (disabled || !searching) {
@@ -76,22 +76,22 @@ export function PosProductPicker({
 
   return (
     <div id="pos-product-picker-div-1" data-testid="pos-product-picker-div-1" className="space-y-2">
-      <div id="pos-product-picker-div-2" data-testid="pos-product-picker-div-2" className="flex flex-col gap-2 sm:flex-row sm:items-start">
+      <div id="pos-product-picker-div-2" data-testid="pos-product-picker-div-2" className="flex items-start gap-2">
         <div id="pos-product-picker-div-3" data-testid="pos-product-picker-div-3" className="min-w-0 flex-1">
           <SearchInput
             value={query}
             onChange={setQuery}
-            placeholder="ค้นหาชื่อสินค้า SKU หรือรุ่น"
+            placeholder="ค้นหาสินค้า หรือ SKU"
             ariaLabel="ค้นหาสินค้าเพื่อเพิ่มในออเดอร์"
           />
         </div>
-        <div id="pos-product-picker-div-4" data-testid="pos-product-picker-div-4" className="flex w-full sm:w-auto sm:shrink-0 [&>*]:w-full sm:[&>*]:w-auto">
+        <div id="pos-product-picker-div-4" data-testid="pos-product-picker-div-4" className="flex shrink-0 max-sm:[&>button]:w-11 max-sm:[&>button]:px-0 max-sm:[&>button]:text-[0px] max-sm:[&>button]:gap-0">
           {action}
         </div>
       </div>
 
       {!searching && (
-        <p id="pos-product-picker-p-1" data-testid="pos-product-picker-p-1" className="text-xs text-muted-foreground">
+        <p id="pos-product-picker-p-1" data-testid="pos-product-picker-p-1" className="hidden text-xs text-muted-foreground sm:block">
           แสดงเฉพาะสินค้าสถานะเปิดขาย ผลการค้นหาสูงสุด {RESULT_LIMIT} รายการ
         </p>
       )}

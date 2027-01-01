@@ -7,10 +7,12 @@ import { productImageUrl } from "@/lib/media";
 import { cn } from "@/lib/utils";
 
 export function ProductThumb({
+  id,
   path,
   name,
   size = "sm",
 }: {
+  id?: string;
   path: string | null;
   name: string;
   size?: "sm" | "lg";
@@ -21,7 +23,7 @@ export function ProductThumb({
 
   if (!src || broken) {
     return (
-      <div id="products-product-thumb-div-1" data-testid="products-product-thumb-div-1"
+      <div id={id ?? "products-product-thumb-div-1"} data-testid="products-product-thumb-div-1"
         className={cn(
           box,
           "flex shrink-0 items-center justify-center overflow-hidden rounded-md border border-dashed border-border bg-muted/40 text-muted-foreground/70",
@@ -38,7 +40,7 @@ export function ProductThumb({
     // A fixed-size thumbnail: next/image needs remote allow-listing and these
     // files are already compressed webp served by our own API.
     // eslint-disable-next-line @next/next/no-img-element
-    <img id="products-product-thumb-img-1" data-testid="products-product-thumb-img-1"
+    <img id={id ?? "products-product-thumb-img-1"} data-testid="products-product-thumb-img-1"
       src={src}
       alt={name}
       loading="lazy"

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { RiUserFollowLine } from "@remixicon/react";
+
 
 import { getCustomers } from "@/lib/api/customers";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
@@ -115,15 +115,16 @@ export function PosCustomerPicker({
 
     return (
       <div id="pos-customer-picker-div-1" data-testid="pos-customer-picker-div-1" className="space-y-3">
-        <div id="pos-customer-picker-div-2" data-testid="pos-customer-picker-div-2" className="flex flex-col gap-3 rounded-lg border bg-muted/30 p-3 sm:flex-row sm:items-start sm:justify-between">
-          <div id="pos-customer-picker-div-3" data-testid="pos-customer-picker-div-3" className="min-w-0 space-y-1">
+        <div id="pos-customer-picker-div-2" data-testid="pos-customer-picker-div-2" className="flex items-center gap-2">
+          <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-[#dce5d2] font-semibold text-[#1f3826] dark:bg-[#324635] dark:text-[#f0e3c2]">{value.name.trim().slice(0,1)}</span>
+          <div id="pos-customer-picker-div-3" data-testid="pos-customer-picker-div-3" className="min-w-0 flex-1 space-y-1 break-words">
             <div id="pos-customer-picker-div-4" data-testid="pos-customer-picker-div-4" className="flex flex-wrap items-center gap-2">
-              <RiUserFollowLine data-testid="pos-customer-picker-RiUserFollowLine-1" id="pos-customer-picker-RiUserFollowLine-1" className="h-4 w-4 text-muted-foreground" />
-              <span id="pos-customer-picker-span-1" data-testid="pos-customer-picker-span-1" className="font-medium">{value.name}</span>
+
+              <span id="pos-customer-picker-span-1" data-testid="pos-customer-picker-span-1" className="font-medium [overflow-wrap:anywhere]">{value.name}</span>
               <MembershipTierBadge tier={tier} />
               <CustomerFlagBadge flag={value.flag} />
             </div>
-            <p id="pos-customer-picker-p-1" data-testid="pos-customer-picker-p-1" className="text-xs text-muted-foreground">
+            <p id="pos-customer-picker-p-1" data-testid="pos-customer-picker-p-1" className="text-xs text-muted-foreground max-sm:hidden">
               {value.phone ?? "ไม่มีเบอร์โทร"} · {formatCount(value.orders_count)}{" "}
               ออเดอร์ · {formatTHB(value.revenue_satang)}
               {value.last_purchase_on
@@ -131,8 +132,8 @@ export function PosCustomerPicker({
                 : ""}
             </p>
           </div>
-          <div id="pos-customer-picker-div-6" data-testid="pos-customer-picker-div-6" className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:shrink-0">
-            {action}
+          <div id="pos-customer-picker-div-6" data-testid="pos-customer-picker-div-6" className="flex shrink-0 flex-wrap items-center gap-2">
+            <div className="hidden sm:block">{action}</div>
             <Button data-testid="pos-customer-picker-Button-1" id="pos-customer-picker-Button-1" className="pos-customer-picker-Button-1"
               type="button"
               variant="outline"
@@ -148,7 +149,8 @@ export function PosCustomerPicker({
           </div>
         </div>
 
-        <ConditionChips conditions={conditions} />
+        {value.phone && <p className="text-xs text-muted-foreground sm:hidden">{value.phone} · {formatCount(value.orders_count)} ออเดอร์ · {formatTHB(value.revenue_satang)}</p>}
+        {conditions.some(c => c.code || c.value) && <ConditionChips conditions={conditions} />}
       </div>
     );
   }
