@@ -119,6 +119,13 @@ export const navItems: NavItem[] = [
     href: "/settings",
     icon: RiSettings3Line,
     roles: ["owner", "admin"],
+    children: [
+      { title: "รับชำระเงิน", href: "/settings?tab=payment" },
+      { title: "บัญชีและสิทธิ์", href: "/settings?tab=account" },
+      { title: "ผู้ช่วย AI", href: "/settings?tab=assistant" },
+      { title: "เงื่อนไขลูกค้า", href: "/settings?tab=conditions" },
+      { title: "คุณภาพข้อมูล", href: "/settings?tab=quality" },
+    ],
   },
   {
     title: "เครื่องมือ",

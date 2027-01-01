@@ -6,6 +6,7 @@ import {
   RiArrowRightSLine,
   RiErrorWarningLine,
   RiRefreshLine,
+  RiRobot2Line,
 } from "@remixicon/react";
 
 import { getDimensions } from "@/lib/api/dimensions";
@@ -729,9 +730,14 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
                         </Badge>
                       )}
                       {order.created_by_ai && (
-                        <Badge id={`orders-card-ai-${order.id}`} variant="outline" className="shrink-0 border-primary/35 bg-primary/10 px-1.5 py-0 text-[10px] font-normal text-primary">
-                          AI
-                        </Badge>
+                        <span
+                          id={`orders-card-ai-${order.id}`}
+                          title="สร้างโดยผู้ช่วย AI"
+                          aria-label="สร้างโดยผู้ช่วย AI"
+                          className="inline-flex shrink-0 items-center text-primary"
+                        >
+                          <RiRobot2Line className="h-3.5 w-3.5" aria-hidden />
+                        </span>
                       )}
                     </span>
                     <span id={`orders-card-rev-${order.id}`} data-testid="orders-card-rev" className="shrink-0 whitespace-nowrap text-xs font-semibold tabular-nums text-foreground">
@@ -915,9 +921,14 @@ export function OrdersScreen({ scope }: { scope: "range" | "all" }) {
                         </Badge>
                       )}
                       {order.created_by_ai && (
-                        <Badge id={`orders-row-ai-${order.id}`} variant="outline" className="ml-1.5 border-primary/35 bg-primary/10 px-1.5 py-0 text-[10px] font-normal text-primary">
-                          AI
-                        </Badge>
+                        <span
+                          id={`orders-row-ai-${order.id}`}
+                          title="สร้างโดยผู้ช่วย AI"
+                          aria-label="สร้างโดยผู้ช่วย AI"
+                          className="ml-1.5 inline-flex items-center align-middle text-primary"
+                        >
+                          <RiRobot2Line className="h-3.5 w-3.5" aria-hidden />
+                        </span>
                       )}
                     </TableCell>
                     <TableCell data-testid="orders-orders-screen-TableCell-4" id={`orders-orders-screen-TableCell-4-${order.id}`} className="hidden whitespace-nowrap text-muted-foreground md:table-cell">

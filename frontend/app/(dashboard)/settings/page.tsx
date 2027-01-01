@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 
 import { useAuthStore } from "@/stores/auth";
 import type { Role } from "@/types/api";
@@ -30,18 +31,19 @@ function isSettingsTab(value: string | null): value is SettingsTab {
   return SETTINGS_TABS.some((tab) => tab.id === value);
 }
 
-export default function SettingsPage() {
+function SettingsPageInner() {
+  const searchParams = useSearchParams();
   const role = useAuthStore((state) => state.user?.role);
   const allowed = !!role && SETTINGS_ROLES.includes(role);
   const [tab, setTab] = useState<SettingsTab>("payment");
 
-  // The tab lives in the URL so a refresh or a shared link opens the same block.
+  // The tab lives in the URL so a refresh, shared link, or sidebar submenu click opens the same block.
   useEffect(() => {
-    const initial = new URLSearchParams(window.location.search).get("tab");
-    if (isSettingsTab(initial)) {
-      setTab(initial);
+    const requested = searchParams.get("tab");
+    if (isSettingsTab(requested)) {
+      setTab(requested);
     }
-  }, []);
+  }, [searchParams]);
 
   function selectTab(next: string) {
     if (!isSettingsTab(next)) {
@@ -102,5 +104,13 @@ export default function SettingsPage() {
         </TabsContent>
       </Tabs>
     </div>
+  );
+}
+
+export default function SettingsPage() {
+  return (
+    <Suspense fallback={null}>
+      <SettingsPageInner />
+    </Suspense>
   );
 }

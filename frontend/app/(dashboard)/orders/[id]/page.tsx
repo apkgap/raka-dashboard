@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { RiEditLine, RiExternalLinkLine, RiFileList3Line, RiQrCodeLine, RiRefreshLine } from "@remixicon/react";
+import { RiEditLine, RiExternalLinkLine, RiFileList3Line, RiQrCodeLine, RiRefreshLine, RiRobot2Line } from "@remixicon/react";
 
 import { getDimensions } from "@/lib/api/dimensions";
 import { getOrder } from "@/lib/api/orders";
@@ -240,13 +240,14 @@ export default function OrderDetailPage() {
         actions={
           <>
             {order?.created_by_ai && (
-              <Badge
+              <span
                 id="orders-id-ai-badge"
-                variant="outline"
-                className="border-primary/35 bg-primary/10 px-2 py-0.5 text-xs font-normal text-primary"
+                title="สร้างโดยผู้ช่วย AI"
+                aria-label="สร้างโดยผู้ช่วย AI"
+                className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-primary/30 bg-primary/10 text-primary"
               >
-                AI
-              </Badge>
+                <RiRobot2Line className="h-3.5 w-3.5" aria-hidden />
+              </span>
             )}
             {order?.is_personal && (
               <Badge
