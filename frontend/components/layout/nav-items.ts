@@ -60,6 +60,10 @@ export const navItems: NavItem[] = [
     href: "/products",
     icon: RiInboxLine,
     roles: ["owner", "admin", "manager", "viewer"],
+    children: [
+      { title: "รายการสินค้า", href: "/products" },
+      { title: "เพิ่มสินค้า", href: "/products/new" },
+    ],
   },
   {
     title: "รับชำระ",

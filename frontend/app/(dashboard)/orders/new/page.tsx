@@ -43,6 +43,7 @@ import { LoadError } from "@/components/dashboard/load-error";
 import { NoAccess } from "@/components/dashboard/no-access";
 import { PageHeader } from "@/components/layout/page-header";
 import { CreateProductSheet } from "@/components/products/product-create-sheet";
+import { SkuLabelScanner } from "@/components/products/sku-label-scanner";
 import { PosCustomerPicker } from "@/components/pos/customer-picker";
 import { PosField } from "@/components/pos/pos-field";
 import { PosOrderLines } from "@/components/pos/order-lines";
@@ -934,6 +935,28 @@ export default function NewOrderPage() {
                   rowErrors={fieldErrors.rows}
                   onChange={handleLineChange}
                   onRemove={handleRemoveLine}
+                />
+              </CardContent>
+            </Card>
+
+            <Card id="pos-sku-scan-card" data-testid="pos-sku-scan-card">
+              <CardContent id="pos-sku-scan-content" className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div id="pos-sku-scan-meta" className="space-y-0.5">
+                  <p id="pos-sku-scan-title" className="text-sm font-semibold">
+                    สแกนฉลาก SKU เพิ่มสินค้า
+                  </p>
+                  <p id="pos-sku-scan-desc" className="text-xs text-muted-foreground">
+                    อ่านรหัส SKU จากสติ๊กเกอร์เพื่อเพิ่มเข้าออเดอร์นี้ (คนละส่วนกับรูปถ่ายหลักฐานสินค้า)
+                  </p>
+                </div>
+                <SkuLabelScanner
+                  mode="select-product"
+                  triggerLabel="สแกนฉลาก SKU"
+                  triggerVariant="outline"
+                  triggerSize="sm"
+                  triggerClassName="shrink-0 gap-1.5"
+                  disabled={saving}
+                  onSelectProduct={handleAddProduct}
                 />
               </CardContent>
             </Card>

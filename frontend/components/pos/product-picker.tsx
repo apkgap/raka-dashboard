@@ -9,7 +9,6 @@ import { formatTHB } from "@/lib/format";
 import type { ProductListItem } from "@/types/api";
 import { StockBadge } from "@/components/products/product-badges";
 import { SearchInput } from "@/components/dashboard/search-input";
-import { SkuLabelScanner } from "@/components/products/sku-label-scanner";
 import { Badge } from "@/components/ui/badge";
 
 const RESULT_LIMIT = 8;
@@ -64,16 +63,8 @@ export function PosProductPicker({
         <div
           id="pos-product-picker-div-4"
           data-testid="pos-product-picker-div-4"
-          className="flex shrink-0 items-center gap-1.5 max-sm:[&>button]:w-11 max-sm:[&>button]:px-0 max-sm:[&>button]:text-[0px] max-sm:[&>button]:gap-0"
+          className="flex shrink-0 max-sm:[&>button]:w-11 max-sm:[&>button]:px-0 max-sm:[&>button]:text-[0px] max-sm:[&>button]:gap-0"
         >
-          <SkuLabelScanner
-            mode="select-product"
-            triggerLabel="สแกนฉลาก"
-            triggerSize="default"
-            triggerClassName="h-9 gap-1.5"
-            disabled={disabled}
-            onSelectProduct={onAdd}
-          />
           {action}
         </div>
       </div>
