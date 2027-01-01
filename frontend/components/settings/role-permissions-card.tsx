@@ -93,45 +93,85 @@ export function RolePermissionsCard() {
         </CardDescription>
       </CardHeader>
       <CardContent data-testid="settings-role-permissions-card-CardContent-1" id="settings-role-permissions-card-CardContent-1" className="space-y-3">
-        <Table data-testid="settings-role-permissions-card-Table-1" id="settings-role-permissions-card-Table-1" className="settings-role-permissions-card-Table-1">
-          <TableHeader data-testid="settings-role-permissions-card-TableHeader-1" id="settings-role-permissions-card-TableHeader-1" className="settings-role-permissions-card-TableHeader-1">
-            <TableRow data-testid="settings-role-permissions-card-TableRow-1" id="settings-role-permissions-card-TableRow-1" className="settings-role-permissions-card-TableRow-1">
-              <TableHead data-testid="settings-role-permissions-card-TableHead-1" id="settings-role-permissions-card-TableHead-1" className="settings-role-permissions-card-TableHead-1">บทบาท</TableHead>
-              <TableHead data-testid="settings-role-permissions-card-TableHead-2" id="settings-role-permissions-card-TableHead-2" className="settings-role-permissions-card-TableHead-2">อ่านข้อมูล</TableHead>
-              <TableHead data-testid="settings-role-permissions-card-TableHead-3" id="settings-role-permissions-card-TableHead-3" className="settings-role-permissions-card-TableHead-3">เพิ่ม / แก้ไข</TableHead>
-              <TableHead data-testid="settings-role-permissions-card-TableHead-del" id="settings-role-permissions-card-TableHead-del" className="whitespace-nowrap">ลบข้อมูล</TableHead>
-              <TableHead data-testid="settings-role-permissions-card-TableHead-4" id="settings-role-permissions-card-TableHead-4" className="settings-role-permissions-card-TableHead-4">เห็นต้นทุน / กำไร</TableHead>
-              <TableHead data-testid="settings-role-permissions-card-TableHead-5" id="settings-role-permissions-card-TableHead-5" className="settings-role-permissions-card-TableHead-5">หน้าจอที่เปิดให้</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody data-testid="settings-role-permissions-card-TableBody-1" id="settings-role-permissions-card-TableBody-1" className="settings-role-permissions-card-TableBody-1">
-            {rows.map((row) => (
-              <TableRow data-testid="settings-role-permissions-card-TableRow-2" id={`settings-role-permissions-card-TableRow-2-${row.role}`} className="settings-role-permissions-card-TableRow-2" key={row.role}>
-                <TableCell data-testid="settings-role-permissions-card-TableCell-1" id={`settings-role-permissions-card-TableCell-1-${row.role}`} className="whitespace-nowrap">
-                  <span id={`settings-role-permissions-card-span-1-${row.role}`} data-testid="settings-role-permissions-card-span-1" className="font-medium">{ROLE_LABELS[row.role]}</span>
-                  <span id={`settings-role-permissions-card-span-2-${row.role}`} data-testid="settings-role-permissions-card-span-2" className="ml-2 font-mono text-xs text-muted-foreground">
-                    {row.role}
-                  </span>
-                </TableCell>
-                <TableCell data-testid="settings-role-permissions-card-TableCell-2" id={`settings-role-permissions-card-TableCell-2-${row.role}`} className="settings-role-permissions-card-TableCell-2">
+        {/* Mobile & Tablet card list */}
+        <div id="settings-role-permissions-mobile" className="space-y-2.5 md:hidden">
+          {rows.map((row) => (
+            <div
+              id={`settings-role-permissions-card-item-${row.role}`}
+              key={row.role}
+              className="space-y-2.5 rounded-lg border bg-card p-3.5"
+            >
+              <div id={`settings-role-permissions-card-head-${row.role}`} className="flex flex-wrap items-center gap-2">
+                <span className="font-medium">{ROLE_LABELS[row.role]}</span>
+                <span className="font-mono text-xs text-muted-foreground">{row.role}</span>
+              </div>
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                <div className="flex items-center justify-between gap-2 rounded-md bg-muted/40 px-2.5 py-1.5">
+                  <span className="text-muted-foreground">อ่านข้อมูล</span>
                   <PermissionMark allowed={row.read} />
-                </TableCell>
-                <TableCell data-testid="settings-role-permissions-card-TableCell-3" id={`settings-role-permissions-card-TableCell-3-${row.role}`} className="settings-role-permissions-card-TableCell-3">
+                </div>
+                <div className="flex items-center justify-between gap-2 rounded-md bg-muted/40 px-2.5 py-1.5">
+                  <span className="text-muted-foreground">เพิ่ม / แก้ไข</span>
                   <PermissionMark allowed={row.write} />
-                </TableCell>
-                <TableCell data-testid="settings-role-permissions-card-TableCell-del" id={`settings-role-permissions-card-TableCell-del-${row.role}`} className="whitespace-nowrap">
+                </div>
+                <div className="flex items-center justify-between gap-2 rounded-md bg-muted/40 px-2.5 py-1.5">
+                  <span className="text-muted-foreground">ลบข้อมูล</span>
                   <PermissionMark allowed={row.del} />
-                </TableCell>
-                <TableCell data-testid="settings-role-permissions-card-TableCell-4" id={`settings-role-permissions-card-TableCell-4-${row.role}`} className="settings-role-permissions-card-TableCell-4">
+                </div>
+                <div className="flex items-center justify-between gap-2 rounded-md bg-muted/40 px-2.5 py-1.5">
+                  <span className="text-muted-foreground">ต้นทุน / กำไร</span>
                   <PermissionMark allowed={row.cost} />
-                </TableCell>
-                <TableCell data-testid="settings-role-permissions-card-TableCell-5" id={`settings-role-permissions-card-TableCell-5-${row.role}`} className="text-muted-foreground">
-                  {row.screens}
-                </TableCell>
+                </div>
+              </div>
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                {row.screens}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop table */}
+        <div id="settings-role-permissions-desktop" className="hidden overflow-x-auto md:block">
+          <Table data-testid="settings-role-permissions-card-Table-1" id="settings-role-permissions-card-Table-1" className="settings-role-permissions-card-Table-1">
+            <TableHeader data-testid="settings-role-permissions-card-TableHeader-1" id="settings-role-permissions-card-TableHeader-1" className="settings-role-permissions-card-TableHeader-1">
+              <TableRow data-testid="settings-role-permissions-card-TableRow-1" id="settings-role-permissions-card-TableRow-1" className="settings-role-permissions-card-TableRow-1">
+                <TableHead data-testid="settings-role-permissions-card-TableHead-1" id="settings-role-permissions-card-TableHead-1" className="settings-role-permissions-card-TableHead-1 whitespace-nowrap">บทบาท</TableHead>
+                <TableHead data-testid="settings-role-permissions-card-TableHead-2" id="settings-role-permissions-card-TableHead-2" className="settings-role-permissions-card-TableHead-2 whitespace-nowrap">อ่านข้อมูล</TableHead>
+                <TableHead data-testid="settings-role-permissions-card-TableHead-3" id="settings-role-permissions-card-TableHead-3" className="settings-role-permissions-card-TableHead-3 whitespace-nowrap">เพิ่ม / แก้ไข</TableHead>
+                <TableHead data-testid="settings-role-permissions-card-TableHead-del" id="settings-role-permissions-card-TableHead-del" className="whitespace-nowrap">ลบข้อมูล</TableHead>
+                <TableHead data-testid="settings-role-permissions-card-TableHead-4" id="settings-role-permissions-card-TableHead-4" className="settings-role-permissions-card-TableHead-4 whitespace-nowrap">เห็นต้นทุน / กำไร</TableHead>
+                <TableHead data-testid="settings-role-permissions-card-TableHead-5" id="settings-role-permissions-card-TableHead-5" className="settings-role-permissions-card-TableHead-5 whitespace-nowrap">หน้าจอที่เปิดให้</TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody data-testid="settings-role-permissions-card-TableBody-1" id="settings-role-permissions-card-TableBody-1" className="settings-role-permissions-card-TableBody-1">
+              {rows.map((row) => (
+                <TableRow data-testid="settings-role-permissions-card-TableRow-2" id={`settings-role-permissions-card-TableRow-2-${row.role}`} className="settings-role-permissions-card-TableRow-2" key={row.role}>
+                  <TableCell data-testid="settings-role-permissions-card-TableCell-1" id={`settings-role-permissions-card-TableCell-1-${row.role}`} className="whitespace-nowrap">
+                    <span id={`settings-role-permissions-card-span-1-${row.role}`} data-testid="settings-role-permissions-card-span-1" className="font-medium">{ROLE_LABELS[row.role]}</span>
+                    <span id={`settings-role-permissions-card-span-2-${row.role}`} data-testid="settings-role-permissions-card-span-2" className="ml-2 font-mono text-xs text-muted-foreground">
+                      {row.role}
+                    </span>
+                  </TableCell>
+                  <TableCell data-testid="settings-role-permissions-card-TableCell-2" id={`settings-role-permissions-card-TableCell-2-${row.role}`} className="settings-role-permissions-card-TableCell-2 whitespace-nowrap">
+                    <PermissionMark allowed={row.read} />
+                  </TableCell>
+                  <TableCell data-testid="settings-role-permissions-card-TableCell-3" id={`settings-role-permissions-card-TableCell-3-${row.role}`} className="settings-role-permissions-card-TableCell-3 whitespace-nowrap">
+                    <PermissionMark allowed={row.write} />
+                  </TableCell>
+                  <TableCell data-testid="settings-role-permissions-card-TableCell-del" id={`settings-role-permissions-card-TableCell-del-${row.role}`} className="whitespace-nowrap">
+                    <PermissionMark allowed={row.del} />
+                  </TableCell>
+                  <TableCell data-testid="settings-role-permissions-card-TableCell-4" id={`settings-role-permissions-card-TableCell-4-${row.role}`} className="settings-role-permissions-card-TableCell-4 whitespace-nowrap">
+                    <PermissionMark allowed={row.cost} />
+                  </TableCell>
+                  <TableCell data-testid="settings-role-permissions-card-TableCell-5" id={`settings-role-permissions-card-TableCell-5-${row.role}`} className="text-muted-foreground">
+                    {row.screens}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
 
         <div id="settings-role-permissions-card-div-1" data-testid="settings-role-permissions-card-div-1" className="space-y-1 text-xs text-muted-foreground">
           <p id="settings-role-permissions-card-p-1" className="settings-role-permissions-card-p-1" data-testid="settings-role-permissions-card-p-1">
