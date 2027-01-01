@@ -52,20 +52,23 @@ const PROVIDER_PRESETS: ProviderPreset[] = [
     id: "gemini",
     label: "Google Gemini",
     defaultBaseUrl: "",
-    defaultModel: "gemini-2.5-flash",
+    defaultModel: "gemini-3.5-flash-lite",
     baseUrlPlaceholder: "",
     apiKeyPlaceholder: "วางคีย์จาก Google AI Studio (AIza...)",
     envFallback: "GEMINI_API_KEY",
     models: [
       {
+        id: "gemini-3.5-flash-lite",
+        label: "gemini-3.5-flash-lite (แนะนำ · รุ่นใหม่ เร็วและประหยัด)",
+      },
+      {
         id: "gemini-2.5-flash",
-        label: "gemini-2.5-flash (แนะนำ · เร็วและประหยัด)",
+        label: "gemini-2.5-flash (บัญชีเก่าเท่านั้น)",
       },
       {
         id: "gemini-2.5-pro",
         label: "gemini-2.5-pro (ฉลาดขึ้น · ช้ากว่าเล็กน้อย)",
       },
-      { id: "gemini-2.0-flash", label: "gemini-2.0-flash (รุ่นก่อนหน้า)" },
     ],
     showBaseUrl: false,
     showBotId: false,

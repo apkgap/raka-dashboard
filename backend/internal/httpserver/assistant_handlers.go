@@ -16,7 +16,7 @@ import (
 )
 
 const (
-	defaultGeminiModel = "gemini-2.5-flash"
+	defaultGeminiModel = "gemini-3.5-flash-lite"
 	maxAgentRounds     = 5
 )
 
