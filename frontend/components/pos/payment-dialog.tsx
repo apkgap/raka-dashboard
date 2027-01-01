@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import QRCode from "qrcode";
 import {
   RiErrorWarningLine,
@@ -44,6 +45,8 @@ export function PosPaymentSheet({
   saleDate,
   deliveryChannelLabel,
   payment,
+  children,
+  amountInvalid,
   saving,
   submitError,
   onSubmit,
@@ -57,6 +60,8 @@ export function PosPaymentSheet({
   saleDate: string;
   deliveryChannelLabel: string;
   payment: PaymentSubmit;
+  children: React.ReactNode;
+  amountInvalid: boolean;
   saving: boolean;
   submitError: Error | null;
   onSubmit: (payment: PaymentSubmit) => Promise<void>;
@@ -67,7 +72,11 @@ export function PosPaymentSheet({
   const [settingsLoading, setSettingsLoading] = useState(false);
   const [settingsError, setSettingsError] = useState(false);
 
-  const [qrPayload, setQrPayload] = useState<string | null>(null);
+  const requestedAmount = useDebouncedValue(amountSatang, 250);
+  const [qr, setQr] = useState<{ amount: number; payload: string } | null>(
+    null,
+  );
+  const qrPayload = qr?.amount === amountSatang ? qr.payload : null;
   const [qrLoading, setQrLoading] = useState(false);
   const [qrError, setQrError] = useState(false);
 
@@ -118,8 +127,8 @@ export function PosPaymentSheet({
   }, [open]);
 
   useEffect(() => {
-    if (!open || amountSatang < 1) {
-      setQrPayload(null);
+    if (!open || amountSatang < 1 || requestedAmount !== amountSatang) {
+      setQr(null);
       setQrError(false);
       setQrLoading(false);
       return;
@@ -128,17 +137,17 @@ export function PosPaymentSheet({
     const controller = new AbortController();
     setQrLoading(true);
     setQrError(false);
-    setQrPayload(null);
+    setQr(null);
 
     getPromptPayQr(amountSatang, draftRef, controller.signal)
       .then((response) => {
         if (!controller.signal.aborted) {
-          setQrPayload(response.payload);
+          setQr({ amount: amountSatang, payload: response.payload });
         }
       })
       .catch(() => {
         if (!controller.signal.aborted) {
-          setQrPayload(null);
+          setQr(null);
           setQrError(true);
         }
       })
@@ -149,7 +158,7 @@ export function PosPaymentSheet({
       });
 
     return () => controller.abort();
-  }, [open, amountSatang, draftRef]);
+  }, [open, amountSatang, requestedAmount, draftRef]);
 
   // qrcode renders the server's EMVCo payload locally — no CDN, no QR service.
   useEffect(() => {
@@ -201,7 +210,7 @@ export function PosPaymentSheet({
   }
 
   async function handleSave() {
-    if (amountSatang < 0 || saving) {
+    if (amountInvalid || saving) {
       return;
     }
     await onSubmit(payment);
@@ -235,7 +244,7 @@ export function PosPaymentSheet({
   }
 
   async function handleSlip() {
-    if (amountSatang < 0) {
+    if (amountInvalid) {
       return;
     }
     setSlipBusy(true);
@@ -303,7 +312,7 @@ export function PosPaymentSheet({
             <Button
               type="button"
               variant="outline"
-              disabled={slipBusy || amountSatang < 0}
+              disabled={slipBusy || amountInvalid}
               onClick={handleSlip}
               className="flex-1 sm:flex-none"
             >
@@ -316,13 +325,13 @@ export function PosPaymentSheet({
             </Button>
           </div>
         ),
-        cancelLabel: "กลับไปแก้ไข",
+        cancelLabel: "ปิด",
         onCancel: requestClose,
         primary: {
           label: "บันทึกออเดอร์",
           busyLabel: "กำลังบันทึก...",
           onClick: handleSave,
-          disabled: saving || amountSatang < 0,
+          disabled: saving || amountInvalid,
         },
       }}
     >
@@ -343,7 +352,7 @@ export function PosPaymentSheet({
           data-testid="pos-payment-sheet-p-2"
           className="mt-1 text-3xl font-bold tabular-nums"
         >
-          {formatTHB(amountSatang)}
+          {amountInvalid ? "—" : formatTHB(amountSatang)}
         </p>
         <Button
           data-testid="pos-payment-dialog-Button-1"
@@ -352,6 +361,7 @@ export function PosPaymentSheet({
           variant="ghost"
           size="sm"
           className="mt-1"
+          disabled={amountInvalid}
           onClick={handleCopy}
         >
           {copied ? (
@@ -380,7 +390,8 @@ export function PosPaymentSheet({
         )}
       </div>
 
-      {amountSatang === 0 ? (
+      {children}
+      {amountInvalid ? null : amountSatang === 0 ? (
         <p className="rounded-lg border bg-muted/40 p-4 text-center text-sm">
           ยอดรับชำระ 0 บาท ออเดอร์นี้จะไม่บันทึกรายการรับเงิน
         </p>
@@ -408,7 +419,7 @@ export function PosPaymentSheet({
             id="pos-payment-dialog-AlertDescription-1"
             className="pos-payment-dialog-AlertDescription-1"
           >
-            ถ้ายังไม่ได้รับเงิน ให้กลับไปแก้ยอดรับชำระเป็น 0 บาทก่อนบันทึก
+            ถ้ายังไม่ได้รับเงิน ให้แก้ยอดรับชำระเป็น 0 บาทก่อนบันทึก
           </AlertDescription>
         </Alert>
       ) : (
@@ -424,7 +435,9 @@ export function PosPaymentSheet({
           }
           promptPayPhone={settings?.promptpay_id.trim() || "-"}
           bankName={settings?.bank_name.trim() || "-"}
-          loading={settingsLoading || qrLoading}
+          loading={
+            settingsLoading || qrLoading || requestedAmount !== amountSatang
+          }
           promptPayConfigured={
             settings !== null && settings.promptpay_id.trim() !== ""
           }

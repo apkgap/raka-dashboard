@@ -136,7 +136,7 @@ export default function NewOrderPage() {
 
   const [draftRef, setDraftRef] = useState(makeDraftRef);
   const [summaryOpen, setSummaryOpen] = useState(false);
-  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [step, setStep] = useState<1 | 2>(1);
   const [methodCode, setMethodCode] = useState("");
   const [amountInput, setAmountInput] = useState<string | null>(null);
   const [reference, setReference] = useState("");
@@ -399,7 +399,7 @@ export default function NewOrderPage() {
   }
 
   function openPayment() {
-    if (!canOpenPayment || amountInvalid || result) {
+    if (!canOpenPayment || result) {
       return;
     }
     setSubmitError(null);
@@ -570,19 +570,17 @@ export default function NewOrderPage() {
 
   const canContinue =
     !!customer && lines.length > 0 && !linesInvalid && !saving;
-  function changeStep(next: 1 | 2 | 3) {
+  function changeStep(next: 1 | 2) {
     setSummaryOpen(false);
     setStep(next);
     window.scrollTo({ top: 0, behavior: "instant" });
     document.getElementById("pos-step-" + next)?.focus({ preventScroll: true });
   }
-  const nextLabel = step === 1 ? "รายละเอียดออเดอร์" : "ข้อมูลชำระเงิน";
-  const canAdvance =
-    step === 1 ? canContinue : canOpenPayment && (step !== 3 || !amountInvalid);
+  const canAdvance = step === 1 ? canContinue : canOpenPayment;
   function advance() {
     if (!canAdvance) return;
-    if (step === 3) openPayment();
-    else changeStep(step === 1 ? 2 : 3);
+    if (step === 2) openPayment();
+    else changeStep(2);
   }
   const checkout = (
     <>
@@ -635,7 +633,7 @@ export default function NewOrderPage() {
             <Button
               variant="outline"
               className="h-12"
-              onClick={() => changeStep(step === 3 ? 2 : 1)}
+              onClick={() => changeStep(1)}
               disabled={saving}
             >
               <RiArrowLeftLine className="size-4" />
@@ -643,19 +641,19 @@ export default function NewOrderPage() {
             </Button>
           )}
           <Button
-            id={step === 3 ? "orders-new-Button-1" : "pos-next"}
+            id={step === 2 ? "orders-new-Button-1" : "pos-next"}
             className="h-12 flex-1 bg-[#1f3826] text-base text-[#f0e3c2] hover:bg-[#294a33]"
             onClick={advance}
             disabled={!canAdvance}
           >
-            {step === 3 ? (
+            {step === 2 ? (
               <>
                 <RiBankCardLine className="size-4" />
                 ชำระเงิน
               </>
             ) : (
               <>
-                ถัดไป · {nextLabel}
+                ถัดไป · รายละเอียดออเดอร์
                 <RiArrowRightLine className="size-4" />
               </>
             )}
@@ -679,35 +677,31 @@ export default function NewOrderPage() {
           aria-label="ขั้นตอนสร้างออเดอร์"
           className="flex w-full items-center gap-1 rounded-xl border bg-card p-1 xl:w-auto"
         >
-          {(
-            ["ลูกค้าและสินค้า", "รายละเอียดและหลักฐาน", "ชำระเงิน"] as const
-          ).map((label, i) => {
-            const number = i === 0 ? 1 : i === 1 ? 2 : 3;
-            return (
-              <button
-                key={label}
-                type="button"
-                id={"pos-step-" + number}
-                aria-current={step === number ? "step" : undefined}
-                aria-controls={"pos-panel-" + number}
-                disabled={
-                  saving ||
-                  (number === 2 && !canContinue) ||
-                  (number === 3 && (step === 1 || !canOpenPayment))
-                }
-                onClick={() => changeStep(number)}
-                className="flex flex-1 items-center justify-center gap-1 rounded-lg px-1 py-2 text-xs font-medium text-muted-foreground sm:gap-2 sm:px-3 sm:text-sm xl:flex-none transition-colors hover:bg-muted focus-visible:outline-ring disabled:opacity-60 aria-[current=step]:bg-primary aria-[current=step]:text-primary-foreground"
-              >
-                <span className="grid size-5 place-items-center rounded-full border border-current text-xs">
-                  {number}
-                </span>
-                <span className="hidden sm:inline">{label}</span>
-                <span className="sm:hidden">
-                  {["รายการ", "รายละเอียด", "ชำระเงิน"][i]}
-                </span>
-              </button>
-            );
-          })}
+          {(["ลูกค้าและสินค้า", "รายละเอียดและหลักฐาน"] as const).map(
+            (label, i) => {
+              const number = i === 0 ? 1 : 2;
+              return (
+                <button
+                  key={label}
+                  type="button"
+                  id={"pos-step-" + number}
+                  aria-current={step === number ? "step" : undefined}
+                  aria-controls={"pos-panel-" + number}
+                  disabled={saving || (number === 2 && !canContinue)}
+                  onClick={() => changeStep(number)}
+                  className="flex flex-1 items-center justify-center gap-1 rounded-lg px-1 py-2 text-xs font-medium text-muted-foreground sm:gap-2 sm:px-3 sm:text-sm xl:flex-none transition-colors hover:bg-muted focus-visible:outline-ring disabled:opacity-60 aria-[current=step]:bg-primary aria-[current=step]:text-primary-foreground"
+                >
+                  <span className="grid size-5 place-items-center rounded-full border border-current text-xs">
+                    {number}
+                  </span>
+                  <span className="hidden sm:inline">{label}</span>
+                  <span className="sm:hidden">
+                    {["รายการ", "รายละเอียด"][i]}
+                  </span>
+                </button>
+              );
+            },
+          )}
         </nav>
         {desktop && actions}
       </div>
@@ -1032,40 +1026,6 @@ export default function NewOrderPage() {
               </CardContent>
             </details>
           </div>
-          <Card id="pos-panel-3" hidden={step !== 3}>
-            <CardHeader className="p-4">
-              <CardTitle className="flex items-center gap-2">
-                <RiBankCardLine className="size-5" />
-                ข้อมูลชำระเงิน
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4 px-4 pb-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-muted/40 p-3">
-                <span className="break-words">{customer?.name}</span>
-                <strong>{formatTHB(previewTotalSatang)}</strong>
-              </div>
-              <PosPaymentBlock
-                methods={dimensions?.payment_methods ?? []}
-                methodCode={methodCode}
-                onMethodChange={setMethodCode}
-                amountValue={amountInput ?? formatBahtInput(previewTotalSatang)}
-                onAmountChange={setAmountInput}
-                reference={reference}
-                onReferenceChange={setReference}
-                totalSatang={previewTotalSatang}
-                amountSatang={amountSatang}
-                amountTouched={amountInput !== null}
-                onUseTotal={() => setAmountInput(null)}
-                fieldErrors={fieldErrors.rest}
-                disabled={saving}
-              />
-              {amountInvalid && (
-                <p role="alert" className="text-sm text-destructive">
-                  กรอกยอดรับชำระตั้งแต่ 0 บาท
-                </p>
-              )}
-            </CardContent>
-          </Card>
           {!desktop && actions}
         </div>
 
@@ -1105,7 +1065,7 @@ export default function NewOrderPage() {
                 onClick={advance}
                 disabled={!canAdvance}
               >
-                {step === 3 ? (
+                {step === 2 ? (
                   <>
                     <RiBankCardLine className="size-5" />
                     ชำระเงิน
@@ -1162,7 +1122,29 @@ export default function NewOrderPage() {
         saving={saving}
         submitError={submitError}
         onSubmit={handleSubmit}
-      />
+        amountInvalid={amountInvalid}
+      >
+        <PosPaymentBlock
+          methods={dimensions?.payment_methods ?? []}
+          methodCode={methodCode}
+          onMethodChange={setMethodCode}
+          amountValue={amountInput ?? formatBahtInput(previewTotalSatang)}
+          onAmountChange={setAmountInput}
+          reference={reference}
+          onReferenceChange={setReference}
+          totalSatang={previewTotalSatang}
+          amountSatang={amountSatang}
+          amountTouched={amountInput !== null}
+          onUseTotal={() => setAmountInput(null)}
+          fieldErrors={fieldErrors.rest}
+          disabled={saving}
+        />
+        {amountInvalid && (
+          <p role="alert" className="text-sm text-destructive">
+            กรอกยอดรับชำระตั้งแต่ 0 บาท
+          </p>
+        )}
+      </PosPaymentSheet>
       <Dialog.Root open={!!result}>
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50" />
