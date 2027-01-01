@@ -60,3 +60,48 @@ export async function confirmAssistantAction(
     body: JSON.stringify({ type: action.type, payload: action.payload }),
   });
 }
+
+export type AssistantSettingsResponse = {
+  enabled: boolean;
+  model: string;
+  has_api_key: boolean;
+  api_key_masked: string;
+  key_source: "database" | "env" | "none";
+  system_prompt_extra: string;
+  updated_at?: string | null;
+};
+
+export type UpdateAssistantSettingsInput = {
+  enabled?: boolean;
+  model?: string;
+  api_key?: string;
+  clear_api_key?: boolean;
+  system_prompt_extra?: string;
+};
+
+export type TestAssistantSettingsResponse = {
+  ok: boolean;
+  model: string;
+  reply: string;
+};
+
+export async function getAssistantSettings(): Promise<AssistantSettingsResponse> {
+  return apiFetch<AssistantSettingsResponse>("/settings/assistant");
+}
+
+export async function updateAssistantSettings(
+  input: UpdateAssistantSettingsInput,
+): Promise<AssistantSettingsResponse> {
+  await ensureCsrf();
+  return apiFetch<AssistantSettingsResponse>("/settings/assistant", {
+    method: "PATCH",
+    body: JSON.stringify(input),
+  });
+}
+
+export async function testAssistantSettings(): Promise<TestAssistantSettingsResponse> {
+  await ensureCsrf();
+  return apiFetch<TestAssistantSettingsResponse>("/settings/assistant/test", {
+    method: "POST",
+  });
+}

@@ -64,10 +64,11 @@ func geminiConfig() (apiKey, model string) {
 }
 
 func (s *Server) handleAssistantStatus(w http.ResponseWriter, r *http.Request) {
-	apiKey, model := geminiConfig()
+	cfg := s.loadAssistantConfig(r.Context())
 	writeData(w, http.StatusOK, map[string]any{
-		"configured": apiKey != "",
-		"model":      model,
+		"configured": cfg.APIKey != "" && cfg.Enabled,
+		"enabled":    cfg.Enabled,
+		"model":      cfg.Model,
 	})
 }
 
@@ -199,10 +200,16 @@ func (s *Server) handleAssistantChat(w http.ResponseWriter, r *http.Request) {
 	}
 	marginVisible := user.Role == "owner"
 
-	apiKey, model := geminiConfig()
+	cfg := s.loadAssistantConfig(r.Context())
+	if !cfg.Enabled {
+		writeError(w, http.StatusServiceUnavailable, "assistant_disabled",
+			"ผู้ช่วย AI ถูกปิดใช้งานอยู่ในหน้าตั้งค่า (Settings → ผู้ช่วย AI)")
+		return
+	}
+	apiKey, model := cfg.APIKey, cfg.Model
 	if apiKey == "" {
 		writeError(w, http.StatusServiceUnavailable, "assistant_not_configured",
-			"ยังไม่ได้ตั้งค่า GEMINI_API_KEY บนเซิร์ฟเวอร์ — เพิ่ม env GEMINI_API_KEY แล้วรีสตาร์ต backend เพื่อเปิดใช้งานผู้ช่วย AI")
+			"ยังไม่ได้ตั้งค่า GEMINI_API_KEY — ตั้งค่าได้ที่หน้า ตั้งค่า → ผู้ช่วย AI")
 		return
 	}
 
@@ -256,6 +263,9 @@ func (s *Server) handleAssistantChat(w http.ResponseWriter, r *http.Request) {
 
 	today := time.Now().In(s.sales.loc).Format("2006-01-02")
 	systemText := assistantSystemPrompt(today, marginVisible)
+	if strings.TrimSpace(cfg.SystemPromptExtra) != "" {
+		systemText += "\n\nคำสั่งเพิ่มเติมจากเจ้าของร้าน:\n" + strings.TrimSpace(cfg.SystemPromptExtra)
+	}
 	tools := []map[string]any{{"functionDeclarations": assistantToolDeclarations()}}
 
 	var (

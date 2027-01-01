@@ -7,6 +7,7 @@ import type { Role } from "@/types/api";
 import { NoAccess } from "@/components/dashboard/no-access";
 import { PageHeader } from "@/components/layout/page-header";
 import { AccountCard } from "@/components/settings/account-card";
+import { AssistantSettingsCard } from "@/components/settings/assistant-settings-card";
 import { ConditionDimensionsCard } from "@/components/settings/condition-dimensions-card";
 import { DataQualityCard } from "@/components/settings/data-quality-card";
 import { PaymentSettingsCard } from "@/components/settings/payment-settings-card";
@@ -18,6 +19,7 @@ const SETTINGS_ROLES: Role[] = ["owner", "admin"];
 const SETTINGS_TABS = [
   { id: "payment", label: "รับชำระเงิน" },
   { id: "account", label: "บัญชีและสิทธิ์" },
+  { id: "assistant", label: "ผู้ช่วย AI" },
   { id: "conditions", label: "เงื่อนไขลูกค้า" },
   { id: "quality", label: "คุณภาพข้อมูล" },
 ] as const;
@@ -88,6 +90,9 @@ export default function SettingsPage() {
         <TabsContent data-testid="settings-TabsContent-2" id="settings-TabsContent-2" value="account" className="space-y-4">
           <AccountCard />
           <RolePermissionsCard />
+        </TabsContent>
+        <TabsContent data-testid="settings-TabsContent-assistant" id="settings-TabsContent-assistant" value="assistant" className="space-y-4">
+          <AssistantSettingsCard />
         </TabsContent>
         <TabsContent data-testid="settings-TabsContent-3" id="settings-TabsContent-3" value="conditions" className="space-y-4">
           <ConditionDimensionsCard />
