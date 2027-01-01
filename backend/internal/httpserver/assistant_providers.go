@@ -184,7 +184,7 @@ func callOpenAICompatAPI(ctx context.Context, cfg assistantRuntimeConfig, messag
 	return &parsed, nil
 }
 
-func (s *Server) runOpenAICompatAgent(ctx context.Context, cfg assistantRuntimeConfig, systemText string, history []assistantMessage, marginVisible bool) (assistantChatResponse, error) {
+func (s *Server) runOpenAICompatAgent(ctx context.Context, cfg assistantRuntimeConfig, systemText string, history []assistantMessage, img *assistantImageInput, marginVisible bool) (assistantChatResponse, error) {
 	messages := make([]map[string]any, 0, len(history)+6)
 	messages = append(messages, map[string]any{
 		"role":    "system",
@@ -202,6 +202,27 @@ func (s *Server) runOpenAICompatAgent(ctx context.Context, cfg assistantRuntimeC
 		messages = append(messages, map[string]any{
 			"role":    role,
 			"content": text,
+		})
+	}
+	if img != nil && img.DataBase64 != "" {
+		mime := strings.TrimSpace(img.MimeType)
+		if mime == "" {
+			mime = "image/jpeg"
+		}
+		messages = append(messages, map[string]any{
+			"role": "user",
+			"content": []map[string]any{
+				{
+					"type": "text",
+					"text": "อ่านรูปภาพแชทลูกค้าหรือสลิปโอนเงินนี้ ดึงชื่อลูกค้า รายการสินค้า จำนวน ราคาขาย ค่าส่ง ยอดโอน และวันที่/เวลาโอน แล้วเรียก search_customers และ search_products ก่อนสร้าง Draft Preview (draft_create_order)",
+				},
+				{
+					"type": "image_url",
+					"image_url": map[string]any{
+						"url": fmt.Sprintf("data:%s;base64,%s", mime, img.DataBase64),
+					},
+				},
+			},
 		})
 	}
 

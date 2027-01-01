@@ -10,6 +10,11 @@ export type AssistantAudioInput = {
   data_base64: string;
 };
 
+export type AssistantImageInput = {
+  mime_type: string;
+  data_base64: string;
+};
+
 export type AssistantPendingAction = {
   type: "create_order" | "create_product" | "update_order";
   title: string;
@@ -95,6 +100,7 @@ export async function sendAssistantChat(
   messages: AssistantMessage[],
   audio?: AssistantAudioInput,
   conversationId?: number | null,
+  image?: AssistantImageInput,
 ): Promise<AssistantChatResponse> {
   await ensureCsrf();
   return apiFetch<AssistantChatResponse>("/assistant/chat", {
@@ -103,6 +109,7 @@ export async function sendAssistantChat(
       conversation_id: conversationId || undefined,
       messages,
       audio,
+      image,
     }),
   });
 }

@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type ClipboardEvent, type FormEvent } from "react";
 import Image from "next/image";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import Link from "next/link";
 import {
   RiAddLine,
+  RiAlertLine,
   RiCheckLine,
   RiCloseLine,
   RiSearchLine,
@@ -17,6 +18,7 @@ import {
   RiShieldCheckLine,
   RiDeleteBinLine,
   RiHistoryLine,
+  RiImageAddLine,
   RiLoader4Line,
   RiMicLine,
   RiSendPlane2Line,
@@ -40,6 +42,7 @@ import {
   type AssistantAudioInput,
   type AssistantChartData,
   type AssistantConversationSummary,
+  type AssistantImageInput,
   type AssistantMessage,
   type AssistantPendingAction,
 } from "@/lib/api/assistant";
@@ -260,6 +263,24 @@ function DraftCard({
           </div>
         )}
 
+        {Array.isArray(p.warnings) && p.warnings.length > 0 && (
+          <div
+            id="assistant-draft-warnings"
+            role="alert"
+            className="space-y-1 rounded-md border border-amber-600/40 bg-amber-500/10 p-2.5 text-[11px] text-amber-900 dark:text-amber-200"
+          >
+            <p className="flex items-center gap-1.5 font-medium">
+              <RiAlertLine className="h-3.5 w-3.5 shrink-0" aria-hidden />
+              จุดที่ควรตรวจสอบก่อนยืนยัน
+            </p>
+            <ul className="list-disc space-y-0.5 pl-4">
+              {p.warnings.map((w, i) => (
+                <li key={i}>{String(w)}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         {state === "pending" && (
           <div className="flex flex-wrap justify-end gap-2">
             <Button
@@ -317,11 +338,17 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
   const [busy, setBusy] = useState(false);
   const [confirmBusyId, setConfirmBusyId] = useState<string | null>(null);
   const [recording, setRecording] = useState(false);
+  const [attachedImage, setAttachedImage] = useState<{
+    mimeType: string;
+    base64: string;
+    previewUrl: string;
+  } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const recorderRef = useRef<MediaRecorder | null>(null);
   const recognitionRef = useRef<{ stop: () => void } | null>(null);
   const chunksRef = useRef<Blob[]>([]);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const logRef = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const [query, setQuery] = useState("");
@@ -446,11 +473,75 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
     if (log) log.scrollTop = log.scrollHeight;
   }, [entries, busy]);
 
+  async function compressAndAttachImage(file: File) {
+    setError(null);
+    try {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result ?? ""));
+        reader.onerror = () => reject(new Error("อ่านไฟล์รูปไม่สำเร็จ"));
+        reader.readAsDataURL(file);
+      });
+      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const el = new window.Image();
+        el.onload = () => resolve(el);
+        el.onerror = () => reject(new Error("ไฟล์รูปไม่ถูกต้อง"));
+        el.src = dataUrl;
+      });
+      const maxDim = 1280;
+      let width = img.naturalWidth || img.width;
+      let height = img.naturalHeight || img.height;
+      if (width > maxDim || height > maxDim) {
+        const scale = maxDim / Math.max(width, height);
+        width = Math.round(width * scale);
+        height = Math.round(height * scale);
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("เบราว์เซอร์ไม่รองรับการย่อรูป");
+      ctx.drawImage(img, 0, 0, width, height);
+      const outUrl = canvas.toDataURL("image/jpeg", 0.82);
+      const base64 = outUrl.includes(",") ? outUrl.split(",")[1] : "";
+      if (!base64) throw new Error("แปลงรูปไม่สำเร็จ");
+      setAttachedImage({ mimeType: "image/jpeg", base64, previewUrl: outUrl });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "แนบรูปไม่สำเร็จ");
+    }
+  }
+
+  function handleFileChange(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (file && file.type.startsWith("image/")) {
+      void compressAndAttachImage(file);
+    }
+  }
+
+  function handlePaste(e: ClipboardEvent<HTMLTextAreaElement>) {
+    const items = e.clipboardData?.items;
+    if (!items) return;
+    for (let i = 0; i < items.length; i += 1) {
+      if (items[i].type.startsWith("image/")) {
+        const file = items[i].getAsFile();
+        if (file) {
+          e.preventDefault();
+          void compressAndAttachImage(file);
+          return;
+        }
+      }
+    }
+  }
+
   async function sendToAssistant(
     userText: string,
     audio?: AssistantAudioInput,
+    image?: AssistantImageInput,
   ) {
-    const label = userText.trim() || (audio ? "🎤 ข้อความเสียง" : "");
+    const label =
+      userText.trim() ||
+      (audio ? "ข้อความเสียง" : image ? "แนบรูปแชท/สลิปให้ AI อ่าน" : "");
     if (!label) return;
 
     const userEntry: ChatEntry = {
@@ -461,6 +552,7 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
     const nextHistory = [...entries, userEntry];
     setEntries(nextHistory);
     setInput("");
+    setAttachedImage(null);
     setError(null);
     setBusy(true);
 
@@ -469,7 +561,7 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
         .filter((e) => !(audio && e.id === userEntry.id))
         .map((e) => ({ role: e.role, text: e.text }));
 
-      const res = await sendAssistantChat(apiMessages, audio, activeConvId);
+      const res = await sendAssistantChat(apiMessages, audio, activeConvId, image);
       if (res.conversation_id) {
         setActiveConvId(res.conversation_id);
         syncChatUrl(res.conversation_id);
@@ -503,8 +595,11 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    if (locked || configured !== true || !input.trim()) return;
-    void sendToAssistant(input);
+    if (locked || configured !== true || (!input.trim() && !attachedImage)) return;
+    const imgPayload = attachedImage
+      ? { mime_type: attachedImage.mimeType, data_base64: attachedImage.base64 }
+      : undefined;
+    void sendToAssistant(input, undefined, imgPayload);
   }
 
   async function toggleRecording() {
@@ -982,7 +1077,48 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
           onSubmit={handleSubmit}
           className="mx-auto flex w-full max-w-3xl flex-col gap-2 px-3 pb-3 pt-2 sm:px-6 sm:pb-4"
         >
+          {attachedImage && (
+            <div className="flex items-center gap-2 rounded-xl border bg-muted/40 p-2">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={attachedImage.previewUrl}
+                alt="รูปที่แนบ"
+                className="h-14 w-14 rounded-md border object-cover"
+              />
+              <span className="flex-1 text-xs text-muted-foreground">
+                พร้อมส่งรูปแชท/สลิปให้ AI อ่าน
+              </span>
+              <button
+                type="button"
+                aria-label="เอารูปออก"
+                onClick={() => setAttachedImage(null)}
+                className="rounded-md p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
+              >
+                <RiCloseLine className="h-4 w-4" />
+              </button>
+            </div>
+          )}
           <div className="flex items-end gap-1 rounded-2xl border bg-background/60 p-2 shadow-sm focus-within:border-primary/40 focus-within:ring-2 focus-within:ring-primary/10">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleFileChange}
+              className="hidden"
+            />
+            <Button
+              id="assistant-image-btn"
+              type="button"
+              variant="ghost"
+              size="icon"
+              disabled={locked}
+              onClick={() => fileInputRef.current?.click()}
+              aria-label="แนบรูปแชทหรือสลิป"
+              title="แนบรูปแชทหรือสลิป (หรือวาง Ctrl+V)"
+              className="h-10 w-10 shrink-0"
+            >
+              <RiImageAddLine className="h-5 w-5" />
+            </Button>
             <Button
               id="assistant-mic-btn"
               type="button"
@@ -1004,6 +1140,7 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
               ref={field}
               value={input}
               onChange={(e) => setInput(e.target.value)}
+              onPaste={handlePaste}
               onKeyDown={(e) => {
                 if (
                   e.key === "Enter" &&
@@ -1016,14 +1153,14 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
               }}
               rows={1}
               aria-label="ข้อความถึงผู้ช่วย"
-              placeholder="พิมพ์หรือวางแชทลูกค้า…"
+              placeholder="พิมพ์ วางแชท/รูปสลิป (Ctrl+V) หรือกดไมค์…"
               className="max-h-32 min-h-10 min-w-0 flex-1 resize-none bg-transparent px-1 py-2 text-base leading-6 outline-none sm:text-sm sm:leading-6"
             />
             <Button
               id="assistant-send-btn"
               type="submit"
               size="icon"
-              disabled={locked || configured !== true || !input.trim()}
+              disabled={locked || configured !== true || (!input.trim() && !attachedImage)}
               aria-label="ส่งข้อความ"
               className="h-10 w-10 shrink-0"
             >

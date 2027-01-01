@@ -188,6 +188,7 @@ func (s *Server) routes() http.Handler {
 			// column in the browser would still ship the number.
 			r.Use(s.redactMargin)
 			r.Post("/notifications/telegram/test", s.handleTelegramTest)
+			r.Post("/notifications/telegram/digest", s.handleTelegramDigest)
 			r.Get("/settings/assistant", s.handleGetAssistantSettings)
 			r.Patch("/settings/assistant", s.handleUpdateAssistantSettings)
 			r.Post("/settings/assistant/test", s.handleTestAssistantSettings)
