@@ -352,25 +352,32 @@ export default function CustomersPage() {
         title="ลูกค้า"
         description="ค้นหา กรองตามเกรด และดูรายได้ตลอดชีพของลูกค้าแต่ละราย"
         actions={
-          <>
+          <div
+            id="customers-header-actions"
+            className="grid w-full grid-cols-2 gap-2 lg:flex lg:w-auto lg:items-center lg:gap-2"
+          >
             <CustomerCreateSheet
               disabled={!canWrite}
+              triggerClassName="col-span-2 w-full justify-center lg:col-auto lg:w-auto"
               onCreated={() => setReloadKey((value) => value + 1)}
             />
-            <ExportMenu
-              module="customers"
-              params={{
-                query: applied.query || undefined,
-                price_grade: applied.priceGrade || undefined,
-                talk_grade: applied.talkGrade || undefined,
-                urgency_grade: applied.urgencyGrade || undefined,
-                type: applied.customerType || undefined,
-                channel: applied.channel || undefined,
-              }}
-            />
+            <div id="customers-header-export" className="w-full lg:w-auto [&>button]:h-9 [&>button]:w-full lg:[&>button]:w-auto">
+              <ExportMenu
+                module="customers"
+                params={{
+                  query: applied.query || undefined,
+                  price_grade: applied.priceGrade || undefined,
+                  talk_grade: applied.talkGrade || undefined,
+                  urgency_grade: applied.urgencyGrade || undefined,
+                  type: applied.customerType || undefined,
+                  channel: applied.channel || undefined,
+                }}
+              />
+            </div>
             <Button
               variant="outline"
               size="sm"
+              className="h-9 w-full justify-center lg:w-auto"
               onClick={() => setReloadKey((value) => value + 1)}
               disabled={loading}
             >
@@ -379,7 +386,7 @@ export default function CustomersPage() {
               />
               รีเฟรช
             </Button>
-          </>
+          </div>
         }
       />
 

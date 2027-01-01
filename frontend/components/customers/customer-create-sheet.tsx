@@ -99,11 +99,13 @@ export function CustomerCreateSheet({
   onCreated,
   desktopCentered,
   dimensions: dimensionsProp,
+  triggerClassName,
 }: {
   disabled?: boolean;
   onCreated: (customer: Customer) => void;
   desktopCentered?: boolean;
   dimensions?: Dimensions | null;
+  triggerClassName?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<Draft>(emptyDraft);
@@ -252,8 +254,8 @@ export function CustomerCreateSheet({
 
   return (
     <>
-      <Button data-testid="customers-customer-create-sheet-Button-1" id="customers-customer-create-sheet-Button-1" className="customers-customer-create-sheet-Button-1 h-11 shrink-0 gap-1.5 px-5 text-sm font-medium"
-        size="default"
+      <Button data-testid="customers-customer-create-sheet-Button-1" id="customers-customer-create-sheet-Button-1" className={`customers-customer-create-sheet-Button-1 h-9 shrink-0 gap-1.5 px-4 text-sm font-medium ${triggerClassName ?? ""}`}
+        size="sm"
         disabled={disabled}
         aria-haspopup="dialog"
         aria-expanded={open}
