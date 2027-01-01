@@ -162,7 +162,7 @@ export function PosOrderSummary({
           {formatCount(linesCount)} รายการ · {formatCount(qtyTotal)} ชิ้น
         </p>
       </div>
-      <div className="space-y-2 px-4 pb-3 xl:pb-1">
+      <div className="space-y-2 px-4 pb-4">
         <div className="text-sm">
           {rows.map((row) => (
             <div
@@ -220,7 +220,7 @@ export function PosOrderSummary({
           <div
             id="pos-profit"
             className={
-              "flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg border px-3 py-2.5 font-semibold " +
+              "mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg border px-3 py-2.5 font-semibold " +
               (profit !== null && profit < 0
                 ? "border-destructive/30 bg-destructive/10 text-destructive"
                 : "border-[#b99a55]/50 bg-[#343e23] text-[#f4d990] shadow-[0_2px_10px_rgba(191,148,54,0.28),inset_0_1px_4px_rgba(250,214,123,0.14)] dark:bg-[#2b351e] dark:text-[#f7dc99]")
