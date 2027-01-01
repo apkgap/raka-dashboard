@@ -7,6 +7,7 @@ import { RiMenuLine, RiSideBarLine, RiSparkling2Line } from "@remixicon/react";
 import { useAuthStore } from "@/stores/auth";
 import { AssistantPanel } from "@/components/assistant/assistant-panel";
 import { AccountMenu } from "@/components/layout/account-menu";
+import { NotificationBell } from "@/components/layout/notification-bell";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { cn } from "@/lib/utils";
 import { useSidebar } from "@/components/layout/sidebar-context";
@@ -114,7 +115,10 @@ export function SiteHeader() {
         className="ml-auto flex shrink-0 items-center gap-1 sm:gap-3"
       >
         {user && ["owner", "admin", "manager"].includes(user.role) && (
-          <HeaderAssistantDrawer />
+          <>
+            <NotificationBell />
+            <HeaderAssistantDrawer />
+          </>
         )}
         <ThemeToggle />
         {user && <AccountMenu key={user.id} user={user} />}

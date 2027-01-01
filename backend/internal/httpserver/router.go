@@ -53,6 +53,10 @@ func (s *Server) routes() http.Handler {
 		r.Group(func(r chi.Router) {
 			r.Use(s.requireAuth)
 			r.Get("/auth/me", s.handleMe)
+			r.Get("/calendar", s.handleCalendar)
+			r.Post("/calendar/notes", s.handleCalendarNote)
+			r.Patch("/calendar/notes/{id}", s.handleCalendarNote)
+			r.Delete("/calendar/notes/{id}", s.handleCalendarNote)
 			r.Post("/auth/logout", s.handleLogout)
 			r.Get("/auth/avatar", s.handleGetAvatar)
 			r.Post("/auth/avatar", s.handleUploadAvatar)
@@ -149,6 +153,9 @@ func (s *Server) routes() http.Handler {
 			r.Patch("/assistant/messages/{id}", s.handlePatchAssistantMessage)
 			// Status only: the token itself is never exposed.
 			r.Get("/notifications/telegram", s.handleTelegramStatus)
+			r.Get("/notifications", s.handleListNotifications)
+			r.Post("/notifications/read-all", s.handleMarkAllNotificationsRead)
+			r.Post("/notifications/{id}/read", s.handleMarkNotificationRead)
 			r.Get("/warranty-policy", s.handleGetWarrantyPolicy)
 		})
 
