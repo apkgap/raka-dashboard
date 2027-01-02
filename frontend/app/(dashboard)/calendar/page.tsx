@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   RiAddLine,
+  RiArrowDownSLine,
+  RiFilter3Line,
   RiAlarmLine,
   RiArrowLeftSLine,
   RiArrowRightSLine,
@@ -13,6 +15,11 @@ import {
   RiEditLine,
   RiExternalLinkLine,
 } from "@remixicon/react";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -115,6 +122,7 @@ export default function CalendarPage() {
   const [cursor, setCursor] = useState(today.slice(0, 7));
   const [year, m] = cursor.split("-").map(Number);
   const month = m - 1;
+  const [filterOpen, setFilterOpen] = useState(false);
   const [visible, setVisible] = useState(categories);
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
@@ -410,6 +418,35 @@ export default function CalendarPage() {
     </button>
   );
 
+  const chips = (
+    <div
+      role="group"
+      aria-label="ตัวกรองปฏิทิน"
+      className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap"
+    >
+      {categories.map((c) => (
+        <button
+          key={c}
+          type="button"
+          aria-pressed={visible.includes(c)}
+          onClick={() =>
+            setVisible((v) =>
+              v.includes(c) ? v.filter((a) => a !== c) : [...v, c],
+            )
+          }
+          className={cn(
+            "min-h-11 rounded-full border px-1 py-1.5 text-sm font-medium max-[359px]:text-xs sm:min-h-9 transition-colors hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card sm:px-4 dark:hover:brightness-110",
+            colors[c].tone,
+            visible.includes(c)
+              ? "border-transparent"
+              : "border-current bg-transparent dark:bg-transparent",
+          )}
+        >
+          {colors[c].name}
+        </button>
+      ))}
+    </div>
+  );
   const select =
     "h-10 min-w-0 text-sm cursor-pointer rounded-lg border bg-card px-1 font-semibold focus-visible:ring-2 focus-visible:ring-ring sm:px-3 sm:text-lg";
 
@@ -543,33 +580,65 @@ export default function CalendarPage() {
             </div>
           )}
 
-          <div
-            role="group"
-            aria-label="ตัวกรองปฏิทิน"
-            className="grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap sm:gap-2"
-          >
-            {categories.map((c) => (
+          <div className="hidden sm:block">{chips}</div>
+          <Popover open={filterOpen} onOpenChange={setFilterOpen}>
+            <PopoverTrigger asChild>
               <button
-                key={c}
                 type="button"
-                aria-pressed={visible.includes(c)}
-                onClick={() =>
-                  setVisible((v) =>
-                    v.includes(c) ? v.filter((a) => a !== c) : [...v, c],
-                  )
-                }
-                className={cn(
-                  "min-h-10 rounded-full border px-1 py-1.5 text-sm font-medium max-[359px]:text-xs sm:min-h-9 transition-colors hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card sm:px-4 dark:hover:brightness-110",
-                  colors[c].tone,
-                  visible.includes(c)
-                    ? "border-transparent"
-                    : "border-current bg-transparent dark:bg-transparent",
-                )}
+                className="flex min-h-11 w-full items-center gap-2 rounded-xl border px-3 text-sm font-medium sm:hidden"
               >
-                {colors[c].name}
+                <RiFilter3Line className="size-4" aria-hidden />
+                ตัวกรอง
+                <span className="text-xs tabular-nums text-muted-foreground">
+                  {visible.length}/{categories.length}
+                </span>
+                <span aria-hidden className="ml-auto flex gap-1">
+                  {categories
+                    .filter((c) => visible.includes(c))
+                    .map((c) => (
+                      <span
+                        key={c}
+                        className={cn("size-2.5 rounded-full", colors[c].dot)}
+                      />
+                    ))}
+                </span>
+                <RiArrowDownSLine
+                  aria-hidden
+                  className={cn("size-4", filterOpen && "rotate-180")}
+                />
               </button>
-            ))}
-          </div>
+            </PopoverTrigger>
+            <PopoverContent
+              aria-label="เลือกหมวดปฏิทิน"
+              align="center"
+              collisionPadding={12}
+              className="max-h-[var(--radix-popover-content-available-height)] w-[var(--radix-popover-trigger-width)] space-y-3 overflow-y-auto sm:hidden"
+            >
+              <div className="flex items-center justify-between text-sm">
+                <span className="font-medium">แสดงในปฏิทิน</span>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() =>
+                    setVisible(
+                      visible.length === categories.length ? [] : categories,
+                    )
+                  }
+                >
+                  {visible.length === categories.length
+                    ? "ล้างทั้งหมด"
+                    : "เลือกทั้งหมด"}
+                </Button>
+              </div>
+              {chips}
+              <Button
+                className="h-11 w-full"
+                onClick={() => setFilterOpen(false)}
+              >
+                เสร็จสิ้น
+              </Button>
+            </PopoverContent>
+          </Popover>
 
           {failed ? (
             <div className="py-12 text-center">
