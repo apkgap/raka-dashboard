@@ -16,7 +16,7 @@ export type AssistantImageInput = {
 };
 
 export type AssistantPendingAction = {
-  type: "create_order" | "create_product" | "update_order";
+  type: "create_order" | "create_product" | "update_order" | "update_tracking";
   title: string;
   summary: string;
   payload: Record<string, unknown>;

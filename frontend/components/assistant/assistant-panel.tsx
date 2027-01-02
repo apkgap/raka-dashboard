@@ -37,6 +37,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { useCanSeeMargin } from "@/hooks/use-can-see-margin";
 import { AssistantChart } from "@/components/assistant/assistant-chart";
 import {
@@ -96,6 +97,12 @@ const shortcuts = [
     hint: "แชทที่ยังไม่ปิดการขาย",
     prompt: "ขอดูแชทที่ยังไม่ปิดการขายล่าสุด",
   },
+  {
+    icon: RiShieldCheckLine,
+    title: "เช็กเลขพัสดุ",
+    hint: "ออเดอร์ยังไม่กรอก tracking",
+    prompt: "มีรายการไหนที่ยังไม่ได้กรอกเลข tracking ติดตามพัสดุของวันนี้กับเมื่อวานบ้าง",
+  },
 ];
 
 function formatMoney(value: unknown): string {
@@ -120,11 +127,29 @@ function DraftCard({
   busy: boolean;
   confirmedHref?: string;
   confirmedSummary?: string;
-  onConfirm: () => void;
+  onConfirm: (overridePayload?: Record<string, unknown>) => void;
   onCancel: () => void;
 }) {
   const p = action.payload;
   const isPersonal = Boolean(p.is_personal);
+  const trackingItems = Array.isArray(p.items)
+    ? (p.items as Array<Record<string, unknown>>)
+    : [];
+  const [trackingMap, setTrackingMap] = useState<Record<string, string>>({});
+  const filledTrackingUpdates =
+    action.type === "update_tracking"
+      ? trackingItems
+          .map((item) => {
+            const oid = Number(item.order_id ?? 0);
+            const tracking = (trackingMap[String(oid)] ?? "").trim();
+            return {
+              order_id: oid,
+              order_no: String(item.order_no ?? ""),
+              tracking_no: tracking,
+            };
+          })
+          .filter((u) => u.order_id > 0 && u.tracking_no !== "")
+      : [];
 
   return (
     <Card
@@ -272,6 +297,52 @@ function DraftCard({
           </div>
         )}
 
+        {action.type === "update_tracking" && (
+          <div className="space-y-2 rounded-md border bg-card/80 p-2.5">
+            <p className="text-[11px] text-muted-foreground">{action.summary}</p>
+            <div className="space-y-2">
+              {trackingItems.map((item) => {
+                const oid = String(item.order_id ?? "");
+                const orderNo = String(item.order_no ?? `#${oid}`);
+                return (
+                  <div
+                    key={oid}
+                    className="flex flex-col gap-1.5 rounded-md border border-border/70 bg-muted/20 p-2 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <Link
+                        href={`/orders/${orderNo}`}
+                        className="font-mono text-xs font-medium text-primary underline underline-offset-2"
+                      >
+                        {orderNo}
+                      </Link>
+                      <p className="truncate text-[11px] text-muted-foreground">
+                        {String(item.customer_name ?? "-")} ·{" "}
+                        {String(item.sale_day ?? "-")} ·{" "}
+                        {String(item.delivery_method ?? "parcel")}
+                      </p>
+                    </div>
+                    <Input
+                      id={`assistant-tracking-input-${oid}`}
+                      aria-label={`เลข Tracking ของ ${orderNo}`}
+                      value={trackingMap[oid] ?? ""}
+                      disabled={busy || state !== "pending"}
+                      onChange={(e) =>
+                        setTrackingMap((prev) => ({
+                          ...prev,
+                          [oid]: e.target.value,
+                        }))
+                      }
+                      placeholder="กรอกเลข Tracking..."
+                      className="h-8 text-xs font-mono sm:w-48"
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {Array.isArray(p.warnings) && p.warnings.length > 0 && (
           <div
             id="assistant-draft-warnings"
@@ -302,13 +373,31 @@ function DraftCard({
               <RiCloseLine className="mr-1 h-3.5 w-3.5" />
               ยกเลิก
             </Button>
-            <Button type="button" size="sm" disabled={busy} onClick={onConfirm}>
+            <Button
+              type="button"
+              size="sm"
+              disabled={
+                busy ||
+                (action.type === "update_tracking" &&
+                  filledTrackingUpdates.length === 0)
+              }
+              onClick={() => {
+                if (action.type === "update_tracking") {
+                  onConfirm({ ...p, updates: filledTrackingUpdates });
+                } else {
+                  onConfirm();
+                }
+              }}
+            >
               {busy ? (
                 <RiLoader4Line className="mr-1 h-3.5 w-3.5 animate-spin" />
               ) : (
                 <RiCheckLine className="mr-1 h-3.5 w-3.5" />
               )}
-              ยืนยันบันทึก
+              {action.type === "update_tracking" &&
+              filledTrackingUpdates.length > 0
+                ? `ยืนยันบันทึก (${filledTrackingUpdates.length})`
+                : "ยืนยันบันทึก"}
             </Button>
           </div>
         )}
@@ -818,12 +907,18 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
     }
   }
 
-  async function handleConfirm(entry: ChatEntry) {
+  async function handleConfirm(
+    entry: ChatEntry,
+    overridePayload?: Record<string, unknown>,
+  ) {
     if (!entry.pendingAction) return;
     setConfirmBusyId(entry.id);
     setError(null);
     try {
-      const res = await confirmAssistantAction(entry.pendingAction, entry.dbId);
+      const actionToSend = overridePayload
+        ? { type: entry.pendingAction.type, payload: overridePayload }
+        : entry.pendingAction;
+      const res = await confirmAssistantAction(actionToSend, entry.dbId);
       setEntries((prev) =>
         prev.map((item) =>
           item.id === entry.id
@@ -1123,7 +1218,9 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
                         busy={confirmBusyId === entry.id}
                         confirmedHref={entry.confirmedHref}
                         confirmedSummary={entry.confirmedSummary}
-                        onConfirm={() => void handleConfirm(entry)}
+                        onConfirm={(overridePayload) =>
+                          void handleConfirm(entry, overridePayload)
+                        }
                         onCancel={() => handleCancel(entry.id)}
                       />
                     </div>
