@@ -247,6 +247,7 @@ func (s *Server) handleListNotifications(w http.ResponseWriter, r *http.Request)
 
 	// Refresh auto-generated alerts idempotently on load.
 	s.syncAutoNotifications(r.Context())
+	s.syncReminderNotifications(r.Context(), user.ID)
 
 	var unreadCount int64
 	_ = s.pool.QueryRow(r.Context(), `

@@ -89,6 +89,11 @@ func (s *Server) handleCalendar(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 500, "calendar_error", "โหลดปฏิทินไม่ครบ")
 		return
 	}
+	if reminders, err := s.loadUserReminders(r.Context(), user.ID); err == nil {
+		for _, rem := range reminders {
+			events = append(events, expandReminderForYear(rem, year)...)
+		}
+	}
 	writeData(w, 200, events)
 }
 

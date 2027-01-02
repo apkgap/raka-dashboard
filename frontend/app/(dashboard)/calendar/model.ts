@@ -26,6 +26,11 @@ export const colors = {
     tone: "bg-[#dff2ef] text-[#1a5e56] dark:bg-[#1f3f3a] dark:text-[#bfece5]",
     dot: "bg-[#2a9d8f]",
   },
+  reminder: {
+    name: "เตือนซ้ำ",
+    tone: "bg-[#ffedd5] text-[#9a3412] dark:bg-[#4a2612] dark:text-[#fed7aa]",
+    dot: "bg-[#d97706]",
+  },
   note: {
     name: "โน้ตของฉัน",
     tone: "bg-[#dcead6] text-[#2b5324] dark:bg-[#2b432b] dark:text-[#dfefda]",

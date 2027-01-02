@@ -2,7 +2,14 @@ import { apiFetch, ensureCsrf } from "./client";
 
 export type CalendarEvent = {
   id: number;
-  category: "china" | "thai" | "business" | "note" | "installment" | "shipment";
+  category:
+    | "china"
+    | "thai"
+    | "business"
+    | "note"
+    | "installment"
+    | "shipment"
+    | "reminder";
   title: string;
   start: string;
   end: string;
@@ -11,6 +18,18 @@ export type CalendarEvent = {
   status: string;
   clock: string;
   href?: string;
+};
+
+export type CalendarReminder = {
+  id: number;
+  title: string;
+  recurrence: "month_end" | "month_start" | "every_n_days" | "monthly_day";
+  interval_days: number;
+  day_of_month: number;
+  start_date: string;
+  lead_days: number;
+  note: string;
+  enabled: boolean;
 };
 export function getCalendar(year: number, signal: AbortSignal) {
   return apiFetch<CalendarEvent[]>("/calendar?year=" + year, {
@@ -47,6 +66,29 @@ export async function createHoliday(input: {
 export async function deleteHoliday(id: number) {
   await ensureCsrf();
   return apiFetch<void>("/calendar/holidays/" + id, {
+    method: "DELETE",
+  });
+}
+
+export async function listReminders() {
+  return apiFetch<{ reminders: CalendarReminder[] }>("/calendar/reminders", {
+    cache: "no-store",
+  });
+}
+
+export async function createReminder(
+  input: Omit<CalendarReminder, "id" | "enabled">,
+) {
+  await ensureCsrf();
+  return apiFetch<CalendarReminder>("/calendar/reminders", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export async function deleteReminder(id: number) {
+  await ensureCsrf();
+  return apiFetch<void>("/calendar/reminders/" + id, {
     method: "DELETE",
   });
 }

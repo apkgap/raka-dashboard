@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   RiAddLine,
+  RiAlarmLine,
   RiArrowLeftSLine,
   RiArrowRightSLine,
   RiCalendarEventLine,
@@ -22,9 +23,13 @@ import { cn } from "@/lib/utils";
 import {
   changeNote,
   createHoliday,
+  createReminder,
   deleteHoliday,
+  deleteReminder,
   getCalendar,
+  listReminders,
   type CalendarEvent as Event,
+  type CalendarReminder,
 } from "@/lib/api/calendar";
 import {
   categories,
@@ -138,6 +143,19 @@ export default function CalendarPage() {
   const [hError, setHError] = useState("");
   const [hBusy, setHBusy] = useState(false);
 
+  // Recurring reminders modal (credit card / month-end / month-start / every N days)
+  const [remOpen, setRemOpen] = useState(false);
+  const [reminders, setReminders] = useState<CalendarReminder[]>([]);
+  const [rTitle, setRTitle] = useState("จ่ายบัตรเครดิต");
+  const [rRecurrence, setRRecurrence] = useState<CalendarReminder["recurrence"]>("month_end");
+  const [rLeadDays, setRLeadDays] = useState(3);
+  const [rInterval, setRInterval] = useState(3);
+  const [rDayOfMonth, setRDayOfMonth] = useState(1);
+  const [rStartDate, setRStartDate] = useState(today);
+  const [rNote, setRNote] = useState("");
+  const [rError, setRError] = useState("");
+  const [rBusy, setRBusy] = useState(false);
+
   useEffect(() => {
     const timer = setInterval(() => setToday(todayKey()), 60000);
     return () => clearInterval(timer);
@@ -146,13 +164,21 @@ export default function CalendarPage() {
   useEffect(() => {
     const onKey = (ev: KeyboardEvent) => {
       if (ev.key === "Escape") {
-        if (holidayOpen && !hBusy) setHolidayOpen(false);
+        if (remOpen && !rBusy) setRemOpen(false);
+        else if (holidayOpen && !hBusy) setHolidayOpen(false);
         else if (dayOpen && !busy) setDayOpen(false);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [dayOpen, busy, holidayOpen, hBusy]);
+  }, [dayOpen, busy, holidayOpen, hBusy, remOpen, rBusy]);
+
+  useEffect(() => {
+    if (!remOpen) return;
+    void listReminders()
+      .then((res) => setReminders(res.reminders ?? []))
+      .catch(() => {});
+  }, [remOpen]);
 
   useEffect(() => {
     const ac = new AbortController();
@@ -268,6 +294,48 @@ export default function CalendarPage() {
     }
   }
 
+  async function handleSaveReminder(e: React.FormEvent) {
+    e.preventDefault();
+    if (!rTitle.trim()) {
+      setRError("กรุณาระบุชื่อรายการเตือน");
+      return;
+    }
+    setRBusy(true);
+    setRError("");
+    try {
+      const created = await createReminder({
+        title: rTitle.trim(),
+        recurrence: rRecurrence,
+        interval_days: Math.max(1, Number(rInterval) || 3),
+        day_of_month: Math.min(31, Math.max(1, Number(rDayOfMonth) || 1)),
+        start_date: rStartDate || today,
+        lead_days: Math.min(31, Math.max(0, Number(rLeadDays) || 0)),
+        note: rNote.trim(),
+      });
+      setReminders((prev) => [created, ...prev]);
+      setRNote("");
+      reload((v) => v + 1);
+    } catch (err) {
+      setRError(err instanceof Error ? err.message : "บันทึกรายการเตือนไม่สำเร็จ");
+    } finally {
+      setRBusy(false);
+    }
+  }
+
+  async function handleDeleteReminder(id: number) {
+    setRBusy(true);
+    setRError("");
+    try {
+      await deleteReminder(id);
+      setReminders((prev) => prev.filter((item) => item.id !== id));
+      reload((v) => v + 1);
+    } catch (err) {
+      setRError(err instanceof Error ? err.message : "ลบรายการเตือนไม่สำเร็จ");
+    } finally {
+      setRBusy(false);
+    }
+  }
+
   async function handleDeleteHoliday(id: number) {
     if (!window.confirm("ต้องการลบรายการวันหยุด/วันปิดร้านนี้หรือไม่?")) return;
     setBusy(true);
@@ -354,6 +422,19 @@ export default function CalendarPage() {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              setRError("");
+              setRStartDate(today);
+              setRemOpen(true);
+            }}
+            className="gap-1 px-3"
+          >
+            <RiAlarmLine className="size-4" />
+            ตั้งเตือนซ้ำ
+          </Button>
           {canManageHolidays && (
             <Button
               type="button"
@@ -1134,6 +1215,211 @@ export default function CalendarPage() {
               </Button>
             </div>
           </form>
+        </div>
+      )}
+
+      {/* Centered Recurring Reminders Modal */}
+      {remOpen && (
+        <div
+          id="calendar-reminder-overlay"
+          role="presentation"
+          onClick={() => {
+            if (!rBusy) setRemOpen(false);
+          }}
+          className="fixed inset-0 z-50 !m-0 flex items-end justify-center bg-black/50 p-0 backdrop-blur-[1px] sm:items-center sm:p-6"
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="reminder-modal-title"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[90dvh] w-full max-w-xl space-y-4 overflow-y-auto rounded-t-2xl border bg-card p-5 text-foreground shadow-2xl sm:rounded-2xl sm:p-6"
+          >
+            <div className="flex items-center justify-between gap-2 border-b pb-3">
+              <h2 id="reminder-modal-title" className="text-lg font-semibold">
+                ตั้งเตือนซ้ำ (บัตรเครดิต / งานประจำเดือน)
+              </h2>
+              <Button
+                type="button"
+                aria-label="ปิด"
+                variant="ghost"
+                size="icon"
+                disabled={rBusy}
+                onClick={() => setRemOpen(false)}
+              >
+                <RiCloseLine className="size-5" />
+              </Button>
+            </div>
+
+            <form onSubmit={handleSaveReminder} className="space-y-3.5">
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  { label: "3 วันสิ้นเดือน", rec: "month_end" as const, lead: 3, intv: 3 },
+                  { label: "3 วันต้นเดือน (1–3)", rec: "month_start" as const, lead: 3, intv: 3 },
+                  { label: "ทุก 3 วัน", rec: "every_n_days" as const, lead: 0, intv: 3 },
+                  { label: "ทุกเดือนวันที่…", rec: "monthly_day" as const, lead: 3, intv: 3 },
+                ].map((p) => (
+                  <button
+                    key={p.label}
+                    type="button"
+                    onClick={() => {
+                      setRRecurrence(p.rec);
+                      setRLeadDays(p.lead);
+                      setRInterval(p.intv);
+                    }}
+                    className={cn(
+                      "rounded-md border px-2.5 py-1 text-xs font-normal transition-colors",
+                      rRecurrence === p.rec
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border bg-background text-foreground hover:bg-muted",
+                    )}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="reminder-title">ชื่อรายการเตือน</Label>
+                <Input
+                  id="reminder-title"
+                  value={rTitle}
+                  onChange={(e) => setRTitle(e.target.value)}
+                  placeholder="เช่น จ่ายบัตรเครดิต, จ่ายค่าเน็ต"
+                  required
+                />
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                {rRecurrence === "every_n_days" ? (
+                  <>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="reminder-interval">เตือนทุกกี่วัน</Label>
+                      <Input
+                        id="reminder-interval"
+                        type="number"
+                        min={1}
+                        max={365}
+                        value={rInterval}
+                        onChange={(e) => setRInterval(Number(e.target.value))}
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="reminder-start">เริ่มนับจากวันที่</Label>
+                      <DatePicker
+                        id="reminder-start"
+                        value={rStartDate}
+                        onChange={setRStartDate}
+                      />
+                    </div>
+                  </>
+                ) : rRecurrence === "monthly_day" ? (
+                  <>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="reminder-dom">วันที่ของทุกเดือน (1–31)</Label>
+                      <Input
+                        id="reminder-dom"
+                        type="number"
+                        min={1}
+                        max={31}
+                        value={rDayOfMonth}
+                        onChange={(e) => setRDayOfMonth(Number(e.target.value))}
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="reminder-lead">เตือนล่วงหน้า (วัน)</Label>
+                      <Input
+                        id="reminder-lead"
+                        type="number"
+                        min={0}
+                        max={31}
+                        value={rLeadDays}
+                        onChange={(e) => setRLeadDays(Number(e.target.value))}
+                      />
+                    </div>
+                  </>
+                ) : (
+                  <div className="space-y-1.5 sm:col-span-2">
+                    <Label htmlFor="reminder-lead-span">
+                      จำนวนวันที่ให้เตือน ({rRecurrence === "month_end" ? "นับถอยหลังจากสิ้นเดือน" : "นับจากวันที่ 1 ของเดือน"})
+                    </Label>
+                    <Input
+                      id="reminder-lead-span"
+                      type="number"
+                      min={1}
+                      max={31}
+                      value={rLeadDays}
+                      onChange={(e) => setRLeadDays(Number(e.target.value))}
+                    />
+                  </div>
+                )}
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="reminder-note">รายละเอียดเพิ่มเติม (ไม่บังคับ)</Label>
+                <Input
+                  id="reminder-note"
+                  value={rNote}
+                  onChange={(e) => setRNote(e.target.value)}
+                  placeholder="เช่น เช็กยอดขั้นต่ำ / จ่ายเต็มจำนวน"
+                />
+              </div>
+
+              {rError && (
+                <p role="alert" className="text-sm text-destructive">
+                  {rError}
+                </p>
+              )}
+
+              <Button
+                type="submit"
+                disabled={rBusy || !rTitle.trim()}
+                className="w-full bg-[#1f3123] text-[#f0e3c2] hover:bg-[#334e39] dark:bg-[#344a35]"
+              >
+                {rBusy ? "กำลังบันทึก…" : "บันทึกรายการเตือนซ้ำ"}
+              </Button>
+            </form>
+
+            {reminders.length > 0 && (
+              <div className="space-y-2 border-t pt-4">
+                <h3 className="text-sm font-medium text-foreground">
+                  รายการเตือนซ้ำที่ตั้งไว้ ({reminders.length})
+                </h3>
+                <ul className="space-y-2">
+                  {reminders.map((rem) => (
+                    <li
+                      key={rem.id}
+                      className="flex items-center justify-between gap-2 rounded-lg border bg-muted/30 px-3 py-2 text-xs"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-medium text-foreground">{rem.title}</p>
+                        <p className="text-muted-foreground">
+                          {rem.recurrence === "month_end"
+                            ? `เตือน ${rem.lead_days} วันสุดท้ายของทุกเดือน`
+                            : rem.recurrence === "month_start"
+                              ? `เตือนวันที่ 1–${rem.lead_days} ของทุกเดือน`
+                              : rem.recurrence === "every_n_days"
+                                ? `ทุก ${rem.interval_days} วัน (เริ่ม ${rem.start_date})`
+                                : `ทุกเดือนวันที่ ${rem.day_of_month} (ล่วงหน้า ${rem.lead_days} วัน)`}
+                        </p>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        disabled={rBusy}
+                        aria-label="ลบรายการเตือนซ้ำ"
+                        onClick={() => void handleDeleteReminder(rem.id)}
+                        className="h-8 w-8 shrink-0 text-muted-foreground hover:text-destructive"
+                      >
+                        <RiDeleteBinLine className="size-4" />
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
         </div>
       )}
     </div>
