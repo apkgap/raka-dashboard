@@ -43,7 +43,7 @@ type assistantChatRequest struct {
 }
 
 type assistantPendingAction struct {
-	Type    string         `json:"type"` // "create_order" | "create_product" | "update_order"
+	Type    string         `json:"type"` // "create_order" | "create_product" | "update_order" | "update_tracking"
 	Title   string         `json:"title"`
 	Summary string         `json:"summary"`
 	Payload map[string]any `json:"payload"`
@@ -166,19 +166,16 @@ func assistantToolDeclarations() []map[string]any {
 				"required": []string{"name", "price_baht"},
 			},
 		},
+		draftUpdateOrderToolDeclaration(),
 		{
-			"name":        "draft_update_order",
-			"description": "Prepare a Draft Preview for updating an existing order (notes, status, is_personal, cost). NEVER writes to DB directly; the user must confirm.",
+			"name":        "draft_missing_tracking",
+			"description": "Find orders missing tracking_no for a date range (defaults to yesterday through today in Asia/Bangkok) and return an interactive Draft Card with tracking input boxes for each order so the user can fill them in and confirm saving.",
 			"parameters": map[string]any{
 				"type": "OBJECT",
 				"properties": map[string]any{
-					"order_id":    map[string]any{"type": "INTEGER", "description": "Order ID"},
-					"order_no":    map[string]any{"type": "STRING", "description": "Order number"},
-					"status":      map[string]any{"type": "STRING", "description": "Optional new status"},
-					"is_personal": map[string]any{"type": "BOOLEAN", "description": "Optional personal flag"},
-					"notes":       map[string]any{"type": "STRING", "description": "Optional updated notes"},
+					"from": map[string]any{"type": "STRING", "description": "Start date YYYY-MM-DD (optional, defaults to yesterday)"},
+					"to":   map[string]any{"type": "STRING", "description": "End date YYYY-MM-DD (optional, defaults to today)"},
 				},
-				"required": []string{"order_id"},
 			},
 		},
 	}
@@ -205,7 +202,9 @@ func assistantSystemPrompt(today string, marginVisible bool) string {
    - urgency_grade: A รอได้, B รอพัสดุปกติ, C ถามรอบส่งบ้าง, D ค่อนข้างใจร้อน, E ใจร้อนตามถี่, F รอไม่ได้เลย
 6. ถ้าข้อมูลสำคัญบางอย่างไม่ชัดเจน (เช่น วันที่สั่ง หรือจ่ายครบหรือยัง) ให้ระบุในคำตอบให้ผู้ใช้ตรวจสอบบนการ์ด Draft ก่อนกดยืนยัน
 7. เมื่อผู้ใช้ขอดูกราฟยอดขาย กำไร ช่องทาง หรือสินค้าขายดี ให้เรียก tool get_sales_chart เพื่อแสดงกราฟจริงในแชทได้ทันที
-8. ข้อมูลที่ห้ามเข้าถึงหรือเปิดเผยโดยเด็ดขาด: users, sessions, password_hash, ชื่อบัญชีผู้ใช้, settings, assistant_settings, API keys, tokens, audit_log (เข้าถึงได้เฉพาะข้อมูลธุรกิจ read-only ผ่าน tools เท่านั้น)`, today, marginRule)
+8. เมื่อผู้ใช้ต้องการแก้ไขออเดอร์ใดๆ (ราคา, ต้นทุนเฉพาะ owner, จำนวน, ค่าส่ง, ค่าธรรมเนียม, สถานะ, การชำระ, ช่องทางส่ง/ชำระ, วันที่ขาย, ลูกค้า, เลขพัสดุ, ที่อยู่, บัญชีส่วนตัว, ผ่อนชำระ, หมายเหตุ) ให้เรียก get_order_detail ดึงข้อมูลเดิมก่อน แล้วเรียก draft_update_order เพื่อสร้างการ์ดเปรียบเทียบ ค่าเดิม -> ค่าใหม่ ให้ผู้ใช้กดยืนยัน (ห้ามลบออเดอร์หรือลบรายการสินค้าโดยเด็ดขาด)
+9. เมื่อผู้ใช้ถามหาออเดอร์ที่ยังไม่ได้กรอกเลขพัสดุ / tracking (เช่น วันนี้กับเมื่อวาน) ให้เรียก tool draft_missing_tracking ทันที เพื่อให้ระบบแสดงการ์ดที่มีช่องกรอกเลข tracking และปุ่มยืนยันบันทึก
+10. ข้อมูลที่ห้ามเข้าถึงหรือเปิดเผยโดยเด็ดขาด: users, sessions, password_hash, ชื่อบัญชีผู้ใช้, settings, assistant_settings, API keys, tokens, audit_log (เข้าถึงได้เฉพาะข้อมูลธุรกิจ read-only ผ่าน tools เท่านั้น)`, today, marginRule)
 }
 
 func (s *Server) handleAssistantChat(w http.ResponseWriter, r *http.Request) {
@@ -628,14 +627,77 @@ WHERE (o.sale_date AT TIME ZONE 'Asia/Bangkok')::date = $1::date
 		return map[string]any{"status": "draft_created", "note": "Draft preview sent to user. Ask user to click ยืนยันบันทึก to save."}, draft, nil
 
 	case "draft_update_order":
-		payload := copyMap(args)
-		draft := &assistantPendingAction{
-			Type:    "update_order",
-			Title:   "ร่างแก้ไขออเดอร์ (รอยืนยัน)",
-			Summary: fmt.Sprintf("แก้ไขออเดอร์ ID #%d %s", intArg(payload, "order_id", 0), stringArg(payload, "order_no")),
-			Payload: payload,
+		res, draft := s.buildUpdateOrderDraft(ctx, args, marginVisible)
+		return res, draft, nil
+
+	case "draft_missing_tracking":
+		now := time.Now().In(s.sales.loc)
+		fromStr := stringArg(args, "from")
+		toStr := stringArg(args, "to")
+		if fromStr == "" {
+			fromStr = now.AddDate(0, 0, -1).Format("2006-01-02")
 		}
-		return map[string]any{"status": "draft_created", "note": "Draft preview sent to user. Ask user to click ยืนยันบันทึก to save."}, draft, nil
+		if toStr == "" {
+			toStr = now.Format("2006-01-02")
+		}
+		rows, err := s.pool.Query(ctx, `
+SELECT o.id, o.order_no, COALESCE(c.name, 'ลูกค้า'),
+       to_char(o.sale_date AT TIME ZONE 'Asia/Bangkok', 'YYYY-MM-DD'),
+       o.status, COALESCE(NULLIF(o.delivery_method, ''), 'parcel')
+FROM orders o
+LEFT JOIN customers c ON c.id = o.customer_id
+WHERE (o.sale_date AT TIME ZONE 'Asia/Bangkok')::date BETWEEN $1::date AND $2::date
+  AND o.status NOT IN ('cancelled', 'refunded')
+  AND COALESCE(btrim(o.tracking_no), '') = ''
+ORDER BY o.sale_date DESC, o.id DESC
+LIMIT 30`, fromStr, toStr)
+		if err != nil {
+			return map[string]any{"error": err.Error()}, nil, nil
+		}
+		defer rows.Close()
+		items := make([]map[string]any, 0, 10)
+		for rows.Next() {
+			var id int64
+			var orderNo, custName, saleDay, status, deliveryMethod string
+			if rows.Scan(&id, &orderNo, &custName, &saleDay, &status, &deliveryMethod) == nil {
+				items = append(items, map[string]any{
+					"order_id":        id,
+					"order_no":        orderNo,
+					"customer_name":   custName,
+					"sale_day":        saleDay,
+					"status":          status,
+					"delivery_method": deliveryMethod,
+					"tracking_no":     "",
+				})
+			}
+		}
+		if len(items) == 0 {
+			return map[string]any{
+				"from":  fromStr,
+				"to":    toStr,
+				"count": 0,
+				"items": items,
+				"note":  "ไม่มีออเดอร์ที่ยังไม่ได้กรอกเลขพัสดุในช่วงวันนี้",
+			}, nil, nil
+		}
+		draft := &assistantPendingAction{
+			Type:    "update_tracking",
+			Title:   fmt.Sprintf("รายการยังไม่กรอกเลข Tracking (%d รายการ)", len(items)),
+			Summary: fmt.Sprintf("ช่วงวันที่ %s ถึง %s · กรอกเลขพัสดุแล้วกดยืนยันเพื่อบันทึก", fromStr, toStr),
+			Payload: map[string]any{
+				"from":  fromStr,
+				"to":    toStr,
+				"items": items,
+			},
+		}
+		return map[string]any{
+			"status": "draft_created",
+			"from":   fromStr,
+			"to":     toStr,
+			"count":  len(items),
+			"items":  items,
+			"note":   "Interactive tracking input card sent to user. Ask user to type tracking numbers and click ยืนยันบันทึก.",
+		}, draft, nil
 	}
 	return map[string]any{"error": "unknown tool: " + name}, nil, nil
 }
@@ -873,33 +935,57 @@ VALUES ($1, 'in', $2, 'transfer', $3, 'บันทึกผ่านผู้�
 		})
 
 	case "update_order":
-		p := req.Payload
-		orderID := int64(intArg(p, "order_id", 0))
-		if orderID <= 0 {
-			writeError(w, http.StatusBadRequest, "invalid_payload", "ไม่พบ order_id")
+		s.applyAssistantUpdateOrder(w, r, user, req)
+
+	case "update_tracking":
+		rawUpdates, _ := req.Payload["updates"].([]any)
+		if len(rawUpdates) == 0 {
+			writeError(w, http.StatusBadRequest, "invalid_payload", "กรุณากรอกเลข Tracking อย่างน้อย 1 รายการ")
 			return
 		}
-		if hasKey(p, "is_personal") {
-			val := boolArg(p, "is_personal")
-			_, _ = s.pool.Exec(ctx, `UPDATE orders SET is_personal = $1, updated_at = now() WHERE id = $2`, val, orderID)
+		updatedNos := make([]string, 0, len(rawUpdates))
+		for _, entry := range rawUpdates {
+			m, ok := entry.(map[string]any)
+			if !ok {
+				continue
+			}
+			orderID := int64(intArg(m, "order_id", 0))
+			orderNo := stringArg(m, "order_no")
+			trackingNo := strings.TrimSpace(stringArg(m, "tracking_no"))
+			if orderID <= 0 || trackingNo == "" {
+				continue
+			}
+			tag, err := s.pool.Exec(ctx, `
+UPDATE orders
+SET tracking_no = $1, updated_at = now()
+WHERE id = $2`, trackingNo, orderID)
+			if err != nil {
+				s.log.Error("assistant update tracking", "order_id", orderID, "error", err)
+				writeError(w, http.StatusInternalServerError, "db_error", "บันทึกเลข Tracking ไม่สำเร็จ")
+				return
+			}
+			if tag.RowsAffected() > 0 {
+				if orderNo != "" {
+					updatedNos = append(updatedNos, orderNo)
+				} else {
+					updatedNos = append(updatedNos, fmt.Sprintf("#%d", orderID))
+				}
+			}
 		}
-		if sNotes := stringArg(p, "notes"); sNotes != "" {
-			_, _ = s.pool.Exec(ctx, `UPDATE orders SET notes = $1, updated_at = now() WHERE id = $2`, sNotes, orderID)
+		if len(updatedNos) == 0 {
+			writeError(w, http.StatusBadRequest, "invalid_payload", "ไม่พบรายการที่มีเลข Tracking สำหรับบันทึก")
+			return
 		}
-		if sStatus := stringArg(p, "status"); sStatus != "" {
-			_, _ = s.pool.Exec(ctx, `UPDATE orders SET status = $1, updated_at = now() WHERE id = $2`, sStatus, orderID)
-		}
-		orderNo := stringArg(p, "order_no")
 		href := "/orders"
-		if orderNo != "" {
-			href = "/orders/" + orderNo
+		if len(updatedNos) == 1 && strings.HasPrefix(updatedNos[0], "ORD-") {
+			href = "/orders/" + updatedNos[0]
 		}
-		summary := fmt.Sprintf("อัปเดตออเดอร์ #%d เรียบร้อยแล้ว", orderID)
+		summary := fmt.Sprintf("บันทึกเลข Tracking แล้ว %d รายการ (%s)", len(updatedNos), strings.Join(updatedNos, ", "))
 		s.markAssistantMessageConfirmed(ctx, user.ID, req.MessageID, href, summary)
 		writeData(w, http.StatusOK, map[string]any{
 			"ok":      true,
 			"summary": summary,
-			"ref_id":  fmt.Sprintf("%d", orderID),
+			"ref_id":  strings.Join(updatedNos, ","),
 			"href":    href,
 		})
 
