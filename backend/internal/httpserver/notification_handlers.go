@@ -94,6 +94,7 @@ ON CONFLICT (dedupe_key) DO NOTHING`,
 		in.UserID, nType, sev, title, strings.TrimSpace(in.Body), strings.TrimSpace(in.Href), dedupe)
 	if err == nil && tag.RowsAffected() > 0 {
 		s.forwardNotificationToTelegram(nType, sev, title, strings.TrimSpace(in.Body))
+		s.forwardNotificationToLine(nType, sev, title, strings.TrimSpace(in.Body))
 	}
 	return err
 }
