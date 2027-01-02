@@ -166,21 +166,7 @@ func assistantToolDeclarations() []map[string]any {
 				"required": []string{"name", "price_baht"},
 			},
 		},
-		{
-			"name":        "draft_update_order",
-			"description": "Prepare a Draft Preview for updating an existing order (notes, status, is_personal, cost). NEVER writes to DB directly; the user must confirm.",
-			"parameters": map[string]any{
-				"type": "OBJECT",
-				"properties": map[string]any{
-					"order_id":    map[string]any{"type": "INTEGER", "description": "Order ID"},
-					"order_no":    map[string]any{"type": "STRING", "description": "Order number"},
-					"status":      map[string]any{"type": "STRING", "description": "Optional new status"},
-					"is_personal": map[string]any{"type": "BOOLEAN", "description": "Optional personal flag"},
-					"notes":       map[string]any{"type": "STRING", "description": "Optional updated notes"},
-				},
-				"required": []string{"order_id"},
-			},
-		},
+		draftUpdateOrderToolDeclaration(),
 		{
 			"name":        "draft_missing_tracking",
 			"description": "Find orders missing tracking_no for a date range (defaults to yesterday through today in Asia/Bangkok) and return an interactive Draft Card with tracking input boxes for each order so the user can fill them in and confirm saving.",
@@ -216,8 +202,9 @@ func assistantSystemPrompt(today string, marginVisible bool) string {
    - urgency_grade: A รอได้, B รอพัสดุปกติ, C ถามรอบส่งบ้าง, D ค่อนข้างใจร้อน, E ใจร้อนตามถี่, F รอไม่ได้เลย
 6. ถ้าข้อมูลสำคัญบางอย่างไม่ชัดเจน (เช่น วันที่สั่ง หรือจ่ายครบหรือยัง) ให้ระบุในคำตอบให้ผู้ใช้ตรวจสอบบนการ์ด Draft ก่อนกดยืนยัน
 7. เมื่อผู้ใช้ขอดูกราฟยอดขาย กำไร ช่องทาง หรือสินค้าขายดี ให้เรียก tool get_sales_chart เพื่อแสดงกราฟจริงในแชทได้ทันที
-8. เมื่อผู้ใช้ถามหาออเดอร์ที่ยังไม่ได้กรอกเลขพัสดุ / tracking (เช่น วันนี้กับเมื่อวาน) ให้เรียก tool draft_missing_tracking ทันที เพื่อให้ระบบแสดงการ์ดที่มีช่องกรอกเลข tracking และปุ่มยืนยันบันทึก
-9. ข้อมูลที่ห้ามเข้าถึงหรือเปิดเผยโดยเด็ดขาด: users, sessions, password_hash, ชื่อบัญชีผู้ใช้, settings, assistant_settings, API keys, tokens, audit_log (เข้าถึงได้เฉพาะข้อมูลธุรกิจ read-only ผ่าน tools เท่านั้น)`, today, marginRule)
+8. เมื่อผู้ใช้ต้องการแก้ไขออเดอร์ใดๆ (ราคา, ต้นทุนเฉพาะ owner, จำนวน, ค่าส่ง, ค่าธรรมเนียม, สถานะ, การชำระ, ช่องทางส่ง/ชำระ, วันที่ขาย, ลูกค้า, เลขพัสดุ, ที่อยู่, บัญชีส่วนตัว, ผ่อนชำระ, หมายเหตุ) ให้เรียก get_order_detail ดึงข้อมูลเดิมก่อน แล้วเรียก draft_update_order เพื่อสร้างการ์ดเปรียบเทียบ ค่าเดิม -> ค่าใหม่ ให้ผู้ใช้กดยืนยัน (ห้ามลบออเดอร์หรือลบรายการสินค้าโดยเด็ดขาด)
+9. เมื่อผู้ใช้ถามหาออเดอร์ที่ยังไม่ได้กรอกเลขพัสดุ / tracking (เช่น วันนี้กับเมื่อวาน) ให้เรียก tool draft_missing_tracking ทันที เพื่อให้ระบบแสดงการ์ดที่มีช่องกรอกเลข tracking และปุ่มยืนยันบันทึก
+10. ข้อมูลที่ห้ามเข้าถึงหรือเปิดเผยโดยเด็ดขาด: users, sessions, password_hash, ชื่อบัญชีผู้ใช้, settings, assistant_settings, API keys, tokens, audit_log (เข้าถึงได้เฉพาะข้อมูลธุรกิจ read-only ผ่าน tools เท่านั้น)`, today, marginRule)
 }
 
 func (s *Server) handleAssistantChat(w http.ResponseWriter, r *http.Request) {
@@ -640,14 +627,8 @@ WHERE (o.sale_date AT TIME ZONE 'Asia/Bangkok')::date = $1::date
 		return map[string]any{"status": "draft_created", "note": "Draft preview sent to user. Ask user to click ยืนยันบันทึก to save."}, draft, nil
 
 	case "draft_update_order":
-		payload := copyMap(args)
-		draft := &assistantPendingAction{
-			Type:    "update_order",
-			Title:   "ร่างแก้ไขออเดอร์ (รอยืนยัน)",
-			Summary: fmt.Sprintf("แก้ไขออเดอร์ ID #%d %s", intArg(payload, "order_id", 0), stringArg(payload, "order_no")),
-			Payload: payload,
-		}
-		return map[string]any{"status": "draft_created", "note": "Draft preview sent to user. Ask user to click ยืนยันบันทึก to save."}, draft, nil
+		res, draft := s.buildUpdateOrderDraft(ctx, args, marginVisible)
+		return res, draft, nil
 
 	case "draft_missing_tracking":
 		now := time.Now().In(s.sales.loc)
@@ -954,35 +935,7 @@ VALUES ($1, 'in', $2, 'transfer', $3, 'บันทึกผ่านผู้�
 		})
 
 	case "update_order":
-		p := req.Payload
-		orderID := int64(intArg(p, "order_id", 0))
-		if orderID <= 0 {
-			writeError(w, http.StatusBadRequest, "invalid_payload", "ไม่พบ order_id")
-			return
-		}
-		if hasKey(p, "is_personal") {
-			val := boolArg(p, "is_personal")
-			_, _ = s.pool.Exec(ctx, `UPDATE orders SET is_personal = $1, updated_at = now() WHERE id = $2`, val, orderID)
-		}
-		if sNotes := stringArg(p, "notes"); sNotes != "" {
-			_, _ = s.pool.Exec(ctx, `UPDATE orders SET notes = $1, updated_at = now() WHERE id = $2`, sNotes, orderID)
-		}
-		if sStatus := stringArg(p, "status"); sStatus != "" {
-			_, _ = s.pool.Exec(ctx, `UPDATE orders SET status = $1, updated_at = now() WHERE id = $2`, sStatus, orderID)
-		}
-		orderNo := stringArg(p, "order_no")
-		href := "/orders"
-		if orderNo != "" {
-			href = "/orders/" + orderNo
-		}
-		summary := fmt.Sprintf("อัปเดตออเดอร์ #%d เรียบร้อยแล้ว", orderID)
-		s.markAssistantMessageConfirmed(ctx, user.ID, req.MessageID, href, summary)
-		writeData(w, http.StatusOK, map[string]any{
-			"ok":      true,
-			"summary": summary,
-			"ref_id":  fmt.Sprintf("%d", orderID),
-			"href":    href,
-		})
+		s.applyAssistantUpdateOrder(w, r, user, req)
 
 	case "update_tracking":
 		rawUpdates, _ := req.Payload["updates"].([]any)

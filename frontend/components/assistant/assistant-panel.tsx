@@ -277,23 +277,81 @@ function DraftCard({
         )}
 
         {action.type === "update_order" && (
-          <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 rounded-md border bg-card/80 p-2.5">
-            <span className="text-muted-foreground">ออเดอร์</span>
-            <span className="text-right font-medium">
-              #{String(p.order_id ?? "-")} {String(p.order_no ?? "")}
-            </span>
-            {p.status ? (
-              <>
-                <span className="text-muted-foreground">สถานะใหม่</span>
-                <span className="text-right">{String(p.status)}</span>
-              </>
-            ) : null}
-            {p.notes ? (
-              <>
-                <span className="text-muted-foreground">หมายเหตุใหม่</span>
-                <span className="text-right">{String(p.notes)}</span>
-              </>
-            ) : null}
+          <div className="space-y-2 rounded-md border bg-card/80 p-2.5">
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="text-muted-foreground">ออเดอร์</span>
+              <span className="font-mono font-medium">
+                {String(p.order_no ?? `#${String(p.order_id ?? "-")}`)}
+              </span>
+            </div>
+
+            {Array.isArray(p.changes) && p.changes.length > 0 ? (
+              <div className="divide-y rounded border border-border/70 bg-background/60">
+                {(
+                  p.changes as Array<{
+                    field?: string;
+                    label?: string;
+                    before?: string;
+                    after?: string;
+                  }>
+                ).map((ch, idx) => (
+                  <div
+                    key={`${ch.field ?? idx}-${idx}`}
+                    className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-2 gap-y-0.5 px-2.5 py-1.5 text-[11px] sm:grid-cols-[120px_minmax(0,1fr)]"
+                  >
+                    <span className="font-medium text-muted-foreground">
+                      {ch.label ?? ch.field ?? "รายการ"}
+                    </span>
+                    <span className="text-right [overflow-wrap:anywhere]">
+                      <span className="text-muted-foreground line-through">
+                        {ch.before ?? "-"}
+                      </span>
+                      <span className="mx-1.5 text-muted-foreground">→</span>
+                      <span className="font-medium text-foreground">
+                        {ch.after ?? "-"}
+                      </span>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-[11px] text-muted-foreground">
+                ไม่มีฟิลด์ที่เปลี่ยนแปลงจากค่าเดิม
+              </p>
+            )}
+
+            {(p.net_total_baht !== undefined ||
+              (canSeeMargin && p.estimated_profit_baht !== undefined)) && (
+              <div className="grid grid-cols-2 gap-x-4 gap-y-1 border-t border-border/60 pt-2 text-[11px]">
+                {p.net_total_baht !== undefined && (
+                  <>
+                    <span className="text-muted-foreground">
+                      ยอดสุทธิหลังแก้ไข
+                    </span>
+                    <span className="text-right font-semibold tabular-nums">
+                      {formatMoney(p.net_total_baht)}
+                    </span>
+                  </>
+                )}
+                {canSeeMargin && p.estimated_profit_baht !== undefined && (
+                  <>
+                    <span className="text-muted-foreground">
+                      กำไรสุทธิโดยประมาณ
+                    </span>
+                    <span
+                      className={cn(
+                        "text-right font-semibold tabular-nums",
+                        Number(p.estimated_profit_baht) < 0
+                          ? "text-destructive"
+                          : "text-emerald-700 dark:text-emerald-400",
+                      )}
+                    >
+                      {formatMoney(p.estimated_profit_baht)}
+                    </span>
+                  </>
+                )}
+              </div>
+            )}
           </div>
         )}
 
