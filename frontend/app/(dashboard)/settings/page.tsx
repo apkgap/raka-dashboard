@@ -6,6 +6,7 @@ import {
   RiUserSettingsLine,
   RiSparkling2Line,
   RiTelegramLine,
+  RiLineLine,
   RiShieldCheckLine,
   RiFileList3Line,
   RiDatabase2Line,
@@ -24,6 +25,7 @@ import { DataQualityCard } from "@/components/settings/data-quality-card";
 import { PaymentSettingsCard } from "@/components/settings/payment-settings-card";
 import { RolePermissionsCard } from "@/components/settings/role-permissions-card";
 import { TelegramSettingsCard } from "@/components/settings/telegram-settings-card";
+import { LineSettingsCard } from "@/components/settings/line-settings-card";
 import { WarrantySettingsCard } from "@/components/settings/warranty-settings-card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
@@ -53,6 +55,12 @@ const SETTINGS_TABS = [
     label: "Telegram",
     icon: RiTelegramLine,
     description: "จัดการการแจ้งเตือนและเวลาส่งสรุปยอดขาย",
+  },
+  {
+    id: "line",
+    label: "LINE",
+    icon: RiLineLine,
+    description: "ส่งแจ้งเตือนและสรุปยอดขายเข้า LINE OA / กลุ่ม",
   },
   {
     id: "warranty",
@@ -211,6 +219,13 @@ function SettingsPageInner() {
             className="min-w-0 space-y-4 [overflow-wrap:anywhere] [&>.bg-card]:shadow-none"
           >
             <TelegramSettingsCard />
+          </TabsContent>
+          <TabsContent
+            data-testid="settings-TabsContent-line"
+            value="line"
+            className="min-w-0 space-y-4 [overflow-wrap:anywhere] [&>.bg-card]:shadow-none"
+          >
+            <LineSettingsCard />
           </TabsContent>
           <TabsContent
             data-testid="settings-TabsContent-warranty"

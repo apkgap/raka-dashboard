@@ -302,18 +302,22 @@ func (s *Server) startTelegramDigestScheduler() {
 		defer ticker.Stop()
 
 		var lastSentDay string
+		var lastLineSentDay string
 		var lastSyncHour string
 		for now := range ticker.C {
 			loadCtx, loadCancel := context.WithTimeout(context.Background(), 5*time.Second)
 			notifier, cfg := s.loadTelegramNotifier(loadCtx)
+			lineNotifier, lineCfg := s.loadLineNotifier(loadCtx)
 			loadCancel()
-			if !cfg.Enabled || !notifier.Configured() {
+			tgActive := cfg.Enabled && notifier.Configured()
+			lineActive := lineCfg.Enabled && lineNotifier.Configured()
+			if !tgActive && !lineActive {
 				continue
 			}
 			local := now.In(s.sales.loc)
 
 			// Periodically sync auto + recurring calendar notifications so
-			// reminders (e.g. credit card) push to Telegram even when no one
+			// reminders (e.g. credit card) push to Telegram/LINE even when no one
 			// opens the web dashboard. DedupeKey keeps this strictly 1x/day.
 			hourKey := local.Format("2006-01-02-15")
 			if lastSyncHour != hourKey && local.Minute() == 0 {
@@ -335,26 +339,39 @@ func (s *Server) startTelegramDigestScheduler() {
 				}()
 			}
 
-			if local.Hour() != cfg.DigestHour || local.Minute() != cfg.DigestMinute {
-				continue
-			}
 			dayKey := local.Format("2006-01-02")
-			if lastSentDay == dayKey {
+			sendTg := tgActive && local.Hour() == cfg.DigestHour && local.Minute() == cfg.DigestMinute && lastSentDay != dayKey
+			sendLine := lineActive && local.Hour() == lineCfg.DigestHour && local.Minute() == lineCfg.DigestMinute && lastLineSentDay != dayKey
+			if !sendTg && !sendLine {
 				continue
 			}
-			lastSentDay = dayKey
+			if sendTg {
+				lastSentDay = dayKey
+			}
+			if sendLine {
+				lastLineSentDay = dayKey
+			}
 
 			ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 			msg, err := s.buildDailyDigestMessage(ctx, local)
 			if err != nil {
-				s.log.Error("nightly telegram digest query", "error", err)
+				s.log.Error("nightly digest query", "error", err)
 				cancel()
 				continue
 			}
-			if err := notifier.Send(ctx, msg); err != nil {
-				s.log.Warn("nightly telegram digest send failed", "error", err)
-			} else {
-				s.log.Info("nightly telegram digest sent", "day", dayKey)
+			if sendTg {
+				if err := notifier.Send(ctx, msg); err != nil {
+					s.log.Warn("nightly telegram digest send failed", "error", err)
+				} else {
+					s.log.Info("nightly telegram digest sent", "day", dayKey)
+				}
+			}
+			if sendLine {
+				if err := lineNotifier.Send(ctx, msg); err != nil {
+					s.log.Warn("nightly line digest send failed", "error", err)
+				} else {
+					s.log.Info("nightly line digest sent", "day", dayKey)
+				}
 			}
 			cancel()
 		}

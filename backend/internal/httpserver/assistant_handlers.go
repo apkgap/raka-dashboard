@@ -237,6 +237,9 @@ func (s *Server) handleAssistantChat(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid_request", "กรุณาพิมพ์ข้อความ แนบรูป หรืออัดเสียงก่อนส่ง")
 		return
 	}
+	if !s.enforceAssistantGuard(w, r, user.ID, &req) {
+		return
+	}
 
 	// Build Gemini conversation contents.
 	contents := make([]map[string]any, 0, len(req.Messages)+2)
