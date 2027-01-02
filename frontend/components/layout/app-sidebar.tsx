@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { RiArrowDownSLine, RiAddCircleLine } from "@remixicon/react";
 
 import { useAuthStore } from "@/stores/auth";
@@ -14,22 +14,37 @@ import { useSidebar } from "@/components/layout/sidebar-context";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 
-/** True when `href` is the page itself or an ancestor of it. */
-function matchesPath(pathname: string, href: string): boolean {
+/** True when `href` is the page itself or an ancestor of it. Matches query params when present. */
+function matchesPath(pathname: string, search: string, href: string): boolean {
   if (href === "/") {
     return pathname === "/";
+  }
+  const qIdx = href.indexOf("?");
+  if (qIdx >= 0) {
+    const hrefPath = href.slice(0, qIdx);
+    if (pathname !== hrefPath) {
+      return false;
+    }
+    const hrefParams = new URLSearchParams(href.slice(qIdx + 1));
+    const currentParams = new URLSearchParams(search);
+    for (const [k, v] of hrefParams.entries()) {
+      if (currentParams.get(k) !== v) {
+        return false;
+      }
+    }
+    return true;
   }
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
 /**
- * The deepest menu entry that covers `pathname`. Only one entry may be active,
- * so `/orders/new` beats `/orders` and `/orders/all` beats `/orders` instead of
- * lighting up the POS page and both order sub-items at once.
+ * The deepest menu entry that covers `pathname` (plus query params when present).
+ * Only one entry may be active, so `/orders/new` beats `/orders` and
+ * `/settings?tab=warranty` beats `/settings`.
  */
-function deepestMatch(pathname: string, hrefs: string[]): string | null {
+function deepestMatch(pathname: string, search: string, hrefs: string[]): string | null {
   return hrefs.reduce<string | null>((best, href) => {
-    if (!matchesPath(pathname, href)) {
+    if (!matchesPath(pathname, search, href)) {
       return best;
     }
     return best === null || href.length > best.length ? href : best;
@@ -44,6 +59,8 @@ function NavList({
   onNavigate?: () => void;
 }) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const search = searchParams.toString();
   const role = useAuthStore((state) => state.user?.role);
   const items = filterNavItems(role);
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
@@ -52,6 +69,7 @@ function NavList({
   // refresh or a shared link lands with the menu already showing where you are.
   const activeHref = deepestMatch(
     pathname,
+    search,
     items.flatMap((item) => [
       item.href,
       ...(item.children ?? []).map((child) => child.href),
@@ -203,7 +221,9 @@ export function AppSidebar() {
       >
         <SidebarBrand collapsed={collapsed} />
         <div id="layout-app-sidebar-div-1" data-testid="layout-app-sidebar-div-1" className="sidebar-scroll min-h-0 flex-1 overflow-y-auto pt-4 pb-6">
-          <NavList collapsed={collapsed} />
+          <Suspense fallback={null}>
+            <NavList collapsed={collapsed} />
+          </Suspense>
         </div>
         <div id="layout-app-sidebar-div-2" data-testid="layout-app-sidebar-div-2" className="shrink-0 border-t border-sidebar-border p-3.5">
           {!collapsed && (
@@ -231,7 +251,9 @@ export function AppSidebar() {
         <SheetContent data-testid="layout-app-sidebar-SheetContent-1" id="layout-app-sidebar-SheetContent-1" side="left" className="sidebar-scroll w-72 overflow-y-auto border-r border-sidebar-border bg-sidebar p-0 text-sidebar-foreground">
           <SidebarBrand collapsed={false} />
           <div id="layout-app-sidebar-div-3" data-testid="layout-app-sidebar-div-3" className="py-3">
-            <NavList collapsed={false} onNavigate={() => setMobileOpen(false)} />
+            <Suspense fallback={null}>
+              <NavList collapsed={false} onNavigate={() => setMobileOpen(false)} />
+            </Suspense>
           </div>
         </SheetContent>
       </Sheet>

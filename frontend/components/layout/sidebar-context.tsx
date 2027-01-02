@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import {
   createContext,
   useCallback,
@@ -20,7 +21,10 @@ type SidebarContextValue = {
 const SidebarContext = createContext<SidebarContextValue | null>(null);
 
 export function SidebarProvider({ children }: { children: ReactNode }) {
-  const [collapsed, setCollapsed] = useState(false);
+  const inSettings = usePathname() === "/settings";
+  const [settingsCollapsed, setSettingsCollapsed] = useState(true);
+  const [normalCollapsed, setCollapsed] = useState(false);
+  const collapsed = inSettings ? settingsCollapsed : normalCollapsed;
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
@@ -31,12 +35,16 @@ export function SidebarProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const toggleCollapsed = useCallback(() => {
+    if (inSettings) {
+      setSettingsCollapsed((current) => !current);
+      return;
+    }
     setCollapsed((current) => {
       const next = !current;
       window.localStorage.setItem("raka.sidebar.collapsed", next ? "1" : "0");
       return next;
     });
-  }, []);
+  }, [inSettings]);
 
   const value = useMemo(
     () => ({ collapsed, toggleCollapsed, mobileOpen, setMobileOpen }),

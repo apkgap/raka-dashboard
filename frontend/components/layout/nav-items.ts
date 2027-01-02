@@ -1,4 +1,4 @@
-import { RiBarChart2Line, RiDownload2Line, RiHistoryLine, RiDashboardLine, RiChatOffLine, RiInboxLine, RiAddCircleLine, RiQrCodeLine, RiSettings3Line, RiShieldCheckLine, RiShoppingCartLine, RiSparkling2Line, RiGroupLine, RiWalletLine, RiWrenchLine } from "@remixicon/react";
+import { RiCalendar2Line, RiBarChart2Line, RiDownload2Line, RiHistoryLine, RiDashboardLine, RiChatOffLine, RiInboxLine, RiAddCircleLine, RiQrCodeLine, RiSettings3Line, RiShieldCheckLine, RiShoppingCartLine, RiSparkling2Line, RiGroupLine, RiWalletLine, RiWrenchLine } from "@remixicon/react";
 import type { RemixiconComponentType } from "@remixicon/react";
 
 import type { Role } from "@/types/api";
@@ -72,6 +72,12 @@ export const navItems: NavItem[] = [
     ],
   },
   {
+    title: "ปฏิทินวันหยุด",
+    href: "/calendar",
+    icon: RiCalendar2Line,
+    roles: ["owner", "admin", "manager", "viewer"],
+  },
+  {
     title: "รับชำระ",
     href: "/payments",
     icon: RiWalletLine,
@@ -123,6 +129,8 @@ export const navItems: NavItem[] = [
       { title: "รับชำระเงิน", href: "/settings?tab=payment" },
       { title: "บัญชีและสิทธิ์", href: "/settings?tab=account" },
       { title: "ผู้ช่วย AI", href: "/settings?tab=assistant" },
+      { title: "Telegram", href: "/settings?tab=telegram" },
+      { title: "การรับประกัน", href: "/settings?tab=warranty" },
       { title: "เงื่อนไขลูกค้า", href: "/settings?tab=conditions" },
       { title: "คุณภาพข้อมูล", href: "/settings?tab=quality" },
     ],

@@ -1,23 +1,21 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { RiCheckLine, RiBankCardLine } from "@remixicon/react";
+import { useEffect, useState, useRef } from "react";
+import {
+  RiCheckLine,
+  RiBankLine,
+  RiQrCodeLine,
+  RiSaveLine,
+  RiEyeLine,
+  RiCloseLine,
+} from "@remixicon/react";
 
 import { ApiError } from "@/lib/api/client";
-import {
-  getPaymentSettings,
-  updatePaymentSettings,
-} from "@/lib/api/payments";
+import { getPaymentSettings, updatePaymentSettings } from "@/lib/api/payments";
 import type { PaymentSettings, PaymentSettingsUpdate } from "@/types/api";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -46,7 +44,7 @@ const TEXT_FIELDS: {
   {
     key: "promptpay_id",
     label: "PromptPay ID",
-    hint: "เบอร์มือถือ 10 หลัก หรือเลข 13 หลัก ใส่ขีดหรือเว้นวรรคได้ ระบบจะตัดให้",
+    hint: "เบอร์มือถือ 10 หลัก หรือเลข 13 หลัก",
   },
   {
     key: "promptpay_name",
@@ -57,17 +55,10 @@ const TEXT_FIELDS: {
   {
     key: "bank_account",
     label: "เลขบัญชีธนาคาร",
-    hint: "ไม่เกิน 40 ตัวอักษร ใช้ได้เฉพาะตัวเลข ช่องว่าง และ -",
+    hint: "ใส่ตัวเลข เว้นวรรค หรือขีดได้",
   },
   { key: "bank_owner", label: "ชื่อเจ้าของบัญชี" },
 ];
-
-// The API returns the effective value for each field, so a field that is still
-// empty has no stored value and no environment fallback: label it instead of
-// leaving the input blank with no explanation.
-function isEmpty(value: string): boolean {
-  return value.trim() === "";
-}
 
 // The API reports format problems per key. Keep the Thai copy here so the form
 // does not surface the server's English validator text.
@@ -83,6 +74,9 @@ function fieldErrorText(key: string, fallback: string): string {
 }
 
 export function PaymentSettingsCard() {
+  const preview = useRef<HTMLDialogElement>(null);
+  const [baseline, setBaseline] = useState(EMPTY_SETTINGS);
+  const [attempt, setAttempt] = useState(0);
   const [values, setValues] = useState<PaymentSettings>(EMPTY_SETTINGS);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -98,6 +92,7 @@ export function PaymentSettingsCard() {
     getPaymentSettings(controller.signal)
       .then((settings) => {
         if (active) {
+          setBaseline(settings);
           setValues(settings);
           setLoadError(null);
         }
@@ -119,7 +114,7 @@ export function PaymentSettingsCard() {
       active = false;
       controller.abort();
     };
-  }, []);
+  }, [attempt]);
 
   function setField(key: keyof PaymentSettings, value: string) {
     setValues((previous) => ({ ...previous, [key]: value }));
@@ -136,6 +131,7 @@ export function PaymentSettingsCard() {
   }
 
   async function handleSubmit() {
+    if (loading || saving || loadError || !dirty) return;
     setSaving(true);
     setError(null);
     setFields({});
@@ -152,6 +148,7 @@ export function PaymentSettingsCard() {
 
     try {
       const saved = await updatePaymentSettings(input);
+      setBaseline(saved);
       setValues(saved);
       setMessage("บันทึกการตั้งค่าการรับเงินแล้ว");
     } catch (err: unknown) {
@@ -174,101 +171,257 @@ export function PaymentSettingsCard() {
     }
   }
 
+  const dirty = Object.keys(EMPTY_SETTINGS).some(
+    (k) =>
+      values[k as keyof PaymentSettings] !==
+      baseline[k as keyof PaymentSettings],
+  );
+  function cancel() {
+    setValues(baseline);
+    setFields({});
+    setMessage(null);
+    setError(null);
+  }
+
+  function group(
+    title: string,
+    Icon: typeof RiBankLine,
+    items: typeof TEXT_FIELDS,
+  ) {
+    const changed = items.some(({ key }) => values[key] !== baseline[key]);
+    const complete = items.every(({ key }) => baseline[key].trim());
+    const ready = complete && !changed;
+    return (
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="grid size-10 place-items-center rounded-lg bg-[#e3ead9] text-[#2e482b] dark:bg-[#2d392c] dark:text-[#e1ebd8]">
+            <Icon aria-hidden className="size-6" />
+          </span>
+          <h2 className="text-lg font-semibold">{title}</h2>
+          <span
+            className={
+              ready
+                ? "inline-flex items-center gap-1 rounded-full bg-[#e3ead9] px-2.5 py-1 text-xs text-[#354e2a] dark:bg-[#2d392c] dark:text-[#d3e5c7]"
+                : "rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground"
+            }
+          >
+            {ready && <RiCheckLine aria-hidden className="size-4" />}
+            {changed
+              ? "ยังไม่บันทึก"
+              : ready
+                ? "ตั้งค่าแล้ว"
+                : items.some(({ key }) => baseline[key].trim())
+                  ? "ข้อมูลไม่ครบ"
+                  : "ยังไม่ได้ตั้งค่า"}
+          </span>
+        </div>
+        <div
+          className={
+            items.length === 2
+              ? "grid gap-4 sm:grid-cols-2"
+              : "grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+          }
+        >
+          {items.map(({ key, label, hint }) => (
+            <div key={key} className="min-w-0 space-y-2">
+              <Label htmlFor={"payment-" + key} className="text-sm font-medium">
+                {label}
+              </Label>
+              <Input
+                id={"payment-" + key}
+                data-testid="settings-payment-settings-card-Input-1"
+                className="h-11 rounded-lg bg-background/40 text-base sm:text-sm"
+                value={values[key]}
+                onChange={(e) => setField(key, e.target.value)}
+                placeholder="ยังไม่ได้ตั้งค่า"
+                list={key === "bank_name" ? "payment-banks" : undefined}
+                aria-invalid={!!fields[key]}
+                aria-describedby={
+                  fields[key] || hint ? "help-" + key : undefined
+                }
+              />
+              {(fields[key] || hint) && (
+                <p
+                  id={"help-" + key}
+                  className={
+                    fields[key]
+                      ? "text-xs text-destructive"
+                      : "text-xs leading-relaxed text-muted-foreground"
+                  }
+                >
+                  {fields[key] || hint}
+                </p>
+              )}
+            </div>
+          ))}
+        </div>
+      </section>
+    );
+  }
+
   return (
-    <Card data-testid="settings-payment-settings-card-Card-1" id="settings-payment-settings-card-Card-1" className="settings-payment-settings-card-Card-1">
-      <CardHeader data-testid="settings-payment-settings-card-CardHeader-1" id="settings-payment-settings-card-CardHeader-1" className="settings-payment-settings-card-CardHeader-1">
-        <CardTitle data-testid="settings-payment-settings-card-CardTitle-1" id="settings-payment-settings-card-CardTitle-1" className="flex items-center gap-2">
-          <RiBankCardLine data-testid="settings-payment-settings-card-RiBankCardLine-1" id="settings-payment-settings-card-RiBankCardLine-1" className="h-4 w-4" />
-          การรับเงิน
-        </CardTitle>
-        <CardDescription data-testid="settings-payment-settings-card-CardDescription-1" id="settings-payment-settings-card-CardDescription-1" className="settings-payment-settings-card-CardDescription-1">
-          ตั้งค่า PromptPay และบัญชีธนาคารที่ใช้แสดงในหน้าชำระเงินของร้าน
-          ช่องที่ว่างจะใช้ค่าเริ่มต้นของระบบ
-        </CardDescription>
-      </CardHeader>
-      <CardContent data-testid="settings-payment-settings-card-CardContent-1" id="settings-payment-settings-card-CardContent-1" className="space-y-4">
+    <>
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-semibold sm:text-2xl">รับชำระเงิน</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            จัดการช่องทางรับเงินของร้าน
+          </p>
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          className="gap-2"
+          disabled={loading || !!loadError}
+          onClick={() => preview.current?.showModal()}
+        >
+          <RiEyeLine className="size-4" />
+          ดูตัวอย่าง
+        </Button>
+      </header>
+      <Card
+        id="settings-payment-settings-card-Card-1"
+        data-testid="settings-payment-settings-card-Card-1"
+        className="p-4 sm:p-6"
+      >
         {loading ? (
-          <p id="settings-payment-settings-card-p-1" data-testid="settings-payment-settings-card-p-1" className="text-sm text-muted-foreground">กำลังโหลดการตั้งค่า...</p>
+          <div role="status" className="space-y-4">
+            <span className="sr-only">กำลังโหลดการตั้งค่า</span>
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="h-20 animate-pulse rounded-xl bg-muted" />
+            ))}
+          </div>
+        ) : loadError ? (
+          <Alert variant="destructive">
+            <AlertTitle>โหลดการตั้งค่าไม่สำเร็จ</AlertTitle>
+            <AlertDescription>{loadError}</AlertDescription>
+            <Button
+              type="button"
+              variant="outline"
+              className="mt-3"
+              onClick={() => {
+                setLoading(true);
+                setAttempt((a) => a + 1);
+              }}
+            >
+              ลองใหม่
+            </Button>
+          </Alert>
         ) : (
-          <>
-            {loadError && (
-              <Alert data-testid="settings-payment-settings-card-Alert-1" id="settings-payment-settings-card-Alert-1" className="settings-payment-settings-card-Alert-1" variant="destructive">
-                <AlertTitle data-testid="settings-payment-settings-card-AlertTitle-1" id="settings-payment-settings-card-AlertTitle-1" className="settings-payment-settings-card-AlertTitle-1">โหลดการตั้งค่าไม่สำเร็จ</AlertTitle>
-                <AlertDescription data-testid="settings-payment-settings-card-AlertDescription-1" id="settings-payment-settings-card-AlertDescription-1" className="settings-payment-settings-card-AlertDescription-1">{loadError}</AlertDescription>
-              </Alert>
-            )}
-
-            <div id="settings-payment-settings-card-div-1" data-testid="settings-payment-settings-card-div-1" className="grid gap-4 sm:grid-cols-2">
-              {TEXT_FIELDS.map((field) => (
-                <div id={`settings-payment-settings-card-div-2-${field.key}`} data-testid="settings-payment-settings-card-div-2" key={field.key} className="space-y-1.5">
-                  <Label data-testid="settings-payment-settings-card-Label-1" id={`settings-payment-settings-card-Label-1-${field.key}`} className="settings-payment-settings-card-Label-1" htmlFor={`payment-${field.key}`}>{field.label}</Label>
-                  <Input data-testid="settings-payment-settings-card-Input-1" className="settings-payment-settings-card-Input-1"
-                    id={`payment-${field.key}`}
-                    value={values[field.key]}
-                    onChange={(event) => setField(field.key, event.target.value)}
-                    placeholder="ยังไม่ได้ตั้งค่า"
-                    disabled={saving}
-                    aria-invalid={!!fields[field.key]}
-                  />
-                  {fields[field.key] ? (
-                    <p id={`settings-payment-settings-card-p-2-${field.key}`} data-testid="settings-payment-settings-card-p-2" className="text-xs text-destructive">{fields[field.key]}</p>
-                  ) : (
-                    isEmpty(values[field.key]) && (
-                      <p id={`settings-payment-settings-card-p-3-${field.key}`} data-testid="settings-payment-settings-card-p-3" className="text-xs text-muted-foreground">ยังไม่ได้ตั้งค่า</p>
-                    )
-                  )}
-                  {field.hint && (
-                    <p id={`settings-payment-settings-card-p-4-${field.key}`} data-testid="settings-payment-settings-card-p-4" className="text-xs text-muted-foreground">{field.hint}</p>
-                  )}
-                </div>
-              ))}
-
-              <div id="settings-payment-settings-card-div-3" data-testid="settings-payment-settings-card-div-3" className="space-y-1.5 sm:col-span-2">
-                <Label data-testid="settings-payment-settings-card-Label-2" id="settings-payment-settings-card-Label-2" className="settings-payment-settings-card-Label-2" htmlFor="payment-note">หมายเหตุ</Label>
-                <Textarea data-testid="settings-payment-settings-card-Textarea-1" className="settings-payment-settings-card-Textarea-1"
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void handleSubmit();
+            }}
+          >
+            <fieldset disabled={saving} className="min-w-0 space-y-5">
+              {group("พร้อมเพย์", RiQrCodeLine, TEXT_FIELDS.slice(0, 2))}
+              <div className="border-t pt-5">
+                {group("บัญชีธนาคาร", RiBankLine, TEXT_FIELDS.slice(2))}
+              </div>
+              <datalist id="payment-banks">
+                {[
+                  "กสิกรไทย",
+                  "ไทยพาณิชย์",
+                  "กรุงเทพ",
+                  "กรุงไทย",
+                  "กรุงศรีอยุธยา",
+                  "ทหารไทยธนชาต",
+                  "ออมสิน",
+                ].map((bank) => (
+                  <option key={bank} value={bank} />
+                ))}
+              </datalist>
+              <div className="space-y-2">
+                <Label htmlFor="payment-note">หมายเหตุ</Label>
+                <Textarea
                   id="payment-note"
+                  className="min-h-20 rounded-lg bg-background/40 text-base sm:text-sm"
+                  placeholder="เพิ่มข้อความถึงลูกค้า"
                   value={values.note}
-                  onChange={(event) => setField("note", event.target.value)}
-                  placeholder="ยังไม่ได้ตั้งค่า"
-                  disabled={saving}
+                  onChange={(e) => setField("note", e.target.value)}
                   aria-invalid={!!fields.note}
                 />
-                {fields.note ? (
-                  <p id="settings-payment-settings-card-p-5" data-testid="settings-payment-settings-card-p-5" className="text-xs text-destructive">{fields.note}</p>
-                ) : (
-                  isEmpty(values.note) && (
-                    <p id="settings-payment-settings-card-p-6" data-testid="settings-payment-settings-card-p-6" className="text-xs text-muted-foreground">ยังไม่ได้ตั้งค่า</p>
-                  )
+                {fields.note && (
+                  <p className="text-xs text-destructive">{fields.note}</p>
                 )}
               </div>
-            </div>
-
-            {error && (
-              <Alert data-testid="settings-payment-settings-card-Alert-2" id="settings-payment-settings-card-Alert-2" className="settings-payment-settings-card-Alert-2" variant="destructive">
-                <AlertTitle data-testid="settings-payment-settings-card-AlertTitle-2" id="settings-payment-settings-card-AlertTitle-2" className="settings-payment-settings-card-AlertTitle-2">บันทึกการตั้งค่าไม่สำเร็จ</AlertTitle>
-                <AlertDescription data-testid="settings-payment-settings-card-AlertDescription-2" id="settings-payment-settings-card-AlertDescription-2" className="settings-payment-settings-card-AlertDescription-2">{error}</AlertDescription>
-              </Alert>
-            )}
-
-            {message && (
-              <Alert data-testid="settings-payment-settings-card-Alert-3" id="settings-payment-settings-card-Alert-3" className="settings-payment-settings-card-Alert-3">
-                <RiCheckLine data-testid="settings-payment-settings-card-RiCheckLine-1" id="settings-payment-settings-card-RiCheckLine-1" className="h-4 w-4" />
-                <AlertTitle data-testid="settings-payment-settings-card-AlertTitle-3" id="settings-payment-settings-card-AlertTitle-3" className="settings-payment-settings-card-AlertTitle-3">บันทึกแล้ว</AlertTitle>
-                <AlertDescription data-testid="settings-payment-settings-card-AlertDescription-3" id="settings-payment-settings-card-AlertDescription-3" className="settings-payment-settings-card-AlertDescription-3">{message}</AlertDescription>
-              </Alert>
-            )}
-
-            <div id="settings-payment-settings-card-div-4" data-testid="settings-payment-settings-card-div-4" className="flex flex-wrap items-center gap-2">
-              <Button data-testid="settings-payment-settings-card-Button-1" id="settings-payment-settings-card-Button-1" className="settings-payment-settings-card-Button-1" size="sm" onClick={handleSubmit} disabled={saving || loading}>
-                {saving ? "กำลังบันทึก..." : "บันทึกการตั้งค่าการรับเงิน"}
-              </Button>
-              <span id="settings-payment-settings-card-span-1" data-testid="settings-payment-settings-card-span-1" className="text-xs text-muted-foreground">
-                แก้ไขได้เฉพาะ owner และ admin
-              </span>
-            </div>
-          </>
+              {error && (
+                <Alert variant="destructive">
+                  <AlertTitle>บันทึกการตั้งค่าไม่สำเร็จ</AlertTitle>
+                  <AlertDescription>{error}</AlertDescription>
+                </Alert>
+              )}
+              {message && (
+                <p role="status" className="flex items-center gap-2 text-sm">
+                  <RiCheckLine className="size-4" />
+                  {message}
+                </p>
+              )}
+              <footer className="flex flex-wrap items-center justify-end gap-2 border-t pt-5">
+                <p className="mr-auto w-full text-xs text-muted-foreground md:w-auto">
+                  ช่องที่ว่างจะใช้ค่าเริ่มต้นของระบบ
+                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={!dirty || saving}
+                  onClick={cancel}
+                >
+                  ยกเลิก
+                </Button>
+                <Button
+                  id="settings-payment-settings-card-Button-1"
+                  data-testid="settings-payment-settings-card-Button-1"
+                  type="submit"
+                  disabled={!dirty || saving}
+                  className="gap-2 bg-[#1f3123] px-3 text-[#f0e3c2] hover:bg-[#304932] disabled:opacity-80 dark:bg-[#33482e]"
+                >
+                  <RiSaveLine className="size-4" />
+                  {saving ? "กำลังบันทึก…" : "บันทึกการตั้งค่า"}
+                </Button>
+              </footer>
+            </fieldset>
+          </form>
         )}
-      </CardContent>
-    </Card>
+      </Card>
+      <dialog
+        ref={preview}
+        aria-labelledby="payment-preview-title"
+        className="m-auto max-h-[85dvh] w-[min(92vw,28rem)] overflow-auto rounded-2xl border bg-card p-5 text-foreground shadow-xl backdrop:bg-black/50"
+      >
+        <div className="flex items-center justify-between">
+          <h2 id="payment-preview-title" className="text-lg font-semibold">
+            ตัวอย่างข้อมูลรับเงิน
+          </h2>
+          <Button
+            aria-label="ปิด"
+            variant="ghost"
+            size="icon"
+            onClick={() => preview.current?.close()}
+          >
+            <RiCloseLine className="size-5" />
+          </Button>
+        </div>
+        <p className="mb-4 text-sm text-muted-foreground">
+          {dirty ? "แสดงค่าที่ยังไม่ได้บันทึก" : "ข้อมูลปัจจุบันของร้าน"}
+        </p>
+        <dl className="divide-y">
+          {[...TEXT_FIELDS, { key: "note" as const, label: "หมายเหตุ" }].map(
+            ({ key, label }) => (
+              <div
+                className="flex justify-between gap-4 py-3 text-sm"
+                key={key}
+              >
+                <dt className="shrink-0 text-muted-foreground">{label}</dt>
+                <dd className="whitespace-pre-wrap text-right [overflow-wrap:anywhere]">
+                  {values[key].trim() || "—"}
+                </dd>
+              </div>
+            ),
+          )}
+        </dl>
+      </dialog>
+    </>
   );
 }

@@ -3,6 +3,13 @@
 import { useMemo, useState } from "react";
 import {
   RiCheckLine,
+  RiShoppingBag3Line,
+  RiGroupLine,
+  RiBox3Line,
+  RiBarChartBoxLine,
+  RiArrowDownSLine,
+  RiFileList3Line,
+  RiCalendarLine,
   RiDownload2Line,
   RiFileCodeLine,
   RiFileExcel2Line,
@@ -14,8 +21,8 @@ import {
   type ExportFormat,
   type ExportModule,
 } from "@/lib/api/exports";
-import { resolveRange } from "@/lib/date-range";
-import { daysAgo, toDateInput } from "@/lib/format";
+import { resolveRange, isRangeInvalid } from "@/lib/date-range";
+import { formatDate, daysAgo, toDateInput } from "@/lib/format";
 import { useAuthStore } from "@/stores/auth";
 import {
   rangePresetLabels,
@@ -23,17 +30,9 @@ import {
 } from "@/components/dashboard/date-range-filter";
 import { NoAccess } from "@/components/dashboard/no-access";
 import { PageHeader } from "@/components/layout/page-header";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { DatePicker } from "@/components/ui/date-picker";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 
 const ALLOWED_ROLES = ["owner", "admin", "manager"];
@@ -52,7 +51,7 @@ const MODULES: ModuleMeta[] = [
     id: "orders",
     group: "core",
     title: "ออเดอร์และรายการสินค้า",
-    description: "รวมออเดอร์ทั้งหมดที่ตรงตามช่วงวันที่ + รายการสินค้าย่อยในแต่ละออเดอร์ + ยอดรายเดือน",
+    description: "รวมออเดอร์ตามช่วงวันที่ รายการสินค้า และยอดรายเดือน",
     sheets: "สรุป · ออเดอร์ · รายการสินค้า · รายเดือน",
     usesDate: true,
   },
@@ -60,7 +59,8 @@ const MODULES: ModuleMeta[] = [
     id: "customers",
     group: "core",
     title: "รายชื่อลูกค้าและเกรด",
-    description: "ฐานลูกค้าทั้งหมด พร้อมเกรดราคา เกรดคุย เกรดเร่งด่วน ยอดซื้อตลอดชีพ และสถานะยืนยันตัวตน",
+    description:
+      "ฐานลูกค้าทั้งหมด พร้อมเกรดราคา เกรดคุย เกรดเร่งด่วน ยอดซื้อตลอดชีพ และสถานะยืนยันตัวตน",
     sheets: "สรุป · ลูกค้า",
     usesDate: false,
   },
@@ -68,7 +68,8 @@ const MODULES: ModuleMeta[] = [
     id: "membership",
     group: "core",
     title: "ประเมินสมาชิกลูกค้า",
-    description: "ระดับสมาชิก VIP/Gold/Silver/Member ความถี่การซื้อ แบรนด์ยอดนิยม และคะแนนประเมิน 0–100",
+    description:
+      "ระดับสมาชิก VIP/Gold/Silver/Member ความถี่การซื้อ แบรนด์ยอดนิยม และคะแนนประเมิน 0–100",
     sheets: "สรุป · ระดับสมาชิก · ความถี่การซื้อ · แบรนด์ยอดนิยม · รายชื่อและคะแนน",
     usesDate: false,
   },
@@ -76,7 +77,8 @@ const MODULES: ModuleMeta[] = [
     id: "products",
     group: "core",
     title: "สินค้า ราคา ต้นทุน และสต็อก",
-    description: "รายการสินค้าทั้งหมด พร้อมราคาตั้ง ต้นทุน (เฉพาะ Owner) กำไร% สต็อกคงเหลือ และยอดขาย",
+    description:
+      "รายการสินค้าทั้งหมด พร้อมราคาตั้ง ต้นทุน (เฉพาะ Owner) กำไร% สต็อกคงเหลือ และยอดขาย",
     sheets: "สรุป · สินค้า",
     usesDate: false,
   },
@@ -146,12 +148,13 @@ type CustomSheetOption = {
   usesDate: boolean;
 };
 
-const CUSTOM_SHEET_GROUPS: { id: CustomSheetOption["group"]; label: string }[] = [
-  { id: "orders", label: "ออเดอร์และรับชำระ" },
-  { id: "customers", label: "ลูกค้าและสมาชิก" },
-  { id: "products", label: "สินค้า" },
-  { id: "reports", label: "รายงานและยอดสรุป" },
-];
+const CUSTOM_SHEET_GROUPS: { id: CustomSheetOption["group"]; label: string }[] =
+  [
+    { id: "orders", label: "ออเดอร์และรับชำระ" },
+    { id: "customers", label: "ลูกค้าและสมาชิก" },
+    { id: "products", label: "สินค้า" },
+    { id: "reports", label: "รายงานและยอดสรุป" },
+  ];
 
 const CUSTOM_SHEETS: CustomSheetOption[] = [
   // ออเดอร์และรับชำระ
@@ -159,14 +162,16 @@ const CUSTOM_SHEETS: CustomSheetOption[] = [
     id: "orders_list",
     group: "orders",
     title: "ออเดอร์",
-    description: "เลขออเดอร์, วันที่ขาย, ลูกค้า, เกรด, ช่องทางส่ง, ยอดขาย, ชำระแล้ว, ต้นทุน/กำไร (Owner) และสถานะ",
+    description:
+      "เลขออเดอร์, วันที่ขาย, ลูกค้า, เกรด, ช่องทางส่ง, ยอดขาย, ชำระแล้ว, ต้นทุน/กำไร (Owner) และสถานะ",
     usesDate: true,
   },
   {
     id: "order_items",
     group: "orders",
     title: "รายการสินค้าในออเดอร์",
-    description: "รายการสินค้าย่อยทุกบรรทัดในแต่ละออเดอร์ พร้อมจำนวน ราคาขาย และต้นทุน ณ วันขาย",
+    description:
+      "รายการสินค้าย่อยทุกบรรทัดในแต่ละออเดอร์ พร้อมจำนวน ราคาขาย และต้นทุน ณ วันขาย",
     usesDate: true,
   },
   {
@@ -195,7 +200,8 @@ const CUSTOM_SHEETS: CustomSheetOption[] = [
     id: "customers_list",
     group: "customers",
     title: "รายชื่อลูกค้า",
-    description: "ข้อมูลลูกค้าทั้งหมด พร้อมเกรดราคา/คุย/เร่งด่วน ยอดซื้อตลอดชีพ และสถานะยืนยันตัวตน",
+    description:
+      "ข้อมูลลูกค้าทั้งหมด พร้อมเกรดราคา/คุย/เร่งด่วน ยอดซื้อตลอดชีพ และสถานะยืนยันตัวตน",
     usesDate: false,
   },
   {
@@ -231,7 +237,8 @@ const CUSTOM_SHEETS: CustomSheetOption[] = [
     id: "products_list",
     group: "products",
     title: "รายการสินค้า",
-    description: "ข้อมูลสินค้า SKU แบรนด์ หมวดหมู่ ราคาตั้ง ต้นทุน/กำไร% (Owner) สต็อกคงเหลือ และยอดขาย",
+    description:
+      "ข้อมูลสินค้า SKU แบรนด์ หมวดหมู่ ราคาตั้ง ต้นทุน/กำไร% (Owner) สต็อกคงเหลือ และยอดขาย",
     usesDate: false,
   },
   // รายงานและยอดสรุป
@@ -279,17 +286,49 @@ const CUSTOM_SHEETS: CustomSheetOption[] = [
   },
 ];
 
+const groupIcons = {
+  orders: RiShoppingBag3Line,
+  customers: RiGroupLine,
+  products: RiBox3Line,
+  reports: RiBarChartBoxLine,
+};
+const modes = [
+  { id: "custom", label: "เลือกเอง" },
+  { id: "category", label: "ตามหมวด" },
+  { id: "all", label: "ไฟล์รวม" },
+] as const;
+const masterSheets = [
+  "ออเดอร์",
+  "รายการสินค้า",
+  "ยอดรายเดือน",
+  "ลูกค้า",
+  "สินค้า",
+  "รับชำระและคืนเงิน",
+  "สรุปตามวิธีชำระ",
+  "แชทที่ไม่ปิดการขาย",
+  "ช่องทางส่ง",
+];
+
 export default function ExportsPage() {
   const role = useAuthStore((state) => state.user?.role);
   const allowed = !!role && ALLOWED_ROLES.includes(role);
 
+  const [mode, setMode] = useState<(typeof modes)[number]["id"]>("custom");
+  const [category, setCategory] = useState(MODULES[0]);
   const [format, setFormat] = useState<ExportFormat>("xlsx");
   const [preset, setPreset] = useState<RangePreset>("all");
   const [customFrom, setCustomFrom] = useState(toDateInput(daysAgo(29)));
   const [customTo, setCustomTo] = useState(toDateInput(new Date()));
-  const [busyModule, setBusyModule] = useState<ExportModule | "custom" | null>(null);
+  const [busyModule, setBusyModule] = useState<ExportModule | "custom" | null>(
+    null,
+  );
   const [customProgress, setCustomProgress] = useState<string | null>(null);
-  const [selected, setSelected] = useState<string[]>(["orders_list", "order_items", "customers_list", "products_list"]);
+  const [selected, setSelected] = useState<string[]>([
+    "orders_list",
+    "order_items",
+    "customers_list",
+    "products_list",
+  ]);
   const [lastDownloaded, setLastDownloaded] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -317,6 +356,7 @@ export default function ExportsPage() {
   }
 
   async function handleExport(module: ExportModule) {
+    setLastDownloaded(null);
     setBusyModule(module);
     setError(null);
     setCustomProgress(null);
@@ -340,19 +380,20 @@ export default function ExportsPage() {
       setError("กรุณาเลือกอย่างน้อย 1 ส่วนที่ต้องการส่งออก");
       return;
     }
+    setLastDownloaded(null);
     setBusyModule("custom");
     setError(null);
     setCustomProgress(null);
 
     try {
       const ordered = CUSTOM_SHEETS.filter((s) => selected.includes(s.id));
-      setCustomProgress(`กำลังสร้างไฟล์รวม (${ordered.length} ชีต)...`);
+      setCustomProgress(`กำลังเตรียม ${ordered.length} ชุดข้อมูล…`);
       const filename = await downloadExport("custom", format, {
         sheets: ordered.map((s) => s.id).join(","),
         from: range.from || undefined,
         to: range.to || undefined,
       });
-      setLastDownloaded(`${filename} (${ordered.length} ชีต)`);
+      setLastDownloaded(filename);
     } catch (err) {
       setError(err instanceof Error ? err.message : "ส่งออกไฟล์ที่เลือกไม่สำเร็จ");
     } finally {
@@ -364,7 +405,10 @@ export default function ExportsPage() {
   if (!allowed) {
     return (
       <div className="space-y-4">
-        <PageHeader title="ศูนย์ส่งออกข้อมูล" description="ดาวน์โหลดข้อมูลและรายงานในรูปแบบ Excel และ JSON" />
+        <PageHeader
+          title="ศูนย์ส่งออกข้อมูล"
+          description="ดาวน์โหลดข้อมูลและรายงานในรูปแบบ Excel และ JSON"
+        />
         <NoAccess
           title="ไม่มีสิทธิ์ส่งออกข้อมูล"
           description="หน้านี้เปิดให้เฉพาะ owner, admin และ manager เท่านั้น"
@@ -373,333 +417,393 @@ export default function ExportsPage() {
     );
   }
 
+  const chosen = CUSTOM_SHEETS.filter((item) => selected.includes(item.id));
+  const usesDate =
+    mode === "custom"
+      ? chosen.some((item) => item.usesDate)
+      : mode === "all" || category.usesDate;
+  const invalid = usesDate && isRangeInvalid(preset, customFrom, customTo);
+  const busy = busyModule !== null;
+  const summary =
+    mode === "custom"
+      ? chosen.length + " ชุดข้อมูล"
+      : mode === "all"
+        ? "ไฟล์รวมของร้าน"
+        : category.title;
+  const dateLabel =
+    !usesDate || preset === "all"
+      ? "ทุกช่วงเวลา"
+      : invalid
+        ? "ตรวจสอบช่วงวันที่"
+        : formatDate(range.from) + " – " + formatDate(range.to);
+  const canDownload =
+    !busy && !invalid && (mode !== "custom" || selected.length > 0);
+  const download = (
+    <Button
+      data-testid="export-download"
+      disabled={!canDownload}
+      onClick={() => {
+        if (!canDownload) return;
+        if (mode === "custom") void handleCustomExport();
+        else void handleExport(mode === "all" ? "all" : category.id);
+      }}
+      className="h-12 w-full gap-2 rounded-lg bg-[#1f3123] text-base text-[#f0e3c2] hover:bg-[#2b432f] dark:bg-[#344c34]"
+    >
+      {busy ? (
+        <>
+          <RiLoader4Line className="size-5 animate-spin" />
+          {customProgress || "กำลังสร้างไฟล์…"}
+        </>
+      ) : (
+        <>
+          <RiDownload2Line className="size-5" />
+          ดาวน์โหลด {format === "xlsx" ? "Excel" : "JSON"}
+        </>
+      )}
+    </Button>
+  );
+  const feedback = error ? (
+    <p
+      role="alert"
+      className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive [overflow-wrap:anywhere]"
+    >
+      {error}
+    </p>
+  ) : lastDownloaded ? (
+    <p
+      role="status"
+      className="flex items-start gap-2 rounded-lg bg-muted p-3 text-xs [overflow-wrap:anywhere]"
+    >
+      <RiCheckLine className="size-4 shrink-0" />
+      ดาวน์โหลดล่าสุด {lastDownloaded}
+    </p>
+  ) : null;
   return (
-    <div id="exports-page" className="space-y-4">
+    <div id="exports-page" className="space-y-5">
       <PageHeader
-        title="ศูนย์ส่งออกข้อมูล"
-        description="เลือกช่วงวันที่ รูปแบบไฟล์ (Excel .xlsx หรือ JSON) และโมดูลที่ต้องการส่งออกข้อมูลครบทุกแถวไม่ติดหน้า"
+        title="ส่งออกข้อมูล"
+        description="เลือกข้อมูลเพื่อดาวน์โหลดเป็น Excel หรือ JSON"
       />
-
-      <Card>
-        <CardContent className="space-y-4 p-4 sm:p-5">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_19rem] xl:grid-cols-[minmax(0,1fr)_21rem]">
+        <section className="min-w-0 space-y-4">
+          <div
+            role="group"
+            aria-label="วิธีส่งออก"
+            className="grid grid-cols-3 rounded-xl border bg-card p-1"
+          >
+            {modes.map((item) => (
+              <button
+                type="button"
+                key={item.id}
+                aria-pressed={item.id === mode}
+                disabled={busy}
+                onClick={() => {
+                  setMode(item.id);
+                  setError(null);
+                }}
+                className="rounded-lg py-2.5 text-sm font-medium text-muted-foreground hover:bg-muted aria-pressed:bg-[#1f3123] aria-pressed:text-[#f0e3c2] dark:aria-pressed:bg-[#344c34]"
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+          <fieldset disabled={busy} className="min-w-0 space-y-3">
+            {mode === "custom" ? (
+              <>
+                <div className="flex flex-wrap items-center justify-between gap-1">
+                  <h2 className="font-semibold">
+                    เลือกข้อมูล{" "}
+                    <span className="ml-1 text-sm font-normal text-muted-foreground">
+                      {selected.length}/{CUSTOM_SHEETS.length}
+                    </span>
+                  </h2>
+                  <div className="flex gap-1">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="px-2 text-xs"
+                      onClick={() =>
+                        setSelected(CUSTOM_SHEETS.map((s) => s.id))
+                      }
+                    >
+                      เลือกทั้งหมด
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="px-2 text-xs text-muted-foreground"
+                      disabled={!selected.length}
+                      onClick={() => setSelected([])}
+                    >
+                      ล้างทั้งหมด
+                    </Button>
+                  </div>
+                </div>
+                {CUSTOM_SHEET_GROUPS.map((group) => {
+                  const Icon = groupIcons[group.id];
+                  const items = CUSTOM_SHEETS.filter(
+                    (s) => s.group === group.id,
+                  );
+                  const ids = items.map((s) => s.id);
+                  const count = ids.filter((id) =>
+                    selected.includes(id),
+                  ).length;
+                  return (
+                    <details
+                      key={group.id}
+                      open={group.id === "orders"}
+                      className="group rounded-xl border bg-card"
+                    >
+                      <summary className="flex cursor-pointer list-none items-center gap-2.5 rounded-xl p-3 sm:p-4 [&::-webkit-details-marker]:hidden">
+                        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#e3ead9] text-[#30462d] dark:bg-[#2d392c] dark:text-[#dce6ce]">
+                          <Icon className="size-5" />
+                        </span>
+                        <span className="flex-1 text-sm font-semibold sm:text-base">
+                          {group.label}
+                        </span>
+                        <span
+                          className={cn(
+                            "rounded-full px-2.5 py-1 text-xs tabular-nums",
+                            count
+                              ? "bg-primary/10 text-primary"
+                              : "text-muted-foreground",
+                          )}
+                        >
+                          {count}/{items.length}
+                        </span>
+                        <RiArrowDownSLine className="size-5 text-muted-foreground group-open:rotate-180" />
+                      </summary>
+                      <div className="mx-4 flex items-center justify-between border-t py-1 text-xs text-muted-foreground">
+                        <span>
+                          {items[0].usesDate ? "ตามช่วงวันที่" : "ทุกช่วงเวลา"}
+                        </span>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="px-2 text-xs text-primary"
+                          onClick={() => toggleGroup(ids)}
+                        >
+                          {count === items.length ? "ยกเลิกหมวดนี้" : "เลือกทั้งหมวด"}
+                        </Button>
+                      </div>
+                      <div className="divide-y px-4 pb-2">
+                        {items.map((sheet) => (
+                          <label
+                            key={sheet.id}
+                            className="flex cursor-pointer items-start gap-3 py-3"
+                          >
+                            <input
+                              type="checkbox"
+                              checked={selected.includes(sheet.id)}
+                              onChange={() => toggleModule(sheet.id)}
+                              className="mt-0.5 size-4 shrink-0 accent-[#36583c] dark:[color-scheme:dark]"
+                            />
+                            <span>
+                              <span className="block text-sm font-medium">
+                                {sheet.title}
+                              </span>
+                              <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">
+                                {sheet.description}
+                              </span>
+                            </span>
+                          </label>
+                        ))}
+                      </div>
+                    </details>
+                  );
+                })}
+              </>
+            ) : mode === "category" ? (
+              <>
+                {(["core", "reports"] as const).map((g) => (
+                  <Card key={g} className="divide-y px-4 shadow-none">
+                    <h2 className="py-4 font-semibold">
+                      {g === "core" ? "ข้อมูลร้าน" : "รายงาน"}
+                    </h2>
+                    {MODULES.filter((m) => m.group === g).map((m) => (
+                      <label
+                        key={m.id}
+                        className="flex cursor-pointer items-start gap-3 py-3"
+                      >
+                        <input
+                          type="radio"
+                          name="export-category"
+                          checked={category.id === m.id}
+                          onChange={() => setCategory(m)}
+                          className="mt-1 size-4 shrink-0 accent-[#36583c]"
+                        />
+                        <span>
+                          <span className="block text-sm font-medium">
+                            {m.title}
+                          </span>
+                          <span className="block text-xs leading-relaxed text-muted-foreground">
+                            {m.description}
+                          </span>
+                          {category.id === m.id && (
+                            <span className="mt-2 block rounded-md bg-muted p-2 text-xs">
+                              {m.sheets}
+                            </span>
+                          )}
+                        </span>
+                      </label>
+                    ))}
+                  </Card>
+                ))}
+              </>
+            ) : (
+              <Card className="space-y-4 p-5 shadow-none">
+                <h2 className="text-lg font-semibold">ไฟล์รวมของร้าน</h2>
+                <p className="text-sm text-muted-foreground">
+                  รวมหน้าสรุปและข้อมูลต่อไปนี้ในไฟล์เดียว
+                </p>
+                <ul className="grid gap-3 sm:grid-cols-2">
+                  {masterSheets.map((name) => (
+                    <li key={name} className="flex items-center gap-2 text-sm">
+                      <RiCheckLine className="size-4 text-primary" />
+                      {name}
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+            )}
+          </fieldset>
+        </section>
+        <Card className="min-w-0 overflow-hidden shadow-none lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto">
+          <header className="flex items-center gap-2.5 border-b px-4 py-4 sm:px-5">
+            <RiFileList3Line className="size-5" />
+            <h2 className="font-semibold">ตั้งค่าไฟล์</h2>
+          </header>
+          <fieldset disabled={busy} className="min-w-0 space-y-5 p-4 sm:p-5">
             <div className="space-y-2">
-              <span className="text-[13px] font-medium text-muted-foreground">ช่วงวันที่ข้อมูล</span>
-              <div className="flex flex-wrap gap-1.5">
-                {(["7d", "30d", "month", "year", "all"] as RangePreset[]).map((p) => {
-                  const active = preset === p;
+              <h3 className="text-sm font-medium">รูปแบบไฟล์</h3>
+              <div className="grid grid-cols-2 gap-2">
+                {(["xlsx", "json"] as const).map((f) => {
+                  const Icon = f === "xlsx" ? RiFileExcel2Line : RiFileCodeLine;
                   return (
                     <button
-                      key={p}
                       type="button"
-                      onClick={() => {
-                        setPreset(p);
-                        if (p === "all") {
-                          setCustomFrom("");
-                          setCustomTo("");
-                        } else {
-                          const r = resolveRange(p, "", "");
-                          setCustomFrom(r.from);
-                          setCustomTo(r.to);
-                        }
-                      }}
-                      className={cn(
-                        "rounded-md border px-3 py-1.5 text-xs font-medium transition-colors",
-                        active
-                          ? "border-primary bg-primary text-primary-foreground"
-                          : "border-border bg-background text-muted-foreground hover:bg-accent hover:text-foreground",
-                      )}
+                      key={f}
+                      aria-pressed={format === f}
+                      onClick={() => setFormat(f)}
+                      className="flex items-center justify-center gap-2 rounded-lg border px-2 py-3 text-sm hover:bg-muted aria-pressed:border-primary aria-pressed:bg-primary/5 aria-pressed:font-semibold"
                     >
-                      {rangePresetLabels[p]}
+                      <Icon className="size-5 text-primary" />
+                      {f === "xlsx" ? "Excel" : "JSON"}
                     </button>
                   );
                 })}
               </div>
-
-              <div className="grid max-w-md grid-cols-1 gap-2 pt-1 sm:grid-cols-2">
-                <DatePicker
-                  id="exports-date-from"
-                  aria-label="ตั้งแต่วันที่"
-                  placeholder="เริ่มต้น"
-                  clearable
-                  className="h-9 text-xs"
-                  value={customFrom}
-                  onChange={(value) => {
-                    setPreset("custom");
-                    setCustomFrom(value);
-                  }}
-                />
-                <DatePicker
-                  id="exports-date-to"
-                  aria-label="ถึงวันที่"
-                  placeholder="สิ้นสุด"
-                  clearable
-                  className="h-9 text-xs"
-                  value={customTo}
-                  minDate={customFrom || undefined}
-                  onChange={(value) => {
-                    setPreset("custom");
-                    setCustomTo(value);
-                  }}
-                />
-              </div>
             </div>
-
             <div className="space-y-2">
-              <span className="text-[13px] font-medium text-muted-foreground">รูปแบบไฟล์</span>
-              <div className="grid grid-cols-2 gap-2 sm:flex">
-                <button
-                  type="button"
-                  onClick={() => setFormat("xlsx")}
-                  className={cn(
-                    "inline-flex h-10 items-center justify-center gap-2 rounded-md border px-4 text-sm font-medium transition-colors",
-                    format === "xlsx"
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border bg-background text-foreground hover:bg-accent",
-                  )}
-                >
-                  <RiFileExcel2Line className="h-4 w-4" aria-hidden />
-                  Excel (.xlsx)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setFormat("json")}
-                  className={cn(
-                    "inline-flex h-10 items-center justify-center gap-2 rounded-md border px-4 text-sm font-medium transition-colors",
-                    format === "json"
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border bg-background text-foreground hover:bg-accent",
-                  )}
-                >
-                  <RiFileCodeLine className="h-4 w-4" aria-hidden />
-                  JSON (.json)
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-primary/25 bg-primary/5 p-3.5">
-            <div className="min-w-0 space-y-0.5">
-              <p className="text-sm font-semibold text-foreground">
-                ส่งออกรวมทั้งระบบ (Master Workbook)
-              </p>
-              <p className="text-xs text-muted-foreground">
-                รวมออเดอร์, รายการสินค้า, รายเดือน, ลูกค้า, สินค้า, รับชำระ, แชทไม่ปิดการขาย และช่องทางส่งในไฟล์เดียว
-              </p>
-            </div>
-            <Button
-              type="button"
-              disabled={busyModule !== null}
-              onClick={() => handleExport("all")}
-              className="h-10 gap-2 px-5"
-            >
-              {busyModule === "all" ? (
-                <RiLoader4Line className="h-4 w-4 animate-spin" aria-hidden />
-              ) : (
-                <RiDownload2Line className="h-4 w-4" aria-hidden />
-              )}
-              ดาวน์โหลดทั้งหมด ({format.toUpperCase()})
-            </Button>
-          </div>
-
-          {customProgress ? (
-            <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <RiLoader4Line className="h-4 w-4 animate-spin shrink-0" aria-hidden />
-              {customProgress}
-            </p>
-          ) : null}
-          {lastDownloaded ? (
-            <p className="flex items-center gap-1.5 text-xs text-[#284231] dark:text-[#8FB098]">
-              <RiCheckLine className="h-4 w-4 shrink-0" aria-hidden />
-              ดาวน์โหลดสำเร็จ: <span className="font-mono break-all">{lastDownloaded}</span>
-            </p>
-          ) : null}
-          {error ? (
-            <p className="text-xs text-destructive">{error}</p>
-          ) : null}
-        </CardContent>
-      </Card>
-
-      <Tabs defaultValue="custom" className="space-y-4">
-        <TabsList id="exports-tabs-list" className="inline-flex h-auto w-full flex-wrap justify-start gap-1 sm:w-auto">
-          <TabsTrigger
-            id="exports-tab-custom"
-            value="custom"
-            className="flex-1 text-xs data-[state=active]:bg-primary data-[state=active]:text-primary-foreground sm:flex-none sm:text-sm"
-          >
-            เลือกส่งออกเอง (Checkbox)
-          </TabsTrigger>
-          <TabsTrigger
-            id="exports-tab-summary"
-            value="summary"
-            className="flex-1 text-xs data-[state=active]:bg-primary data-[state=active]:text-primary-foreground sm:flex-none sm:text-sm"
-          >
-            สรุปตามหมวด (แบบเดิม)
-          </TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="custom" className="space-y-4">
-          <Card id="exports-custom-card">
-            <CardHeader className="flex flex-col gap-3 pb-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="space-y-1">
-                <CardTitle className="flex flex-wrap items-center gap-2 text-base">
-                  เลือกรายการที่ต้องการส่งออก (1 ชีต = 1 ช่อง)
-                  <Badge variant="secondary" className="tabular-nums">
-                    เลือกแล้ว {selected.length}/{CUSTOM_SHEETS.length}
-                  </Badge>
-                </CardTitle>
-                <CardDescription className="text-xs">
-                  {format === "json"
-                    ? "ส่งออกเป็น JSON จะรวมเฉพาะรายการที่ติ๊กไว้ในไฟล์เดียว"
-                    : "ส่งออกเป็น Excel (.xlsx) จะรวมเฉพาะชีตที่ติ๊กไว้ในไฟล์เดียว พร้อมหน้าสรุปรวม"}
-                </CardDescription>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="font-normal"
-                  onClick={() => setSelected(CUSTOM_SHEETS.map((s) => s.id))}
-                >
-                  เลือกทั้งหมด
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="font-normal"
-                  onClick={() => setSelected([])}
-                >
-                  ล้างทั้งหมด
-                </Button>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-5">
-              {CUSTOM_SHEET_GROUPS.map((group) => {
-                const items = CUSTOM_SHEETS.filter((s) => s.group === group.id);
-                const groupIds = items.map((s) => s.id);
-                const allChecked = groupIds.every((id) => selected.includes(id));
-                return (
-                  <div key={group.id} className="space-y-2.5">
-                    <div className="flex items-center justify-between border-b pb-1.5">
-                      <h3 className="text-sm font-semibold text-foreground">
-                        {group.label}{" "}
-                        <span className="text-xs font-normal text-muted-foreground">
-                          ({groupIds.filter((id) => selected.includes(id)).length}/{items.length})
-                        </span>
-                      </h3>
-                      <button
-                        type="button"
-                        onClick={() => toggleGroup(groupIds)}
-                        className="text-xs font-normal text-primary hover:underline"
-                      >
-                        {allChecked ? "ยกเลิกหมวดนี้" : "เลือกทั้งหมวด"}
-                      </button>
-                    </div>
-                    <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-                      {items.map((sheet) => {
-                        const checked = selected.includes(sheet.id);
-                        return (
-                          <label
-                            key={sheet.id}
-                            htmlFor={`export-check-${sheet.id}`}
-                            className={cn(
-                              "flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors",
-                              checked
-                                ? "border-primary bg-primary/5"
-                                : "border-border bg-card hover:bg-muted/40",
-                            )}
-                          >
-                            <input
-                              id={`export-check-${sheet.id}`}
-                              type="checkbox"
-                              checked={checked}
-                              onChange={() => toggleModule(sheet.id)}
-                              className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
-                            />
-                            <div className="min-w-0 space-y-1">
-                              <p className="text-sm font-medium leading-snug text-foreground">
-                                {sheet.title}
-                              </p>
-                              <p className="text-[11px] leading-relaxed text-muted-foreground">
-                                {sheet.description}
-                              </p>
-                            </div>
-                          </label>
-                        );
-                      })}
-                    </div>
-                  </div>
-                );
-              })}
-
-              <div className="flex flex-col gap-2 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-xs text-muted-foreground">
-                  ช่วงวันที่:{" "}
-                  <span className="font-medium text-foreground">
-                    {range.from || range.to
-                      ? `${range.from || "เริ่มต้น"} ถึง ${range.to || "ปัจจุบัน"}`
-                      : "ตลอดกาล"}
-                  </span>
-                </p>
-                <Button
-                  id="exports-custom-submit"
-                  type="button"
-                  disabled={busyModule !== null || selected.length === 0}
-                  onClick={() => void handleCustomExport()}
-                  className="h-10 gap-2 px-5"
-                >
-                  {busyModule === "custom" ? (
-                    <RiLoader4Line className="h-4 w-4 animate-spin" aria-hidden />
-                  ) : (
-                    <RiDownload2Line className="h-4 w-4" aria-hidden />
-                  )}
-                  ส่งออกที่เลือก ({selected.length} ส่วน · {format.toUpperCase()})
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="summary" className="space-y-4">
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {MODULES.map((mod) => {
-              const isBusy = busyModule === mod.id;
-              return (
-                <Card key={mod.id} className="flex h-full flex-col justify-between">
-                  <CardHeader className="pb-2">
-                    <CardTitle className="text-sm font-semibold">{mod.title}</CardTitle>
-                    <CardDescription className="text-xs leading-relaxed">
-                      {mod.description}
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-3 pt-2">
-                    <p className="rounded-md bg-muted/50 px-2.5 py-1.5 text-[11px] text-muted-foreground">
-                      ชีต: {mod.sheets}
+              <label
+                htmlFor="export-period"
+                className="flex items-center gap-2 text-sm font-medium"
+              >
+                <RiCalendarLine className="size-4" />
+                ช่วงวันที่
+              </label>
+              <select
+                id="export-period"
+                disabled={!usesDate}
+                value={usesDate ? preset : "all"}
+                onChange={(e) => setPreset(e.target.value as RangePreset)}
+                className="h-11 w-full rounded-lg border bg-card px-3 text-sm disabled:opacity-60"
+              >
+                {(["7d", "30d", "month", "year", "all", "custom"] as const).map(
+                  (p) => (
+                    <option key={p} value={p}>
+                      {p === "all" ? "ทุกช่วงเวลา" : rangePresetLabels[p]}
+                    </option>
+                  ),
+                )}
+              </select>
+              {usesDate && preset === "custom" && (
+                <div className="grid gap-2">
+                  <DatePicker
+                    id="exports-date-from"
+                    aria-label="ตั้งแต่วันที่"
+                    placeholder="เริ่มต้น"
+                    clearable
+                    value={customFrom}
+                    onChange={setCustomFrom}
+                    disabled={busy}
+                  />
+                  <DatePicker
+                    id="exports-date-to"
+                    aria-label="ถึงวันที่"
+                    placeholder="สิ้นสุด"
+                    clearable
+                    value={customTo}
+                    minDate={customFrom || undefined}
+                    onChange={setCustomTo}
+                    disabled={busy}
+                  />
+                  {invalid && (
+                    <p role="alert" className="text-xs text-destructive">
+                      เลือกวันที่ให้ครบ โดยวันเริ่มต้นต้องไม่เกินวันสิ้นสุด
                     </p>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      disabled={busyModule !== null}
-                      onClick={() => handleExport(mod.id)}
-                      className="h-9 w-full gap-1.5"
-                    >
-                      {isBusy ? (
-                        <RiLoader4Line className="h-4 w-4 animate-spin" aria-hidden />
-                      ) : (
-                        <RiDownload2Line className="h-4 w-4" aria-hidden />
-                      )}
-                      ส่งออก {format === "xlsx" ? "Excel (.xlsx)" : "JSON (.json)"}
-                    </Button>
-                  </CardContent>
-                </Card>
-              );
-            })}
+                  )}
+                </div>
+              )}
+              {(mode === "all" ||
+                (mode === "custom" && chosen.some((s) => !s.usesDate)) ||
+                !usesDate) && (
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  รายชื่อและข้อมูลสมาชิก รวมถึงรายการสินค้า ใช้ทุกช่วงเวลา
+                </p>
+              )}
+            </div>
+          </fieldset>
+          <div className="space-y-3 border-t bg-muted/30 p-4 sm:p-5">
+            <div className="flex items-start justify-between gap-2 text-sm font-semibold">
+              <span>{summary}</span>
+              <span className="font-mono text-xs text-muted-foreground">
+                .{format}
+              </span>
+            </div>
+            <p className="text-xs text-muted-foreground">{dateLabel}</p>
+            {mode === "custom" && chosen.length > 0 && (
+              <details className="text-xs">
+                <summary className="cursor-pointer font-medium">
+                  ดูรายการที่เลือก
+                </summary>
+                <ul className="mt-2 max-h-36 space-y-1 overflow-auto">
+                  {chosen.map((s) => (
+                    <li key={s.id}>{s.title}</li>
+                  ))}
+                </ul>
+              </details>
+            )}
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              ออเดอร์ ลูกค้า สินค้า การชำระเงิน และแชท ส่งออกได้สูงสุดชุดละ 10,000 รายการ
+            </p>
+            <div className="hidden space-y-2 lg:block">
+              {download}
+              {feedback}
+            </div>
           </div>
-        </TabsContent>
-      </Tabs>
+        </Card>
+      </div>
+      <div className="sticky bottom-0 z-10 -mx-4 space-y-2 border-t bg-card px-4 py-3 shadow-sm md:-mx-6 lg:hidden">
+        {feedback}
+        <div className="flex items-center justify-between gap-2 text-xs">
+          <span className="truncate font-medium">
+            {summary} · {dateLabel}
+          </span>
+          <button
+            type="button"
+            className="shrink-0 text-muted-foreground underline underline-offset-2"
+            onClick={() =>
+              document
+                .getElementById("export-period")
+                ?.scrollIntoView({ block: "center" })
+            }
+          >
+            ตั้งค่าไฟล์
+          </button>
+        </div>
+        {download}
+      </div>
     </div>
   );
 }

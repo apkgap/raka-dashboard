@@ -4,6 +4,7 @@ import { useEffect, useState, useRef } from "react";
 import { RiDownloadLine, RiLoader4Line, RiPrinterLine } from "@remixicon/react";
 
 import { getPaymentSettings } from "@/lib/api/payments";
+import { getWarrantyPolicy, type WarrantyPolicy } from "@/lib/api/warranty";
 import type { OrderDetailResponse, PaymentSettings } from "@/types/api";
 import {
   downloadOrderReceipt,
@@ -19,6 +20,150 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 type ReceiptFormat = "a4" | "thermal80";
 
+function escapeHtml(text: string): string {
+  return text
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function warrantySectionNumber(title: string, fallbackIndex: number): string {
+  const match = title.match(/^\s*(\d+)/);
+  return match ? match[1] : String(fallbackIndex + 1);
+}
+
+function formatThaiDocDate(value?: string | null): string {
+  const date = value ? new Date(value) : new Date();
+  if (Number.isNaN(date.getTime())) return "-";
+  return date.toLocaleDateString("th-TH", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+}
+
+function buildWarrantyPageCss(): string {
+  return `
+    .warranty-page {
+      page-break-before: always;
+      break-before: page;
+      box-sizing: border-box;
+      padding: 10mm 13mm;
+      font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Thai", "Sarabun", sans-serif;
+      color: #171717;
+      background: #fff;
+    }
+    .warranty-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      border-bottom: 1px solid #171717;
+      padding-bottom: 8px;
+    }
+    .warranty-header h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: #0a0a0a;
+    }
+    .warranty-shop {
+      margin: 2px 0 0;
+      font-size: 11px;
+      color: #404040;
+    }
+    .warranty-meta {
+      text-align: right;
+      font-size: 9.5px;
+      line-height: 1.4;
+      color: #525252;
+    }
+    .warranty-meta p { margin: 0; }
+    .warranty-intro {
+      margin: 10px 0 0;
+      font-size: 10.5px;
+      line-height: 1.48;
+      color: #262626;
+    }
+    .warranty-sections {
+      margin-top: 11px;
+    }
+    .warranty-section {
+      margin-bottom: 9px;
+      break-inside: avoid;
+    }
+    .warranty-section h2 {
+      margin: 0;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #0a0a0a;
+    }
+    .warranty-section ol {
+      list-style: none;
+      margin: 4px 0 0;
+      padding: 0;
+      font-size: 10px;
+      line-height: 1.44;
+      color: #262626;
+    }
+    .warranty-section li {
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr);
+      margin-bottom: 2px;
+    }
+    .warranty-footer {
+      margin-top: 12px;
+      border-top: 1px solid #d4d4d4;
+      padding-top: 7px;
+      font-size: 9.5px;
+      line-height: 1.4;
+      color: #404040;
+      break-inside: avoid;
+    }
+    .warranty-footer p { margin: 2px 0; }
+    .warranty-footer-ref { margin-top: 5px; font-size: 9px; color: #737373; }
+  `;
+}
+
+function buildWarrantyPageHtml(policy: WarrantyPolicy, orderDocNo: string): string {
+  const sectionsHtml = (policy.sections ?? [])
+    .map((sec, idx) => {
+      const num = warrantySectionNumber(sec.title, idx);
+      const itemsHtml = (sec.items ?? [])
+        .map(
+          (item, itemIdx) =>
+            `<li><span>${num}.${itemIdx + 1}.</span><span>${escapeHtml(item)}</span></li>`,
+        )
+        .join("");
+      return `<section class="warranty-section"><h2>${escapeHtml(sec.title)}</h2><ol>${itemsHtml}</ol></section>`;
+    })
+    .join("");
+
+  return `
+    <article class="warranty-page">
+      <header class="warranty-header">
+        <div>
+          <h1>${escapeHtml(policy.doc_title)}</h1>
+          <p class="warranty-shop">${escapeHtml(policy.shop_name)}</p>
+        </div>
+        <div class="warranty-meta">
+          <p>รหัสเอกสาร: ${escapeHtml(policy.doc_code)}</p>
+          <p>อ้างอิงออเดอร์: ${escapeHtml(orderDocNo)}</p>
+          <p>ระยะเวลารับประกัน: ${policy.warranty_days} วัน</p>
+        </div>
+      </header>
+      ${policy.intro_text ? `<p class="warranty-intro">${escapeHtml(policy.intro_text)}</p>` : ""}
+      <div class="warranty-sections">${sectionsHtml}</div>
+      <footer class="warranty-footer">
+        ${policy.footer_note ? `<p>${escapeHtml(policy.footer_note)}</p>` : ""}
+        ${policy.contact_text ? `<p>${escapeHtml(policy.contact_text)}</p>` : ""}
+        <p class="warranty-footer-ref">${escapeHtml(policy.shop_name)} · ${escapeHtml(policy.doc_code)} · ออกเอกสารเมื่อ ${escapeHtml(formatThaiDocDate(null))}</p>
+      </footer>
+    </article>`;
+}
+
 export function OrderReceiptSheet({
   open,
   onOpenChange,
@@ -33,6 +178,8 @@ export function OrderReceiptSheet({
   const { order } = detail;
   const [format, setFormat] = useState<ReceiptFormat>("a4");
   const [settings, setSettings] = useState<PaymentSettings | null>(null);
+  const [warranty, setWarranty] = useState<WarrantyPolicy | null>(null);
+  const [includeWarranty, setIncludeWarranty] = useState(true);
   const [settingsLoaded, setSettingsLoaded] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [rendering, setRendering] = useState(false);
@@ -84,11 +231,15 @@ export function OrderReceiptSheet({
     doc.title = "ใบเสร็จรับเงิน " + docNo;
     const style = doc.createElement("style");
     style.textContent =
-      "@page{size:A4 portrait;margin:0}body{margin:0}img{display:block;width:100%;max-height:296.8mm;object-fit:contain}";
+      "@page{size:A4 portrait;margin:0}body{margin:0;background:#fff}img{display:block;width:100%;max-height:296.8mm;object-fit:contain}" +
+      (includeWarranty && warranty ? buildWarrantyPageCss() : "");
     doc.head.appendChild(style);
     const image = doc.createElement("img");
     image.alt = doc.title;
     doc.body.appendChild(image);
+    if (includeWarranty && warranty) {
+      doc.body.insertAdjacentHTML("beforeend", buildWarrantyPageHtml(warranty, docNo));
+    }
     let cancelled = false;
     const fail = () => {
       if (cancelled) return;
@@ -114,7 +265,7 @@ export function OrderReceiptSheet({
       cancelled = true;
       frame.remove();
     };
-  }, [open, previewUrl, rendering, settingsLoaded, docNo, onOpenChange]);
+  }, [open, previewUrl, rendering, settingsLoaded, docNo, onOpenChange, includeWarranty, warranty]);
 
   useEffect(() => {
     if (!open) {
@@ -125,12 +276,15 @@ export function OrderReceiptSheet({
     setDownloadError(null);
     setSettingsLoaded(false);
     const controller = new AbortController();
-    getPaymentSettings(controller.signal)
-      .then((value) => {
-        if (!controller.signal.aborted) setSettings(value);
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setSettings(null);
+    Promise.all([
+      getPaymentSettings(controller.signal).catch(() => null),
+      getWarrantyPolicy().catch(() => null),
+    ])
+      .then(([payVal, warVal]) => {
+        if (!controller.signal.aborted) {
+          setSettings(payVal);
+          setWarranty(warVal);
+        }
       })
       .finally(() => {
         if (!controller.signal.aborted) setSettingsLoaded(true);
@@ -222,6 +376,7 @@ export function OrderReceiptSheet({
       format === "thermal80"
         ? "@page { size: 80mm auto; margin: 2mm; }"
         : "@page { size: A4 portrait; margin: 0; }";
+    const attachWarranty = format === "a4" && includeWarranty && warranty !== null;
     printWin.document.open();
     printWin.document.write(`<!doctype html>
 <html lang="th">
@@ -232,9 +387,10 @@ export function OrderReceiptSheet({
     ${pageCss}
     html, body { margin: 0; padding: 0; background: #fff; }
     img { display: block; width: 100%; height: auto; }
+    ${attachWarranty ? buildWarrantyPageCss() : ""}
   </style>
 </head>
-<body><img src="${previewUrl}" alt="ใบเสร็จรับเงิน ${docNo}" /></body>
+<body><img src="${previewUrl}" alt="ใบเสร็จรับเงิน ${docNo}" />${attachWarranty && warranty ? buildWarrantyPageHtml(warranty, docNo) : ""}</body>
 </html>`);
     printWin.document.close();
     printWin.focus();
@@ -330,6 +486,22 @@ export function OrderReceiptSheet({
           );
         })}
       </div>
+
+      {format === "a4" && warranty && (
+        <label
+          htmlFor="order-receipt-include-warranty"
+          className="mx-auto flex w-fit cursor-pointer items-center gap-2 text-xs text-muted-foreground"
+        >
+          <input
+            id="order-receipt-include-warranty"
+            type="checkbox"
+            checked={includeWarranty}
+            onChange={(e) => setIncludeWarranty(e.target.checked)}
+            className="h-3.5 w-3.5 accent-primary"
+          />
+          แนบเงื่อนไขการรับประกัน {warranty.warranty_days} วัน (หน้า 2) เมื่อพิมพ์ / PDF
+        </label>
+      )}
 
       {downloadError && (
         <Alert

@@ -83,7 +83,7 @@ export function DataQualityCard() {
         <div id="settings-data-quality-card-div-1" data-testid="settings-data-quality-card-div-1" className="flex flex-wrap items-start justify-between gap-2">
           <div id="settings-data-quality-card-div-2" data-testid="settings-data-quality-card-div-2" className="space-y-1">
             <div id="settings-data-quality-card-div-3" data-testid="settings-data-quality-card-div-3" className="flex flex-wrap items-center gap-2">
-              <CardTitle data-testid="settings-data-quality-card-CardTitle-1" id="settings-data-quality-card-CardTitle-1" className="settings-data-quality-card-CardTitle-1">คุณภาพข้อมูล</CardTitle>
+              <CardTitle data-testid="settings-data-quality-card-CardTitle-1" id="settings-data-quality-card-CardTitle-1" className="settings-data-quality-card-CardTitle-1">สรุปปัญหาที่พบ</CardTitle>
               {data && (
                 <Badge data-testid="settings-data-quality-card-Badge-1" id="settings-data-quality-card-Badge-1" className="settings-data-quality-card-Badge-1" variant={totalIssues === 0 ? "success" : "destructive"}>
                   {formatCount(totalIssues)} รายการ
@@ -91,8 +91,7 @@ export function DataQualityCard() {
               )}
             </div>
             <CardDescription data-testid="settings-data-quality-card-CardDescription-1" id="settings-data-quality-card-CardDescription-1" className="settings-data-quality-card-CardDescription-1">
-              จำนวนแถวต่อรหัสปัญหาจาก GET /api/v1/data-quality (v_data_quality)
-              — ตัวเลขคือจำนวนรายการที่ต้องแก้ ไม่ใช่เปอร์เซ็นต์
+              จำนวนรายการที่ต้องแก้ไขแยกตามประเภทปัญหา
             </CardDescription>
           </div>
           <Button data-testid="settings-data-quality-card-Button-1" id="settings-data-quality-card-Button-1" className="settings-data-quality-card-Button-1"
@@ -151,8 +150,7 @@ export function DataQualityCard() {
           <div id="settings-data-quality-card-div-6" data-testid="settings-data-quality-card-div-6" className="flex flex-col gap-3 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
             <p id="settings-data-quality-card-p-1" data-testid="settings-data-quality-card-p-1" className="text-xs text-muted-foreground">
               พบ {formatCount(totalIssues)} รายการ แยกเป็น{" "}
-              {formatCount(issueTypesFound)} ประเภทปัญหา — รายละเอียดราย entity
-              อยู่ที่หน้าคุณภาพข้อมูล
+              {formatCount(issueTypesFound)} ประเภทปัญหา
             </p>
             <Button data-testid="settings-data-quality-card-Button-2" id="settings-data-quality-card-Button-2" asChild variant="outline" size="sm" className="w-fit">
               <Link data-testid="settings-data-quality-card-Link-1" id="settings-data-quality-card-Link-1" className="settings-data-quality-card-Link-1" href="/quality">

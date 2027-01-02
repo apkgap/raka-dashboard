@@ -89,7 +89,7 @@ export function RolePermissionsCard() {
       <CardHeader data-testid="settings-role-permissions-card-CardHeader-1" id="settings-role-permissions-card-CardHeader-1" className="settings-role-permissions-card-CardHeader-1">
         <CardTitle data-testid="settings-role-permissions-card-CardTitle-1" id="settings-role-permissions-card-CardTitle-1" className="settings-role-permissions-card-CardTitle-1">สิทธิ์การใช้งาน</CardTitle>
         <CardDescription data-testid="settings-role-permissions-card-CardDescription-1" id="settings-role-permissions-card-CardDescription-1" className="settings-role-permissions-card-CardDescription-1">
-          ห้าบทบาทในระบบและสิ่งที่แต่ละบทบาททำได้ — บังคับทั้งฝั่ง API และหน้าจอ
+          เปรียบเทียบสิทธิ์ของผู้ใช้ทั้ง 5 บทบาท
         </CardDescription>
       </CardHeader>
       <CardContent data-testid="settings-role-permissions-card-CardContent-1" id="settings-role-permissions-card-CardContent-1" className="space-y-3">
@@ -175,10 +175,10 @@ export function RolePermissionsCard() {
 
         <div id="settings-role-permissions-card-div-1" data-testid="settings-role-permissions-card-div-1" className="space-y-1 text-xs text-muted-foreground">
           <p id="settings-role-permissions-card-p-1" className="settings-role-permissions-card-p-1" data-testid="settings-role-permissions-card-p-1">
-            ต้นทุนและกำไรถูกตัดออกจาก API ตั้งแต่ฝั่ง server สำหรับทุกบทบาทยกเว้น owner
+            เฉพาะเจ้าของร้านเท่านั้นที่ดูต้นทุนและกำไรได้
           </p>
           <p id="settings-role-permissions-card-p-2" className="settings-role-permissions-card-p-2" data-testid="settings-role-permissions-card-p-2">
-            การลบข้อมูล (DELETE) เปิดเฉพาะ owner เท่านั้น ส่วน viewer เข้าดูสมาชิกไม่ได้ และ staff ใช้ได้เฉพาะหน้าสร้าง QR รับเงิน
+            เจ้าของร้านเท่านั้นที่ลบข้อมูลได้ ผู้ชมดูสมาชิกไม่ได้ และพนักงานสร้างได้เฉพาะ QR รับเงิน
           </p>
         </div>
       </CardContent>

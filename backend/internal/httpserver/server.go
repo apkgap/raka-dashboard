@@ -44,6 +44,7 @@ func New(cfg config.Config, pool *pgxpool.Pool, logger *slog.Logger) *Server {
 		loginLimiter: newRateLimiter(5, 15*time.Minute),
 	}
 	server.router = server.routes()
+	server.startTelegramDigestScheduler()
 	return server
 }
 

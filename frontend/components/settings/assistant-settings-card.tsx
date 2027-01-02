@@ -392,7 +392,7 @@ export function AssistantSettingsCard() {
                 <RiSparkling2Line className="size-6" />
               </span>
               <div>
-                <h2 className="text-lg font-semibold">ผู้ช่วย AI</h2>
+                <h2 className="text-lg font-semibold">ไอต้า</h2>
                 <p className="text-xs text-muted-foreground sm:text-sm [overflow-wrap:anywhere]">
                   {!draft.enabled
                     ? "ปิดการใช้งานแชตและเสียง"

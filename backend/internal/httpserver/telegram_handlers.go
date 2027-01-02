@@ -17,7 +17,7 @@ import (
 )
 
 // telegramCommands is the fixed set advertised by the status route and /help.
-var telegramCommands = []string{"/today", "/order <order_no>", "/help"}
+var telegramCommands = []string{"/today", "/calendar", "/pending", "/order <order_no>", "/help"}
 
 type telegramStatusPayload struct {
 	Configured bool     `json:"configured"`
@@ -28,9 +28,10 @@ type telegramStatusPayload struct {
 // handleTelegramStatus answers with the bot's configuration state. The token is
 // never part of the response.
 func (s *Server) handleTelegramStatus(w http.ResponseWriter, r *http.Request) {
+	notifier, cfg := s.loadTelegramNotifier(r.Context())
 	writeData(w, http.StatusOK, telegramStatusPayload{
-		Configured: s.telegram.Configured(),
-		ChatIDSet:  s.telegram.ChatID() != "",
+		Configured: notifier.Configured(),
+		ChatIDSet:  cfg.ChatID != "",
 		Commands:   telegramCommands,
 	})
 }
@@ -39,13 +40,14 @@ func (s *Server) handleTelegramStatus(w http.ResponseWriter, r *http.Request) {
 // works. An unconfigured bot is a client error; a rejected send is a 502 that
 // carries the Bot API reason.
 func (s *Server) handleTelegramTest(w http.ResponseWriter, r *http.Request) {
-	if !s.telegram.Configured() {
+	notifier, _ := s.loadTelegramNotifier(r.Context())
+	if !notifier.Configured() {
 		writeError(w, http.StatusBadRequest, "telegram_not_configured",
-			"set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID to enable the bot")
+			"กรุณาตั้งค่า Bot Token และ Chat ID ที่หน้า ตั้งค่า → Telegram ก่อน")
 		return
 	}
 
-	if err := s.telegram.Send(r.Context(), "ทดสอบการเชื่อมต่อ RAKA"); err != nil {
+	if err := notifier.Send(r.Context(), "ทดสอบการเชื่อมต่อ RAKA"); err != nil {
 		s.log.Error("telegram test send", "error", err)
 		writeError(w, http.StatusBadGateway, "telegram_error", err.Error())
 		return
@@ -94,7 +96,8 @@ func (s *Server) handleTelegramWebhook(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	chatID, ok := parseChatID(s.telegram.ChatID())
+	notifier, cfg := s.loadTelegramNotifier(r.Context())
+	chatID, ok := parseChatID(cfg.ChatID)
 	if !ok || update.Message.Chat.ID != chatID {
 		writeError(w, http.StatusUnauthorized, "telegram_unauthorized", "message came from an unexpected chat")
 		return
@@ -105,6 +108,10 @@ func (s *Server) handleTelegramWebhook(w http.ResponseWriter, r *http.Request) {
 	switch command {
 	case "/today":
 		reply = s.telegramTodayReply(r.Context())
+	case "/calendar":
+		reply = s.telegramCalendarReply(r.Context())
+	case "/pending":
+		reply = s.telegramPendingReply(r.Context())
 	case "/order":
 		reply = s.telegramOrderReply(r.Context(), argument)
 	case "/help":
@@ -117,7 +124,7 @@ func (s *Server) handleTelegramWebhook(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if reply != "" {
-		if err := s.telegram.Send(r.Context(), reply); err != nil {
+		if err := notifier.Send(r.Context(), reply); err != nil {
 			// The update was authenticated and handled; a failed reply must
 			// not turn into a retry loop. Log it and acknowledge.
 			s.log.Error("telegram webhook reply", "command", command, "error", err)
@@ -131,6 +138,8 @@ func (s *Server) handleTelegramWebhook(w http.ResponseWriter, r *http.Request) {
 func telegramHelpText() string {
 	return "🤖 RAKA bot\n" +
 		"/today — ออเดอร์และยอดขายวันนี้\n" +
+		"/calendar — ปฏิทิน 7 วัน (วันหยุด เตือนซ้ำ โน้ต ผ่อนชำระ)\n" +
+		"/pending — ออเดอร์รอจัดส่งและยอดค้างชำระ\n" +
 		"/order <order_no> — ดูสถานะออเดอร์\n" +
 		"/help — คำสั่งทั้งหมด"
 }
@@ -264,13 +273,18 @@ func orderNoticeFromDetail(order *orderDetail, phone *string) notify.OrderNotice
 // unreachable Telegram never delays the POS response. A failure is recorded in
 // audit_log instead of failing the order.
 func (s *Server) notifyNewOrder(order *orderDetail, actor *int64) {
-	if order == nil || !s.telegram.Configured() {
+	if order == nil {
 		return
 	}
 
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
+
+		notifier, cfg := s.loadTelegramNotifier(ctx)
+		if !cfg.Enabled || !notifier.Configured() {
+			return
+		}
 
 		var phone *string
 		if err := s.pool.QueryRow(ctx, `SELECT phone FROM customers WHERE id = $1`,
@@ -279,7 +293,7 @@ func (s *Server) notifyNewOrder(order *orderDetail, actor *int64) {
 		}
 
 		message := notify.FormatOrderNotice(orderNoticeFromDetail(order, phone))
-		if err := s.telegram.Send(ctx, message); err != nil {
+		if err := notifier.Send(ctx, message); err != nil {
 			s.log.Warn("telegram order notification failed", "order_id", order.ID, "error", err)
 			s.auditTelegramFailure(order, actor, err)
 		}

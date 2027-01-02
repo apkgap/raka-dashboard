@@ -1,11 +1,21 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type ClipboardEvent,
+  type FormEvent,
+} from "react";
+import { useAuthStore } from "@/stores/auth";
+import { resolveAvatarUrl } from "@/lib/api/auth";
 import Image from "next/image";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import Link from "next/link";
 import {
   RiAddLine,
+  RiAlertLine,
   RiCheckLine,
   RiCloseLine,
   RiSearchLine,
@@ -17,10 +27,10 @@ import {
   RiShieldCheckLine,
   RiDeleteBinLine,
   RiHistoryLine,
+  RiImageAddLine,
   RiLoader4Line,
   RiMicLine,
   RiSendPlane2Line,
-  RiSparkling2Line,
   RiStopCircleLine,
 } from "@remixicon/react";
 
@@ -40,6 +50,7 @@ import {
   type AssistantAudioInput,
   type AssistantChartData,
   type AssistantConversationSummary,
+  type AssistantImageInput,
   type AssistantMessage,
   type AssistantPendingAction,
 } from "@/lib/api/assistant";
@@ -51,6 +62,7 @@ type ChatEntry = {
   dbId?: number;
   role: "user" | "assistant";
   text: string;
+  imagePreviewUrl?: string;
   toolCalls?: string[];
   pendingAction?: AssistantPendingAction;
   chart?: AssistantChartData;
@@ -260,6 +272,24 @@ function DraftCard({
           </div>
         )}
 
+        {Array.isArray(p.warnings) && p.warnings.length > 0 && (
+          <div
+            id="assistant-draft-warnings"
+            role="alert"
+            className="space-y-1 rounded-md border border-amber-600/40 bg-amber-500/10 p-2.5 text-[11px] text-amber-900 dark:text-amber-200"
+          >
+            <p className="flex items-center gap-1.5 font-medium">
+              <RiAlertLine className="h-3.5 w-3.5 shrink-0" aria-hidden />
+              จุดที่ควรตรวจสอบก่อนยืนยัน
+            </p>
+            <ul className="list-disc space-y-0.5 pl-4">
+              {p.warnings.map((w, i) => (
+                <li key={i}>{String(w)}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         {state === "pending" && (
           <div className="flex flex-wrap justify-end gap-2">
             <Button
@@ -301,6 +331,49 @@ function DraftCard({
   );
 }
 
+function AitaAvatar({ className }: { className?: string }) {
+  return (
+    <Image
+      src="/aita.webp"
+      alt=""
+      width={160}
+      height={160}
+      unoptimized
+      className={cn(
+        "size-8 shrink-0 rounded-full object-cover ring-1 ring-foreground/10 sm:size-9",
+        className,
+      )}
+    />
+  );
+}
+
+function MyAvatar() {
+  const user = useAuthStore((state) => state.user);
+  const photo = resolveAvatarUrl(user?.avatar_url);
+  const [failed, setFailed] = useState("");
+  const initial = Array.from(
+    user?.display_name?.trim() || user?.email || "R",
+  )[0].toUpperCase();
+  return (
+    <span
+      aria-hidden="true"
+      className="grid size-8 shrink-0 place-items-center overflow-hidden rounded-full bg-[#1f3123] text-sm font-semibold text-[#f0e3c2] ring-1 ring-foreground/10 sm:size-9"
+    >
+      {photo && failed !== photo ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={photo}
+          alt=""
+          onError={() => setFailed(photo)}
+          className="size-full object-cover"
+        />
+      ) : (
+        initial
+      )}
+    </span>
+  );
+}
+
 export function AssistantPanel({ compact = false }: { compact?: boolean }) {
   const canSeeMargin = useCanSeeMargin();
   const [configured, setConfigured] = useState<boolean | null>(null);
@@ -317,11 +390,17 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
   const [busy, setBusy] = useState(false);
   const [confirmBusyId, setConfirmBusyId] = useState<string | null>(null);
   const [recording, setRecording] = useState(false);
+  const [attachedImage, setAttachedImage] = useState<{
+    mimeType: string;
+    base64: string;
+    previewUrl: string;
+  } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const recorderRef = useRef<MediaRecorder | null>(null);
   const recognitionRef = useRef<{ stop: () => void } | null>(null);
   const chunksRef = useRef<Blob[]>([]);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const logRef = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const [query, setQuery] = useState("");
@@ -446,21 +525,88 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
     if (log) log.scrollTop = log.scrollHeight;
   }, [entries, busy]);
 
+  async function compressAndAttachImage(file: File) {
+    setError(null);
+    try {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result ?? ""));
+        reader.onerror = () => reject(new Error("อ่านไฟล์รูปไม่สำเร็จ"));
+        reader.readAsDataURL(file);
+      });
+      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const el = new window.Image();
+        el.onload = () => resolve(el);
+        el.onerror = () => reject(new Error("ไฟล์รูปไม่ถูกต้อง"));
+        el.src = dataUrl;
+      });
+      const maxDim = 1280;
+      let width = img.naturalWidth || img.width;
+      let height = img.naturalHeight || img.height;
+      if (width > maxDim || height > maxDim) {
+        const scale = maxDim / Math.max(width, height);
+        width = Math.round(width * scale);
+        height = Math.round(height * scale);
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("เบราว์เซอร์ไม่รองรับการย่อรูป");
+      ctx.drawImage(img, 0, 0, width, height);
+      const outUrl = canvas.toDataURL("image/jpeg", 0.82);
+      const base64 = outUrl.includes(",") ? outUrl.split(",")[1] : "";
+      if (!base64) throw new Error("แปลงรูปไม่สำเร็จ");
+      setAttachedImage({ mimeType: "image/jpeg", base64, previewUrl: outUrl });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "แนบรูปไม่สำเร็จ");
+    }
+  }
+
+  function handleFileChange(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (file && file.type.startsWith("image/")) {
+      void compressAndAttachImage(file);
+    }
+  }
+
+  function handlePaste(e: ClipboardEvent<HTMLTextAreaElement>) {
+    const items = e.clipboardData?.items;
+    if (!items) return;
+    for (let i = 0; i < items.length; i += 1) {
+      if (items[i].type.startsWith("image/")) {
+        const file = items[i].getAsFile();
+        if (file) {
+          e.preventDefault();
+          void compressAndAttachImage(file);
+          return;
+        }
+      }
+    }
+  }
+
   async function sendToAssistant(
     userText: string,
     audio?: AssistantAudioInput,
+    image?: AssistantImageInput,
   ) {
-    const label = userText.trim() || (audio ? "🎤 ข้อความเสียง" : "");
+    const label =
+      userText.trim() ||
+      (audio ? "ข้อความเสียง" : image ? "แนบรูปแชท/สลิปให้ AI อ่าน" : "");
     if (!label) return;
 
+    const previewForBubble = image ? attachedImage?.previewUrl : undefined;
     const userEntry: ChatEntry = {
       id: `u-${Date.now()}`,
       role: "user",
       text: label,
+      imagePreviewUrl: previewForBubble,
     };
     const nextHistory = [...entries, userEntry];
     setEntries(nextHistory);
     setInput("");
+    setAttachedImage(null);
     setError(null);
     setBusy(true);
 
@@ -469,7 +615,7 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
         .filter((e) => !(audio && e.id === userEntry.id))
         .map((e) => ({ role: e.role, text: e.text }));
 
-      const res = await sendAssistantChat(apiMessages, audio, activeConvId);
+      const res = await sendAssistantChat(apiMessages, audio, activeConvId, image);
       if (res.conversation_id) {
         setActiveConvId(res.conversation_id);
         syncChatUrl(res.conversation_id);
@@ -503,8 +649,11 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    if (locked || configured !== true || !input.trim()) return;
-    void sendToAssistant(input);
+    if (locked || configured !== true || (!input.trim() && !attachedImage)) return;
+    const imgPayload = attachedImage
+      ? { mime_type: attachedImage.mimeType, data_base64: attachedImage.base64 }
+      : undefined;
+    void sendToAssistant(input, undefined, imgPayload);
   }
 
   async function toggleRecording() {
@@ -819,24 +968,35 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
           >
             <RiHistoryLine className="size-4" />
           </Button>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2 text-sm font-semibold">
-              <RiSparkling2Line className="size-4 shrink-0 text-primary" />
-              <span className="truncate">
-                {conversations.find((c) => c.id === activeConvId)?.title ||
-                  "RAKA Assistant"}
-              </span>
-            </div>
-            {modelName && (
-              <p className="truncate text-xs text-muted-foreground">
-                {modelName}
-              </p>
+          <div className="relative shrink-0">
+            <AitaAvatar className="size-10 sm:size-11" />
+            {configured && (
+              <span className="absolute bottom-0 right-0 size-3 rounded-full border-2 border-card bg-[#5e956a]" />
             )}
           </div>
-          {configured && (
-            <span className="hidden items-center gap-2 text-xs text-muted-foreground sm:flex">
-              <span className="size-2 rounded-full bg-[#699271]" />
-              พร้อมใช้งาน
+          <div className="min-w-0 flex-1">
+            <div className="flex items-baseline gap-2">
+              <span className="text-base font-semibold">ไอต้า</span>
+              <span className="truncate text-xs text-muted-foreground">
+                ผู้ช่วย AI
+              </span>
+            </div>
+            <p
+              className="truncate text-xs text-muted-foreground"
+              title={modelName}
+            >
+              {busy
+                ? "กำลังพิมพ์…"
+                : configured === null
+                  ? "กำลังเชื่อมต่อ…"
+                  : configured
+                    ? "พร้อมใช้งาน"
+                    : "ยังไม่พร้อมใช้งาน"}
+            </p>
+          </div>
+          {activeConvId && (
+            <span className="hidden max-w-[45%] truncate text-sm text-muted-foreground sm:block">
+              {conversations.find((c) => c.id === activeConvId)?.title}
             </span>
           )}
           <Button
@@ -878,17 +1038,9 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
             </div>
           ) : !entries.length ? (
             <div className="mx-auto flex min-h-full max-w-xl flex-col items-center justify-center px-3 py-5 text-center sm:px-6 [@media(max-height:700px)]:py-2">
-              <div className="relative mb-4 size-14 shrink-0 overflow-hidden rounded-2xl shadow-sm sm:size-16 [@media(max-height:700px)]:hidden">
-                <Image
-                  src="/raka-rooster-mark.jpg"
-                  alt=""
-                  fill
-                  sizes="64px"
-                  className="scale-[1.42] object-cover"
-                />
-              </div>
+              <AitaAvatar className="mb-4 size-16 sm:size-20 [@media(max-height:700px)]:hidden" />
               <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
-                วันนี้ให้ช่วยอะไรดีครับ?
+                ให้ไอต้าช่วยอะไรดีครับ?
               </h1>
               <p className="mt-1 text-sm text-muted-foreground">
                 เลือกงานด้านล่าง หรือพิมพ์คำถามได้เลย
@@ -920,22 +1072,42 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
           ) : (
             <div className="mx-auto max-w-3xl space-y-5 p-4 [overflow-wrap:anywhere] sm:p-6">
               {entries.map((entry) => (
-                <div
-                  key={entry.id}
-                  className={cn(
-                    "flex flex-col",
-                    entry.role === "user" ? "items-end" : "items-start",
-                  )}
-                >
+                <div key={entry.id} className="space-y-2">
                   <div
                     className={cn(
-                      "max-w-[90%] whitespace-pre-wrap rounded-xl px-3.5 py-2.5 text-sm leading-relaxed sm:max-w-[82%]",
-                      entry.role === "user"
-                        ? "bg-primary text-primary-foreground"
-                        : "border bg-muted/40 text-foreground",
+                      "flex items-start gap-2 sm:gap-3",
+                      entry.role === "user" && "flex-row-reverse",
                     )}
                   >
-                    {entry.text}
+                    {entry.role === "user" ? <MyAvatar /> : <AitaAvatar />}
+                    <div
+                      className={cn(
+                        "flex min-w-0 max-w-[calc(100%-2.5rem)] flex-col gap-1 sm:max-w-[80%]",
+                        entry.role === "user" ? "items-end" : "items-start",
+                      )}
+                    >
+                      <span className="px-1 text-xs font-medium text-muted-foreground">
+                        {entry.role === "user" ? "คุณ" : "ไอต้า"}
+                      </span>
+                      <div
+                        className={cn(
+                          "max-w-full whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed",
+                          entry.role === "user"
+                            ? "rounded-tr-sm bg-[#1f3827] text-[#fff8e8] dark:bg-[#304b38]"
+                            : "rounded-tl-sm border bg-muted/50 text-foreground",
+                        )}
+                      >
+                        {entry.imagePreviewUrl && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={entry.imagePreviewUrl}
+                            alt="รูปที่ส่ง"
+                            className="mb-2 max-h-60 w-auto rounded-lg border border-white/20 object-contain"
+                          />
+                        )}
+                        {entry.text}
+                      </div>
+                    </div>
                   </div>
                   {entry.chart && (
                     <div className="w-full max-w-[98%] sm:max-w-[90%]">
@@ -961,8 +1133,20 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
 
               {busy && (
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <RiLoader4Line className="h-4 w-4 animate-spin" aria-hidden />
-                  กำลังค้นหาข้อมูลและวิเคราะห์คำสั่ง...
+                  <AitaAvatar />
+                  <span
+                    role="status"
+                    className="flex items-center gap-1 rounded-2xl rounded-tl-sm border bg-muted/50 px-4 py-3"
+                  >
+                    <span className="sr-only">ไอต้ากำลังพิมพ์</span>
+                    {[0, 1, 2].map((i) => (
+                      <span
+                        key={i}
+                        className="size-1.5 rounded-full bg-muted-foreground motion-safe:animate-bounce"
+                        style={{ animationDelay: i * 120 + "ms" }}
+                      />
+                    ))}
+                  </span>
                 </div>
               )}
             </div>
@@ -982,13 +1166,60 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
           onSubmit={handleSubmit}
           className="mx-auto flex w-full max-w-3xl flex-col gap-2 px-3 pb-3 pt-2 sm:px-6 sm:pb-4"
         >
+          {attachedImage && (
+            <div className="flex items-center gap-2 rounded-xl border bg-muted/40 p-2">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={attachedImage.previewUrl}
+                alt="รูปที่แนบ"
+                className="h-14 w-14 rounded-md border object-cover"
+              />
+              <span className="flex-1 text-xs text-muted-foreground">
+                พร้อมส่งรูปแชท/สลิปให้ AI อ่าน
+              </span>
+              <button
+                type="button"
+                aria-label="เอารูปออก"
+                onClick={() => setAttachedImage(null)}
+                className="rounded-md p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
+              >
+                <RiCloseLine className="h-4 w-4" />
+              </button>
+            </div>
+          )}
           <div className="flex items-end gap-1 rounded-2xl border bg-background/60 p-2 shadow-sm focus-within:border-primary/40 focus-within:ring-2 focus-within:ring-primary/10">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleFileChange}
+              className="hidden"
+            />
+            <Button
+              id="assistant-image-btn"
+              type="button"
+              variant="ghost"
+              size="icon"
+              disabled={locked}
+              onClick={() => fileInputRef.current?.click()}
+              aria-label="แนบรูปแชทหรือสลิป"
+              title="แนบรูปแชทหรือสลิป (หรือวาง Ctrl+V)"
+              className="h-10 w-10 shrink-0"
+            >
+              <RiImageAddLine className="h-5 w-5" />
+            </Button>
             <Button
               id="assistant-mic-btn"
               type="button"
               variant={recording ? "destructive" : "ghost"}
               size="icon"
-              disabled={!recording && (busy || loadingConv || confirmBusyId !== null || deletingConvId !== null)}
+              disabled={
+                !recording &&
+                (busy ||
+                  loadingConv ||
+                  confirmBusyId !== null ||
+                  deletingConvId !== null)
+              }
               onClick={() => void toggleRecording()}
               aria-label={recording ? "หยุดรับเสียง" : "พูดสั่งงานด้วยไมโครโฟน"}
               className="h-10 w-10 shrink-0"
@@ -1004,6 +1235,7 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
               ref={field}
               value={input}
               onChange={(e) => setInput(e.target.value)}
+              onPaste={handlePaste}
               onKeyDown={(e) => {
                 if (
                   e.key === "Enter" &&
@@ -1016,14 +1248,18 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
               }}
               rows={1}
               aria-label="ข้อความถึงผู้ช่วย"
-              placeholder="พิมพ์หรือวางแชทลูกค้า…"
+              placeholder="คุยกับไอต้า…"
               className="max-h-32 min-h-10 min-w-0 flex-1 resize-none bg-transparent px-1 py-2 text-base leading-6 outline-none sm:text-sm sm:leading-6"
             />
             <Button
               id="assistant-send-btn"
               type="submit"
               size="icon"
-              disabled={locked || configured !== true || !input.trim()}
+              disabled={
+                locked ||
+                configured !== true ||
+                (!input.trim() && !attachedImage)
+              }
               aria-label="ส่งข้อความ"
               className="h-10 w-10 shrink-0"
             >
@@ -1035,7 +1271,9 @@ export function AssistantPanel({ compact = false }: { compact?: boolean }) {
             role="status"
           >
             <RiShieldCheckLine className="size-4 shrink-0" />
-            {recording ? "กำลังฟังเสียงภาษาไทย... พูดเสร็จแล้วกดหยุด" : "คุณต้องยืนยันก่อนบันทึกทุกครั้ง"}
+            {recording
+              ? "กำลังฟังเสียงภาษาไทย... พูดเสร็จแล้วกดหยุด"
+              : "คุณต้องยืนยันก่อนบันทึกทุกครั้ง"}
           </p>
         </form>
       </div>

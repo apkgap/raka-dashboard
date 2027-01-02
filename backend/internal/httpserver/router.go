@@ -53,6 +53,14 @@ func (s *Server) routes() http.Handler {
 		r.Group(func(r chi.Router) {
 			r.Use(s.requireAuth)
 			r.Get("/auth/me", s.handleMe)
+			r.Get("/calendar", s.handleCalendar)
+			r.Post("/calendar/notes", s.handleCalendarNote)
+			r.Patch("/calendar/notes/{id}", s.handleCalendarNote)
+			r.Delete("/calendar/notes/{id}", s.handleCalendarNote)
+			r.Get("/calendar/reminders", s.handleListCalendarReminders)
+			r.Post("/calendar/reminders", s.handleCreateCalendarReminder)
+			r.Patch("/calendar/reminders/{id}", s.handleUpdateCalendarReminder)
+			r.Delete("/calendar/reminders/{id}", s.handleDeleteCalendarReminder)
 			r.Post("/auth/logout", s.handleLogout)
 			r.Get("/auth/avatar", s.handleGetAvatar)
 			r.Post("/auth/avatar", s.handleUploadAvatar)
@@ -149,6 +157,10 @@ func (s *Server) routes() http.Handler {
 			r.Patch("/assistant/messages/{id}", s.handlePatchAssistantMessage)
 			// Status only: the token itself is never exposed.
 			r.Get("/notifications/telegram", s.handleTelegramStatus)
+			r.Get("/notifications", s.handleListNotifications)
+			r.Post("/notifications/read-all", s.handleMarkAllNotificationsRead)
+			r.Post("/notifications/{id}/read", s.handleMarkNotificationRead)
+			r.Get("/warranty-policy", s.handleGetWarrantyPolicy)
 		})
 
 		r.Group(func(r chi.Router) {
@@ -186,10 +198,16 @@ func (s *Server) routes() http.Handler {
 			// Cost and profit leave the API for the owner only: hiding the
 			// column in the browser would still ship the number.
 			r.Use(s.redactMargin)
+			r.Get("/settings/telegram", s.handleGetTelegramSettings)
+			r.Patch("/settings/telegram", s.handleUpdateTelegramSettings)
 			r.Post("/notifications/telegram/test", s.handleTelegramTest)
+			r.Post("/notifications/telegram/digest", s.handleTelegramDigest)
 			r.Get("/settings/assistant", s.handleGetAssistantSettings)
 			r.Patch("/settings/assistant", s.handleUpdateAssistantSettings)
 			r.Post("/settings/assistant/test", s.handleTestAssistantSettings)
+			r.Patch("/settings/warranty", s.handleUpdateWarrantyPolicy)
+			r.Post("/calendar/holidays", s.handleCalendarHolidayCreate)
+			r.Delete("/calendar/holidays/{id}", s.handleCalendarHolidayDelete)
 		})
 	})
 

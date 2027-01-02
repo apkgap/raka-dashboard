@@ -30,10 +30,16 @@ type assistantAudioInput struct {
 	DataBase64 string `json:"data_base64"`
 }
 
+type assistantImageInput struct {
+	MimeType   string `json:"mime_type"`
+	DataBase64 string `json:"data_base64"`
+}
+
 type assistantChatRequest struct {
 	ConversationID int64                `json:"conversation_id,omitempty"`
 	Messages       []assistantMessage   `json:"messages"`
 	Audio          *assistantAudioInput `json:"audio,omitempty"`
+	Image          *assistantImageInput `json:"image,omitempty"`
 }
 
 type assistantPendingAction struct {
@@ -228,8 +234,8 @@ func (s *Server) handleAssistantChat(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid_json", "รูปแบบคำขอไม่ถูกต้อง")
 		return
 	}
-	if len(req.Messages) == 0 && (req.Audio == nil || req.Audio.DataBase64 == "") {
-		writeError(w, http.StatusBadRequest, "invalid_request", "กรุณาพิมพ์ข้อความหรืออัดเสียงก่อนส่ง")
+	if len(req.Messages) == 0 && (req.Audio == nil || req.Audio.DataBase64 == "") && (req.Image == nil || req.Image.DataBase64 == "") {
+		writeError(w, http.StatusBadRequest, "invalid_request", "กรุณาพิมพ์ข้อความ แนบรูป หรืออัดเสียงก่อนส่ง")
 		return
 	}
 
@@ -247,6 +253,31 @@ func (s *Server) handleAssistantChat(w http.ResponseWriter, r *http.Request) {
 		contents = append(contents, map[string]any{
 			"role":  role,
 			"parts": []map[string]any{{"text": text}},
+		})
+	}
+	if req.Image != nil && req.Image.DataBase64 != "" {
+		mime := strings.TrimSpace(req.Image.MimeType)
+		if mime == "" {
+			mime = "image/jpeg"
+		}
+		promptText := "อ่านรูปภาพแชทลูกค้าหรือสลิปโอนเงินนี้ ดึงชื่อลูกค้า รายการสินค้า จำนวน ราคาขาย ค่าส่ง ยอดโอน และวันที่/เวลาโอน แล้วเรียก search_customers และ search_products ก่อนสร้าง Draft Preview (draft_create_order) ให้ผู้ใช้ตรวจสอบ"
+		for i := len(req.Messages) - 1; i >= 0; i-- {
+			if req.Messages[i].Role == "user" && strings.TrimSpace(req.Messages[i].Text) != "" {
+				promptText = strings.TrimSpace(req.Messages[i].Text) + "\n\n(อ่านรายละเอียดจากรูปที่แนบมา แล้วเรียก search_customers / search_products ก่อนสร้าง Draft Preview)"
+				break
+			}
+		}
+		contents = append(contents, map[string]any{
+			"role": "user",
+			"parts": []map[string]any{
+				{
+					"inlineData": map[string]any{
+						"mimeType": mime,
+						"data":     req.Image.DataBase64,
+					},
+				},
+				{"text": promptText},
+			},
 		})
 	}
 	if req.Audio != nil && req.Audio.DataBase64 != "" {
@@ -286,7 +317,10 @@ func (s *Server) handleAssistantChat(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if lastUserText == "" && req.Audio != nil && req.Audio.DataBase64 != "" {
-		lastUserText = "🎤 ข้อความเสียง"
+		lastUserText = "ข้อความเสียง"
+	}
+	if lastUserText == "" && req.Image != nil && req.Image.DataBase64 != "" {
+		lastUserText = "แนบรูปแชท/สลิปให้ AI อ่าน"
 	}
 
 	if cfg.Provider == providerOpenRouter || cfg.Provider == providerDeepSeek || cfg.Provider == providerOpenAICompat {
@@ -295,7 +329,7 @@ func (s *Server) handleAssistantChat(w http.ResponseWriter, r *http.Request) {
 				"การสั่งด้วยไมค์เสียงรองรับเฉพาะ Gemini — กรุณาพิมพ์ข้อความหรือสลับ Provider เป็น Gemini")
 			return
 		}
-		out, err := s.runOpenAICompatAgent(r.Context(), cfg, systemText, req.Messages, marginVisible)
+		out, err := s.runOpenAICompatAgent(r.Context(), cfg, systemText, req.Messages, req.Image, marginVisible)
 		if err != nil {
 			s.log.Error("openai compat agent call", "provider", cfg.Provider, "error", err)
 			writeError(w, http.StatusBadGateway, "assistant_error", err.Error())
@@ -539,6 +573,39 @@ WHERE `+closedStatuses+`
 			payload["estimated_profit_baht"] = (unitPrice*float64(qty) + shipPaid) - (unitCost * float64(qty)) - shipActual
 		}
 		payload["net_total_baht"] = unitPrice*float64(qty) + shipPaid
+
+		// Sanity checks surfaced directly on the Draft Card before confirm.
+		warnings := make([]string, 0, 4)
+		if marginVisible {
+			if unitCost <= 0 {
+				warnings = append(warnings, "ต้นทุนสินค้าเป็น 0 บาท กรุณาตรวจสอบต้นทุนก่อนยืนยัน")
+			}
+			estProfit := (unitPrice*float64(qty) + shipPaid) - (unitCost * float64(qty)) - shipActual
+			if estProfit < 0 {
+				warnings = append(warnings, fmt.Sprintf("ออเดอร์นี้ขาดทุนประมาณ %.0f บาท", -estProfit))
+			}
+		}
+		if shipActual > shipPaid && shipActual > 0 {
+			warnings = append(warnings, fmt.Sprintf("ค่าส่งจริง (%.0f) สูงกว่าที่เก็บลูกค้า (%.0f) ร้านช่วยออก %.0f บาท", shipActual, shipPaid, shipActual-shipPaid))
+		}
+		custNameCheck := stringArg(payload, "customer_name")
+		saleDateCheck := stringArg(payload, "sale_date")
+		if custNameCheck != "" && saleDateCheck != "" {
+			var dupCount int
+			_ = s.pool.QueryRow(ctx, `
+SELECT count(*)::int
+FROM orders o
+LEFT JOIN customers c ON c.id = o.customer_id
+WHERE (o.sale_date AT TIME ZONE 'Asia/Bangkok')::date = $1::date
+  AND (COALESCE(c.name, '') ILIKE $2 OR COALESCE(o.chat_name, '') ILIKE $2)`, saleDateCheck, custNameCheck).Scan(&dupCount)
+			if dupCount > 0 {
+				warnings = append(warnings, fmt.Sprintf("พบออเดอร์ของลูกค้า %s ในวันที่ %s แล้ว %d รายการ (เช็กซ้ำก่อนยืนยัน)", custNameCheck, saleDateCheck, dupCount))
+			}
+		}
+		if len(warnings) > 0 {
+			payload["warnings"] = warnings
+		}
+
 		draft := &assistantPendingAction{
 			Type:    "create_order",
 			Title:   "ร่างออเดอร์ใหม่ (รอยืนยัน)",

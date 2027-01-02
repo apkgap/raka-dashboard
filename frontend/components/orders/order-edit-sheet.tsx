@@ -824,6 +824,38 @@ export function OrderEditSheet({
 
             {isInstallment && (
               <div id="orders-edit-sheet-installment-fields" data-testid="orders-edit-sheet-installment-fields" className="space-y-3 border-t border-border/60 pt-3">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[11px] text-muted-foreground">เลือกเร็ว:</span>
+                  {[
+                    { label: "3 วัน", val: "3", unit: "day" as const, days: 3 },
+                    { label: "1 อาทิตย์ (7 วัน)", val: "1", unit: "week" as const, days: 7 },
+                    { label: "14 วัน", val: "2", unit: "week" as const, days: 14 },
+                    { label: "1 เดือน", val: "1", unit: "month" as const, days: 30 },
+                  ].map((preset) => (
+                    <button
+                      key={preset.label}
+                      type="button"
+                      onClick={() => {
+                        setInstallmentValue(preset.val);
+                        setInstallmentUnit(preset.unit);
+                        setInstallmentCount("1");
+                        const baseStr = (saleDate || detail.order.sale_day).slice(0, 10);
+                        const d = new Date(`${baseStr}T00:00:00`);
+                        if (!Number.isNaN(d.getTime())) {
+                          if (preset.unit === "month") d.setMonth(d.getMonth() + 1);
+                          else d.setDate(d.getDate() + preset.days);
+                          const yyyy = d.getFullYear();
+                          const mm = String(d.getMonth() + 1).padStart(2, "0");
+                          const dd = String(d.getDate()).padStart(2, "0");
+                          setInstallmentDueDate(`${yyyy}-${mm}-${dd}`);
+                        }
+                      }}
+                      className="rounded-md border border-border bg-card px-2 py-1 text-[11px] font-light text-foreground transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary"
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
                 <div id="orders-edit-sheet-installment-grid" data-testid="orders-edit-sheet-installment-grid" className="grid grid-cols-2 items-end gap-3 sm:grid-cols-4">
                   <div id="orders-edit-sheet-inst-val-wrap" data-testid="orders-edit-sheet-inst-val-wrap" className="space-y-1.5">
                     <Label className="orders-edit-sheet-inst-val-lbl" id="orders-edit-sheet-inst-val-lbl" data-testid="orders-edit-sheet-inst-val-lbl" htmlFor="order-inst-value">

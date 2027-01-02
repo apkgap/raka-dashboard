@@ -149,7 +149,7 @@ function buildGroups(dimensions: Dimensions): DimensionGroup[] {
       key: "price_grades",
       title: "เกรดราคา",
       description:
-        "ตัวกรอง price_grade ใช้รหัสนี้ พร้อม margin ขั้นต่ำและส่วนลดที่พบปกติของแต่ละเกรด",
+        "อัตรากำไรขั้นต่ำและส่วนลดปกติของแต่ละเกรด",
       headers: ["Margin ขั้นต่ำ", "ช่วงรอบต่อรอง", "ส่วนลดปกติ"],
       rows: dimensions.price_grades.map((grade) => ({
         id: grade.id,
@@ -183,7 +183,7 @@ function buildGroups(dimensions: Dimensions): DimensionGroup[] {
       key: "urgency_grades",
       title: "เกรดความเร่งด่วน",
       description:
-        "ตัวกรอง urgency_grade — SLA คือชั่วโมงที่ควรตอบหรือส่งตามระดับความเร่งด่วน",
+        "เวลาที่ควรตอบหรือจัดส่งตามระดับความเร่งด่วน",
       headers: ["SLA (ชั่วโมง)"],
       rows: dimensions.urgency_grades.map((grade) => ({
         id: grade.id,
@@ -202,7 +202,7 @@ function buildGroups(dimensions: Dimensions): DimensionGroup[] {
       key: "talk_grades",
       title: "เกรดการคุย",
       description:
-        "ตัวกรอง talk_grade — ประเมินความเสี่ยงในการคุย และเงื่อนไขการเรียกเก็บเงินก่อน",
+        "ระดับความเสี่ยงและเงื่อนไขการเก็บเงินล่วงหน้า",
       headers: ["ความเสี่ยง", "ต้องโอนก่อน"],
       rows: dimensions.talk_grades.map((grade) => ({
         id: grade.id,
@@ -224,7 +224,7 @@ function buildGroups(dimensions: Dimensions): DimensionGroup[] {
     {
       key: "customer_types",
       title: "ประเภทลูกค้า",
-      description: "ตัวกรอง type — บอกว่านับเป็นรีเซลหรือลูกค้าซื้อซ้ำ",
+      description: "แยกผู้ซื้อไปขายต่อและลูกค้าซื้อซ้ำ",
       headers: ["รีเซล", "ซื้อซ้ำ"],
       rows: dimensions.customer_types.map((type) => ({
         id: type.id,
@@ -243,7 +243,7 @@ function buildGroups(dimensions: Dimensions): DimensionGroup[] {
     {
       key: "relationship_types",
       title: "ความสัมพันธ์",
-      description: "ความสัมพันธ์ระหว่างร้านกับลูกค้า (customers.relationship_code)",
+      description: "ความสัมพันธ์ระหว่างร้านกับลูกค้า",
       headers: [],
       rows: dimensions.relationship_types.map((type) => ({
         id: type.id,
@@ -292,7 +292,7 @@ function buildGroups(dimensions: Dimensions): DimensionGroup[] {
     {
       key: "sales_sources",
       title: "แหล่งที่มาของออเดอร์",
-      description: "ที่มาของออเดอร์ (orders.sales_source_id)",
+      description: "ที่มาของออเดอร์",
       headers: [],
       rows: dimensions.sales_sources.map((source) => ({
         id: source.id,
@@ -305,7 +305,7 @@ function buildGroups(dimensions: Dimensions): DimensionGroup[] {
     {
       key: "disposition_types",
       title: "ประเภทการไม่ปิดการขาย",
-      description: "ใช้ในหน้า /dispositions — เชิงลบหมายถึงเสียโอกาสขาย",
+      description: "ผลการติดตามลูกค้าแบบเชิงลบจะนับเป็นโอกาสขายที่เสียไป",
       headers: ["เชิงลบ"],
       rows: dimensions.disposition_types.map((type) => ({
         id: type.id,
@@ -323,7 +323,7 @@ function buildGroups(dimensions: Dimensions): DimensionGroup[] {
     {
       key: "genders",
       title: "เพศ",
-      description: "ใช้ในโปรไฟล์ลูกค้า (customers.gender_code)",
+      description: "ใช้ในโปรไฟล์ลูกค้า",
       headers: [],
       rows: dimensions.genders.map((gender) => ({
         id: gender.id,
@@ -631,10 +631,10 @@ export function ConditionDimensionsCard() {
         >
           <div data-testid="settings-condition-dimensions-card-div-9" id="settings-condition-dimensions-card-div-3" className="space-y-1">
             <CardTitle data-testid="settings-condition-dimensions-card-CardTitle-1" className="settings-condition-dimensions-card-CardTitle-1" id="settings-condition-dimensions-card-CardTitle-1">
-              เงื่อนไขลูกค้า (dimensions)
+              กลุ่มเงื่อนไข
             </CardTitle>
             <CardDescription data-testid="settings-condition-dimensions-card-CardDescription-1" className="settings-condition-dimensions-card-CardDescription-1" id="settings-condition-dimensions-card-CardDescription-1">
-              กดหัวข้อเพื่อเปิด/ปิดตาราง · กดปุ่มไอคอนดินสอหรือ &ldquo;แก้ไขลิสต์&rdquo; เพื่อแก้ไข · กด &ldquo;เพิ่ม&rdquo; เพื่อเพิ่มรหัสใหม่
+              เลือกกลุ่มเพื่อดูรายการ แก้ไข หรือเพิ่มรหัสใหม่
             </CardDescription>
           </div>
           <Button data-testid="settings-condition-dimensions-card-Button-3" className="settings-condition-dimensions-card-Button-3"
@@ -685,7 +685,7 @@ export function ConditionDimensionsCard() {
                   aria-expanded={isOpen}
                   aria-controls={`settings-dim-panel-${group.key}`}
                   onClick={() => toggleGroup(group.key)}
-                  className="flex min-w-0 flex-1 items-center gap-2 text-left"
+                  className="flex min-w-0 basis-full items-center gap-2 text-left sm:flex-1"
                 >
                   <RiArrowDownSLine data-testid="settings-condition-dimensions-card-RiArrowDownSLine-1" id={`settings-condition-dimensions-card-RiArrowDownSLine-1-${group.key}`}
                     className={cn(
@@ -693,16 +693,11 @@ export function ConditionDimensionsCard() {
                       isOpen && "rotate-180",
                     )}
                   />
-                  <span data-testid="settings-condition-dimensions-card-span-2" id={`settings-condition-dimensions-card-span-2-${group.key}`} className="truncate text-sm font-medium">{group.title}</span>
+                  <span data-testid="settings-condition-dimensions-card-span-2" id={`settings-condition-dimensions-card-span-2-${group.key}`} className="text-sm font-medium">{group.title}</span>
                   <Badge data-testid="settings-condition-dimensions-card-Badge-2" id={`settings-condition-dimensions-card-Badge-2-${group.key}`} variant="secondary" className="shrink-0 text-[11px]">
                     {group.rows.length} รหัส
                   </Badge>
-                  <Badge data-testid="settings-condition-dimensions-card-Badge-3" id={`settings-condition-dimensions-card-Badge-3-${group.key}`}
-                    variant="outline"
-                    className="hidden shrink-0 font-mono text-[11px] sm:inline-flex"
-                  >
-                    {group.key}
-                  </Badge>
+
                 </button>
 
                 <div data-testid="settings-condition-dimensions-card-div-12" id={`settings-condition-dimensions-card-div-12-${group.key}`} className="flex shrink-0 items-center gap-1.5">
