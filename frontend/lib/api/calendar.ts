@@ -23,7 +23,12 @@ export type CalendarEvent = {
 export type CalendarReminder = {
   id: number;
   title: string;
-  recurrence: "month_end" | "month_start" | "every_n_days" | "monthly_day";
+  recurrence:
+    | "month_end"
+    | "month_start"
+    | "month_end_and_start"
+    | "every_n_days"
+    | "monthly_day";
   interval_days: number;
   day_of_month: number;
   start_date: string;
@@ -82,6 +87,17 @@ export async function createReminder(
   await ensureCsrf();
   return apiFetch<CalendarReminder>("/calendar/reminders", {
     method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export async function updateReminder(
+  id: number,
+  input: Omit<CalendarReminder, "id" | "enabled">,
+) {
+  await ensureCsrf();
+  return apiFetch<CalendarReminder>("/calendar/reminders/" + id, {
+    method: "PATCH",
     body: JSON.stringify(input),
   });
 }

@@ -28,6 +28,7 @@ import {
   deleteReminder,
   getCalendar,
   listReminders,
+  updateReminder,
   type CalendarEvent as Event,
   type CalendarReminder,
 } from "@/lib/api/calendar";
@@ -146,8 +147,10 @@ export default function CalendarPage() {
   // Recurring reminders modal (credit card / month-end / month-start / every N days)
   const [remOpen, setRemOpen] = useState(false);
   const [reminders, setReminders] = useState<CalendarReminder[]>([]);
+  const [rEditId, setREditId] = useState<number | null>(null);
   const [rTitle, setRTitle] = useState("จ่ายบัตรเครดิต");
-  const [rRecurrence, setRRecurrence] = useState<CalendarReminder["recurrence"]>("month_end");
+  const [rRecurrence, setRRecurrence] =
+    useState<CalendarReminder["recurrence"]>("month_end_and_start");
   const [rLeadDays, setRLeadDays] = useState(3);
   const [rInterval, setRInterval] = useState(3);
   const [rDayOfMonth, setRDayOfMonth] = useState(1);
@@ -294,6 +297,18 @@ export default function CalendarPage() {
     }
   }
 
+  function resetReminderForm() {
+    setREditId(null);
+    setRTitle("จ่ายบัตรเครดิต");
+    setRRecurrence("month_end_and_start");
+    setRLeadDays(3);
+    setRInterval(3);
+    setRDayOfMonth(1);
+    setRStartDate(today);
+    setRNote("");
+    setRError("");
+  }
+
   async function handleSaveReminder(e: React.FormEvent) {
     e.preventDefault();
     if (!rTitle.trim()) {
@@ -302,18 +317,26 @@ export default function CalendarPage() {
     }
     setRBusy(true);
     setRError("");
+    const payload = {
+      title: rTitle.trim(),
+      recurrence: rRecurrence,
+      interval_days: Math.max(1, Number(rInterval) || 3),
+      day_of_month: Math.min(31, Math.max(1, Number(rDayOfMonth) || 1)),
+      start_date: rStartDate || today,
+      lead_days: Math.min(31, Math.max(0, Number(rLeadDays) || 0)),
+      note: rNote.trim(),
+    };
     try {
-      const created = await createReminder({
-        title: rTitle.trim(),
-        recurrence: rRecurrence,
-        interval_days: Math.max(1, Number(rInterval) || 3),
-        day_of_month: Math.min(31, Math.max(1, Number(rDayOfMonth) || 1)),
-        start_date: rStartDate || today,
-        lead_days: Math.min(31, Math.max(0, Number(rLeadDays) || 0)),
-        note: rNote.trim(),
-      });
-      setReminders((prev) => [created, ...prev]);
-      setRNote("");
+      if (rEditId !== null) {
+        const updated = await updateReminder(rEditId, payload);
+        setReminders((prev) =>
+          prev.map((item) => (item.id === updated.id ? updated : item)),
+        );
+      } else {
+        const created = await createReminder(payload);
+        setReminders((prev) => [created, ...prev]);
+      }
+      resetReminderForm();
       reload((v) => v + 1);
     } catch (err) {
       setRError(err instanceof Error ? err.message : "บันทึกรายการเตือนไม่สำเร็จ");
@@ -328,6 +351,7 @@ export default function CalendarPage() {
     try {
       await deleteReminder(id);
       setReminders((prev) => prev.filter((item) => item.id !== id));
+      if (rEditId === id) resetReminderForm();
       reload((v) => v + 1);
     } catch (err) {
       setRError(err instanceof Error ? err.message : "ลบรายการเตือนไม่สำเร็จ");
@@ -426,8 +450,7 @@ export default function CalendarPage() {
             type="button"
             variant="outline"
             onClick={() => {
-              setRError("");
-              setRStartDate(today);
+              resetReminderForm();
               setRemOpen(true);
             }}
             className="gap-1 px-3"
@@ -1254,6 +1277,12 @@ export default function CalendarPage() {
             <form onSubmit={handleSaveReminder} className="space-y-3.5">
               <div className="flex flex-wrap gap-1.5">
                 {[
+                  {
+                    label: "3 วันสิ้นเดือน + 3 วันต้นเดือน",
+                    rec: "month_end_and_start" as const,
+                    lead: 3,
+                    intv: 3,
+                  },
                   { label: "3 วันสิ้นเดือน", rec: "month_end" as const, lead: 3, intv: 3 },
                   { label: "3 วันต้นเดือน (1–3)", rec: "month_start" as const, lead: 3, intv: 3 },
                   { label: "ทุก 3 วัน", rec: "every_n_days" as const, lead: 0, intv: 3 },
@@ -1341,7 +1370,13 @@ export default function CalendarPage() {
                 ) : (
                   <div className="space-y-1.5 sm:col-span-2">
                     <Label htmlFor="reminder-lead-span">
-                      จำนวนวันที่ให้เตือน ({rRecurrence === "month_end" ? "นับถอยหลังจากสิ้นเดือน" : "นับจากวันที่ 1 ของเดือน"})
+                      จำนวนวันที่ให้เตือน (
+                      {rRecurrence === "month_end_and_start"
+                        ? "ก่อนสิ้นเดือน และนับจากวันที่ 1 ของเดือน"
+                        : rRecurrence === "month_end"
+                          ? "นับถอยหลังจากสิ้นเดือน"
+                          : "นับจากวันที่ 1 ของเดือน"}
+                      )
                     </Label>
                     <Input
                       id="reminder-lead-span"
@@ -1356,12 +1391,15 @@ export default function CalendarPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="reminder-note">รายละเอียดเพิ่มเติม (ไม่บังคับ)</Label>
-                <Input
+                <Label htmlFor="reminder-note">โน้ต / รายละเอียด (กำหนดเองได้)</Label>
+                <textarea
                   id="reminder-note"
+                  rows={3}
+                  maxLength={500}
                   value={rNote}
                   onChange={(e) => setRNote(e.target.value)}
-                  placeholder="เช่น เช็กยอดขั้นต่ำ / จ่ายเต็มจำนวน"
+                  placeholder="เช่น เช็กยอดบัตร KBank / จ่ายเต็มจำนวนก่อนตัดรอบ…"
+                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                 />
               </div>
 
@@ -1371,13 +1409,29 @@ export default function CalendarPage() {
                 </p>
               )}
 
-              <Button
-                type="submit"
-                disabled={rBusy || !rTitle.trim()}
-                className="w-full bg-[#1f3123] text-[#f0e3c2] hover:bg-[#334e39] dark:bg-[#344a35]"
-              >
-                {rBusy ? "กำลังบันทึก…" : "บันทึกรายการเตือนซ้ำ"}
-              </Button>
+              <div className="flex gap-2">
+                {rEditId !== null && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={rBusy}
+                    onClick={resetReminderForm}
+                  >
+                    ยกเลิกแก้ไข
+                  </Button>
+                )}
+                <Button
+                  type="submit"
+                  disabled={rBusy || !rTitle.trim()}
+                  className="flex-1 bg-[#1f3123] text-[#f0e3c2] hover:bg-[#334e39] dark:bg-[#344a35]"
+                >
+                  {rBusy
+                    ? "กำลังบันทึก…"
+                    : rEditId !== null
+                      ? "บันทึกการแก้ไข"
+                      : "บันทึกรายการเตือนซ้ำ"}
+                </Button>
+              </div>
             </form>
 
             {reminders.length > 0 && (
@@ -1389,31 +1443,61 @@ export default function CalendarPage() {
                   {reminders.map((rem) => (
                     <li
                       key={rem.id}
-                      className="flex items-center justify-between gap-2 rounded-lg border bg-muted/30 px-3 py-2 text-xs"
+                      className="flex items-start justify-between gap-2 rounded-lg border bg-muted/30 px-3 py-2 text-xs"
                     >
-                      <div className="min-w-0 flex-1">
+                      <div className="min-w-0 flex-1 space-y-0.5">
                         <p className="truncate font-medium text-foreground">{rem.title}</p>
                         <p className="text-muted-foreground">
-                          {rem.recurrence === "month_end"
-                            ? `เตือน ${rem.lead_days} วันสุดท้ายของทุกเดือน`
-                            : rem.recurrence === "month_start"
-                              ? `เตือนวันที่ 1–${rem.lead_days} ของทุกเดือน`
-                              : rem.recurrence === "every_n_days"
-                                ? `ทุก ${rem.interval_days} วัน (เริ่ม ${rem.start_date})`
-                                : `ทุกเดือนวันที่ ${rem.day_of_month} (ล่วงหน้า ${rem.lead_days} วัน)`}
+                          {rem.recurrence === "month_end_and_start"
+                            ? `เตือน ${rem.lead_days} วันก่อนสิ้นเดือน + วันที่ 1–${rem.lead_days} ของทุกเดือน`
+                            : rem.recurrence === "month_end"
+                              ? `เตือน ${rem.lead_days} วันสุดท้ายของทุกเดือน`
+                              : rem.recurrence === "month_start"
+                                ? `เตือนวันที่ 1–${rem.lead_days} ของทุกเดือน`
+                                : rem.recurrence === "every_n_days"
+                                  ? `ทุก ${rem.interval_days} วัน (เริ่ม ${rem.start_date})`
+                                  : `ทุกเดือนวันที่ ${rem.day_of_month} (ล่วงหน้า ${rem.lead_days} วัน)`}
                         </p>
+                        {rem.note && (
+                          <p className="whitespace-pre-wrap text-foreground/80 [overflow-wrap:anywhere]">
+                            โน้ต: {rem.note}
+                          </p>
+                        )}
                       </div>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        disabled={rBusy}
-                        aria-label="ลบรายการเตือนซ้ำ"
-                        onClick={() => void handleDeleteReminder(rem.id)}
-                        className="h-8 w-8 shrink-0 text-muted-foreground hover:text-destructive"
-                      >
-                        <RiDeleteBinLine className="size-4" />
-                      </Button>
+                      <div className="flex shrink-0 items-center gap-0.5">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          disabled={rBusy}
+                          aria-label="แก้ไขรายการเตือนซ้ำ"
+                          onClick={() => {
+                            setREditId(rem.id);
+                            setRTitle(rem.title);
+                            setRRecurrence(rem.recurrence);
+                            setRLeadDays(rem.lead_days);
+                            setRInterval(rem.interval_days);
+                            setRDayOfMonth(rem.day_of_month);
+                            setRStartDate(rem.start_date || today);
+                            setRNote(rem.note || "");
+                            setRError("");
+                          }}
+                          className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                        >
+                          <RiEditLine className="size-4" />
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          disabled={rBusy}
+                          aria-label="ลบรายการเตือนซ้ำ"
+                          onClick={() => void handleDeleteReminder(rem.id)}
+                          className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                        >
+                          <RiDeleteBinLine className="size-4" />
+                        </Button>
+                      </div>
                     </li>
                   ))}
                 </ul>

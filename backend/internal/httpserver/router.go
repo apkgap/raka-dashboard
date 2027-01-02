@@ -59,6 +59,7 @@ func (s *Server) routes() http.Handler {
 			r.Delete("/calendar/notes/{id}", s.handleCalendarNote)
 			r.Get("/calendar/reminders", s.handleListCalendarReminders)
 			r.Post("/calendar/reminders", s.handleCreateCalendarReminder)
+			r.Patch("/calendar/reminders/{id}", s.handleUpdateCalendarReminder)
 			r.Delete("/calendar/reminders/{id}", s.handleDeleteCalendarReminder)
 			r.Post("/auth/logout", s.handleLogout)
 			r.Get("/auth/avatar", s.handleGetAvatar)

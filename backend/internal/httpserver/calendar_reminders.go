@@ -18,7 +18,7 @@ type calendarReminder struct {
 	ID           int64  `json:"id"`
 	UserID       int64  `json:"-"`
 	Title        string `json:"title"`
-	Recurrence   string `json:"recurrence"` // "month_end" | "month_start" | "every_n_days" | "monthly_day"
+	Recurrence   string `json:"recurrence"` // "month_end" | "month_start" | "month_end_and_start" | "every_n_days" | "monthly_day"
 	IntervalDays int    `json:"interval_days"`
 	DayOfMonth   int    `json:"day_of_month"`
 	StartDate    string `json:"start_date"`
@@ -43,6 +43,11 @@ func reminderStatusLabel(r calendarReminder) string {
 			return fmt.Sprintf("เตือนวันที่ 1–%d ทุกเดือน", r.LeadDays)
 		}
 		return "ทุกวันที่ 1 ของเดือน"
+	case "month_end_and_start":
+		if r.LeadDays > 1 {
+			return fmt.Sprintf("เตือน %d วันก่อนสิ้นเดือน + วันที่ 1–%d", r.LeadDays, r.LeadDays)
+		}
+		return "ทุกสิ้นเดือน + วันที่ 1 ของเดือน"
 	case "every_n_days":
 		return fmt.Sprintf("ทุก %d วัน", r.IntervalDays)
 	case "monthly_day":
@@ -57,7 +62,7 @@ func expandReminderForYear(r calendarReminder, year int) []calendarItem {
 		return nil
 	}
 	status := reminderStatusLabel(r)
-	out := make([]calendarItem, 0, 12)
+	out := make([]calendarItem, 0, 24)
 
 	switch r.Recurrence {
 	case "month_end":
@@ -101,6 +106,45 @@ func expandReminderForYear(r calendarReminder, year int) []calendarItem {
 				Status:   status,
 				Detail:   r.Note,
 			})
+		}
+
+	case "month_end_and_start":
+		for m := time.January; m <= time.December; m++ {
+			end := lastDayOfMonth(year, m)
+			span := r.LeadDays
+			if span < 1 {
+				span = 1
+			}
+			if span > end {
+				span = end
+			}
+			endLabel := "ทุกวันสิ้นเดือน"
+			startLabel := "ทุกวันที่ 1 ของเดือน"
+			if span > 1 {
+				endLabel = fmt.Sprintf("เตือน %d วันก่อนสิ้นเดือน", span)
+				startLabel = fmt.Sprintf("เตือนวันที่ 1–%d ต้นเดือน", span)
+			}
+			start := end - span + 1
+			out = append(out,
+				calendarItem{
+					ID:       r.ID*200 + int64(m)*2,
+					Category: "reminder",
+					Title:    r.Title,
+					Start:    fmt.Sprintf("%04d-%02d-%02d", year, m, start),
+					End:      fmt.Sprintf("%04d-%02d-%02d", year, m, end),
+					Status:   endLabel,
+					Detail:   r.Note,
+				},
+				calendarItem{
+					ID:       r.ID*200 + int64(m)*2 + 1,
+					Category: "reminder",
+					Title:    r.Title,
+					Start:    fmt.Sprintf("%04d-%02d-01", year, m),
+					End:      fmt.Sprintf("%04d-%02d-%02d", year, m, span),
+					Status:   startLabel,
+					Detail:   r.Note,
+				},
+			)
 		}
 
 	case "monthly_day":
@@ -234,27 +278,15 @@ func (s *Server) handleListCalendarReminders(w http.ResponseWriter, r *http.Requ
 	writeData(w, http.StatusOK, map[string]any{"reminders": items})
 }
 
-func (s *Server) handleCreateCalendarReminder(w http.ResponseWriter, r *http.Request) {
-	user, ok := auth.UserFromContext(r.Context())
-	if !ok {
-		writeError(w, http.StatusUnauthorized, "unauthorized", "กรุณาเข้าสู่ระบบ")
-		return
-	}
-	var req calendarReminder
-	if err := decodeJSON(w, r, &req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid_json", "รูปแบบข้อมูลไม่ถูกต้อง")
-		return
-	}
+func normalizeCalendarReminder(req *calendarReminder, loc *time.Location) (string, string) {
 	req.Title = strings.TrimSpace(req.Title)
 	if req.Title == "" || utf8.RuneCountInString(req.Title) > 120 {
-		writeError(w, http.StatusBadRequest, "invalid_title", "กรุณาระบุชื่อรายการเตือน (ไม่เกิน 120 ตัวอักษร)")
-		return
+		return "invalid_title", "กรุณาระบุชื่อรายการเตือน (ไม่เกิน 120 ตัวอักษร)"
 	}
 	switch req.Recurrence {
-	case "month_end", "month_start", "every_n_days", "monthly_day":
+	case "month_end", "month_start", "month_end_and_start", "every_n_days", "monthly_day":
 	default:
-		writeError(w, http.StatusBadRequest, "invalid_recurrence", "รูปแบบการเตือนซ้ำไม่ถูกต้อง")
-		return
+		return "invalid_recurrence", "รูปแบบการเตือนซ้ำไม่ถูกต้อง"
 	}
 	if req.IntervalDays < 1 || req.IntervalDays > 365 {
 		req.IntervalDays = 3
@@ -266,13 +298,30 @@ func (s *Server) handleCreateCalendarReminder(w http.ResponseWriter, r *http.Req
 		req.LeadDays = 3
 	}
 	if strings.TrimSpace(req.StartDate) == "" {
-		req.StartDate = time.Now().In(s.sales.loc).Format("2006-01-02")
+		req.StartDate = time.Now().In(loc).Format("2006-01-02")
 	}
 	if _, err := time.Parse("2006-01-02", req.StartDate); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid_start_date", "วันที่เริ่มต้นไม่ถูกต้อง")
-		return
+		return "invalid_start_date", "วันที่เริ่มต้นไม่ถูกต้อง"
 	}
 	req.Note = strings.TrimSpace(req.Note)
+	return "", ""
+}
+
+func (s *Server) handleCreateCalendarReminder(w http.ResponseWriter, r *http.Request) {
+	user, ok := auth.UserFromContext(r.Context())
+	if !ok {
+		writeError(w, http.StatusUnauthorized, "unauthorized", "กรุณาเข้าสู่ระบบ")
+		return
+	}
+	var req calendarReminder
+	if err := decodeJSON(w, r, &req); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid_json", "รูปแบบข้อมูลไม่ถูกต้อง")
+		return
+	}
+	if code, msg := normalizeCalendarReminder(&req, s.sales.loc); code != "" {
+		writeError(w, http.StatusBadRequest, code, msg)
+		return
+	}
 	req.Enabled = true
 
 	var id int64
@@ -288,6 +337,53 @@ RETURNING id`,
 	}
 	req.ID = id
 	writeData(w, http.StatusCreated, req)
+}
+
+func (s *Server) handleUpdateCalendarReminder(w http.ResponseWriter, r *http.Request) {
+	user, ok := auth.UserFromContext(r.Context())
+	if !ok {
+		writeError(w, http.StatusUnauthorized, "unauthorized", "กรุณาเข้าสู่ระบบ")
+		return
+	}
+	id, err := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
+	if err != nil || id <= 0 {
+		writeError(w, http.StatusBadRequest, "invalid_id", "รหัสไม่ถูกต้อง")
+		return
+	}
+	var req calendarReminder
+	if err := decodeJSON(w, r, &req); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid_json", "รูปแบบข้อมูลไม่ถูกต้อง")
+		return
+	}
+	if code, msg := normalizeCalendarReminder(&req, s.sales.loc); code != "" {
+		writeError(w, http.StatusBadRequest, code, msg)
+		return
+	}
+	req.ID = id
+	req.Enabled = true
+
+	tag, err := s.pool.Exec(r.Context(), `
+UPDATE calendar_reminders
+SET title = $3,
+    recurrence = $4,
+    interval_days = $5,
+    day_of_month = $6,
+    start_date = $7::date,
+    lead_days = $8,
+    note = $9,
+    updated_at = now()
+WHERE id = $1 AND user_id = $2`,
+		id, user.ID, req.Title, req.Recurrence, req.IntervalDays, req.DayOfMonth, req.StartDate, req.LeadDays, req.Note,
+	)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "db_error", "แก้ไขรายการเตือนซ้ำไม่สำเร็จ")
+		return
+	}
+	if tag.RowsAffected() == 0 {
+		writeError(w, http.StatusNotFound, "not_found", "ไม่พบรายการเตือนซ้ำนี้")
+		return
+	}
+	writeData(w, http.StatusOK, req)
 }
 
 func (s *Server) handleDeleteCalendarReminder(w http.ResponseWriter, r *http.Request) {
