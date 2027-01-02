@@ -11,6 +11,7 @@ import (
 	"github.com/go-chi/chi/v5"
 
 	"github.com/raka-gadget/raka-dashboard/backend/internal/auth"
+	"github.com/raka-gadget/raka-dashboard/backend/internal/notify"
 )
 
 /*
@@ -86,12 +87,48 @@ func (s *Server) createNotification(ctx context.Context, in notificationInput) e
 		dedupe = d
 	}
 
-	_, err := s.pool.Exec(ctx, `
+	tag, err := s.pool.Exec(ctx, `
 INSERT INTO notifications (user_id, type, severity, title, body, href, dedupe_key)
 VALUES ($1, $2, $3, $4, $5, $6, $7)
 ON CONFLICT (dedupe_key) DO NOTHING`,
 		in.UserID, nType, sev, title, strings.TrimSpace(in.Body), strings.TrimSpace(in.Href), dedupe)
+	if err == nil && tag.RowsAffected() > 0 {
+		s.forwardNotificationToTelegram(nType, sev, title, strings.TrimSpace(in.Body))
+	}
 	return err
+}
+
+func (s *Server) forwardNotificationToTelegram(nType, sev, title, body string) {
+	go func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+		defer cancel()
+
+		notifier, cfg := s.loadTelegramNotifier(ctx)
+		if !cfg.Enabled || !notifier.Configured() {
+			return
+		}
+
+		prefix := "🔔"
+		switch nType {
+		case "calendar":
+			prefix = "📅"
+		case "payment":
+			prefix = "💳"
+		case "order":
+			prefix = "📦"
+		}
+		if sev == "danger" {
+			prefix = "🚨"
+		}
+
+		msg := fmt.Sprintf("%s %s", prefix, notify.EscapeHTML(title))
+		if body != "" {
+			msg += "\n" + notify.EscapeHTML(body)
+		}
+		if err := notifier.Send(ctx, msg); err != nil {
+			s.log.Warn("telegram notification forward failed", "type", nType, "error", err)
+		}
+	}()
 }
 
 // syncAutoNotifications generates idempotent alerts for:
