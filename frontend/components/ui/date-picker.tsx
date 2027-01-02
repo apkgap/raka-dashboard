@@ -97,7 +97,7 @@ export function DatePicker({
           type="button"
           disabled={disabled}
           className={cn(
-            "flex h-10 w-full items-center justify-between gap-2 rounded-md border border-input bg-background px-3 text-left text-sm transition-colors",
+            "flex h-10 w-full items-center justify-between gap-2 rounded-md border border-input bg-white dark:bg-background px-3 text-left text-sm transition-colors",
             "hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
             !selected && "text-muted-foreground",
             className,
@@ -246,7 +246,7 @@ export function DateTimePicker({
           type="button"
           disabled={disabled}
           className={cn(
-            "flex h-10 w-full items-center justify-between gap-2 rounded-md border border-input bg-background px-3 text-left text-sm transition-colors",
+            "flex h-10 w-full items-center justify-between gap-2 rounded-md border border-input bg-white dark:bg-background px-3 text-left text-sm transition-colors",
             "hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
             !selected && "text-muted-foreground",
             className,
